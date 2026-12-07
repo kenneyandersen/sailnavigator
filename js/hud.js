@@ -141,7 +141,8 @@ export function createHud() {
     if (now - lastText > 100) {
       lastText = now;
       el.stw.textContent = boat.speedKn.toFixed(1);
-      el.sog.textContent = boat.speedOverGroundKn.toFixed(1);
+      // Speed over ground comes from GPS, so it is hidden in bestiksejlads.
+      el.sog.textContent = compass.hideSog ? '–' : boat.speedOverGroundKn.toFixed(1);
       el.log.textContent = boat.logNm.toFixed(2);
       el.depth.textContent = Math.max(0, depth).toFixed(1);
       el.heading.textContent = `${String(compass.readout).padStart(3, '0')}°`;

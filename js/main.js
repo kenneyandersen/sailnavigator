@@ -6,7 +6,7 @@ import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateArea
 import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
-import { initI18n, toggleLang, onLangChange, t } from './i18n.js';
+import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
 import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel } from './scene.js';
 import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
@@ -15,6 +15,7 @@ import { createInfoPanel, shortName, leadingItem } from './info.js';
 import { courseSchema, compassFromTrue } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
 import { createPejling } from './pejling.js';
+import { createPlotting } from './plotting.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -38,11 +39,13 @@ const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
-const settings = { markInfo: true, minimap: 'north', variation: 4, timeFlows: true }; // variation in degrees, East +
+const settings = { markInfo: true, minimap: 'north', variation: 4, timeFlows: true, bestik: false }; // variation in degrees, East +
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
 if (mvParam) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
+// ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
+if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
 function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
@@ -141,6 +144,7 @@ const night = createNight({
 
 // Time of day in hours. ?time=22 starts at 22:00. Game time runs 60 times faster than real time.
 const TIME_SPEED = 60;
+const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
 let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : 12;
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
@@ -209,15 +213,26 @@ const chartData = {
   sectorLights,
 };
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
+// In bestiksejlads the boat and its track are hidden until facit is shown.
+const boatIfAllowed = () => (plotting && !plotting.boatVisible() ? null : boatOnChart());
+const chartDrawOpts = () => ({
+  showTrack: !settings.bestik || chartData.facitOn,
+  trackTo: { x: boat.x, z: boat.z },
+  markLabel: (m) => (m.type === 'wp' ? `WP${m.n}` : t('markLabel', { time: m.time, log: formatNumber(m.log, 2) })),
+});
+let plotting = null;
 const chartView = createChartView({
   overlay: document.getElementById('chart'),
   canvas: document.getElementById('chart-canvas'),
   data: chartData,
-  getBoat: boatOnChart,
+  getBoat: boatIfAllowed,
+  getCentre: () => plotting && plotting.minimapCentre(),
+  drawOpts: chartDrawOpts,
   onPick: pick,
   onOpenChange: (open) => {
     if (open) infoPanel.clear(); // nearby-mark info is not shown over the chart
     if (pejling) pejling.chartOpened(open);
+    if (plotting) plotting.chartOpened(open);
   },
 });
 let pejling = null;
@@ -228,7 +243,10 @@ document.getElementById('btn-chart-centre').addEventListener('click', () => char
 const minimap = createMinimap({
   canvas: document.getElementById('minimap-canvas'),
   data: chartData,
-  getBoat: boatOnChart,
+  getBoat: boatIfAllowed,
+  getCentre: () => plotting && plotting.minimapCentre(),
+  getHeading: () => boat.heading,
+  drawOpts: chartDrawOpts,
   onTap: () => chartView.open(),
 });
 const minimapBtn = document.getElementById('btn-minimap-mode');
@@ -292,6 +310,13 @@ pejling = createPejling({
 });
 onLangChange(() => pejling.refresh());
 if (params.get('view') === 'sight') pejling.toggle();
+plotting = createPlotting({
+  boat,
+  chartView,
+  chartData,
+  getClock: () => gameClock(),
+  isBestik: () => settings.bestik,
+});
 if (window.matchMedia('(max-height: 500px)').matches) document.getElementById('schema').classList.add('collapsed');
 
 // Settings: variation (misvisning)
@@ -302,6 +327,7 @@ function openSettings() {
   varInput.value = Math.abs(settings.variation);
   varDir.value = settings.variation < 0 ? 'W' : 'E';
   timeFlowsInput.checked = settings.timeFlows;
+  document.getElementById('set-bestik').checked = settings.bestik;
   settingsEl.classList.remove('hidden');
 }
 document.getElementById('btn-settings').addEventListener('click', openSettings);
@@ -311,6 +337,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   const v = Math.min(30, Math.max(0, Number(varInput.value) || 0));
   settings.variation = varDir.value === 'W' ? -v : v;
   settings.timeFlows = timeFlowsInput.checked;
+  settings.bestik = document.getElementById('set-bestik').checked;
   saveSettings();
   settingsEl.classList.add('hidden');
 });
@@ -388,6 +415,7 @@ function teleport({ x, z, heading }) {
   remarkEl.classList.add('hidden');
   infoPanel.clear();
   if (chartView.isOpen) chartView.close();
+  if (plotting) plotting.resetTrack();
   updateCamera(0, true);
 }
 
@@ -458,11 +486,13 @@ function frame() {
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {
     card: compassFromTrue(boat.heading, settings.variation),
     readout: schema.stKdv,
+    hideSog: settings.bestik,
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
   night.update(hours, elapsed, boat, boatModel);
-  clockEl.textContent = `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
+  clockEl.textContent = gameClock();
+  plotting.update();
   if (!chartView.isOpen) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

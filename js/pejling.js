@@ -173,7 +173,8 @@ export function createPejling({ boat, getVariation, items, chartView, chartData 
   }
 
   function updateFacit() {
-    chartData.facit = showFacit ? bearings.filter((b) => b.target) : null;
+    chartData.facit = bearings.filter((b) => b.target);
+    chartData.facitOn = showFacit; // also shows the track and, in bestiksejlads, the boat
     chartView.render();
   }
 

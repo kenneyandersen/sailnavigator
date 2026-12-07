@@ -496,6 +496,72 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     }
   }
 
+  // The boat's track (hidden in bestiksejlads until facit).
+  if (opts.showTrack && data.track && data.track.length > 1) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(193, 18, 31, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath();
+    data.track.forEach(([x, z], i) => {
+      const p = project(view, x, z);
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    });
+    if (opts.trackTo) {
+      const p = project(view, opts.trackTo.x, opts.trackTo.z);
+      ctx.lineTo(p[0], p[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // The student's marks: square = waypoint, circle = observed position, triangle = DR position.
+  if (data.userMarks && data.userMarks.length) {
+    const blue = '#1d4ed8';
+    const wps = data.userMarks.filter((m) => m.type === 'wp');
+    if (wps.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = blue;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      wps.forEach((m, i) => {
+        const p = project(view, m.x, m.z);
+        if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.strokeStyle = blue;
+    ctx.fillStyle = blue;
+    ctx.lineWidth = 2;
+    for (const m of data.userMarks) {
+      const p = project(view, m.x, m.z);
+      if (!visible(p)) continue;
+      const r = 6 * k;
+      ctx.beginPath();
+      if (m.type === 'wp') ctx.rect(p[0] - r, p[1] - r, 2 * r, 2 * r);
+      else if (m.type === 'obs') ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      else {
+        ctx.moveTo(p[0], p[1] - r * 1.2);
+        ctx.lineTo(p[0] + r * 1.1, p[1] + r * 0.8);
+        ctx.lineTo(p[0] - r * 1.1, p[1] + r * 0.8);
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (opts.markLabel && opts.names !== false) {
+        ctx.font = '600 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(opts.markLabel(m), p[0] + r + 4, p[1] - r);
+      }
+    }
+    ctx.restore();
+  }
+
   // Pejlelinjer: the student's in blue, facit dashed in green with the boat's real position.
   const towardsObserver = (x, z, bearing, len) => {
     const r = ((bearing + 180) * Math.PI) / 180;
@@ -526,7 +592,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   for (const p of data.plots || []) {
     drawRay(p.target.x, p.target.z, p.bearing, '#1d4ed8', false, opts.formatBearing ? opts.formatBearing(p.bearing) : '');
   }
-  for (const f of data.facit || []) {
+  for (const f of (data.facitOn && data.facit) || []) {
     const lab = opts.formatBearing ? `${opts.labels?.facit || ''} ${opts.formatBearing(f.trueToTarget)}` : '';
     drawRay(f.target.x, f.target.z, f.trueToTarget, '#15803d', true, lab, -1);
     const p = project(view, f.x, f.z);

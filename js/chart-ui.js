@@ -24,10 +24,11 @@ function fitCanvas(canvas) {
 }
 
 /** Full-screen chart: drag to pan, wheel or pinch to zoom, tap a mark for info. */
-export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpenChange }) {
+export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
   let open = false;
   let pickHandler = null; // set while the student picks the object for a pejlelinje
+  let placeHandler = null; // set while the student places a mark (waypoint, observed or DR position)
   const pointers = new Map();
   let pinchStart = null;
   let downAt = null;
@@ -41,7 +42,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpen
     const { ctx, w, h } = fitCanvas(canvas);
     view.w = w;
     view.h = h;
-    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel') } });
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel') }, ...(drawOpts ? drawOpts() : {}) });
     drawChartFurniture(ctx, view, furnitureLabels);
   }
 
@@ -89,7 +90,8 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpen
     if (pointers.size < 2) pinchStart = null;
     if (downAt && pointers.size === 0) {
       const item = pickAt(view, data, downAt[0], downAt[1]);
-      if (item) (pickHandler || onPick)(item);
+      if (placeHandler) placeHandler(...unproject(view, downAt[0], downAt[1]));
+      else if (item) (pickHandler || onPick)(item);
     }
     downAt = null;
   };
@@ -102,7 +104,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpen
   }, { passive: false });
 
   function centreOnBoat() {
-    const b = getBoat();
+    const b = getBoat() || (getCentre && getCentre());
     if (b) {
       view.cx = b.x;
       view.cz = b.z;
@@ -129,6 +131,10 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpen
       pickHandler = fn;
       overlay.classList.toggle('picking', !!fn);
     },
+    setPlaceHandler(fn) {
+      placeHandler = fn;
+      overlay.classList.toggle('picking', !!fn);
+    },
     toggle() {
       if (open) this.close(); else this.open();
     },
@@ -143,7 +149,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpen
 const MINIMAP_RANGE = 380; // m from the boat to the edge of the minimap
 
 /** Small chart around the boat. mode 'north' (north up) or 'course' (course up). */
-export function createMinimap({ canvas, data, getBoat, onTap }) {
+export function createMinimap({ canvas, data, getBoat, getCentre, getHeading, drawOpts, onTap }) {
   let mode = 'north';
   let last = 0;
 
@@ -152,17 +158,19 @@ export function createMinimap({ canvas, data, getBoat, onTap }) {
   function render(now, force) {
     if (!force && now - last < 66) return; // about 15 times a second is plenty
     last = now;
+    // In bestiksejlads the boat is not shown and the map follows the student's own marks instead.
     const boat = getBoat();
+    const centre = boat || getCentre() || { x: 0, z: 0 };
     const { ctx, w, h } = fitCanvas(canvas);
     const view = {
-      cx: boat.x,
-      cz: boat.z,
+      cx: centre.x,
+      cz: centre.z,
       scale: Math.min(w, h) / 2 / MINIMAP_RANGE,
-      rot: mode === 'course' ? (-boat.heading * Math.PI) / 180 : 0,
+      rot: mode === 'course' ? (-getHeading() * Math.PI) / 180 : 0,
       w,
       h,
     };
-    drawChart(ctx, view, data, boat, { soundings: false, names: false, symbolScale: 0.75 });
+    drawChart(ctx, view, data, boat, { soundings: false, names: false, symbolScale: 0.75, ...(drawOpts ? drawOpts() : {}) });
     // North arrow, useful when the map turns with the course.
     ctx.save();
     ctx.translate(16, 16);

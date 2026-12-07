@@ -79,9 +79,19 @@
     <div id="chart" class="chart-overlay hidden">
       <canvas id="chart-canvas"></canvas>
       <div id="chart-banner" class="chart-banner hidden"></div>
-      <div class="chart-bar">
+      <div class="chart-tools panel">
+        <div class="tools-title" data-i18n="tools">Værktøjer</div>
         <button id="btn-plot" class="btn" type="button" data-i18n="plot">Tegn pejlelinje</button>
-        <button id="btn-clear-plots" class="btn" type="button" data-i18n="clearPlots">Ryd linjer</button>
+        <button id="btn-tool-wp" class="btn tool" type="button"><span class="sym sym-wp"></span><span data-i18n="tool.wp">Waypoint</span></button>
+        <button id="btn-tool-obs" class="btn tool" type="button"><span class="sym sym-obs"></span><span data-i18n="tool.obs">Observeret sted</span></button>
+        <button id="btn-tool-dr" class="btn tool" type="button"><span class="sym sym-dr"></span><span data-i18n="tool.dr">Gisset sted</span></button>
+        <div class="tools-row">
+          <button id="btn-tool-undo" class="btn" type="button" data-i18n="undo">Fortryd</button>
+          <button id="btn-clear-plots" class="btn" type="button" data-i18n="clearPlots">Ryd linjer</button>
+          <button id="btn-tool-clear" class="btn" type="button" data-i18n="clearAll">Ryd alt</button>
+        </div>
+      </div>
+      <div class="chart-bar">
         <button id="btn-chart-centre" class="btn" type="button" data-i18n="centreBoat">Båden i midten</button>
         <button id="btn-chart-close" class="btn" type="button" data-i18n="close">Luk</button>
       </div>
@@ -130,6 +140,8 @@
         </label>
         <p class="note" data-i18n="variationHelp"></p>
         <label class="check"><input id="set-timeflows" type="checkbox"> <span data-i18n="timeFlows">Tiden går</span></label>
+        <label class="check"><input id="set-bestik" type="checkbox"> <span data-i18n="bestik">Bestiksejlads (ingen GPS)</span></label>
+        <p class="note" data-i18n="bestikHelp"></p>
         <p class="note" data-i18n="timeFlowsHelp"></p>
         <div class="dialog-buttons">
           <button class="btn" type="button" id="btn-settings-cancel" data-i18n="close">Luk</button>

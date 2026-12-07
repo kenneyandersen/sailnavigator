@@ -403,3 +403,21 @@ body.sighting #minimap, body.sighting #info { display: none; }
 .daynight { width: 100%; margin-top: 6px; padding: 4px 8px; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0; }
 .check input { width: 18px; height: 18px; }
+
+/* Chart tools */
+.chart-tools {
+  position: absolute; top: calc(var(--gutter) + env(safe-area-inset-top)); left: calc(var(--gutter) + env(safe-area-inset-left));
+  display: flex; flex-direction: column; gap: 6px; padding: 8px; z-index: 6; max-width: 210px;
+}
+.tools-title { font-weight: 700; font-size: 13px; }
+.tools-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.tool { display: flex; align-items: center; gap: 8px; text-align: left; }
+.btn.tool.active { background: #1d4ed8; border-color: #1d4ed8; }
+.sym { width: 12px; height: 12px; border: 2px solid #8fb3ff; display: inline-block; flex: none; }
+.sym-obs { border-radius: 50%; }
+.sym-dr { border: none; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid #8fb3ff; }
+@media (max-width: 600px), (max-height: 500px) {
+  .chart-tools { max-width: 170px; padding: 6px; gap: 4px; }
+  .chart-tools .btn { font-size: 12px; padding: 4px 8px; }
+  .chart-bar { top: auto; bottom: calc(var(--gutter) + env(safe-area-inset-bottom)); }
+}
