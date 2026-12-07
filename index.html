@@ -45,6 +45,7 @@
       <canvas id="compass"></canvas>
       <div class="compass-readout"><b id="val-heading">000°</b></div>
       <div class="compass-label" data-i18n="compassLabel">Styrekompas (rv)</div>
+      <button id="btn-sight" class="btn sight-btn" type="button" data-i18n="sight">Pejl (P)</button>
     </section>
 
     <div id="throttle" class="slider vertical">
@@ -61,12 +62,49 @@
     <div id="message" class="message hidden" role="status"></div>
     <div id="remark" class="remark hidden" role="status"></div>
 
+    <div id="sight" class="sight hidden">
+      <canvas id="sight-tape"></canvas>
+      <div id="sight-readout" class="sight-readout">000°</div>
+      <div class="crosshair"></div>
+      <div class="sight-bar">
+        <button id="btn-zoom-out" class="btn" type="button">−</button>
+        <button id="btn-take" class="btn primary" type="button" data-i18n="take">Tag pejling</button>
+        <button id="btn-zoom-in" class="btn" type="button">+</button>
+        <button id="btn-sight-close" class="btn" type="button" data-i18n="closeSight">Luk pejling</button>
+      </div>
+    </div>
+
     <div id="chart" class="chart-overlay hidden">
       <canvas id="chart-canvas"></canvas>
+      <div id="chart-banner" class="chart-banner hidden"></div>
       <div class="chart-bar">
+        <button id="btn-plot" class="btn" type="button" data-i18n="plot">Tegn pejlelinje</button>
+        <button id="btn-clear-plots" class="btn" type="button" data-i18n="clearPlots">Ryd linjer</button>
         <button id="btn-chart-centre" class="btn" type="button" data-i18n="centreBoat">Båden i midten</button>
         <button id="btn-chart-close" class="btn" type="button" data-i18n="close">Luk</button>
       </div>
+    </div>
+
+    <section id="bearings" class="panel bearings hidden">
+      <div class="bearings-title" data-i18n="bearings">Pejlinger</div>
+      <ol id="bearings-list"></ol>
+      <div class="bearings-buttons">
+        <button id="btn-facit" class="btn" type="button">Vis facit</button>
+        <button id="btn-clear-bearings" class="btn" type="button" data-i18n="clearBearings">Ryd pejlinger</button>
+      </div>
+    </section>
+
+    <div id="plot-dialog" class="overlay plot-overlay hidden">
+      <form class="dialog panel" id="plot-form">
+        <h2 data-i18n="plotTitle">Pejlelinje</h2>
+        <label class="field"><span><span data-i18n="plotLabel">Retvisende pejling (rv) mod</span> <b id="plot-target"></b></span>
+          <input id="plot-bearing" type="text" inputmode="decimal" autocomplete="off">
+        </label>
+        <div class="dialog-buttons">
+          <button class="btn" type="button" id="btn-plot-cancel" data-i18n="close">Luk</button>
+          <button class="btn primary" type="submit" data-i18n="plotDraw">Tegn</button>
+        </div>
+      </form>
     </div>
 
     <section id="info" class="panel info hidden" aria-live="polite">

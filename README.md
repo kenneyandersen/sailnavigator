@@ -35,6 +35,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/info.js` | Mærkeinfo |
 | `js/nav.js` | Misvisning, deviationstabel og kursretteskema (ingen grafik) |
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |
+| `js/pejling.js` | Pejling med håndkompas, liste med pejlinger, pejlelinjer og facit |
 | `js/noise.js` | Tilfældige tal og støj ud fra seed |
 | `js/terrain.js` | Generering af skærgården og opslag af dybde |
 | `js/boat.js` | Bådens bevægelse og grundstødning (ingen grafik) |
@@ -52,6 +53,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - Mellemrum: gas i neutral
 - H: hjælp
 - M: søkort, I: mærkeinfo til/fra, K: kursretteskema, Esc: luk
+- P: pejl med håndkompas (træk eller ← → for at sigte, hjul for kikkert, Enter tager pejlingen)
 - Klik eller tryk på et mærke, en båke eller et kendetegn for info
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker
 - Mobil og tablet: skyderne for gas og ror

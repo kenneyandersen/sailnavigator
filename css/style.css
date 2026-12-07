@@ -344,3 +344,57 @@ html, body {
 @media (max-height: 500px) {
   .schema { top: auto; bottom: auto; left: auto; right: calc(var(--gutter) + env(safe-area-inset-right) + 70px); top: calc(var(--gutter) + env(safe-area-inset-top) + 112px); }
 }
+
+/* Pejling med håndkompas */
+.sight-btn { margin-top: 6px; width: 100%; }
+body.sighting #compass-wrap, body.sighting #throttle, body.sighting #rudder, body.sighting #schema,
+body.sighting #minimap, body.sighting #info { display: none; }
+.sight { position: absolute; inset: 0; pointer-events: none; }
+.sight > * { pointer-events: auto; }
+#sight-tape {
+  position: absolute; top: calc(var(--gutter) + env(safe-area-inset-top) + 54px); left: 50%; transform: translateX(-50%);
+  width: min(420px, calc(100vw - 2 * var(--gutter))); height: 46px; border-radius: 8px; pointer-events: none;
+}
+.sight-readout {
+  position: absolute; top: calc(var(--gutter) + env(safe-area-inset-top) + 106px); left: 50%; transform: translateX(-50%);
+  font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--panel-bg);
+  border: 1px solid var(--panel-border); border-radius: 10px; padding: 2px 14px; pointer-events: none;
+  transition: background 0.2s;
+}
+.sight-readout.flash { background: rgba(42, 111, 151, 0.95); }
+.crosshair {
+  position: absolute; left: 50%; top: 50%; width: 2px; height: 120px; margin: -60px 0 0 -1px;
+  background: rgba(230, 57, 70, 0.9); pointer-events: none;
+}
+.crosshair::after {
+  content: ''; position: absolute; left: -9px; top: 51px; width: 16px; height: 16px;
+  border: 2px solid rgba(230, 57, 70, 0.9); border-radius: 50%;
+}
+.sight-bar {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--gutter) + env(safe-area-inset-bottom)); display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+}
+
+/* Liste med pejlinger: i pejlevisningen og ved søkortet */
+.bearings {
+  position: absolute; left: calc(var(--gutter) + env(safe-area-inset-left));
+  bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 60px);
+  width: min(330px, calc(100vw - 2 * var(--gutter))); padding: 8px 12px; z-index: 6; font-size: 13px;
+}
+.bearings-title { font-weight: 700; margin-bottom: 4px; }
+.bearings ol { margin: 0 0 8px; padding-left: 0; list-style: none; max-height: 140px; overflow: auto; font-variant-numeric: tabular-nums; }
+.bearings li { padding: 2px 0; }
+.bearings li.muted { color: var(--muted); }
+.bearings-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.chart-banner {
+  position: absolute; top: calc(var(--gutter) + env(safe-area-inset-top) + 50px); left: 50%; transform: translateX(-50%);
+  background: rgba(29, 78, 216, 0.92); color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 600; z-index: 6;
+  max-width: calc(100vw - 2 * var(--gutter)); text-align: center;
+}
+.chart-overlay.picking #chart-canvas { cursor: crosshair; }
+.chart-bar { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 2 * var(--gutter)); }
+.plot-overlay { z-index: 7; }
+.plot-overlay input { width: 7em; }
+@media (max-width: 600px) {
+  .bearings { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 100px); }
+}

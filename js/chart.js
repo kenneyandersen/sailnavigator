@@ -438,6 +438,51 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     }
   }
 
+  // Pejlelinjer: the student's in blue, facit dashed in green with the boat's real position.
+  const towardsObserver = (x, z, bearing, len) => {
+    const r = ((bearing + 180) * Math.PI) / 180;
+    return [x + Math.sin(r) * len, z - Math.cos(r) * len];
+  };
+  // side: +1 puts the label right of the line, −1 left, so the student's and facit labels do not overlap.
+  const drawRay = (x, z, bearing, colour, dashed, label, side = 1) => {
+    const a = project(view, x, z);
+    const b = project(view, ...towardsObserver(x, z, bearing, 3000));
+    ctx.save();
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.8;
+    if (dashed) ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+    if (label) {
+      const c = project(view, ...towardsObserver(x, z, bearing, 60 / view.scale));
+      ctx.setLineDash([]);
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.fillStyle = colour;
+      ctx.textAlign = side > 0 ? 'left' : 'right';
+      ctx.fillText(label, c[0] + side * 8, c[1] - 4);
+    }
+    ctx.restore();
+  };
+  for (const p of data.plots || []) {
+    drawRay(p.target.x, p.target.z, p.bearing, '#1d4ed8', false, opts.formatBearing ? opts.formatBearing(p.bearing) : '');
+  }
+  for (const f of data.facit || []) {
+    const lab = opts.formatBearing ? `${opts.labels?.facit || ''} ${opts.formatBearing(f.trueToTarget)}` : '';
+    drawRay(f.target.x, f.target.z, f.trueToTarget, '#15803d', true, lab, -1);
+    const p = project(view, f.x, f.z);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 6, 0, Math.PI * 2);
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.fillStyle = '#15803d';
+    ctx.textAlign = 'left';
+    ctx.fillText(String(f.n), p[0] + 8, p[1] + 4);
+  }
+
   if (boat) {
     const p = project(view, boat.x, boat.z);
     drawBoat(ctx, p[0], p[1], (boat.heading * Math.PI) / 180 + view.rot, k);

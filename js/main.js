@@ -13,6 +13,7 @@ import { createChartView, createMinimap } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem } from './info.js';
 import { courseSchema, compassFromTrue } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
+import { createPejling } from './pejling.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -177,7 +178,12 @@ const chartView = createChartView({
   data: chartData,
   getBoat: boatOnChart,
   onPick: pick,
+  onOpenChange: (open) => {
+    if (open) infoPanel.clear(); // nearby-mark info is not shown over the chart
+    if (pejling) pejling.chartOpened(open);
+  },
 });
+let pejling = null;
 document.getElementById('btn-chart').addEventListener('click', () => chartView.toggle());
 document.getElementById('btn-chart-close').addEventListener('click', () => chartView.close());
 document.getElementById('btn-chart-centre').addEventListener('click', () => chartView.centreOnBoat());
@@ -226,6 +232,15 @@ window.addEventListener('keydown', (e) => {
 });
 const hud = createHud();
 const schemaPanel = createSchemaPanel(document.getElementById('schema'));
+pejling = createPejling({
+  boat,
+  getVariation: () => settings.variation,
+  items: [...marks, ...landmarks, ...beacons],
+  chartView,
+  chartData,
+});
+onLangChange(() => pejling.refresh());
+if (params.get('view') === 'sight') pejling.toggle();
 if (window.matchMedia('(max-height: 500px)').matches) document.getElementById('schema').classList.add('collapsed');
 
 // Settings: variation (misvisning)
@@ -328,7 +343,8 @@ function frame() {
   const now = performance.now();
   elapsed += dt;
 
-  input.update(dt);
+  input.update(dt, { arrowsForSight: pejling.state.active });
+  pejling.update(dt, now);
   boat.throttle = input.state.throttle;
   boat.rudder = input.state.rudder;
   boat.update(dt, terrain);
@@ -358,7 +374,7 @@ function frame() {
   }
   if (now > remarkUntil) remarkEl.classList.add('hidden');
 
-  if (settings.markInfo) {
+  if (settings.markInfo && !chartView.isOpen && !pejling.state.active) {
     let item = nearest(marks, boat.x, boat.z, 70);
     if (!item) {
       const line = activeLeadingLine(leadingLines, boat.x, boat.z);
@@ -367,7 +383,18 @@ function frame() {
     infoPanel.follow(item, now);
   }
 
-  updateCamera(dt, false);
+  if (pejling.state.active) {
+    // On board, looking along the sight line of the hand compass.
+    const yaw = (pejling.state.yaw * Math.PI) / 180;
+    camera.position.set(boat.x, 2.6, boat.z);
+    camera.lookAt(boat.x + Math.sin(yaw) * 100, 2.2, boat.z - Math.cos(yaw) * 100);
+    if (camera.fov !== pejling.state.fov) { camera.fov = pejling.state.fov; camera.updateProjectionMatrix(); }
+    boatModel.visible = false;
+  } else {
+    if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
+    boatModel.visible = true;
+    updateCamera(dt, false);
+  }
   const schema = courseSchema({ trueHeading: boat.heading, variation: settings.variation });
   schemaPanel.update(schema);
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {

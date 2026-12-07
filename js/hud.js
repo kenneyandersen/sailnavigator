@@ -130,7 +130,9 @@ export function createHud() {
     el.rudderKnob.style.left = `${((input.rudder + 1) / 2) * 100}%`;
 
     const h = compass.card;
-    if (lastHeading === null || Math.abs(h - lastHeading) > 0.05) {
+    // The compass is hidden in the sighting view; redraw at the right size when it is shown again.
+    if (el.compass.clientWidth !== compassSize) sizeCompass();
+    if (compassSize >= 20 && (lastHeading === null || Math.abs(h - lastHeading) > 0.05)) {
       drawCompass(ctx, compassSize, h, t('cardinals'));
       lastHeading = h;
     }

@@ -164,6 +164,15 @@ Sejladsbåker må have frie farver (oftest sort, hvid, rød, gul eller stribet),
 - Eleven regner selv om og tegner pejlelinjen på søkortet. Facit kan vises bagefter.
 - Lille usikkerhed (ca. ±1–2°), så der opstår realistiske fejltrekanter.
 
+Bygget i version 3:
+
+- **Pejlevisning** (P eller knappen "Pejl" under styrekompasset): kameraet står ombord med et sigtekorn. Man drejer blikket ved at trække eller med ← →, og zoomer med hjulet eller + − som med en kikkert. A og D styrer stadig båden.
+- **Håndkompasset** vises som et kompasbånd med aflæsning i hele grader, misvisende (mv). Rystelsen er to langsomme bølger, i alt ca. ±1,5°.
+- **Tag pejling** (Enter) gemmer pejlingen med klokkeslæt og logværdi i listen "Pejlinger".
+- **På søkortet:** "Tegn pejlelinje", vælg det pejlede kendetegn eller mærke, og indtast den retvisende pejling, som eleven selv har regnet ud. Linjen tegnes i blåt fra objektet.
+- **Facit:** den rigtige linje stiplet i grønt fra det objekt, der var i sigtekornet, og bådens faktiske position som en grøn ring med pejlingens nummer.
+- `?view=sight` åbner pejlevisningen med det samme.
+
 ## Nat
 
 - Skift direkte mellem dag og nat. Tiden kan også gå (solnedgang, skumring, nat), og det kan slås fra.

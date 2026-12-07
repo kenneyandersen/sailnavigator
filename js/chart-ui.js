@@ -24,9 +24,10 @@ function fitCanvas(canvas) {
 }
 
 /** Full-screen chart: drag to pan, wheel or pinch to zoom, tap a mark for info. */
-export function createChartView({ overlay, canvas, data, getBoat, onPick, onClose }) {
+export function createChartView({ overlay, canvas, data, getBoat, onPick, onOpenChange }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
   let open = false;
+  let pickHandler = null; // set while the student picks the object for a pejlelinje
   const pointers = new Map();
   let pinchStart = null;
   let downAt = null;
@@ -40,7 +41,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onClos
     const { ctx, w, h } = fitCanvas(canvas);
     view.w = w;
     view.h = h;
-    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing') } });
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel') } });
     drawChartFurniture(ctx, view, furnitureLabels);
   }
 
@@ -58,7 +59,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onClos
   }
 
   canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic or already released pointer */ }
     pointers.set(e.pointerId, local(e));
     downAt = pointers.size === 1 ? local(e) : null;
     if (pointers.size === 2) {
@@ -88,7 +89,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onClos
     if (pointers.size < 2) pinchStart = null;
     if (downAt && pointers.size === 0) {
       const item = pickAt(view, data, downAt[0], downAt[1]);
-      if (item) onPick(item);
+      if (item) (pickHandler || onPick)(item);
     }
     downAt = null;
   };
@@ -117,11 +118,16 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onClos
       view.scale = clampScale(Math.min(w, h) / 900);
       centreOnBoat();
       render();
+      if (onOpenChange) onOpenChange(true);
     },
     close() {
       open = false;
       overlay.classList.add('hidden');
-      if (onClose) onClose();
+      if (onOpenChange) onOpenChange(false);
+    },
+    setPickHandler(fn) {
+      pickHandler = fn;
+      overlay.classList.toggle('picking', !!fn);
     },
     toggle() {
       if (open) this.close(); else this.open();

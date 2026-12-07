@@ -66,7 +66,8 @@ export function createInput({ throttleEl, rudderEl, onHelp }) {
     state.rudder = v;
   });
 
-  function update(dt) {
+  /** opts.arrowsForSight: the arrow keys turn the sight (pejling), so only A and D steer. */
+  function update(dt, opts = {}) {
     const up = keys.has('ArrowUp') || keys.has('KeyW');
     const down = keys.has('ArrowDown') || keys.has('KeyS');
     if ((up || down) && !throttleLocked) {
@@ -80,8 +81,9 @@ export function createInput({ throttleEl, rudderEl, onHelp }) {
       }
     }
 
-    const left = keys.has('ArrowLeft') || keys.has('KeyA');
-    const right = keys.has('ArrowRight') || keys.has('KeyD');
+    const arrows = !opts.arrowsForSight;
+    const left = (arrows && keys.has('ArrowLeft')) || keys.has('KeyA');
+    const right = (arrows && keys.has('ArrowRight')) || keys.has('KeyD');
     if (left !== right) {
       state.rudder = clamp(state.rudder + (right ? 1 : -1) * RUDDER_RATE * dt, -1, 1);
     } else if (!rudderSlider.dragging) {
