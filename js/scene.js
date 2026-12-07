@@ -289,6 +289,10 @@ export function buildLandmarkModel(lm) {
  * A beacon on a pole. Sejladsbåke: front has a triangle pointing up, rear a triangle pointing down.
  * poleHeight in metres; the daymark faces along the line (dir) so it is seen from the channel.
  */
+// Daymarks are not dimmed by the haze, so they stand out like real high-visibility boards.
+const BEACON_WHITE = new THREE.MeshLambertMaterial({ color: WHITE, fog: false });
+const BEACON_RED = new THREE.MeshLambertMaterial({ color: RED, fog: false });
+
 export function buildBeaconModel(beacon, poleHeight) {
   const g = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), mat(0x9a9a92));
@@ -297,7 +301,10 @@ export function buildBeaconModel(beacon, poleHeight) {
   pole.position.y = poleHeight / 2;
   g.add(base, pole);
 
-  const side = 6; // m, larger than life so it can be seen from the channel
+  // m, larger than life and growing with the distance from where the leg is sailed, so a pair far ahead
+  // can still be seen.
+  const fromLeg = Math.hypot(beacon.x - beacon.line.start.x, beacon.z - beacon.line.start.z);
+  const side = Math.min(11, Math.max(6, fromLeg / 55));
   const h = (side * Math.sqrt(3)) / 2;
   const up = beacon.role === 'front';
   const tri = (s, inset) => {
@@ -315,8 +322,8 @@ export function buildBeaconModel(beacon, poleHeight) {
     shape.closePath();
     return shape;
   };
-  const board = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(side, 0), { depth: 0.12, bevelEnabled: false }), mat(WHITE));
-  const face = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(side, 0.35), { depth: 0.24, bevelEnabled: false }), mat(RED));
+  const board = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(side, 0), { depth: 0.12, bevelEnabled: false }), BEACON_WHITE);
+  const face = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(side, 0.35), { depth: 0.24, bevelEnabled: false }), BEACON_RED);
   face.position.z = -0.06;
   const mark = new THREE.Group();
   mark.add(board, face);
