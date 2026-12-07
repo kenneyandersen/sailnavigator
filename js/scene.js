@@ -289,10 +289,78 @@ export function buildLandmarkModel(lm) {
  * A beacon on a pole. Sejladsbåke: front has a triangle pointing up, rear a triangle pointing down.
  * poleHeight in metres; the daymark faces along the line (dir) so it is seen from the channel.
  */
-// Daymarks are not dimmed by the haze, so they stand out like real high-visibility boards.
-const BEACON_WHITE = new THREE.MeshLambertMaterial({ color: WHITE, fog: false });
-const BEACON_RED = new THREE.MeshLambertMaterial({ color: RED, fog: false });
+// Daymarks keep their full colour whatever the light and haze, like real high-visibility boards.
+const DAY = {};
+function dayMat(hex) {
+  if (!DAY[hex]) DAY[hex] = new THREE.MeshBasicMaterial({ color: hex, fog: false, side: THREE.DoubleSide });
+  return DAY[hex];
+}
 
+function flat(shape, colour, z = 0, depth = 0.12) {
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 }), dayMat(colour));
+  m.position.z = z;
+  return m;
+}
+
+/** Triangle (pointing up or down) of the given side, with its bottom at y = 0. */
+function triangle(side, up, inset = 0) {
+  const h = (side * Math.sqrt(3)) / 2;
+  const shape = new THREE.Shape();
+  const a = inset;
+  if (up) {
+    shape.moveTo(-side / 2 + a * 1.7, a);
+    shape.lineTo(side / 2 - a * 1.7, a);
+    shape.lineTo(0, h - a * 2);
+  } else {
+    shape.moveTo(-side / 2 + a * 1.7, h - a);
+    shape.lineTo(side / 2 - a * 1.7, h - a);
+    shape.lineTo(0, a * 2);
+  }
+  shape.closePath();
+  return shape;
+}
+
+/** Horizontal stripes inside a triangle, as separate trapezoids. */
+function stripedTriangle(side, up, colours, bands) {
+  const g = new THREE.Group();
+  const h = (side * Math.sqrt(3)) / 2;
+  const widthAt = (y) => (up ? side * (1 - y / h) : side * (y / h));
+  for (let i = 0; i < bands; i++) {
+    const y0 = (h * i) / bands;
+    const y1 = (h * (i + 1)) / bands;
+    const shape = new THREE.Shape();
+    shape.moveTo(-widthAt(y0) / 2, y0);
+    shape.lineTo(widthAt(y0) / 2, y0);
+    shape.lineTo(widthAt(y1) / 2, y1);
+    shape.lineTo(-widthAt(y1) / 2, y1);
+    shape.closePath();
+    g.add(flat(shape, colours[i % colours.length]));
+  }
+  return g;
+}
+
+function disc(r, colour, z) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, r, 0, Math.PI * 2, false);
+  return flat(shape, colour, z);
+}
+
+function diamond(r, colour, z) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, r);
+  shape.lineTo(r, 0);
+  shape.lineTo(0, -r);
+  shape.lineTo(-r, 0);
+  shape.closePath();
+  return flat(shape, colour, z);
+}
+
+/**
+ * A båke on a pole. poleHeight in metres. The daymark faces along the line so it is seen from the water.
+ * - leading (sejladsbåke): red triangle with a white edge, front pointing up, rear pointing down
+ * - firing (skydeområde): triangles with black and yellow horizontal stripes
+ * - cable (kabelbåke): front a circle with a red centre; rear a circle above a diamond with a white centre
+ */
 export function buildBeaconModel(beacon, poleHeight) {
   const g = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), mat(0x9a9a92));
@@ -301,33 +369,38 @@ export function buildBeaconModel(beacon, poleHeight) {
   pole.position.y = poleHeight / 2;
   g.add(base, pole);
 
-  // m, larger than life and growing with the distance from where the leg is sailed, so a pair far ahead
-  // can still be seen.
-  const fromLeg = Math.hypot(beacon.x - beacon.line.start.x, beacon.z - beacon.line.start.z);
-  const side = Math.min(11, Math.max(6, fromLeg / 55));
-  const h = (side * Math.sqrt(3)) / 2;
+  // Larger than life, and larger the further it stands from where it is used, so it can be seen.
+  const from = beacon.line.start || beacon.line.origin;
+  const fromUse = Math.hypot(beacon.x - from.x, beacon.z - from.z);
+  const size = Math.min(11, Math.max(6, fromUse / 55));
   const up = beacon.role === 'front';
-  const tri = (s, inset) => {
-    const shape = new THREE.Shape();
-    const a = inset;
-    if (up) {
-      shape.moveTo(-s / 2 + a * 1.7, a);
-      shape.lineTo(s / 2 - a * 1.7, a);
-      shape.lineTo(0, (s * Math.sqrt(3)) / 2 - a * 2);
-    } else {
-      shape.moveTo(-s / 2 + a * 1.7, h - a);
-      shape.lineTo(s / 2 - a * 1.7, h - a);
-      shape.lineTo(0, h - (s * Math.sqrt(3)) / 2 + a * 2);
-    }
-    shape.closePath();
-    return shape;
-  };
-  const board = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(side, 0), { depth: 0.12, bevelEnabled: false }), BEACON_WHITE);
-  const face = new THREE.Mesh(new THREE.ExtrudeGeometry(tri(side, 0.35), { depth: 0.24, bevelEnabled: false }), BEACON_RED);
-  face.position.z = -0.06;
   const mark = new THREE.Group();
-  mark.add(board, face);
-  mark.position.y = poleHeight - h * 0.15;
+
+  if (beacon.type === 'cable') {
+    const r = size * 0.4;
+    const circle = new THREE.Group();
+    // The water side is -z (the line runs from the water towards the beacons), so inner parts go at -z.
+    circle.add(disc(r, WHITE, 0), disc(r * 0.5, RED, -0.06));
+    if (up) {
+      circle.position.y = -r;
+      mark.add(circle);
+    } else {
+      const dia = new THREE.Group();
+      dia.add(diamond(r * 1.1, RED, 0), diamond(r * 0.5, WHITE, -0.06));
+      circle.position.y = -r;
+      dia.position.y = -2 * r - r * 1.2;
+      mark.add(circle, dia);
+    }
+    mark.position.y = poleHeight;
+  } else {
+    const h = (size * Math.sqrt(3)) / 2;
+    if (beacon.type === 'firing') {
+      mark.add(stripedTriangle(size, up, [BLACK, YELLOW], 5));
+    } else {
+      mark.add(flat(triangle(size, up), WHITE, 0), flat(triangle(size, up, size * 0.06), RED, -0.06, 0.24));
+    }
+    mark.position.y = poleHeight - h * 0.15;
+  }
   g.add(mark);
   g.rotation.y = Math.atan2(beacon.line.dir.x, beacon.line.dir.z);
   return g;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { generateTerrain, findStart } from './terrain.js';
-import { placeMarks, placeLandmarks, placeLeadingBeacons, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
+import { placeMarks, placeLandmarks, placeBeacons, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
 import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
@@ -22,7 +22,8 @@ const features = seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ seed, size: WORLD.size, resolution: WORLD.resolution, features });
 const marks = features ? placeMarks(terrain, features) : [];
 const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
-const { beacons, lines: leadingLines } = features ? placeLeadingBeacons(terrain, features) : { beacons: [], lines: [] };
+const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
+const areas = features?.areas || [];
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
 const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
@@ -83,7 +84,7 @@ for (const lm of landmarks) {
   if (spin) spinners.push(spin);
 }
 
-// Båker: the rear beacon's daymark must stand clearly above the front one, seen from the channel.
+// Båker: the rear beacon's daymark must stand clearly above the front one, seen from the water.
 for (const line of leadingLines) {
   const groundAt = (b) => Math.max(0.2, terrain.heightAt(b.x, b.z));
   const frontGround = groundAt(line.front);
@@ -123,10 +124,10 @@ canvas.addEventListener('wheel', (e) => {
 const infoPanel = createInfoPanel(document.getElementById('info'));
 const remarkEl = document.getElementById('remark');
 let remarkUntil = 0;
-function showRemark(text, now) {
+function showRemark(text, now, ms = 5000) {
   remarkEl.textContent = text;
   remarkEl.classList.remove('hidden');
-  remarkUntil = now + 5000;
+  remarkUntil = now + ms;
 }
 
 const helpEl = document.getElementById('help');
@@ -160,6 +161,8 @@ const chartData = {
   landmarks,
   beacons,
   lines: leadingLines,
+  cables: features?.cables || [],
+  areas,
 };
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 const chartView = createChartView({
@@ -268,7 +271,9 @@ function updateCamera(dt, snap) {
 const clock = new THREE.Clock();
 let elapsed = 0;
 const wrongSide = new Set();
+const inAreas = new Set();
 updateWrongSide(marks, boat.x, boat.z, wrongSide); // no remark for where the boat starts
+updateAreas(areas, boat.x, boat.z, inAreas);
 updateCamera(0, true);
 
 function teleport({ x, z, heading }) {
@@ -281,6 +286,8 @@ function teleport({ x, z, heading }) {
   input.state.rudder = 0;
   wrongSide.clear();
   updateWrongSide(marks, boat.x, boat.z, wrongSide);
+  inAreas.clear();
+  updateAreas(areas, boat.x, boat.z, inAreas);
   remarkEl.classList.add('hidden');
   infoPanel.clear();
   if (chartView.isOpen) chartView.close();
@@ -315,6 +322,10 @@ function frame() {
   // Remarks when passing on the unsafe side of a mark. The water depth alone decides grounding.
   for (const m of updateWrongSide(marks, boat.x, boat.z, wrongSide)) {
     showRemark(t('wrongSide', { mark: shortName(m) }), now);
+  }
+  // Entering a firing range gives a longer warning.
+  for (const area of updateAreas(areas, boat.x, boat.z, inAreas)) {
+    if (area.type === 'firing') showRemark(t('firing.enter', { name: area.name }), now, 9000);
   }
   if (now > remarkUntil) remarkEl.classList.add('hidden');
 

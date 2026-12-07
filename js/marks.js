@@ -153,23 +153,62 @@ export function nearest(items, x, z, range) {
   return best;
 }
 
-// ---------- Båker (leading beacons) ----------
-
-const BEACON_GAP = 110; // m between front and rear beacon
+// ---------- Båker ----------
 
 function bearingOf(x, z) {
   return ((Math.atan2(x, -z) * 180) / Math.PI + 360) % 360;
 }
 
 /**
- * Sejladsbåker for channels with leadingBeacons: true. For every leg of the channel a pair is put
- * on land straight ahead, on the extension of the leg: the front beacon where the land starts,
- * the rear one further back. Sailing the leg with the two "over et" keeps you in the channel.
- * Returns { beacons, lines }.
+ * A pair of beacons on land straight ahead of (x, z) in direction (tx, tz): the front beacon just
+ * inside the coast, the rear one `gap` metres further on. Returns null if there is no land.
  */
-export function placeLeadingBeacons(terrain, features) {
-  const beacons = [];
+function beaconPair(terrain, x, z, tx, tz, gap, base) {
+  const onLand = (d) => terrain.heightAt(x + tx * d, z + tz * d) >= 1.5;
+  let front = null;
+  for (let d = 5; d < 800; d += 5) {
+    if (onLand(d)) { front = d + 12; break; }
+  }
+  if (front === null) return null;
+  let rear = null;
+  for (let d = front + gap; d < front + gap + 150; d += 5) {
+    if (onLand(d)) { rear = d; break; }
+  }
+  if (rear === null) return null;
+  const line = {
+    ...base,
+    origin: { x, z },
+    dir: { x: tx, z: tz },
+    bearing: bearingOf(tx, tz),
+  };
+  const make = (role, d) => ({
+    id: `${line.id}-${role}`,
+    kind: 'beacon',
+    type: line.type,
+    role, // 'front' or 'rear'
+    x: x + tx * d,
+    z: z + tz * d,
+    name: line.name,
+    number: line.number,
+    line,
+  });
+  line.front = make('front', front);
+  line.rear = make('rear', rear);
+  return line;
+}
+
+/**
+ * All båker from the features. Returns { beacons, lines }; every line has a type:
+ * - 'leading' (sejladsbåker): channels with leadingBeacons: true get a pair ahead for every leg,
+ *   so sailing the leg with the two "over et" keeps you in the channel. These lines also have
+ *   start, end (the leg) and are used for the over-et status.
+ * - 'cable' (kabelbåker): a pair on each shore, in line with the cable.
+ * - 'firing' (skydeområde): a pair for each boundary, seen from the sea; side 'left' or 'right'.
+ */
+export function placeBeacons(terrain, features) {
   const lines = [];
+  const add = (line) => { if (line) lines.push(line); };
+
   for (const ch of features.channels || []) {
     if (!ch.leadingBeacons) continue;
     const pts = ch.points;
@@ -179,46 +218,65 @@ export function placeLeadingBeacons(terrain, features) {
       const len = Math.hypot(bx - ax, bz - az);
       const tx = (bx - ax) / len;
       const tz = (bz - az) / len;
-      const onLand = (d) => terrain.heightAt(bx + tx * d, bz + tz * d) >= 1.5;
-      let front = null;
-      for (let d = 20; d < 800; d += 5) {
-        if (onLand(d)) { front = d + 15; break; }
-      }
-      if (front === null) continue;
-      let rear = null;
-      for (let d = front + BEACON_GAP; d < front + BEACON_GAP + 150; d += 5) {
-        if (onLand(d)) { rear = d; break; }
-      }
-      if (rear === null) continue;
-      const number = i + 1;
-      const line = {
-        id: `${ch.id}-${number}`,
-        kind: 'leading',
-        name: ch.name,
-        number,
-        start: { x: ax, z: az },
-        end: { x: bx, z: bz },
-        dir: { x: tx, z: tz },
-        bearing: bearingOf(tx, tz),
-      };
-      const make = (role, d) => ({
-        id: `${line.id}-${role}`,
-        kind: 'beacon',
-        type: 'leading',
-        role, // 'front' or 'rear'
-        x: bx + tx * d,
-        z: bz + tz * d,
-        name: ch.name,
-        number,
-        line,
+      const line = beaconPair(terrain, bx, bz, tx, tz, 110, {
+        id: `${ch.id}-${i + 1}`, kind: 'leading', type: 'leading', name: ch.name, number: i + 1,
       });
-      line.front = make('front', front);
-      line.rear = make('rear', rear);
-      beacons.push(line.front, line.rear);
-      lines.push(line);
+      if (line) {
+        line.start = { x: ax, z: az };
+        line.end = { x: bx, z: bz };
+      }
+      add(line);
     }
   }
+
+  for (const cable of features.cables || []) {
+    const pts = cable.points;
+    const ends = [[pts[0], pts[1]], [pts[pts.length - 1], pts[pts.length - 2]]];
+    ends.forEach(([[x, z], [px, pz]], i) => {
+      const len = Math.hypot(x - px, z - pz);
+      add(beaconPair(terrain, x, z, (x - px) / len, (z - pz) / len, 50, {
+        id: `${cable.id}-${i + 1}`, kind: 'cable', type: 'cable', name: cable.name, number: i + 1, cable,
+      }));
+    });
+  }
+
+  for (const area of features.areas || []) {
+    (area.boundaries || []).forEach((bd, i) => {
+      const [sx, sz] = bd.from;
+      const [ex, ez] = bd.to;
+      const len = Math.hypot(ex - sx, ez - sz);
+      add(beaconPair(terrain, sx, sz, (ex - sx) / len, (ez - sz) / len, 80, {
+        id: `${area.id}-${i + 1}`, kind: 'boundary', type: area.type, name: area.name, number: i + 1, side: bd.side, area,
+      }));
+    });
+  }
+
+  const beacons = lines.flatMap((l) => [l.front, l.rear]);
   return { beacons, lines };
+}
+
+/** True if (x, z) is inside the polygon [[x, z], ...]. */
+export function insidePolygon(poly, x, z) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i];
+    const [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+/** Areas (e.g. a firing range) the boat has just entered. `inside` is a Set kept between calls. */
+export function updateAreas(areas, x, z, inside) {
+  const entered = [];
+  for (const a of areas) {
+    if (insidePolygon(a.polygon, x, z)) {
+      if (!inside.has(a.id)) { inside.add(a.id); entered.push(a); }
+    } else {
+      inside.delete(a.id);
+    }
+  }
+  return entered;
 }
 
 /**
@@ -239,6 +297,7 @@ export function activeLeadingLine(lines, x, z, corridor = 80) {
   let best = null;
   let bestD = corridor;
   for (const line of lines) {
+    if (line.type !== 'leading') continue;
     const len = Math.hypot(line.end.x - line.start.x, line.end.z - line.start.z);
     const { along, cross } = leadingStatus(line, x, z);
     // Distance to the leg itself, not to the endless line through the beacons.

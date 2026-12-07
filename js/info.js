@@ -17,6 +17,17 @@ export function describe(item) {
     return { title: item.name, subtitle: t(`landmark.${item.type}`), lines: [t('landmarkLine')] };
   }
   if (item.kind === 'beacon') {
+    const role = t(`beacon.${item.role}`).toLowerCase();
+    if (item.type === 'cable') {
+      return { title: `${t('cable.title')} (${role})`, subtitle: item.name, lines: t('cable.lines') };
+    }
+    if (item.type === 'firing') {
+      return {
+        title: `${t('firing.title')} (${role})`,
+        subtitle: item.name,
+        lines: [...t('firing.lines'), t(`firing.${item.line.side}`)],
+      };
+    }
     return {
       title: t(`beacon.${item.role}`),
       subtitle: `${item.name} ${item.number}`,

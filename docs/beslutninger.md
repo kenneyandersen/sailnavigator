@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-08 (version 2 med sejladsbåker og "Gå til").
+Sidst opdateret: 2026-12-08 (version 2 med båker og "Gå til").
 
 ## Formål
 
@@ -128,6 +128,12 @@ Båker er faste sømærker på land (eller på grunde), enkeltvis eller parvis. 
 
 Bygget: **sejladsbåker i Nordløbet**, et smalt gravet løb (24 m bredt, 3 m dybt, stejle sider) med et knæk gennem Nordflak (0,6 m). Hvert ben har et par båker på land lige forude. Bagbåken står højere end forbåken. Med mærkeinfo slået til viser spillet, om båkerne står over et, eller om bagbåken ses til venstre/højre for forbåken, og hvor mange meter man er fra linjen. Søkortet viser båkelinjen som en optrukket linje med pejling (fx 020,6°).
 
+Bygget: **kabelbåker ved Sundkablet**, et kabel tværs over sundet syd for startbassinet (z ≈ 245, krydser Sydrenden). Der står et par på hver kyst i linje med kablet. Søkortet viser kablet som en magenta bølgelinje. Mærkeinfo nævner ankringsforbuddet inden for 200 m.
+
+Bygget: **Skydeområde Vest** ud for vestkysten af øen mod sydvest. Hver grænse har et par båker med sorte og gule vandrette striber: venstre grænse (nord) og højre grænse (syd) set fra søen. Søkortet viser området stiplet i magenta. Sejler man ind i området, vises: "Du sejler ind i Skydeområde Vest. Området kan i perioder være lukket på grund af skydning fra Forsvaret."
+
+Båkerne placeres efter regler i `js/marks.js` (`placeBeacons`): på land lige forude af hvert ben (sejladsbåker), i forlængelse af kablet (kabelbåker) eller langs grænselinjen (skydeområde). Bagbåken står altid højere end forbåken, og dagmærkerne er større end i virkeligheden og vokser med afstanden, så de kan ses.
+
 Interessante typer:
 
 - **Sejladsbåker:** markerer en sejllinje gennem et snævert løb eller ind i en havn. Man sejler med båkerne over et. Når løbet drejer, står der et nyt par, som man følger videre (knækket linje).
@@ -200,7 +206,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 ## Plan
 
 1. **Grundlaget** (bygget 2026-12-07): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
-2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Desuden sejladsbåker i Nordløbet og "Gå til". Kabelbåker og skydeområde kommer som næste skridt.
+2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Desuden sejladsbåker i Nordløbet, kabelbåker ved Sundkablet, Skydeområde Vest med advarsel og "Gå til".
 3. **Navigation:** kursretteskema, misvisning, deviation og pejling med håndkompas.
 4. **Nat:** dag og nat, tid der går, fyrkarakterer og vinkelfyr.
 5. **Øvelser:** bestiksejlads, spor, waypoints, opgaver og link med opgave.
@@ -210,7 +216,6 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 
 ## Åbne spørgsmål
 
-- Båker: hvor skal kabelbåker og et skydeområde ligge (næste skridt efter sejladsbåkerne)?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
 - Skal strøm og vind være ens over hele kortet, eller variere fx i snævre sund?
 

@@ -284,7 +284,71 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   }
 
   // Båkelinjer: a solid line from the rear beacon back along the leg, with its bearing.
+  // Firing ranges: dashed magenta outline with the name.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(190, 30, 150, 0.85)';
+  ctx.fillStyle = 'rgba(190, 30, 150, 0.06)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([8, 5]);
+  for (const area of data.areas || []) {
+    ctx.beginPath();
+    area.polygon.forEach(([x, z], i) => {
+      const p = project(view, x, z);
+      if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (opts.names !== false) {
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.fillStyle = 'rgb(160, 20, 125)';
+    ctx.textAlign = 'center';
+    for (const area of data.areas || []) {
+      const cx = area.polygon.reduce((a, p) => a + p[0], 0) / area.polygon.length;
+      const cz = area.polygon.reduce((a, p) => a + p[1], 0) / area.polygon.length;
+      const p = project(view, cx, cz);
+      ctx.fillText(area.name, p[0], p[1]);
+    }
+  }
+  ctx.restore();
+
+  // Cables: a magenta wavy line, as on paper charts.
+  ctx.save();
+  ctx.strokeStyle = 'rgb(190, 30, 150)';
+  ctx.lineWidth = 1.5;
+  for (const cable of data.cables || []) {
+    ctx.beginPath();
+    for (let i = 0; i < cable.points.length - 1; i++) {
+      const a = project(view, ...cable.points[i]);
+      const b = project(view, ...cable.points[i + 1]);
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const nx = -(b[1] - a[1]) / len;
+      const ny = (b[0] - a[0]) / len;
+      const steps = Math.max(2, Math.round(len / 4));
+      for (let k = 0; k <= steps; k++) {
+        const f = k / steps;
+        const w = Math.sin(f * len * 0.35) * 3;
+        const x = a[0] + (b[0] - a[0]) * f + nx * w;
+        const y = a[1] + (b[1] - a[1]) * f + ny * w;
+        if (i === 0 && k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+    if (opts.names !== false && opts.labels) {
+      const mid = cable.points[Math.floor(cable.points.length / 2)];
+      const p = project(view, ...mid);
+      ctx.font = 'italic 12px Georgia, serif';
+      ctx.fillStyle = 'rgb(160, 20, 125)';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${cable.name} (${opts.labels.cable})`, p[0], p[1] - 9);
+    }
+  }
+  ctx.restore();
+
   for (const line of data.lines || []) {
+    if (line.type !== 'leading') continue;
     const a = project(view, line.rear.x, line.rear.z);
     const b = project(view, line.start.x, line.start.z);
     ctx.strokeStyle = "#1b1b1b";
@@ -312,13 +376,26 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     const p = project(view, bc.x, bc.z);
     if (!visible(p)) continue;
     const up = bc.role === "front";
+    if (bc.type === "cable") {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1] - 5 * k, 4.5 * k, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "rgb(190, 30, 150)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      continue;
+    }
     ctx.beginPath();
     ctx.moveTo(p[0] - 5 * k, p[1] + (up ? 0 : -9) * k);
     ctx.lineTo(p[0] + 5 * k, p[1] + (up ? 0 : -9) * k);
     ctx.lineTo(p[0], p[1] + (up ? -9 : 0) * k);
     ctx.closePath();
-    ctx.fillStyle = "#1b1b1b";
+    ctx.fillStyle = bc.type === "firing" ? "#f2c200" : "#1b1b1b";
     ctx.fill();
+    ctx.strokeStyle = "#1b1b1b";
+    ctx.lineWidth = 1;
+    ctx.stroke();
   }
 
   // Landmarks

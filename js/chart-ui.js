@@ -40,7 +40,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onClos
     const { ctx, w, h } = fitCanvas(canvas);
     view.w = w;
     view.h = h;
-    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing });
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing') } });
     drawChartFurniture(ctx, view, furnitureLabels);
   }
 

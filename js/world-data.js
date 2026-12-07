@@ -16,6 +16,8 @@ export const WORLD_FEATURES = {
     { id: 'sydrenden', label: 'goto.sydrenden', x: 95, z: 920, heading: 350 },
     { id: 'nordlobet', label: 'goto.nordlobet', x: 33, z: -1, heading: 20.6 },
     { id: 'fyr', label: 'goto.fyr', x: 80, z: 690, heading: 125 },
+    { id: 'kabel', label: 'goto.kabel', x: -40, z: 215, heading: 270 },
+    { id: 'skyd', label: 'goto.skyd', x: -1120, z: 670, heading: 90 },
   ],
 
   // Channels: points listed in the direction of buoyage (from the sea and in).
@@ -50,6 +52,26 @@ export const WORLD_FEATURES = {
     // A wide flat north of the start basin; Nordløbet is dug through it.
     { id: 'nordflak', name: 'Nordflak', x: 175, z: -245, radius: 110, core: 0.7, depth: 0.6, cardinals: [] },
     { id: 'nordflak-syd', name: 'Nordflak', x: 80, z: -95, radius: 70, core: 0.7, depth: 0.6, cardinals: [] },
+  ],
+
+  // Cables on the bottom (kabelbåker on each shore, in line with the cable). No anchoring within 200 m.
+  cables: [
+    { id: 'sundkablet', name: 'Sundkablet', points: [[-125, 245], [130, 245]] },
+  ],
+
+  // Areas. type 'firing' = skydeområde: entering gives a warning. Each boundary gets a pair of båker
+  // on land; 'from' is out at sea, 'to' towards the coast. side as seen from the sea.
+  areas: [
+    {
+      id: 'skydeomraade-vest',
+      name: 'Skydeområde Vest',
+      type: 'firing',
+      polygon: [[-1190, 520], [-945, 520], [-930, 820], [-1190, 820]],
+      boundaries: [
+        { from: [-1150, 520], to: [-900, 520], side: 'left' },
+        { from: [-1150, 820], to: [-900, 820], side: 'right' },
+      ],
+    },
   ],
 
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.
