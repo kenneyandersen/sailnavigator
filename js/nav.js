@@ -1,0 +1,82 @@
+// Course corrections: misvisning (variation) and deviation, as in the kursretteskema.
+// Pure logic, no graphics. Angles in degrees. East is positive, West negative.
+//
+// The schema is read from the chart (top) to the compass (bottom), signs v+ ø−:
+//   st.K.rv  -> mv -> st.K.mv -> dv -> st.K.dv
+//   st.K.mv = st.K.rv + W mv (− E mv)      st.K.dv = st.K.mv + W dv (− E dv)
+// With East positive that is: next = previous − correction.
+
+/**
+ * Deviation table from the teaching material (docs/beslutninger.md).
+ * [Kurs dv, deviation (E +, W −), Kurs mv]. Every row satisfies Kurs mv = Kurs dv + deviation.
+ */
+export const DEVIATION_TABLE = [
+  [0, -2, 358], [10, -3, 7], [20, -3, 17], [30, -4, 26], [40, -4, 36], [50, -4, 46],
+  [60, -4, 56], [70, -4, 66], [80, -4, 76], [90, -3, 87], [100, -3, 97], [110, -2, 108],
+  [120, -1, 119], [130, 0, 130], [140, 1, 141], [150, 2, 152], [160, 3, 163], [170, 3, 173],
+  [180, 4, 184], [190, 4, 194], [200, 5, 205], [210, 5, 215], [220, 5, 225], [230, 5, 235],
+  [240, 4, 244], [250, 4, 254], [260, 4, 264], [270, 3, 273], [280, 3, 283], [290, 2, 292],
+  [300, 2, 302], [310, 1, 311], [320, 1, 321], [330, 0, 330], [340, -1, 339], [350, -2, 348],
+  [360, -2, 358],
+];
+
+export function norm360(a) {
+  return ((a % 360) + 360) % 360;
+}
+
+/** Signed difference b − a in (−180, 180]. */
+function diff(a, b) {
+  let d = norm360(b) - norm360(a);
+  if (d > 180) d -= 360;
+  if (d <= -180) d += 360;
+  return d;
+}
+
+/** Deviation (E +) for a compass course (Kurs dv), interpolated between the table rows. */
+export function deviationForCompass(course) {
+  const c = norm360(course);
+  const i = Math.min(35, Math.floor(c / 10));
+  const [c0, d0] = DEVIATION_TABLE[i];
+  const [, d1] = DEVIATION_TABLE[i + 1];
+  return d0 + ((d1 - d0) * (c - c0)) / 10;
+}
+
+/** Deviation (E +) for a magnetic course (Kurs mv), interpolated in the Kurs mv column. */
+export function deviationForMagnetic(course) {
+  const m = norm360(course);
+  for (let i = 0; i < DEVIATION_TABLE.length - 1; i++) {
+    const [, d0, m0] = DEVIATION_TABLE[i];
+    const [, d1, m1] = DEVIATION_TABLE[i + 1];
+    const span = diff(m0, m1);
+    const off = diff(m0, m);
+    if (off >= 0 && off <= span) return span === 0 ? d0 : d0 + ((d1 - d0) * off) / span;
+  }
+  return deviationForCompass(m); // not reached: the column covers the whole circle
+}
+
+/**
+ * The kursretteskema for the boat's true heading, in whole degrees as in the teaching material.
+ * Each line follows from the line above, so the numbers always add up.
+ * current and leeway are 0 until current and wind are added (BB −, SB +).
+ */
+export function courseSchema({ trueHeading, variation, current = 0, leeway = 0 }) {
+  const stKrv = Math.round(norm360(trueHeading)) % 360;
+  const sejlKrv = norm360(stKrv + leeway);
+  const behKrv = norm360(sejlKrv + current);
+  const mv = Math.round(variation);
+  const stKmv = norm360(stKrv - mv);
+  const dv = Math.round(deviationForMagnetic(stKmv));
+  const stKdv = norm360(stKmv - dv);
+  return { behKrv, current, sejlKrv, leeway, stKrv, mv, stKmv, dv, stKdv };
+}
+
+/** Compass course (Kurs dv, not rounded) for a true heading: what the steering compass shows. */
+export function compassFromTrue(trueHeading, variation) {
+  const m = norm360(trueHeading - variation);
+  return norm360(m - deviationForMagnetic(m));
+}
+
+/** True bearing (rv) from (x1, z1) to (x2, z2). x east, z south. */
+export function trueBearing(x1, z1, x2, z2) {
+  return norm360((Math.atan2(x2 - x1, -(z2 - z1)) * 180) / Math.PI);
+}

@@ -20,8 +20,14 @@
       <button id="btn-chart" class="btn" type="button" data-i18n="chart">Søkort</button>
       <button id="btn-markinfo" class="btn" type="button" aria-pressed="true">Mærkeinfo: til</button>
       <select id="goto" class="btn goto" aria-label="Gå til"></select>
+      <button id="btn-settings" class="btn" type="button" data-i18n="settings">Indstillinger</button>
       <button id="btn-lang" class="btn" type="button" data-i18n="switchLang">English</button>
     </header>
+
+    <section id="schema" class="panel schema">
+      <button class="schema-toggle" type="button" aria-expanded="true"><span data-i18n="schemaTitle">Kursretteskema</span></button>
+      <table><tbody class="schema-rows"></tbody></table>
+    </section>
 
     <section id="minimap" class="panel">
       <canvas id="minimap-canvas"></canvas>
@@ -69,6 +75,26 @@
       <div class="info-subtitle"></div>
       <ul class="info-lines"></ul>
     </section>
+
+    <div id="settings" class="overlay hidden">
+      <form class="dialog panel" id="settings-form">
+        <h2 data-i18n="settings">Indstillinger</h2>
+        <label class="field"><span data-i18n="variation">Misvisning</span>
+          <span class="field-row">
+            <input id="set-variation" type="number" min="0" max="30" step="1" inputmode="numeric">
+            <select id="set-variation-dir">
+              <option value="E" data-i18n="eastLong">Østlig (Ø)</option>
+              <option value="W" data-i18n="westLong">Vestlig (V)</option>
+            </select>
+          </span>
+        </label>
+        <p class="note" data-i18n="variationHelp"></p>
+        <div class="dialog-buttons">
+          <button class="btn" type="button" id="btn-settings-cancel" data-i18n="close">Luk</button>
+          <button class="btn primary" type="submit" data-i18n="save">Gem</button>
+        </div>
+      </form>
+    </div>
 
     <div id="help" class="overlay hidden">
       <div class="dialog panel">

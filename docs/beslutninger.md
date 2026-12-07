@@ -57,7 +57,8 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - **Styrekompas** (klassisk kompaskort, der drejer, med fast styrestreg), tegnet i 2D. Kompasbånd er reserve. Viser st.K.dv, når misvisning og deviation er med (version 3). Indtil da retvisende.
 - **Log:** sejlet fart (gennem vandet), beholden fart (over grund) og distance. Uden strøm og vind er farterne ens.
 - **Ekkolod:** dybde under båden.
-- **Misvisning** kan indstilles.
+- **Misvisning** kan indstilles under Indstillinger (standard 4° Ø, gemmes i browseren) eller med `?mv=3W` / `?mv=4E` i adressen.
+- **Styrekompasset viser st.K.dv** (bygget i version 3). Kortet drejer jævnt, og tallet under kompasset er det samme som nederst i kursretteskemaet.
 - **Deviation** følger deviationstabellen nedenfor, med interpolation mellem linjerne.
 
 ### Kursretteskema
@@ -77,6 +78,8 @@ Altid synligt. Læses fra søkort (øverst) til kompas (nederst). Forkortelser o
 | Styret kurs, deviation (kompas) | st.K.dv | |
 
 Hele skemaet vises fra start. Strøm og afdrift står på 0, indtil strøm og vind kommer med.
+
+Bygget i version 3: skemaet står altid fremme (øverst til venstre, kan foldes sammen med K eller et klik). Tallene er hele grader, og hver linje regnes ud fra linjen over, så skemaet altid går op. Deviationen slås op i Kurs mv-kolonnen med interpolation mellem tabellens linjer. Beregningerne ligger i `js/nav.js` og er testet mod alle 37 linjer i tabellen.
 
 ### Deviationstabel
 
@@ -191,6 +194,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **Bøjer med lys og fyrkarakter**, og **fyrkarakter på fyrtårne** (se Nat).
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
+- **Kig til siden:** man skal kunne se til siderne og ikke kun ligeud. Hvordan det skal fungere bedst, er ikke afklaret endnu.
 - **PWA** (installerbar webapp, fuld skærm, virker uden net): tages op, når spillet er ved at være færdigt.
 
 ## Gå til
@@ -225,3 +229,4 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 - `?seed=123`: et andet genereret kort (uden de håndplacerede ting).
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
 - `?view=chart`: åbner søkortet med det samme.
+- `?mv=3W` eller `?mv=4E`: misvisning for besøget (Ø eller V kan også bruges).

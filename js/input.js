@@ -47,6 +47,7 @@ export function createInput({ throttleEl, rudderEl, onHelp }) {
 
   const steerKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
   window.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, select, form')) return; // typing in a field
     if (e.code === 'Space') state.throttle = 0;
     if (e.code === 'KeyH' && onHelp) onHelp();
     if (steerKeys.includes(e.code)) e.preventDefault();

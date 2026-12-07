@@ -11,6 +11,8 @@ import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLand
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem } from './info.js';
+import { courseSchema, compassFromTrue } from './nav.js';
+import { createSchemaPanel } from './schema-ui.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -33,8 +35,12 @@ const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
-const settings = { markInfo: true, minimap: 'north' };
+const settings = { markInfo: true, minimap: 'north', variation: 4 }; // variation in degrees, East +
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
+// ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
+const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
+if (mvParam) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
+
 function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
 }
@@ -209,14 +215,37 @@ const input = createInput({
   onHelp: toggleHelp,
 });
 window.addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input, select, form')) return; // typing in a field
   if (e.code === 'KeyM') chartView.toggle();
   if (e.code === 'KeyI') toggleMarkInfo();
+  if (e.code === 'KeyK') document.querySelector('#schema .schema-toggle').click();
   if (e.code === 'Escape') {
     if (chartView.isOpen) chartView.close();
     else infoPanel.clear();
   }
 });
 const hud = createHud();
+const schemaPanel = createSchemaPanel(document.getElementById('schema'));
+if (window.matchMedia('(max-height: 500px)').matches) document.getElementById('schema').classList.add('collapsed');
+
+// Settings: variation (misvisning)
+const settingsEl = document.getElementById('settings');
+const varInput = document.getElementById('set-variation');
+const varDir = document.getElementById('set-variation-dir');
+function openSettings() {
+  varInput.value = Math.abs(settings.variation);
+  varDir.value = settings.variation < 0 ? 'W' : 'E';
+  settingsEl.classList.remove('hidden');
+}
+document.getElementById('btn-settings').addEventListener('click', openSettings);
+document.getElementById('btn-settings-cancel').addEventListener('click', () => settingsEl.classList.add('hidden'));
+document.getElementById('settings-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = Math.min(30, Math.max(0, Number(varInput.value) || 0));
+  settings.variation = varDir.value === 'W' ? -v : v;
+  saveSettings();
+  settingsEl.classList.add('hidden');
+});
 
 // "Gå til": jump to a place to look at a particular thing.
 const gotoEl = document.getElementById('goto');
@@ -339,7 +368,12 @@ function frame() {
   }
 
   updateCamera(dt, false);
-  hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state);
+  const schema = courseSchema({ trueHeading: boat.heading, variation: settings.variation });
+  schemaPanel.update(schema);
+  hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {
+    card: compassFromTrue(boat.heading, settings.variation),
+    readout: schema.stKdv,
+  });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
   if (!chartView.isOpen) renderer.render(scene, camera);

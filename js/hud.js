@@ -123,12 +123,13 @@ export function createHud() {
     el.message.classList.toggle('hidden', !key);
   }
 
-  function update(now, boat, depth, input) {
+  /** compass: { card: compass course for the card (degrees), readout: st.K.dv in whole degrees } */
+  function update(now, boat, depth, input, compass) {
     // Knobs follow the controls every frame.
     el.throttleKnob.style.top = `${(1 - (input.throttle + 1) / 2) * 100}%`;
     el.rudderKnob.style.left = `${((input.rudder + 1) / 2) * 100}%`;
 
-    const h = boat.heading;
+    const h = compass.card;
     if (lastHeading === null || Math.abs(h - lastHeading) > 0.05) {
       drawCompass(ctx, compassSize, h, t('cardinals'));
       lastHeading = h;
@@ -141,7 +142,7 @@ export function createHud() {
       el.sog.textContent = boat.speedOverGroundKn.toFixed(1);
       el.log.textContent = boat.logNm.toFixed(2);
       el.depth.textContent = Math.max(0, depth).toFixed(1);
-      el.heading.textContent = `${String(Math.round(h) % 360).padStart(3, '0')}°`;
+      el.heading.textContent = `${String(compass.readout).padStart(3, '0')}°`;
       const pct = Math.round(input.throttle * 100);
       el.throttleText.textContent = pct === 0 ? 'N' : `${pct > 0 ? t('ahead') : t('astern')} ${Math.abs(pct)}%`;
     }

@@ -21,6 +21,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - `?seed=123`: et andet kort (uden de håndplacerede ting). Uden parameter bruges det faste seed fra `js/config.js`.
 - `?start=x,z,kurs`: startposition, fx `?start=-60,260,180`.
 - `?view=chart`: åbner søkortet med det samme.
+- `?mv=3W` / `?mv=4E`: misvisning.
 
 ## Struktur
 
@@ -32,6 +33,8 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |
 | `js/chart-ui.js` | Fuldt søkort og minikort (zoom, flyt, nord op / kurs op) |
 | `js/info.js` | Mærkeinfo |
+| `js/nav.js` | Misvisning, deviationstabel og kursretteskema (ingen grafik) |
+| `js/schema-ui.js` | Kursretteskemaet på skærmen |
 | `js/noise.js` | Tilfældige tal og støj ud fra seed |
 | `js/terrain.js` | Generering af skærgården og opslag af dybde |
 | `js/boat.js` | Bådens bevægelse og grundstødning (ingen grafik) |
@@ -48,7 +51,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - ← → / A D: ror
 - Mellemrum: gas i neutral
 - H: hjælp
-- M: søkort, I: mærkeinfo til/fra, Esc: luk
+- M: søkort, I: mærkeinfo til/fra, K: kursretteskema, Esc: luk
 - Klik eller tryk på et mærke, en båke eller et kendetegn for info
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker
 - Mobil og tablet: skyderne for gas og ror
