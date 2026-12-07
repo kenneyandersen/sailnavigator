@@ -1,0 +1,10 @@
+{
+  "name": "sailnavigator",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Simpelt 3D-sejlspil til undervisning i sejladsteori og navigation. Statisk webside uden backend.",
+  "scripts": {
+    "start": "node tools/serve.mjs"
+  }
+}

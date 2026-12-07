@@ -1,0 +1,169 @@
+# Beslutninger og plan
+
+Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
+
+Sidst opdateret: 2026-12-07 (version 1 bygget).
+
+## Formål
+
+Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit kan sejle en båd rundt og øve afmærkning, kompas, kursretning, pejling og bestiksejlads. Det er et undervisningsværktøj, ikke et stort spil.
+
+## Faste rammer
+
+- **Statisk webside uden backend.** Skal kunne ligge på et helt almindeligt webhotel. Ingen server, database eller konti.
+- **Lille størrelse.** Ingen store modeller, teksturer eller lydfiler. Alt geometri bygges af simple former i kode. Så meget som muligt udregnes i browseren.
+- **Almindelig JavaScript og HTML**, ES-moduler, uden byggetrin og uden WebAssembly. Three.js hentes fra jsDelivr via importmap i `index.html`.
+- **Dansk som standard, engelsk som valgmulighed.** Al synlig tekst ligger i `js/i18n.js`.
+- **Computer, mobil og tablet.** Touch-styring og et layout, der tilpasser sig skærmen.
+- **Lokal test:** F5 i VS Code (`.vscode/launch.json`) eller `npm start` starter `tools/serve.mjs` på localhost:8080.
+
+## Verden
+
+- Fantasiområde i skærgårdsstil: mange små øer, sund, bugter, sejlrender, snævre passager og områder med lavt vand. Noget nyt at se for hvert 30.–60. sekunds sejlads.
+- **Genereres proceduralt ud fra et fast seed** (`js/config.js`), så alle elever får samme kort. `?seed=` i adressen giver et andet kort.
+- **Halvautomatisk:** terrænet genereres. Vigtige steder (kendetegn på land som fyr, kirketårn, mølle og skorsten, havn, sejlrender, vigtige grunde) placeres manuelt i en lille datafil, og terrænet tilpasses omkring dem. Mærker foreslås ud fra regler (dybden) og kan rettes manuelt.
+- Koordinater: meter, x = øst, z = syd (nord = −z), højde 0 = havniveau. Kurs i grader retvisende, med uret fra nord.
+
+## Både
+
+- Første båd: motorbåd, dybgang 1 m, gas og ror.
+- Både beskrives som data (dybgang, fart, drejeevne), så en ny båd kun kræver nye tal og en simpel form.
+- Senere: flere motorbåde med anden dybgang og sejlbåde (kan ikke sejle op mod vinden, skal krydse, fart efter vindvinkel ud fra en lille tabel pr. båd, større afdrift).
+- Realistisk fart (ikke skruet op), så log og distance passer til bestiksejlads.
+
+## Afmærkning og grundstødning
+
+- **IALA region A.** Kardinalmærker, lateralmærker og båker først. Senere evt. isolerede faremærker, sikkert vand-mærker og specialmærker.
+- Info om et mærke: når man sejler tæt på eller klikker på det i 3D, og når man vælger det på søkortet. Kan slås til og fra.
+- Forkert side af et mærke giver kun en bemærkning ("Du sejlede på den usikre side af mærket").
+- **Grundstødning afgøres kun af dybden** sammenlignet med bådens dybgang. Båden stopper og skal bakke fri.
+
+## Søkort og minikort
+
+- Tegnes i 2D ud fra samme højdekort som 3D-verdenen, med land, dybdekurver, dybdetal, mærker med søkortsymboler, fyrkarakterer, kendetegn og båd.
+- **Fuldt søkort: altid nord opad.** Skiftes til med tast eller knap.
+- **Minikort:** fungerer som en plotter. Nord opad som standard, kan skiftes til kurs opad.
+- **3D-kameraet** følger båden og drejer med den.
+
+## Instrumenter
+
+- **Styrekompas** (klassisk kompaskort, der drejer, med fast styrestreg), tegnet i 2D. Kompasbånd er reserve. Viser st.K.dv, når misvisning og deviation er med (version 3). Indtil da retvisende.
+- **Log:** sejlet fart (gennem vandet), beholden fart (over grund) og distance. Uden strøm og vind er farterne ens.
+- **Ekkolod:** dybde under båden.
+- **Misvisning** kan indstilles.
+- **Deviation** følger deviationstabellen nedenfor, med interpolation mellem linjerne.
+
+### Kursretteskema
+
+Altid synligt. Læses fra søkort (øverst) til kompas (nederst). Forkortelser og fortegn som i undervisningen:
+
+| Kurs / korrektion | Forkortelse | Fortegn |
+| --- | --- | --- |
+| Beholden kurs, retvisende (søkort) | beh.K.rv | |
+| Strøm | strøm | BB −, SB + |
+| Sejlet kurs, retvisende | sejl.K.rv | |
+| Afdrift | afdrift | BB −, SB + |
+| Styret kurs, retvisende | st.K.rv | |
+| Misvisning | mv | v +, ø − |
+| Styret kurs, misvisende | st.K.mv | |
+| Deviation | dv | v +, ø − |
+| Styret kurs, deviation (kompas) | st.K.dv | |
+
+Hele skemaet vises fra start. Strøm og afdrift står på 0, indtil strøm og vind kommer med.
+
+### Deviationstabel
+
+Fra undervisningen. Alle linjer er kontrolleret: kurs mv = kurs dv + E / − W. Fra kompas til søkort slås op under Kurs dv, fra søkort til kompas under Kurs mv.
+
+| Kurs dv | Dv | Kurs mv |
+| --- | --- | --- |
+| 0° | W2° | 358° |
+| 10° | W3° | 7° |
+| 20° | W3° | 17° |
+| 30° | W4° | 26° |
+| 40° | W4° | 36° |
+| 50° | W4° | 46° |
+| 60° | W4° | 56° |
+| 70° | W4° | 66° |
+| 80° | W4° | 76° |
+| 90° | W3° | 87° |
+| 100° | W3° | 97° |
+| 110° | W2° | 108° |
+| 120° | W1° | 119° |
+| 130° | 0° | 130° |
+| 140° | E1° | 141° |
+| 150° | E2° | 152° |
+| 160° | E3° | 163° |
+| 170° | E3° | 173° |
+| 180° | E4° | 184° |
+| 190° | E4° | 194° |
+| 200° | E5° | 205° |
+| 210° | E5° | 215° |
+| 220° | E5° | 225° |
+| 230° | E5° | 235° |
+| 240° | E4° | 244° |
+| 250° | E4° | 254° |
+| 260° | E4° | 264° |
+| 270° | E3° | 273° |
+| 280° | E3° | 283° |
+| 290° | E2° | 292° |
+| 300° | E2° | 302° |
+| 310° | E1° | 311° |
+| 320° | E1° | 321° |
+| 330° | 0° | 330° |
+| 340° | W1° | 339° |
+| 350° | W2° | 348° |
+| 360° | W2° | 358° |
+
+## Pejling med håndkompas
+
+- Pejlevisning: sigt på et kendetegn på land eller et mærke i vandet.
+- Håndkompasset har ingen deviation, kun misvisning.
+- Eleven regner selv om og tegner pejlelinjen på søkortet. Facit kan vises bagefter.
+- Lille usikkerhed (ca. ±1–2°), så der opstår realistiske fejltrekanter.
+
+## Nat
+
+- Skift direkte mellem dag og nat. Tiden kan også gå (solnedgang, skumring, nat), og det kan slås fra.
+- Mærker og fyr blinker efter deres fyrkarakter (fx Q, VQ, Fl(2), Iso), skrevet som tekst i data og udregnet i koden. Vinkelfyr med hvid, rød og grøn sektor.
+- Søkortet viser fyrkarakteren. Bådens lanterner tændes. Senere viser andre skibe lanterner.
+
+## Bestiksejlads
+
+- Kan slås til og fra. Ingen GPS: bådens position vises ikke på søkort eller minikort, men kortene kan stadig vises.
+- Beholden fart skjules (den kommer fra GPS). Kun sejlet fart og distance fra loggen, kompas og ur.
+- Eleven markerer selv på søkortet:
+
+| Symbol | Betyder | Noteres |
+| --- | --- | --- |
+| Firkant | Waypoint | |
+| Cirkel | Observeret sted | Klokkeslæt og logværdi |
+| Trekant | Gisset sted | Klokkeslæt og logværdi |
+
+- Facit bagefter: bådens rigtige spor sammen med elevens markeringer.
+
+## Ekstra features (alle valgt)
+
+Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr, ensfyr/ledelinjer, opgaver (kort tekstfil), link med opgave (seed, misvisning og opgave i adressen), lyd lavet i browseren (motor, tågehorn), gem fremskridt i browseren. Udskrift af søkort har lavest prioritet.
+
+## Senere versioner
+
+- **Strøm og vind:** vind giver afdrift for alle både, strøm giver sæt og fart. Kursretteskemaet får værdier i strøm og afdrift.
+- **Trafik og vigeregler:** andre både og store skibe på faste ruter (punkter i data), store skibe i sejlrenden, evt. trafiksepareringssystem, lanterner om natten.
+- **Sejlbåde** (se Både).
+
+## Plan
+
+1. **Grundlaget** (bygget): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
+2. **Afmærkning:** mærker efter IALA A, mærkeinfo, kendetegn på land, søkort og minikort.
+3. **Navigation:** kursretteskema, misvisning, deviation og pejling med håndkompas.
+4. **Nat:** dag og nat, tid der går, fyrkarakterer og vinkelfyr.
+5. **Øvelser:** bestiksejlads, spor, waypoints, opgaver og link med opgave.
+6. **Strøm og vind**
+7. **Trafik og vigeregler**
+8. **Sejlbåde**
+
+## Åbne spørgsmål
+
+- Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
+- Skal strøm og vind være ens over hele kortet, eller variere fx i snævre sund?

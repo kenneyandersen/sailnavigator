@@ -1,0 +1,33 @@
+# Sail Navigator – guide for AI assistants
+
+A small 3D boating game for teaching Danish navigation students (afmærkning, kompas, kursretning, pejling, bestiksejlads). The owner teaches navigation and writes in Danish.
+
+## Read first
+
+- **[docs/beslutninger.md](docs/beslutninger.md)**: every decision, the version plan, open questions, and teaching data (kursretteskema format, deviation table, chart symbols). Check it before changing behaviour, and update it when a new decision is made.
+- [README.md](README.md): how to run and deploy, file overview.
+
+## Hard constraints
+
+- Static site only: no backend, no build step, must run from any plain web host. Plain JavaScript ES modules + HTML/CSS. Three.js comes from jsDelivr via the importmap in `index.html`.
+- Keep it small: no model, texture or audio files. Build geometry from primitives in code and compute as much as possible in the browser.
+- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files.
+- Must work on desktop, phone and tablet (touch controls, responsive HUD).
+- Use the teaching terms and conventions from `docs/beslutninger.md` exactly (e.g. beh.K.rv, sejl.K.rv, st.K.rv, st.K.mv, st.K.dv; signs v+ ø−, BB− SB+; IALA region A).
+
+## Conventions
+
+- World units are metres. x = east, z = south (north is −z), y up, sea level 0. Headings are degrees true, clockwise from north.
+- Pure logic (`terrain.js`, `boat.js`, `noise.js`, `config.js`) has no Three.js or DOM imports, so it can be tested with Node.
+- Boats are data in `js/config.js`.
+- Code and comments in English; user-facing text and project docs in Danish.
+
+## Run and test
+
+- F5 in VS Code or `npm start` → http://localhost:8080 (`tools/serve.mjs`, dev only).
+- Logic can be tested with Node scripts that import the pure modules (`package.json` has `"type": "module"`).
+- Visual check: headless Chrome screenshot, e.g. `chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --virtual-time-budget=8000 --window-size=1280,800 --screenshot=out.png http://localhost:8080/`. Headless Chrome can't go narrower than ~500 px; for phone sizes, screenshot a page that embeds the game in a 390×844 iframe.
+
+## Keeping docs current
+
+When a decision changes or a version is finished, update `docs/beslutninger.md` (and the plan section in it) in the same change.

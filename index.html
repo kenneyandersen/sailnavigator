@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0f1720">
+  <title>Sail Navigator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="hud">
+    <header class="topbar">
+      <span class="title" data-i18n="title">Sail Navigator</span>
+      <button id="btn-help" class="btn" type="button" data-i18n="help">Hjælp</button>
+      <button id="btn-lang" class="btn" type="button" data-i18n="switchLang">English</button>
+    </header>
+
+    <section id="instruments" class="panel">
+      <div class="row"><span data-i18n="stw">Sejlet fart</span><b id="val-stw">0.0</b><small data-i18n="unitKn">kn</small></div>
+      <div class="row"><span data-i18n="sog">Beholden fart</span><b id="val-sog">0.0</b><small data-i18n="unitKn">kn</small></div>
+      <div class="row"><span data-i18n="log">Log</span><b id="val-log">0.00</b><small data-i18n="unitNm">sm</small></div>
+      <div class="row"><span data-i18n="depth">Dybde</span><b id="val-depth">0.0</b><small data-i18n="unitM">m</small></div>
+    </section>
+
+    <section id="compass-wrap" class="panel">
+      <canvas id="compass"></canvas>
+      <div class="compass-readout"><b id="val-heading">000°</b></div>
+      <div class="compass-label" data-i18n="compassLabel">Styrekompas (rv)</div>
+    </section>
+
+    <div id="throttle" class="slider vertical">
+      <span class="label" data-i18n="throttle">Gas</span>
+      <div class="track"><div class="zero"></div><div class="knob"></div></div>
+      <span id="val-throttle" class="value">N</span>
+    </div>
+
+    <div id="rudder" class="slider horizontal">
+      <div class="track"><div class="zero"></div><div class="knob"></div></div>
+      <span class="label" data-i18n="rudder">Ror</span>
+    </div>
+
+    <div id="message" class="message hidden" role="status"></div>
+
+    <div id="help" class="overlay hidden">
+      <div class="dialog panel">
+        <h2 data-i18n="helpTitle">Sådan sejler du</h2>
+        <ul data-i18n-list="helpLines"></ul>
+        <p class="note" data-i18n="helpNote"></p>
+        <button id="btn-help-close" class="btn" type="button" data-i18n="close">Luk</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
