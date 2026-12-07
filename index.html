@@ -24,6 +24,12 @@
       <button id="btn-lang" class="btn" type="button" data-i18n="switchLang">English</button>
     </header>
 
+    <section id="task" class="panel task hidden">
+      <button class="task-toggle" type="button"><span class="task-title"></span></button>
+      <ul class="task-lines"></ul>
+      <div class="task-status"></div>
+    </section>
+
     <section id="schema" class="panel schema">
       <button class="schema-toggle" type="button" aria-expanded="true"><span data-i18n="schemaTitle">Kursretteskema</span></button>
       <table><tbody class="schema-rows"></tbody></table>
@@ -142,6 +148,11 @@
         <label class="check"><input id="set-timeflows" type="checkbox"> <span data-i18n="timeFlows">Tiden går</span></label>
         <label class="check"><input id="set-bestik" type="checkbox"> <span data-i18n="bestik">Bestiksejlads (ingen GPS)</span></label>
         <p class="note" data-i18n="bestikHelp"></p>
+        <div class="field">
+          <button class="btn" type="button" id="btn-copy-link" data-i18n="copyLink">Kopiér link til denne position</button>
+          <input id="link-out" class="link-out hidden" type="text" readonly>
+          <span id="link-status" class="note"></span>
+        </div>
         <p class="note" data-i18n="timeFlowsHelp"></p>
         <div class="dialog-buttons">
           <button class="btn" type="button" id="btn-settings-cancel" data-i18n="close">Luk</button>

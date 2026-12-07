@@ -11,7 +11,7 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 
 - Static site only: no backend, no build step, must run from any plain web host. Plain JavaScript ES modules + HTML/CSS. Three.js comes from jsDelivr via the importmap in `index.html`.
 - Keep it small: no model, texture or audio files. Build geometry from primitives in code and compute as much as possible in the browser.
-- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files.
+- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files. Exception: exercise texts live in `js/tasks.js` (both languages) so the teacher edits tasks in one place.
 - Must work on desktop, phone and tablet (touch controls, responsive HUD).
 - Use the teaching terms and conventions from `docs/beslutninger.md` exactly (e.g. beh.K.rv, sejl.K.rv, st.K.rv, st.K.mv, st.K.dv; signs v+ ø−, BB− SB+; IALA region A).
 

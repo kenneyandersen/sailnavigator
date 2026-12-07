@@ -1,0 +1,145 @@
+// Opgaver (exercises). Each task sets up the game and shows a short text. Open one with ?task=<id>,
+// or pick it in the "Gå til" menu. Task texts live here, in Danish and English, so a teacher can add
+// or change tasks in one place.
+//
+// Fields:
+//   start: { x, z, heading }   where the boat starts (metres; heading in degrees true)
+//   mv: '4E' | '3W'            variation (optional)
+//   time: 22                   time of day in hours (optional)
+//   timeFlows: false           stop the clock (optional)
+//   bestik: true               bestiksejlads, no GPS (optional)
+//   goal: { x, z, radius }     reaching this circle completes the task (optional)
+
+export const TASKS = [
+  {
+    id: 'kardinal',
+    start: { x: -60, z: 230, heading: 180 },
+    da: {
+      title: 'Kardinalmærker ved Kalvegrund',
+      text: [
+        'Foran dig ligger Kalvegrund med fire kardinalmærker.',
+        'Find ud af, hvilket mærke der er hvilket, ud fra farver og topbetegnelser.',
+        'Sejl rundt om grundet, så du passerer hvert mærke på dets sikre side.',
+      ],
+    },
+    en: {
+      title: 'Cardinal marks at Kalvegrund',
+      text: [
+        'Ahead of you is Kalvegrund with four cardinal marks.',
+        'Work out which mark is which from the colours and topmarks.',
+        'Sail around the shoal, passing each mark on its safe side.',
+      ],
+    },
+  },
+  {
+    id: 'sydrenden',
+    start: { x: 95, z: 920, heading: 350 },
+    goal: { x: 20, z: 80, radius: 60 },
+    da: {
+      title: 'Ind gennem Sydrenden',
+      text: [
+        'Du kommer fra søen syd for Sydrenden.',
+        'Sejl ind gennem renden til startbassinet. Hold de røde mærker om bagbord og de grønne om styrbord.',
+        'Pas på i det smalle sund.',
+      ],
+    },
+    en: {
+      title: 'In through Sydrenden',
+      text: [
+        'You are coming in from the sea south of Sydrenden.',
+        'Sail in through the channel to the start basin. Keep the red marks to port and the green to starboard.',
+        'Take care in the narrow sound.',
+      ],
+    },
+  },
+  {
+    id: 'nordlobet',
+    start: { x: 33, z: -1, heading: 20.6 },
+    goal: { x: 250, z: -330, radius: 40 },
+    da: {
+      title: 'Nordløbet efter sejladsbåker',
+      text: [
+        'Nordløbet er et smalt gravet løb gennem Nordflak, kun afmærket med sejladsbåker.',
+        'Hold for- og bagbåke over et. Når løbet knækker, skal du finde det næste par og følge det.',
+        'Uden for linjen er der under 1 m vand.',
+      ],
+    },
+    en: {
+      title: 'Nordløbet by leading beacons',
+      text: [
+        'Nordløbet is a narrow dredged channel through Nordflak, marked only by leading beacons.',
+        'Keep the front and rear beacon in line. Where the channel bends, find the next pair and follow it.',
+        'Off the line there is less than 1 m of water.',
+      ],
+    },
+  },
+  {
+    id: 'krydspejling',
+    start: { x: -40, z: 150, heading: 90 },
+    timeFlows: false,
+    da: {
+      title: 'Krydspejling',
+      text: [
+        'Bliv liggende. Tag pejlinger med håndkompasset (P) på to eller tre kendetegn eller mærker.',
+        'Regn hver pejling om til retvisende, og tegn pejlelinjerne på søkortet.',
+        'Sæt et observeret sted, hvor linjerne skærer hinanden. Sammenlign med facit.',
+      ],
+    },
+    en: {
+      title: 'Cross bearings',
+      text: [
+        'Stay where you are. Take bearings with the hand compass (P) on two or three landmarks or marks.',
+        'Convert each bearing to true and plot the bearing lines on the chart.',
+        'Put an observed position where the lines cross. Compare with the answer.',
+      ],
+    },
+  },
+  {
+    id: 'bestik',
+    start: { x: 20, z: 40, heading: 180 },
+    bestik: true,
+    da: {
+      title: 'Bestiksejlads',
+      text: [
+        'Du har ingen GPS. Sæt et observeret sted ved starten.',
+        'Sejl syd gennem sundet. Noter kurs, klokkeslæt og log, og sæt et gisset sted med jævne mellemrum.',
+        'Kontrollér dit bestik med en krydspejling, og se facit til sidst.',
+      ],
+    },
+    en: {
+      title: 'Dead reckoning',
+      text: [
+        'You have no GPS. Put an observed position at the start.',
+        'Sail south through the sound. Note course, time and log, and put a DR position at regular intervals.',
+        'Check your dead reckoning with cross bearings, and look at the answer at the end.',
+      ],
+    },
+  },
+  {
+    id: 'nat',
+    start: { x: 95, z: 960, heading: 350 },
+    time: 22,
+    timeFlows: false,
+    goal: { x: 20, z: 80, radius: 60 },
+    da: {
+      title: 'Om natten ind gennem Sydrenden',
+      text: [
+        'Det er nat. Find Sydrenden Vinkelfyr og hold dig i den hvide sektor.',
+        'Genkend lateralmærkerne på deres lys (Fl.R og Fl.G) og kardinalmærkerne ved Kalvegrund.',
+        'Sejl ind til startbassinet.',
+      ],
+    },
+    en: {
+      title: 'In through Sydrenden at night',
+      text: [
+        'It is night. Find Sydrenden sector light and stay in the white sector.',
+        'Recognise the lateral marks by their lights (Fl.R and Fl.G) and the cardinal marks at Kalvegrund.',
+        'Sail in to the start basin.',
+      ],
+    },
+  },
+];
+
+export function findTask(id) {
+  return TASKS.find((t) => t.id === id) || null;
+}

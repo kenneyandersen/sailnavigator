@@ -210,6 +210,15 @@ Bygget i version 5 (del 1):
 - **Spor:** bådens spor gemmes hver 15 m og vises på søkortet (uden for bestiksejlads altid, i bestiksejlads med facit). "Gå til" starter et nyt spor.
 - **Facit** (knappen i listen med pejlinger) viser pejlingernes facit, sporet og i bestiksejlads båden.
 
+## Opgaver og links
+
+- Opgaverne står i `js/tasks.js` med tekst på dansk og engelsk. Det er en bevidst undtagelse fra reglen om, at al tekst står i `js/i18n.js`, så underviseren kan tilføje og rette opgaver ét sted.
+- En opgave kan sætte startposition, misvisning, klokkeslæt, om tiden går, bestiksejlads og et mål. Når båden når målet, vises "Opgaven er løst!".
+- Opgaverne findes i "Gå til"-menuen under Opgaver og kan åbnes direkte med `?task=<id>`, fx `?task=nordlobet`.
+- Første opgaver: kardinal (Kalvegrund), sydrenden (ind gennem renden), nordlobet (sejladsbåker), krydspejling, bestik og nat (ind gennem Sydrenden om natten med vinkelfyr).
+- **Kopiér link til denne position** (under Indstillinger) laver et link med position, kurs, misvisning, klokkeslæt, bestiksejlads og sprog, som kan sendes til eleverne.
+- Opgavepanelet står øverst i midten. På små skærme starter det foldet sammen.
+
 ## Ekstra features (alle valgt)
 
 Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr, ensfyr/ledelinjer, opgaver (kort tekstfil), link med opgave (seed, misvisning og opgave i adressen), lyd lavet i browseren (motor, tågehorn), gem fremskridt i browseren. Udskrift af søkort har lavest prioritet.
@@ -239,7 +248,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Desuden sejladsbåker i Nordløbet, kabelbåker ved Sundkablet, Skydeområde Vest med advarsel og "Gå til".
 3. **Navigation** (bygget 2026-12-08): kursretteskema, misvisning (indstillelig), deviation efter tabellen, styrekompas med st.K.dv og pejling med håndkompas med pejlelinjer og facit på søkortet.
 4. **Nat** (bygget 2026-12-08): dag og nat, ur og tid der går, fyrkarakterer på mærker, båker og fyr, vinkelfyr og bådens lanterner.
-5. **Øvelser:** bestiksejlads, spor, waypoints og markeringer (bygget 2026-12-08). Opgaver og link med opgave kommer som del 2.
+5. **Øvelser** (bygget 2026-12-08): bestiksejlads, spor, waypoints og markeringer, opgaver og link med opgave.
 6. **Strøm og vind**
 7. **Trafik og vigeregler**
 8. **Sejlbåde**

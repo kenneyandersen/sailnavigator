@@ -16,6 +16,8 @@ import { courseSchema, compassFromTrue } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
 import { createPejling } from './pejling.js';
 import { createPlotting } from './plotting.js';
+import { findTask, TASKS } from './tasks.js';
+import { getLang } from './i18n.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -30,11 +32,13 @@ const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
+// ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
+const task = features ? findTask(params.get('task')) : null;
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
 const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
   ? { x: startParam[0], z: startParam[1], heading: startParam[2] }
-  : features?.start || findStart(terrain);
+  : task?.start || features?.start || findStart(terrain);
 const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
 // ---------- Settings kept between visits ----------
@@ -44,6 +48,13 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
 if (mvParam) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
+// A task's own settings apply for this visit (they are saved only if the student saves Settings).
+if (task) {
+  const m = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(task.mv || '');
+  if (m) settings.variation = Number(m[1]) * (/[WwVv]/.test(m[2]) ? -1 : 1);
+  if (task.bestik !== undefined) settings.bestik = task.bestik;
+  if (task.timeFlows !== undefined) settings.timeFlows = task.timeFlows;
+}
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
@@ -145,7 +156,7 @@ const night = createNight({
 // Time of day in hours. ?time=22 starts at 22:00. Game time runs 60 times faster than real time.
 const TIME_SPEED = 60;
 const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
-let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : 12;
+let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : task?.time ?? 12;
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
 let camDistance = 22;
@@ -310,6 +321,45 @@ pejling = createPejling({
 });
 onLangChange(() => pejling.refresh());
 if (params.get('view') === 'sight') pejling.toggle();
+// The task panel and its goal.
+const taskEl = document.getElementById('task');
+let taskDone = false;
+function renderTask() {
+  if (!task) return;
+  const text = task[getLang()] || task.da;
+  taskEl.querySelector('.task-title').textContent = text.title;
+  taskEl.querySelector('.task-lines').replaceChildren(...text.text.map((line) => {
+    const li = document.createElement('li');
+    li.textContent = line;
+    return li;
+  }));
+  taskEl.querySelector('.task-status').textContent = taskDone ? t('taskDone') : '';
+  taskEl.classList.remove('hidden');
+}
+taskEl.querySelector('.task-toggle').addEventListener('click', () => taskEl.classList.toggle('collapsed'));
+// On small screens the task starts folded; tapping the title opens it.
+if (window.matchMedia('(max-width: 900px), (max-height: 500px)').matches) taskEl.classList.add('collapsed');
+renderTask();
+onLangChange(renderTask);
+
+// "Kopiér link": a link to this position and set-up, to send to students.
+document.getElementById('btn-copy-link').addEventListener('click', async () => {
+  const q = new URLSearchParams();
+  q.set('start', [Math.round(boat.x), Math.round(boat.z), Math.round(boat.heading)].join(','));
+  const v = settings.variation;
+  q.set('mv', `${Math.abs(v)}${v < 0 ? 'W' : 'E'}`);
+  q.set('time', String(Math.round(hours * 10) / 10));
+  if (settings.bestik) q.set('bestik', '1');
+  q.set('lang', getLang());
+  const url = `${location.origin}${location.pathname}?${q}`;
+  const out = document.getElementById('link-out');
+  out.value = url;
+  out.classList.remove('hidden');
+  out.select();
+  try { await navigator.clipboard.writeText(url); out.title = t('linkCopied'); } catch { /* the field shows the link to copy by hand */ }
+  document.getElementById('link-status').textContent = t('linkCopied');
+});
+
 plotting = createPlotting({
   boat,
   chartView,
@@ -347,10 +397,21 @@ const gotoEl = document.getElementById('goto');
 function renderGoto() {
   const options = [new Option(t('goto'), '')];
   for (const vp of features?.viewpoints || []) options.push(new Option(t(vp.label), vp.id));
+  if (features) {
+    const group = document.createElement('optgroup');
+    group.label = t('tasksGroup');
+    for (const tk of TASKS) group.append(new Option(tk[getLang()]?.title || tk.da.title, `task:${tk.id}`));
+    options.push(group);
+  }
   gotoEl.replaceChildren(...options);
   gotoEl.classList.toggle('hidden', options.length === 1);
 }
 gotoEl.addEventListener('change', () => {
+  if (gotoEl.value.startsWith('task:')) {
+    const q = new URLSearchParams({ task: gotoEl.value.slice(5), lang: getLang() });
+    location.search = q.toString();
+    return;
+  }
   const vp = (features?.viewpoints || []).find((v) => v.id === gotoEl.value);
   gotoEl.value = '';
   gotoEl.blur();
@@ -453,6 +514,11 @@ function frame() {
   // Remarks when passing on the unsafe side of a mark. The water depth alone decides grounding.
   for (const m of updateWrongSide(marks, boat.x, boat.z, wrongSide)) {
     showRemark(t('wrongSide', { mark: shortName(m) }), now);
+  }
+  if (task?.goal && !taskDone && Math.hypot(boat.x - task.goal.x, boat.z - task.goal.z) < task.goal.radius) {
+    taskDone = true;
+    renderTask();
+    showRemark(t('taskDone'), now, 8000);
   }
   // Entering a firing range gives a longer warning.
   for (const area of updateAreas(areas, boat.x, boat.z, inAreas)) {

@@ -421,3 +421,27 @@ body.sighting #minimap, body.sighting #info { display: none; }
   .chart-tools .btn { font-size: 12px; padding: 4px 8px; }
   .chart-bar { top: auto; bottom: calc(var(--gutter) + env(safe-area-inset-bottom)); }
 }
+
+/* Opgave */
+.task {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(var(--gutter) + env(safe-area-inset-top) + 50px);
+  width: min(440px, calc(100vw - 2 * var(--gutter) - 440px)); min-width: 260px;
+  padding: 8px 12px; font-size: 13px;
+}
+.task-toggle { font: inherit; font-weight: 700; font-size: 14px; color: var(--text); background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
+.task-toggle::after { content: ' ▾'; color: var(--muted); }
+.task.collapsed .task-toggle::after { content: ' ▸'; }
+.task.collapsed .task-lines { display: none; }
+.task-lines { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
+.task-status { color: #7ee2a8; font-weight: 700; }
+.task-status:empty { display: none; }
+.link-out { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 12px; color: var(--text); background: #1b2430; border: 1px solid var(--panel-border); border-radius: 6px; padding: 5px 6px; }
+body.sighting .task { display: none; }
+@media (max-width: 900px), (max-height: 500px) {
+  .task { top: calc(var(--gutter) + env(safe-area-inset-top) + 50px); width: min(360px, calc(100vw - 2 * var(--gutter) - 340px)); min-width: 0; font-size: 12px; padding: 6px 10px; }
+  .task-toggle { font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .task { top: calc(var(--gutter) + env(safe-area-inset-top) + 300px); left: auto; right: calc(var(--gutter) + env(safe-area-inset-right)); transform: none; width: 200px; }
+}
