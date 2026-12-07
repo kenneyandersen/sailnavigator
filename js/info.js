@@ -1,6 +1,9 @@
-// Information about marks and landmarks (mærkeinfo), shown in a small panel.
+// Information about marks, beacons and landmarks (mærkeinfo), shown in a small panel.
 
-import { t } from './i18n.js';
+import { t, formatNumber } from './i18n.js';
+
+const ON_LINE = 3; // m from a båkelinje that counts as "over et"
+const bearingText = (deg) => `${formatNumber(deg, 1).padStart(5, '0')}°`;
 
 function compassDir(x, z) {
   // x east, z south -> bearing clockwise from north, as one of eight directions
@@ -8,10 +11,29 @@ function compassDir(x, z) {
   return t('dirs')[Math.round(deg / 45) % 8];
 }
 
-/** Title, subtitle and lines for a mark or landmark in the current language. */
+/** Title, subtitle and lines for a mark, beacon, båkelinje status or landmark in the current language. */
 export function describe(item) {
   if (item.kind === 'landmark') {
     return { title: item.name, subtitle: t(`landmark.${item.type}`), lines: [t('landmarkLine')] };
+  }
+  if (item.kind === 'beacon') {
+    return {
+      title: t(`beacon.${item.role}`),
+      subtitle: `${item.name} ${item.number}`,
+      lines: [...t('beacon.leading.lines'), t('leading.bearing', { bearing: bearingText(item.line.bearing) })],
+    };
+  }
+  if (item.kind === 'leading') {
+    // item: { kind: 'leading', line, cross } where cross > 0 is right of the line looking at the beacons
+    const m = Math.round(Math.abs(item.cross));
+    const status = Math.abs(item.cross) < ON_LINE
+      ? t('leading.onLine')
+      : t(item.cross > 0 ? 'leading.right' : 'leading.left', { m });
+    return {
+      title: t('leading.title'),
+      subtitle: `${item.line.name} ${item.line.number}`,
+      lines: [status, t('leading.bearing', { bearing: bearingText(item.line.bearing) })],
+    };
   }
   const key = item.kind === 'cardinal' ? `mark.${item.quadrant}` : `mark.${item.type}`;
   const lines = [...t(`${key}.lines`)];
@@ -20,15 +42,21 @@ export function describe(item) {
   return { title: t(`${key}.title`), subtitle: name, lines };
 }
 
-/** Short label for messages, e.g. "Kalvegrund (Nordkardinal)". */
+/** The status item for a båkelinje, with a key that only changes when the shown text would. */
+export function leadingItem(line, cross) {
+  const side = Math.abs(cross) < ON_LINE ? 'on' : cross > 0 ? 'right' : 'left';
+  return { kind: 'leading', line, cross, key: `${line.id}:${side}:${Math.round(Math.abs(cross))}` };
+}
+
+/** Short label for messages, e.g. "Kalvegrund (nordkardinal)". */
 export function shortName(item) {
   const d = describe(item);
   return `${d.subtitle} (${d.title.toLowerCase()})`;
 }
 
 /**
- * The panel. show(item, pinned) shows info; a pinned item (clicked) stays for a while,
- * otherwise the panel follows the nearest mark.
+ * The panel. pin(item) shows a clicked item for a while; follow(item) is called every frame with
+ * what is nearby and only redraws when the item's key (or id) changes.
  */
 export function createInfoPanel(el) {
   const title = el.querySelector('.info-title');
@@ -36,6 +64,7 @@ export function createInfoPanel(el) {
   const list = el.querySelector('.info-lines');
   const closeBtn = el.querySelector('.info-close');
   let current = null;
+  let currentKey = null;
   let pinnedUntil = 0;
 
   function render() {
@@ -54,32 +83,32 @@ export function createInfoPanel(el) {
     el.classList.remove('hidden');
   }
 
-  closeBtn.addEventListener('click', () => {
+  function clear() {
     current = null;
+    currentKey = null;
     pinnedUntil = 0;
     render();
-  });
+  }
+  closeBtn.addEventListener('click', clear);
 
   return {
     /** A clicked item: shown for 8 seconds or until closed. */
     pin(item, now) {
       current = item;
+      currentKey = null;
       pinnedUntil = now + 8000;
       render();
     },
-    /** Called every frame with the nearest mark (or null). */
     follow(item, now) {
       if (now < pinnedUntil) return;
-      if (item !== current) {
+      const key = item ? item.key ?? item.id : null;
+      if (key !== currentKey) {
         current = item;
+        currentKey = key;
         render();
       }
     },
-    clear() {
-      current = null;
-      pinnedUntil = 0;
-      render();
-    },
+    clear,
     refresh: render,
   };
 }

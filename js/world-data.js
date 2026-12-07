@@ -9,6 +9,15 @@
 export const WORLD_FEATURES = {
   start: { x: 20, z: 40, heading: 180 },
 
+  // "Gå til": places to jump to for looking at a particular thing. label = text key in js/i18n.js.
+  viewpoints: [
+    { id: 'start', label: 'goto.start', x: 20, z: 40, heading: 180 },
+    { id: 'kalvegrund', label: 'goto.kalvegrund', x: -60, z: 235, heading: 180 },
+    { id: 'sydrenden', label: 'goto.sydrenden', x: 95, z: 920, heading: 350 },
+    { id: 'nordlobet', label: 'goto.nordlobet', x: 33, z: -1, heading: 20.6 },
+    { id: 'fyr', label: 'goto.fyr', x: 80, z: 690, heading: 125 },
+  ],
+
   // Channels: points listed in the direction of buoyage (from the sea and in).
   // IALA A: red port marks on the left, green starboard marks on the right of that direction.
   channels: [
@@ -20,11 +29,27 @@ export const WORLD_FEATURES = {
       markSpacing: 120, // m between pairs of lateral marks
       points: [[90, 870], [65, 730], [100, 650], [115, 560], [90, 490], [75, 440], [70, 380], [10, 300], [0, 200], [10, 110]],
     },
+    {
+      // A narrow dug channel with a bend, marked only by sejladsbåker: one pair ahead for each leg.
+      // Points in the direction one sails towards the beacons.
+      id: 'nordlobet',
+      name: 'Nordløbet',
+      width: 24,
+      depth: 3,
+      bank: 8,         // m, steep sides: off the line it soon gets shallow
+      lateralMarks: false,
+      leadingBeacons: true,
+      points: [[40, -20], [85, -140], [250, -330]],
+    },
   ],
 
-  // Shoals: raised to the given depth (shallower than the boat's draft) with cardinal marks around.
+  // Shoals: raised to the given depth (shallower than the boat's draft), optionally with cardinal marks.
+  // core: the share of the radius that is flat at that depth (default 0.35).
   shoals: [
     { id: 'kalvegrund', name: 'Kalvegrund', x: -60, z: 345, radius: 60, depth: 0.5, cardinals: ['N', 'E', 'S', 'W'] },
+    // A wide flat north of the start basin; Nordløbet is dug through it.
+    { id: 'nordflak', name: 'Nordflak', x: 175, z: -245, radius: 110, core: 0.7, depth: 0.6, cardinals: [] },
+    { id: 'nordflak-syd', name: 'Nordflak', x: 80, z: -95, radius: 70, core: 0.7, depth: 0.6, cardinals: [] },
   ],
 
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.

@@ -3,6 +3,9 @@
 import { drawChart, drawChartFurniture, pickAt, unproject } from './chart.js';
 import { t, formatNumber } from './i18n.js';
 
+/** Bearing in chart style, e.g. 020,6° (decimal comma in Danish). */
+export const formatBearing = (deg) => `${formatNumber(deg, 1).padStart(5, '0')}°`;
+
 const furnitureLabels = {
   formatScale: (nm) => `${formatNumber(nm, nm < 0.1 ? 2 : nm < 1 ? 1 : 0)} ${t('scaleUnit')}`,
 };
@@ -37,7 +40,7 @@ export function createChartView({ overlay, canvas, data, getBoat, onPick, onClos
     const { ctx, w, h } = fitCanvas(canvas);
     view.w = w;
     view.h = h;
-    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true });
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing });
     drawChartFurniture(ctx, view, furnitureLabels);
   }
 

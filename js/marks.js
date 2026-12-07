@@ -7,7 +7,10 @@ const CARDINAL_UNSAFE = { N: [0, 1], E: [-1, 0], S: [0, -1], W: [1, 0] };
 
 const SAFE_DEPTH = 3.5; // m, water a mark is placed in
 const WRONG_SIDE_RANGE = 60; // m, how close to a mark the wrong-side remark is given
-const WRONG_SIDE_MARGIN = 10; // m into the unsafe side before it counts
+const WRONG_SIDE_MARGIN = 10; // m from the mark before it counts
+// How wide the unsafe sector is on each side of the unsafe direction. A cardinal mark only warns in
+// its danger quadrant (±45°); a lateral mark warns outside the channel beside it (±60°).
+const UNSAFE_HALF_ANGLE = { cardinal: 45, lateral: 60 };
 
 /**
  * Returns all marks: cardinals around shoals and lateral pairs along channels.
@@ -47,6 +50,7 @@ export function placeMarks(terrain, features) {
   }
 
   for (const ch of features.channels || []) {
+    if (ch.lateralMarks === false) continue;
     const pts = ch.points;
     const spacing = ch.markSpacing || 150;
     const offset = ch.width / 2 + 4;
@@ -120,14 +124,18 @@ export function updateWrongSide(marks, x, z, inside) {
   for (const m of marks) {
     const dx = x - m.x;
     const dz = z - m.z;
-    const near = dx * dx + dz * dz < WRONG_SIDE_RANGE * WRONG_SIDE_RANGE;
-    const side = dx * m.unsafe.x + dz * m.unsafe.z;
-    if (near && side > WRONG_SIDE_MARGIN) {
+    const dist = Math.hypot(dx, dz);
+    const near = dist < WRONG_SIDE_RANGE;
+    // cos of the angle between "mark to boat" and the unsafe direction
+    const cos = dist > 0 ? (dx * m.unsafe.x + dz * m.unsafe.z) / dist : 0;
+    const limit = Math.cos((UNSAFE_HALF_ANGLE[m.kind] * Math.PI) / 180);
+    const leaveLimit = Math.cos(((UNSAFE_HALF_ANGLE[m.kind] + 10) * Math.PI) / 180);
+    if (near && dist > WRONG_SIDE_MARGIN && cos >= limit) {
       if (!inside.has(m.id)) {
         inside.add(m.id);
         entered.push(m);
       }
-    } else if (!near || side < WRONG_SIDE_MARGIN / 2) {
+    } else if (!near || cos < leaveLimit) {
       inside.delete(m.id);
     }
   }
@@ -141,6 +149,102 @@ export function nearest(items, x, z, range) {
   for (const it of items) {
     const d = (it.x - x) ** 2 + (it.z - z) ** 2;
     if (d < bestD) { bestD = d; best = it; }
+  }
+  return best;
+}
+
+// ---------- Båker (leading beacons) ----------
+
+const BEACON_GAP = 110; // m between front and rear beacon
+
+function bearingOf(x, z) {
+  return ((Math.atan2(x, -z) * 180) / Math.PI + 360) % 360;
+}
+
+/**
+ * Sejladsbåker for channels with leadingBeacons: true. For every leg of the channel a pair is put
+ * on land straight ahead, on the extension of the leg: the front beacon where the land starts,
+ * the rear one further back. Sailing the leg with the two "over et" keeps you in the channel.
+ * Returns { beacons, lines }.
+ */
+export function placeLeadingBeacons(terrain, features) {
+  const beacons = [];
+  const lines = [];
+  for (const ch of features.channels || []) {
+    if (!ch.leadingBeacons) continue;
+    const pts = ch.points;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i];
+      const [bx, bz] = pts[i + 1];
+      const len = Math.hypot(bx - ax, bz - az);
+      const tx = (bx - ax) / len;
+      const tz = (bz - az) / len;
+      const onLand = (d) => terrain.heightAt(bx + tx * d, bz + tz * d) >= 1.5;
+      let front = null;
+      for (let d = 20; d < 800; d += 5) {
+        if (onLand(d)) { front = d + 15; break; }
+      }
+      if (front === null) continue;
+      let rear = null;
+      for (let d = front + BEACON_GAP; d < front + BEACON_GAP + 150; d += 5) {
+        if (onLand(d)) { rear = d; break; }
+      }
+      if (rear === null) continue;
+      const number = i + 1;
+      const line = {
+        id: `${ch.id}-${number}`,
+        kind: 'leading',
+        name: ch.name,
+        number,
+        start: { x: ax, z: az },
+        end: { x: bx, z: bz },
+        dir: { x: tx, z: tz },
+        bearing: bearingOf(tx, tz),
+      };
+      const make = (role, d) => ({
+        id: `${line.id}-${role}`,
+        kind: 'beacon',
+        type: 'leading',
+        role, // 'front' or 'rear'
+        x: bx + tx * d,
+        z: bz + tz * d,
+        name: ch.name,
+        number,
+        line,
+      });
+      line.front = make('front', front);
+      line.rear = make('rear', rear);
+      beacons.push(line.front, line.rear);
+      lines.push(line);
+    }
+  }
+  return { beacons, lines };
+}
+
+/**
+ * Where the boat is relative to a båkelinje. cross > 0 means the boat is to the right of the line
+ * when looking towards the beacons; then the rear beacon is seen to the right of the front one.
+ */
+export function leadingStatus(line, x, z) {
+  const rx = x - line.start.x;
+  const rz = z - line.start.z;
+  const along = rx * line.dir.x + rz * line.dir.z;
+  // Right of the direction (x east, z south) is (-dir.z, dir.x).
+  const cross = rx * -line.dir.z + rz * line.dir.x;
+  return { along, cross };
+}
+
+/** The båkelinje whose leg the boat is on (within `corridor` metres of it), or null. */
+export function activeLeadingLine(lines, x, z, corridor = 80) {
+  let best = null;
+  let bestD = corridor;
+  for (const line of lines) {
+    const len = Math.hypot(line.end.x - line.start.x, line.end.z - line.start.z);
+    const { along, cross } = leadingStatus(line, x, z);
+    // Distance to the leg itself, not to the endless line through the beacons.
+    const past = along < 0 ? -along : along > len ? along - len : 0;
+    const d = Math.hypot(past, cross);
+    if (d < bestD) { bestD = d; best = line; }
   }
   return best;
 }

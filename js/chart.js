@@ -283,6 +283,44 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     }
   }
 
+  // Båkelinjer: a solid line from the rear beacon back along the leg, with its bearing.
+  for (const line of data.lines || []) {
+    const a = project(view, line.rear.x, line.rear.z);
+    const b = project(view, line.start.x, line.start.z);
+    ctx.strokeStyle = "#1b1b1b";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+    if (opts.formatBearing) {
+      const m = project(view, (line.start.x + line.end.x) / 2, (line.start.z + line.end.z) / 2);
+      let ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      if (ang > Math.PI / 2) ang -= Math.PI;
+      if (ang < -Math.PI / 2) ang += Math.PI;
+      ctx.save();
+      ctx.translate(m[0], m[1]);
+      ctx.rotate(ang);
+      ctx.font = "italic 12px Georgia, serif";
+      ctx.fillStyle = "#1b1b1b";
+      ctx.textAlign = "center";
+      ctx.fillText(opts.formatBearing(line.bearing), 0, -7);
+      ctx.restore();
+    }
+  }
+  for (const bc of data.beacons || []) {
+    const p = project(view, bc.x, bc.z);
+    if (!visible(p)) continue;
+    const up = bc.role === "front";
+    ctx.beginPath();
+    ctx.moveTo(p[0] - 5 * k, p[1] + (up ? 0 : -9) * k);
+    ctx.lineTo(p[0] + 5 * k, p[1] + (up ? 0 : -9) * k);
+    ctx.lineTo(p[0], p[1] + (up ? -9 : 0) * k);
+    ctx.closePath();
+    ctx.fillStyle = "#1b1b1b";
+    ctx.fill();
+  }
+
   // Landmarks
   for (const lm of data.landmarks) {
     const p = project(view, lm.x, lm.z);
@@ -334,7 +372,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
 export function pickAt(view, data, sx, sy, maxPx = 22) {
   let best = null;
   let bestD = maxPx * maxPx;
-  for (const item of [...data.marks, ...data.landmarks]) {
+  for (const item of [...data.marks, ...data.landmarks, ...(data.beacons || [])]) {
     const [x, y] = project(view, item.x, item.z);
     // Symbols are drawn above their position; test a point a little above it.
     const d = Math.min((x - sx) ** 2 + (y - sy) ** 2, (x - sx) ** 2 + (y - 8 - sy) ** 2);

@@ -294,3 +294,9 @@ html, body {
   #minimap { top: calc(var(--gutter) + env(safe-area-inset-top) + 44px); left: calc(var(--gutter) + env(safe-area-inset-left)); right: auto; --minimap: 110px; }
   .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 76px); }
 }
+
+/* "Gå til" menu, styled like the buttons */
+.goto { appearance: none; -webkit-appearance: none; padding-right: 26px; max-width: 200px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.goto option { background: #1b2430; color: var(--text); }

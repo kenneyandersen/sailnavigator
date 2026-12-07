@@ -2,15 +2,15 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { generateTerrain, findStart } from './terrain.js';
-import { placeMarks, placeLandmarks, updateWrongSide, nearest } from './marks.js';
+import { placeMarks, placeLandmarks, placeLeadingBeacons, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
 import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel } from './scene.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel } from './scene.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
-import { createInfoPanel, shortName } from './info.js';
+import { createInfoPanel, shortName, leadingItem } from './info.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -22,6 +22,7 @@ const features = seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ seed, size: WORLD.size, resolution: WORLD.resolution, features });
 const marks = features ? placeMarks(terrain, features) : [];
 const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
+const { beacons, lines: leadingLines } = features ? placeLeadingBeacons(terrain, features) : { beacons: [], lines: [] };
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
 const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
@@ -80,6 +81,22 @@ for (const lm of landmarks) {
   scene.add(group);
   pickables.push(group);
   if (spin) spinners.push(spin);
+}
+
+// Båker: the rear beacon's daymark must stand clearly above the front one, seen from the channel.
+for (const line of leadingLines) {
+  const groundAt = (b) => Math.max(0.2, terrain.heightAt(b.x, b.z));
+  const frontGround = groundAt(line.front);
+  const rearGround = groundAt(line.rear);
+  const frontPole = 8;
+  const rearPole = Math.max(12, frontGround + frontPole + 7 - rearGround);
+  for (const [b, pole, ground] of [[line.front, frontPole, frontGround], [line.rear, rearPole, rearGround]]) {
+    const model = buildBeaconModel(b, pole);
+    model.position.set(b.x, ground - 0.3, b.z);
+    model.userData = { item: b };
+    scene.add(model);
+    pickables.push(model);
+  }
 }
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
@@ -141,6 +158,8 @@ const chartData = {
   soundings: buildSoundings(terrain, marks, seed),
   marks,
   landmarks,
+  beacons,
+  lines: leadingLines,
 };
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 const chartView = createChartView({
@@ -195,6 +214,23 @@ window.addEventListener('keydown', (e) => {
   }
 });
 const hud = createHud();
+
+// "Gå til": jump to a place to look at a particular thing.
+const gotoEl = document.getElementById('goto');
+function renderGoto() {
+  const options = [new Option(t('goto'), '')];
+  for (const vp of features?.viewpoints || []) options.push(new Option(t(vp.label), vp.id));
+  gotoEl.replaceChildren(...options);
+  gotoEl.classList.toggle('hidden', options.length === 1);
+}
+gotoEl.addEventListener('change', () => {
+  const vp = (features?.viewpoints || []).find((v) => v.id === gotoEl.value);
+  gotoEl.value = '';
+  gotoEl.blur();
+  if (vp) teleport(vp);
+});
+renderGoto();
+onLangChange(renderGoto);
 if (params.get('view') === 'chart') chartView.open();
 
 // Click or tap on a mark or landmark in 3D.
@@ -235,6 +271,22 @@ const wrongSide = new Set();
 updateWrongSide(marks, boat.x, boat.z, wrongSide); // no remark for where the boat starts
 updateCamera(0, true);
 
+function teleport({ x, z, heading }) {
+  boat.x = x;
+  boat.z = z;
+  boat.heading = heading;
+  boat.speed = 0;
+  boat.grounded = false;
+  input.state.throttle = 0;
+  input.state.rudder = 0;
+  wrongSide.clear();
+  updateWrongSide(marks, boat.x, boat.z, wrongSide);
+  remarkEl.classList.add('hidden');
+  infoPanel.clear();
+  if (chartView.isOpen) chartView.close();
+  updateCamera(0, true);
+}
+
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   const now = performance.now();
@@ -266,7 +318,14 @@ function frame() {
   }
   if (now > remarkUntil) remarkEl.classList.add('hidden');
 
-  if (settings.markInfo) infoPanel.follow(nearest(marks, boat.x, boat.z, 70), now);
+  if (settings.markInfo) {
+    let item = nearest(marks, boat.x, boat.z, 70);
+    if (!item) {
+      const line = activeLeadingLine(leadingLines, boat.x, boat.z);
+      if (line) item = leadingItem(line, leadingStatus(line, boat.x, boat.z).cross);
+    }
+    infoPanel.follow(item, now);
+  }
 
   updateCamera(dt, false);
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state);

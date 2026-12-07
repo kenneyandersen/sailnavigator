@@ -49,5 +49,6 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - Mellemrum: gas i neutral
 - H: hjælp
 - M: søkort, I: mærkeinfo til/fra, Esc: luk
-- Klik eller tryk på et mærke eller kendetegn for info
+- Klik eller tryk på et mærke, en båke eller et kendetegn for info
+- "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker
 - Mobil og tablet: skyderne for gas og ror

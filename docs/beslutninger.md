@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-08 (version 2 bygget).
+Sidst opdateret: 2026-12-08 (version 2 med sejladsbåker og "Gå til").
 
 ## Formål
 
@@ -39,7 +39,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 
 - **IALA region A.** Kardinalmærker, lateralmærker og båker først. Senere evt. isolerede faremærker, sikkert vand-mærker og specialmærker.
 - Info om et mærke: når man sejler tæt på eller klikker på det i 3D, og når man vælger det på søkortet. Kan slås til og fra.
-- Forkert side af et mærke giver kun en bemærkning ("Du sejlede på den usikre side af mærket").
+- Forkert side af et mærke giver kun en bemærkning ("Du sejlede på den usikre side af mærket"). Et kardinalmærke advarer kun, når båden er i mærkets farlige kvadrant (±45° om den usikre retning, inden for 60 m). Et lateralmærke advarer uden for renden ved siden af mærket (±60°). Man kan derfor sejle rundt om et grund uden for kardinalmærkerne uden advarsler.
 - **Grundstødning afgøres kun af dybden** sammenlignet med bådens dybgang. Båden stopper og skal bakke fri.
 
 ## Søkort og minikort
@@ -126,14 +126,16 @@ Fra undervisningen. Alle linjer er kontrolleret: kurs mv = kurs dv + E / − W. 
 
 Båker er faste sømærker på land (eller på grunde), enkeltvis eller parvis. Et par består af en forbåke og en højere bagbåke. Når de står over et (den ene lige bag den anden), er man på båkelinjen. Engelsk: leading marks / leading beacons.
 
+Bygget: **sejladsbåker i Nordløbet**, et smalt gravet løb (24 m bredt, 3 m dybt, stejle sider) med et knæk gennem Nordflak (0,6 m). Hvert ben har et par båker på land lige forude. Bagbåken står højere end forbåken. Med mærkeinfo slået til viser spillet, om båkerne står over et, eller om bagbåken ses til venstre/højre for forbåken, og hvor mange meter man er fra linjen. Søkortet viser båkelinjen som en optrukket linje med pejling (fx 020,6°).
+
 Interessante typer:
 
 - **Sejladsbåker:** markerer en sejllinje gennem et snævert løb eller ind i en havn. Man sejler med båkerne over et. Når løbet drejer, står der et nyt par, som man følger videre (knækket linje).
-- **Skyde- og forbudsområder:** markerer den ydre grænse for et skydeområde.
+- **Skyde- og forbudsområder:** markerer den ydre grænse for et skydeområde. Sejler man ind i området, skal der komme en advarsel om, at området i perioder er lukket på grund af skydning fra Forsvaret.
 - **Kabelbåker:** viser et kabel på bunden. Man må ikke ankre inden for 200 m af kablet (oplyst af underviseren).
 - Desuden rørledninger, havnegrænser/fredningsområder og gravebåker.
 
-Udseende ifølge sejlguide.dk (uofficiel kilde, skal verificeres mod "Afmærkning af danske farvande"):
+Udseende ifølge sejlguide.dk (uofficiel kilde), gennemset og godkendt af underviseren:
 
 | Type | Forbåke | Bagbåke | Lys |
 | --- | --- | --- | --- |
@@ -177,6 +179,18 @@ Sejladsbåker må have frie farver (oftest sort, hvid, rød, gul eller stribet),
 
 Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr, ensfyr/ledelinjer, opgaver (kort tekstfil), link med opgave (seed, misvisning og opgave i adressen), lyd lavet i browseren (motor, tågehorn), gem fremskridt i browseren. Udskrift af søkort har lavest prioritet.
 
+Ønsket senere:
+
+- **Bro med signaler** (broåbning), som beskrevet i "Afmærkning af danske farvande".
+- **Bøjer med lys og fyrkarakter**, og **fyrkarakter på fyrtårne** (se Nat).
+- **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
+- **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
+- **PWA** (installerbar webapp, fuld skærm, virker uden net): tages op, når spillet er ved at være færdigt.
+
+## Gå til
+
+En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan se fx kardinalmærker, lateralmærker eller sejladsbåker uden at lede. Udsigtspunkterne står i `viewpoints` i `js/world-data.js` (position, kurs og tekstnøgle).
+
 ## Senere versioner
 
 - **Strøm og vind:** vind giver afdrift for alle både, strøm giver sæt og fart. Kursretteskemaet får værdier i strøm og afdrift.
@@ -186,7 +200,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 ## Plan
 
 1. **Grundlaget** (bygget 2026-12-07): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
-2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Båker venter på afklaring (se åbne spørgsmål).
+2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Desuden sejladsbåker i Nordløbet og "Gå til". Kabelbåker og skydeområde kommer som næste skridt.
 3. **Navigation:** kursretteskema, misvisning, deviation og pejling med håndkompas.
 4. **Nat:** dag og nat, tid der går, fyrkarakterer og vinkelfyr.
 5. **Øvelser:** bestiksejlads, spor, waypoints, opgaver og link med opgave.
@@ -196,8 +210,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 
 ## Åbne spørgsmål
 
-- Båker: skal udseendet nedenfor verificeres mod den officielle "Afmærkning af danske farvande", og hvilke typer og steder skal med først?
-- Skal spillet være en installerbar webapp (PWA), så det kan bruges i fuld skærm og uden internet?
+- Båker: hvor skal kabelbåker og et skydeområde ligge (næste skridt efter sejladsbåkerne)?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
 - Skal strøm og vind være ens over hele kortet, eller variere fx i snævre sund?
 

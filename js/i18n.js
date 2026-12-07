@@ -65,6 +65,26 @@ const STRINGS = {
     'landmark.mill': 'Mølle',
     'landmark.chimney': 'Skorsten',
     landmarkLine: 'Kendetegn på land. Kan bruges til at bestemme sin position.',
+
+    'beacon.front': 'Forbåke',
+    'beacon.rear': 'Bagbåke',
+    'beacon.leading.lines': [
+      'Sejladsbåke: markerer en sejllinje gennem et snævert løb.',
+      'Forbåke: trekant med spidsen opad. Bagbåke: trekant med spidsen nedad, højere og længere væk.',
+      'Når for- og bagbåke står over et, er du på båkelinjen.',
+    ],
+    'leading.title': 'Båkelinje',
+    'leading.onLine': 'Båkerne står over et. Du er på linjen.',
+    'leading.left': 'Bagbåken ses til venstre for forbåken. Du er ca. {m} m til venstre for linjen.',
+    'leading.right': 'Bagbåken ses til højre for forbåken. Du er ca. {m} m til højre for linjen.',
+    'leading.bearing': 'Linjen: {bearing} retvisende mod båkerne.',
+
+    goto: 'Gå til …',
+    'goto.start': 'Startbassinet',
+    'goto.kalvegrund': 'Kalvegrund (kardinalmærker)',
+    'goto.sydrenden': 'Sydrenden fra søen (lateralmærker)',
+    'goto.nordlobet': 'Nordløbet (sejladsbåker)',
+    'goto.fyr': 'Sydhoved Fyr',
   },
   en: {
     title: 'Sail Navigator',
@@ -130,6 +150,26 @@ const STRINGS = {
     'landmark.mill': 'Windmill',
     'landmark.chimney': 'Chimney',
     landmarkLine: 'Landmark. Can be used to fix your position.',
+
+    'beacon.front': 'Front beacon',
+    'beacon.rear': 'Rear beacon',
+    'beacon.leading.lines': [
+      'Leading beacon: marks a line through a narrow channel.',
+      'Front: triangle pointing up. Rear: triangle pointing down, higher and further away.',
+      'When front and rear are in line, you are on the leading line.',
+    ],
+    'leading.title': 'Leading line',
+    'leading.onLine': 'The beacons are in line. You are on the line.',
+    'leading.left': 'The rear beacon is seen left of the front one. You are about {m} m left of the line.',
+    'leading.right': 'The rear beacon is seen right of the front one. You are about {m} m right of the line.',
+    'leading.bearing': 'Line: {bearing} true towards the beacons.',
+
+    goto: 'Go to …',
+    'goto.start': 'Start basin',
+    'goto.kalvegrund': 'Kalvegrund (cardinal marks)',
+    'goto.sydrenden': 'Sydrenden from the sea (lateral marks)',
+    'goto.nordlobet': 'Nordløbet (leading beacons)',
+    'goto.fyr': 'Sydhoved lighthouse',
   },
 };
 

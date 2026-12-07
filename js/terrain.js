@@ -45,15 +45,16 @@ function applyFeatures(heights, n, cell, half, { shoals = [], channels = [] }) {
       for (const s of shoals) {
         const d = Math.hypot(x - s.x, z - s.z);
         if (d < s.radius) {
-          const target = -s.depth + (h + s.depth) * smoothstep(s.radius * 0.35, s.radius, d);
+          const target = -s.depth + (h + s.depth) * smoothstep(s.radius * (s.core ?? 0.35), s.radius, d);
           h = Math.max(h, target);
         }
       }
       for (const c of channels) {
         const edge = c.width / 2;
+        const bank = c.bank ?? CHANNEL_BANK;
         const d = distToPolyline(x, z, c.points);
-        if (d < edge + CHANNEL_BANK) {
-          const target = d <= edge ? -c.depth : -c.depth + (h + c.depth) * smoothstep(edge, edge + CHANNEL_BANK, d);
+        if (d < edge + bank) {
+          const target = d <= edge ? -c.depth : -c.depth + (h + c.depth) * smoothstep(edge, edge + bank, d);
           h = Math.min(h, target);
         }
       }
