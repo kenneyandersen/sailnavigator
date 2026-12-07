@@ -23,6 +23,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - `?view=chart`: åbner søkortet med det samme.
 - `?mv=3W` / `?mv=4E`: misvisning.
 - `?time=22`: start kl. 22.
+- `?bestik=1`: bestiksejlads (ingen GPS).
 
 ## Struktur
 
@@ -38,6 +39,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |
 | `js/lights.js` | Fyrkarakterer: fortolkning, blink og vinkelfyr (ingen grafik) |
 | `js/night.js` | Dag og nat, himmel og lys, blinkende lys og lanterner |
+| `js/plotting.js` | Spor, waypoints, observeret og gisset sted, bestiksejlads |
 | `js/pejling.js` | Pejling med håndkompas, liste med pejlinger, pejlelinjer og facit |
 | `js/noise.js` | Tilfældige tal og støj ud fra seed |
 | `js/terrain.js` | Generering af skærgården og opslag af dybde |
