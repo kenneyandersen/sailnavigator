@@ -11,7 +11,9 @@ Siden skal hentes via en webserver (ikke åbnes som fil), fordi den bruger JavaS
 
 ## Læg online
 
-Kopiér disse filer og mapper til webhotellet: `index.html`, `css/` og `js/`. Der skal ikke bygges eller installeres noget. Three.js hentes fra en CDN (jsDelivr).
+Spillet hostes på GitHub Pages: https://kenneyandersen.github.io/sailnavigator/. Siden opdateres automatisk ved hvert push til `main`.
+
+Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.html`, `css/` og `js/`. Der skal ikke bygges eller installeres noget. Three.js hentes fra en CDN (jsDelivr).
 
 ## Adresseparametre
 

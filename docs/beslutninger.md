@@ -15,6 +15,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - **Almindelig JavaScript og HTML**, ES-moduler, uden byggetrin og uden WebAssembly. Three.js hentes fra jsDelivr via importmap i `index.html`.
 - **Dansk som standard, engelsk som valgmulighed.** Al synlig tekst ligger i `js/i18n.js`.
 - **Computer, mobil og tablet.** Touch-styring og et layout, der tilpasser sig skærmen.
+- **Hosting:** GitHub Pages fra grenen `main`, roden af repoet (https://kenneyandersen.github.io/sailnavigator/). Ingen workflow eller byggetrin. `.nojekyll` sørger for, at filerne serveres, som de er.
 - **Lokal test:** F5 i VS Code (`.vscode/launch.json`) eller `npm start` starter `tools/serve.mjs` på localhost:8080.
 
 ## Verden
