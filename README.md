@@ -22,6 +22,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - `?start=x,z,kurs`: startposition, fx `?start=-60,260,180`.
 - `?view=chart`: åbner søkortet med det samme.
 - `?mv=3W` / `?mv=4E`: misvisning.
+- `?time=22`: start kl. 22.
 
 ## Struktur
 
@@ -35,6 +36,8 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/info.js` | Mærkeinfo |
 | `js/nav.js` | Misvisning, deviationstabel og kursretteskema (ingen grafik) |
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |
+| `js/lights.js` | Fyrkarakterer: fortolkning, blink og vinkelfyr (ingen grafik) |
+| `js/night.js` | Dag og nat, himmel og lys, blinkende lys og lanterner |
 | `js/pejling.js` | Pejling med håndkompas, liste med pejlinger, pejlelinjer og facit |
 | `js/noise.js` | Tilfældige tal og støj ud fra seed |
 | `js/terrain.js` | Generering af skærgården og opslag af dybde |
@@ -52,7 +55,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - ← → / A D: ror
 - Mellemrum: gas i neutral
 - H: hjælp
-- M: søkort, I: mærkeinfo til/fra, K: kursretteskema, Esc: luk
+- M: søkort, I: mærkeinfo til/fra, K: kursretteskema, N: dag/nat, Esc: luk
 - P: pejl med håndkompas (træk eller ← → for at sigte, hjul for kikkert, Enter tager pejlingen)
 - Klik eller tryk på et mærke, en båke eller et kendetegn for info
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker

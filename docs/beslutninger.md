@@ -179,6 +179,16 @@ Bygget i version 3:
 - Mærker og fyr blinker efter deres fyrkarakter (fx Q, VQ, Fl(2), Iso), skrevet som tekst i data og udregnet i koden. Vinkelfyr med hvid, rød og grøn sektor.
 - Søkortet viser fyrkarakteren. Bådens lanterner tændes. Senere viser andre skibe lanterner.
 
+Bygget i version 4:
+
+- **Ur** ved instrumenterne og knappen **Dag/Nat** (eller N), som skifter direkte til kl. 12 eller kl. 22. **Tiden går** kan slås fra under Indstillinger. 1 time i spillet tager 1 minut. `?time=22` starter kl. 22.
+- **Himmel og lys** følger solens højde: dag, varm skumring omkring kl. 6 og 18, og nat.
+- **Fyrkarakterer** skrives som på søkortet og regnes ud i `js/lights.js` (testet): Q, VQ, Fl, LFl, Iso, Oc, F, grupper som Q(3) og sammensatte som Q(6)+LFl.
+- **Lys efter IALA A:** kardinalmærker N Q, Ø Q(3)10s, S Q(6)+LFl.15s, V Q(9)15s (hvide). Bagbordsmærker Fl.R.4s, styrbordsmærker Fl.G.4s. Sydhoved Fyr Fl(3)W.15s. Kabelbåker: forbåke F.R, bagbåke F.R over F.W. Skydeområde: højre grænse F.G, venstre F.R. Sejladsbåker (ledefyr): Iso.W.4s (antaget, kan ændres).
+- **Vinkelfyr** (Sydrenden Vinkelfyr, Iso.WRG.4s) på land i forlængelse af Sydrendens første ben. Hvid sektor ±2,5° over renden, rød til bagbord og grøn til styrbord set fra søen, ud til ±15°. Søkortet viser sektorerne.
+- **Bådens lanterner:** hvid i masten og agter, rød om bagbord, grøn om styrbord.
+- Søkortet viser lysblus ved alle lys og fyrkarakteren, når man zoomer ind. Mærkeinfo viser fyrkarakteren.
+
 ## Bestiksejlads
 
 - Kan slås til og fra. Ingen GPS: bådens position vises ikke på søkort eller minikort, men kortene kan stadig vises.
@@ -221,7 +231,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 1. **Grundlaget** (bygget 2026-12-07): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
 2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Desuden sejladsbåker i Nordløbet, kabelbåker ved Sundkablet, Skydeområde Vest med advarsel og "Gå til".
 3. **Navigation** (bygget 2026-12-08): kursretteskema, misvisning (indstillelig), deviation efter tabellen, styrekompas med st.K.dv og pejling med håndkompas med pejlelinjer og facit på søkortet.
-4. **Nat:** dag og nat, tid der går, fyrkarakterer og vinkelfyr.
+4. **Nat** (bygget 2026-12-08): dag og nat, ur og tid der går, fyrkarakterer på mærker, båker og fyr, vinkelfyr og bådens lanterner.
 5. **Øvelser:** bestiksejlads, spor, waypoints, opgaver og link med opgave.
 6. **Strøm og vind**
 7. **Trafik og vigeregler**
