@@ -255,6 +255,41 @@ export function placeBeacons(terrain, features) {
   return { beacons, lines };
 }
 
+/**
+ * Vinkelfyr (sector lights) for channels with sectorLight: { leg, text, white, outer }: placed on land
+ * straight ahead of the given leg, so the white sector covers the channel.
+ */
+export function placeSectorLights(terrain, features) {
+  const out = [];
+  for (const ch of features.channels || []) {
+    const sl = ch.sectorLight;
+    if (!sl) continue;
+    const i = sl.leg || 0;
+    const [ax, az] = ch.points[i];
+    const [bx, bz] = ch.points[i + 1];
+    const len = Math.hypot(bx - ax, bz - az);
+    const tx = (bx - ax) / len;
+    const tz = (bz - az) / len;
+    for (let d = 5; d < 1500; d += 5) {
+      if (terrain.heightAt(bx + tx * d, bz + tz * d) >= 1.5) {
+        out.push({
+          id: `${ch.id}-vinkelfyr`,
+          kind: 'sector',
+          name: sl.name || ch.name,
+          x: bx + tx * (d + 8),
+          z: bz + tz * (d + 8),
+          bearing: bearingOf(tx, tz),
+          white: sl.white ?? 2.5,
+          outer: sl.outer ?? 15,
+          text: sl.text || 'Iso.WRG.4s',
+        });
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 /** True if (x, z) is inside the polygon [[x, z], ...]. */
 export function insidePolygon(poly, x, z) {
   let inside = false;

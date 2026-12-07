@@ -29,6 +29,8 @@ export const WORLD_FEATURES = {
       width: 40,       // m
       depth: 5,        // m, dug out to at least this depth
       markSpacing: 120, // m between pairs of lateral marks
+      // Vinkelfyr ahead of the first leg: white over the channel, red to port and green to starboard.
+      sectorLight: { leg: 0, name: 'Sydrenden Vinkelfyr', text: 'Iso.WRG.4s', white: 2.5, outer: 15 },
       points: [[90, 870], [65, 730], [100, 650], [115, 560], [90, 490], [75, 440], [70, 380], [10, 300], [0, 200], [10, 110]],
     },
     {
@@ -76,7 +78,7 @@ export const WORLD_FEATURES = {
 
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.
   landmarks: [
-    { id: 'sydhoved-fyr', type: 'lighthouse', name: 'Sydhoved Fyr', x: 170, z: 740 },
+    { id: 'sydhoved-fyr', type: 'lighthouse', name: 'Sydhoved Fyr', x: 170, z: 740, light: 'Fl(3)W.15s' },
     { id: 'orby-kirke', type: 'church', name: 'Ørby Kirke', x: -150, z: -150 },
     { id: 'vestmolle', type: 'mill', name: 'Vestmølle', x: -700, z: -300 },
     { id: 'teglvaerket', type: 'chimney', name: 'Teglværkets skorsten', x: -90, z: -40 },

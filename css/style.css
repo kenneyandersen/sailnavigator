@@ -9,7 +9,7 @@
   --compass: 170px;
   --throttle-w: 64px;
   --minimap: 200px;
-  --instr-h: 150px;
+  --instr-h: 205px;
   color-scheme: dark;
 }
 
@@ -273,7 +273,7 @@ html, body {
 
 /* Phones */
 @media (max-width: 600px), (max-height: 500px) {
-  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 112px; }
+  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 150px; }
   .topbar { max-width: calc(100vw - 2 * var(--gutter) - 180px); flex-wrap: wrap; }
   .btn { font-size: 13px; padding: 5px 9px; }
   .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 190px); }
@@ -342,7 +342,7 @@ html, body {
   .schema td:first-child { display: none; }
 }
 @media (max-height: 500px) {
-  .schema { top: auto; bottom: auto; left: auto; right: calc(var(--gutter) + env(safe-area-inset-right) + 70px); top: calc(var(--gutter) + env(safe-area-inset-top) + 112px); }
+  .schema { top: auto; bottom: auto; left: auto; right: calc(var(--gutter) + env(safe-area-inset-right) + 70px); top: calc(var(--gutter) + env(safe-area-inset-top) + 160px); }
 }
 
 /* Pejling med håndkompas */
@@ -398,3 +398,8 @@ body.sighting #minimap, body.sighting #info { display: none; }
 @media (max-width: 600px) {
   .bearings { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 100px); }
 }
+
+/* Clock and day/night */
+.daynight { width: 100%; margin-top: 6px; padding: 4px 8px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0; }
+.check input { width: 18px; height: 18px; }

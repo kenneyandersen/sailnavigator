@@ -220,7 +220,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 
 1. **Grundlaget** (bygget 2026-12-07): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
 2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Desuden sejladsbåker i Nordløbet, kabelbåker ved Sundkablet, Skydeområde Vest med advarsel og "Gå til".
-3. **Navigation:** kursretteskema, misvisning, deviation og pejling med håndkompas.
+3. **Navigation** (bygget 2026-12-08): kursretteskema, misvisning (indstillelig), deviation efter tabellen, styrekompas med st.K.dv og pejling med håndkompas med pejlelinjer og facit på søkortet.
 4. **Nat:** dag og nat, tid der går, fyrkarakterer og vinkelfyr.
 5. **Øvelser:** bestiksejlads, spor, waypoints, opgaver og link med opgave.
 6. **Strøm og vind**

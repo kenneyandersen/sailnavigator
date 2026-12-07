@@ -1,0 +1,115 @@
+// Fyrkarakterer (light characteristics) written as on the chart, e.g. "Q(3)10s", "Fl.R.4s",
+// "Q(6)+LFl.15s", "Iso.WRG.4s", "F.R". The text is turned into on/off times. Pure logic.
+
+const COLOURS = { W: 0xfff6d8, R: 0xff2a2a, G: 0x22ff66, Y: 0xffd21a };
+
+// Durations in seconds, roughly as in IALA: Q about 60 and VQ about 120 flashes a minute.
+const RHYTHM = {
+  Q: { on: 0.3, cycle: 1.0 },
+  VQ: { on: 0.15, cycle: 0.5 },
+  Fl: { on: 0.6, cycle: 1.6 },
+  LFl: { on: 2.0, cycle: 3.0 },
+};
+
+/**
+ * Parses a characteristic. Returns { text, colours: ['W', ...], period, intervals: [[on, off], ...] | 'fixed' }.
+ * Intervals are the times within the period when the light is on.
+ */
+export function parseLight(text) {
+  const s = text.replace(/\s+/g, '');
+  const periodMatch = /(\d+(?:\.\d+)?)s$/.exec(s);
+  const period = periodMatch ? Number(periodMatch[1]) : null;
+  const colourMatch = /\.?([WRGY]+)\.?(?:\d|$)/.exec(s.replace(/^[A-Za-z]+(\(\d+\))?(\+[A-Za-z]+)?/, ''));
+  const colours = colourMatch ? colourMatch[1].split('') : ['W'];
+  const head = /^(VQ|LFl|Fl|Q|Iso|Oc|F)(?:\((\d+)\))?(?:\+(LFl))?/.exec(s);
+  if (!head) return { text, colours, period: 1, intervals: 'fixed' };
+  const [, kind, groupText, plus] = head;
+  const group = groupText ? Number(groupText) : 1;
+
+  if (kind === 'F') return { text, colours, period: 1, intervals: 'fixed' };
+  if (kind === 'Iso') {
+    const p = period || 4;
+    return { text, colours, period: p, intervals: [[0, p / 2]] };
+  }
+  if (kind === 'Oc') {
+    const p = period || 4;
+    // On most of the time, with `group` short eclipses at the end of the period.
+    const intervals = [];
+    let t = 0;
+    const eclipse = 0.8;
+    const gap = 1.0;
+    const darkStart = p - group * eclipse - (group - 1) * gap;
+    intervals.push([0, darkStart]);
+    t = darkStart + eclipse;
+    for (let i = 1; i < group; i++) {
+      intervals.push([t, t + gap]);
+      t += gap + eclipse;
+    }
+    return { text, colours, period: p, intervals };
+  }
+
+  const r = RHYTHM[kind];
+  if (!period && !plus && group === 1) {
+    // Continuous quick flashes, or a single flash every period.
+    return { text, colours, period: r.cycle, intervals: [[0, r.on]] };
+  }
+  const intervals = [];
+  let t = 0;
+  for (let i = 0; i < group; i++) {
+    intervals.push([t, t + r.on]);
+    t += r.cycle;
+  }
+  if (plus) {
+    const l = RHYTHM[plus];
+    intervals.push([t, t + l.on]);
+    t += l.cycle;
+  }
+  return { text, colours, period: Math.max(period || 0, t + 0.5), intervals };
+}
+
+/** Is the light on at time `time` (seconds)? `phase` shifts lights so neighbours do not blink together. */
+export function isOn(light, time, phase = 0) {
+  if (light.intervals === 'fixed') return true;
+  const t = (((time + phase) % light.period) + light.period) % light.period;
+  return light.intervals.some(([a, b]) => t >= a && t < b);
+}
+
+/** Display colour (hex) for a colour letter. */
+export function lightColour(letter) {
+  return COLOURS[letter] ?? COLOURS.W;
+}
+
+// ---------- Which lights things carry (IALA region A) ----------
+
+const CARDINAL_LIGHTS = { N: 'Q', E: 'Q(3)10s', S: 'Q(6)+LFl.15s', W: 'Q(9)15s' };
+
+/**
+ * The lights a mark, beacon or landmark carries, top light first, or [] if it is unlit.
+ * The kabelbåke at the rear shows red over white.
+ */
+export function lightsFor(item) {
+  if (item.light) return [item.light];
+  if (item.kind === 'cardinal') return [CARDINAL_LIGHTS[item.quadrant]];
+  if (item.kind === 'lateral') return [item.type === 'port' ? 'Fl.R.4s' : 'Fl.G.4s'];
+  if (item.kind === 'sector') return [item.text];
+  if (item.kind === 'beacon') {
+    if (item.type === 'cable') return item.role === 'rear' ? ['F.R', 'F.W'] : ['F.R'];
+    if (item.type === 'firing') return [item.line.side === 'right' ? 'F.G' : 'F.R'];
+    if (item.type === 'leading') return ['Iso.W.4s'];
+  }
+  return [];
+}
+
+/**
+ * Sector light (vinkelfyr): the colour seen from (x, z). The white sector is `white` degrees either side
+ * of the line; seen from the sea, red is on the port side of the channel and green on the starboard side.
+ * line: bearing (true) from the channel towards the light. Returns 'W', 'R', 'G' or null (not visible).
+ */
+export function sectorColour(sector, x, z) {
+  const bearingToLight = ((Math.atan2(sector.x - x, -(sector.z - z)) * 180) / Math.PI + 360) % 360;
+  let off = bearingToLight - sector.bearing;
+  off = ((off + 540) % 360) - 180; // > 0: the observer is left (port side) of the line
+  if (Math.abs(off) <= sector.white) return 'W';
+  if (Math.abs(off) <= sector.outer) return off > 0 ? 'R' : 'G';
+  return null;
+}

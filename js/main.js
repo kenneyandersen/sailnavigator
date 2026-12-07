@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { generateTerrain, findStart } from './terrain.js';
-import { placeMarks, placeLandmarks, placeBeacons, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
+import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
 import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel } from './scene.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel } from './scene.js';
+import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem } from './info.js';
@@ -27,6 +28,7 @@ const marks = features ? placeMarks(terrain, features) : [];
 const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
+const sectorLights = features ? placeSectorLights(terrain, features) : [];
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
 const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
@@ -36,7 +38,7 @@ const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
-const settings = { markInfo: true, minimap: 'north', variation: 4 }; // variation in degrees, East +
+const settings = { markInfo: true, minimap: 'north', variation: 4, timeFlows: true }; // variation in degrees, East +
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
@@ -55,7 +57,8 @@ const SKY = 0xbcd8ea;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 400, 2200);
-scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x3a5a40, 1.4));
+const hemi = new THREE.HemisphereLight(0xe8f4ff, 0x3a5a40, 1.4);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4dd, 1.8);
 sun.position.set(-600, 900, -300);
 scene.add(sun);
@@ -91,6 +94,9 @@ for (const lm of landmarks) {
   if (spin) spinners.push(spin);
 }
 
+// Where each lit object's light sits (beacons and towers stand still; marks bob, see below).
+const lightPositions = new Map();
+
 // Båker: the rear beacon's daymark must stand clearly above the front one, seen from the water.
 for (const line of leadingLines) {
   const groundAt = (b) => Math.max(0.2, terrain.heightAt(b.x, b.z));
@@ -101,11 +107,41 @@ for (const line of leadingLines) {
   for (const [b, pole, ground] of [[line.front, frontPole, frontGround], [line.rear, rearPole, rearGround]]) {
     const model = buildBeaconModel(b, pole);
     model.position.set(b.x, ground - 0.3, b.z);
+    lightPositions.set(b.id, { x: b.x, y: ground - 0.3 + pole + 0.6, z: b.z });
     model.userData = { item: b };
     scene.add(model);
     pickables.push(model);
   }
 }
+
+// Vinkelfyr towers
+for (const sl of sectorLights) {
+  const ground = Math.max(0.2, terrain.heightAt(sl.x, sl.z));
+  const model = buildSectorLightModel();
+  model.position.set(sl.x, ground - 0.3, sl.z);
+  model.userData = { item: sl };
+  scene.add(model);
+  pickables.push(model);
+  lightPositions.set(sl.id, { x: sl.x, y: ground - 0.3, z: sl.z });
+}
+for (const lm of landmarks) {
+  lightPositions.set(lm.id, { x: lm.x, y: Math.max(0.2, terrain.heightAt(lm.x, lm.z)) - 0.3, z: lm.z });
+}
+
+// Night: lights on marks (they bob with their buoy), beacons, towers and lighthouses.
+const night = createNight({
+  scene,
+  hemi,
+  sun,
+  items: [
+    ...markModels.map((model) => ({ item: model.userData.item, getPos: () => model.position })),
+    ...[...beacons, ...sectorLights, ...landmarks].map((item) => ({ item, getPos: () => lightPositions.get(item.id) })),
+  ],
+});
+
+// Time of day in hours. ?time=22 starts at 22:00. Game time runs 60 times faster than real time.
+const TIME_SPEED = 60;
+let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : 12;
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
 let camDistance = 22;
@@ -170,6 +206,7 @@ const chartData = {
   lines: leadingLines,
   cables: features?.cables || [],
   areas,
+  sectorLights,
 };
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 const chartView = createChartView({
@@ -224,6 +261,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input, select, form')) return; // typing in a field
   if (e.code === 'KeyM') chartView.toggle();
   if (e.code === 'KeyI') toggleMarkInfo();
+  if (e.code === 'KeyN') toggleDayNight();
   if (e.code === 'KeyK') document.querySelector('#schema .schema-toggle').click();
   if (e.code === 'Escape') {
     if (chartView.isOpen) chartView.close();
@@ -231,11 +269,24 @@ window.addEventListener('keydown', (e) => {
   }
 });
 const hud = createHud();
+const clockEl = document.getElementById('val-clock');
+const dayNightBtn = document.getElementById('btn-daynight');
+function renderDayNight() {
+  dayNightBtn.textContent = t(hours >= 6 && hours < 18 ? 'toNight' : 'toDay');
+}
+function toggleDayNight() {
+  hours = hours >= 6 && hours < 18 ? 22 : 12;
+  renderDayNight();
+}
+dayNightBtn.addEventListener('click', toggleDayNight);
+onLangChange(renderDayNight);
+renderDayNight();
+const timeFlowsInput = document.getElementById('set-timeflows');
 const schemaPanel = createSchemaPanel(document.getElementById('schema'));
 pejling = createPejling({
   boat,
   getVariation: () => settings.variation,
-  items: [...marks, ...landmarks, ...beacons],
+  items: [...marks, ...landmarks, ...beacons, ...sectorLights],
   chartView,
   chartData,
 });
@@ -250,6 +301,7 @@ const varDir = document.getElementById('set-variation-dir');
 function openSettings() {
   varInput.value = Math.abs(settings.variation);
   varDir.value = settings.variation < 0 ? 'W' : 'E';
+  timeFlowsInput.checked = settings.timeFlows;
   settingsEl.classList.remove('hidden');
 }
 document.getElementById('btn-settings').addEventListener('click', openSettings);
@@ -258,6 +310,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const v = Math.min(30, Math.max(0, Number(varInput.value) || 0));
   settings.variation = varDir.value === 'W' ? -v : v;
+  settings.timeFlows = timeFlowsInput.checked;
   saveSettings();
   settingsEl.classList.add('hidden');
 });
@@ -343,6 +396,11 @@ function frame() {
   const now = performance.now();
   elapsed += dt;
 
+  if (settings.timeFlows) {
+    const before = hours;
+    hours = (hours + (dt * TIME_SPEED) / 3600) % 24;
+    if ((before < 6) !== (hours < 6) || (before < 18) !== (hours < 18)) renderDayNight();
+  }
   input.update(dt, { arrowsForSight: pejling.state.active });
   pejling.update(dt, now);
   boat.throttle = input.state.throttle;
@@ -403,6 +461,8 @@ function frame() {
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
+  night.update(hours, elapsed, boat, boatModel);
+  clockEl.textContent = `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
   if (!chartView.isOpen) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }

@@ -39,6 +39,8 @@
       <div class="row"><span data-i18n="sog">Beholden fart</span><b id="val-sog">0.0</b><small data-i18n="unitKn">kn</small></div>
       <div class="row"><span data-i18n="log">Log</span><b id="val-log">0.00</b><small data-i18n="unitNm">sm</small></div>
       <div class="row"><span data-i18n="depth">Dybde</span><b id="val-depth">0.0</b><small data-i18n="unitM">m</small></div>
+      <div class="row"><span data-i18n="clock">Ur</span><b id="val-clock">12:00</b><small></small></div>
+      <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
     </section>
 
     <section id="compass-wrap" class="panel">
@@ -127,6 +129,8 @@
           </span>
         </label>
         <p class="note" data-i18n="variationHelp"></p>
+        <label class="check"><input id="set-timeflows" type="checkbox"> <span data-i18n="timeFlows">Tiden går</span></label>
+        <p class="note" data-i18n="timeFlowsHelp"></p>
         <div class="dialog-buttons">
           <button class="btn" type="button" id="btn-settings-cancel" data-i18n="close">Luk</button>
           <button class="btn primary" type="submit" data-i18n="save">Gem</button>

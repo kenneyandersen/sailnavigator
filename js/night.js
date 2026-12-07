@@ -1,0 +1,142 @@
+// Day and night: sky, light and the lights of marks, beacons, lighthouses and the boat.
+// Every light is a small glowing sprite of fixed screen size, switched on and off by its fyrkarakter.
+
+import * as THREE from 'three';
+import { parseLight, isOn, lightColour, lightsFor, sectorColour } from './lights.js';
+
+const SKY_DAY = new THREE.Color(0xbcd8ea);
+const SKY_DUSK = new THREE.Color(0xd99a7a);
+const SKY_NIGHT = new THREE.Color(0x060c18);
+
+function smoothstep(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Sun height for the time of day: 1 at noon, 0 at 06 and 18, −1 at midnight. */
+export function sunHeight(hours) {
+  return Math.sin(((hours - 6) / 12) * Math.PI);
+}
+
+/** 0 by day, 1 at night, in between at dusk and dawn. */
+export function darkness(hours) {
+  return smoothstep(0.12, -0.1, sunHeight(hours));
+}
+
+let glowTexture = null;
+function glow() {
+  if (glowTexture) return glowTexture;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.18, 'rgba(255,255,255,0.95)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0.25)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  glowTexture = new THREE.CanvasTexture(c);
+  return glowTexture;
+}
+
+function makeSprite(size) {
+  const mat = new THREE.SpriteMaterial({
+    map: glow(),
+    color: 0xffffff,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    sizeAttenuation: false,
+    fog: false,
+  });
+  const s = new THREE.Sprite(mat);
+  s.scale.setScalar(size);
+  s.renderOrder = 3;
+  return s;
+}
+
+/** Height of the light above the waterline or ground for each kind of object. */
+function lightHeight(item) {
+  if (item.kind === 'cardinal') return 6.9;
+  if (item.kind === 'lateral') return 4.6;
+  if (item.kind === 'sector') return 7.5;
+  if (item.kind === 'landmark') return 15.1;
+  return 0; // beacons: set from their pole
+}
+
+/**
+ * opts: { scene, hemi, sun, items: [{ item, getPos() -> {x, y, z} }], boatModel }
+ * Returns { update(hours, seconds, camera, boat) } that sets sky, light and blinking lights.
+ */
+export function createNight({ scene, hemi, sun, items }) {
+  const lights = [];
+  for (const { item, getPos } of items) {
+    const texts = lightsFor(item);
+    texts.forEach((text, i) => {
+      const light = parseLight(text);
+      const sprite = makeSprite(item.kind === 'landmark' ? 0.06 : 0.035);
+      sprite.material.color.setHex(lightColour(light.colours[0]));
+      scene.add(sprite);
+      lights.push({
+        item,
+        light,
+        sprite,
+        getPos,
+        dy: lightHeight(item) - i * 1.6, // a second light hangs below the first
+        // Neighbouring marks do not blink in step.
+        phase: (Math.abs(Math.sin((item.x * 12.9898 + item.z * 78.233) * 0.01)) * 1000) % light.period,
+      });
+    });
+  }
+
+  // The boat's own lanterns: masthead and stern white, port red, starboard green.
+  const lanterns = [
+    { colour: 0xfff6d8, offset: [0, 3.3, -0.5], size: 0.02 },
+    { colour: 0xfff6d8, offset: [0, 1.2, 4.0], size: 0.018 },
+    { colour: 0xff2a2a, offset: [-1.35, 1.4, -1.5], size: 0.016 },
+    { colour: 0x22ff66, offset: [1.35, 1.4, -1.5], size: 0.016 },
+  ].map((l) => {
+    const s = makeSprite(l.size);
+    s.material.color.setHex(l.colour);
+    scene.add(s);
+    return { ...l, sprite: s };
+  });
+
+  const sky = new THREE.Color();
+  return {
+    update(hours, seconds, boat, boatModel) {
+      const dark = darkness(hours);
+      const h = sunHeight(hours);
+      // Sky: day, then a warm dusk near sunset and sunrise, then night.
+      const duskAmount = Math.max(0, 1 - Math.abs(h) / 0.18);
+      sky.copy(SKY_DAY).lerp(SKY_NIGHT, dark).lerp(SKY_DUSK, duskAmount * 0.45 * (1 - dark));
+      scene.background.copy(sky);
+      scene.fog.color.copy(sky);
+      hemi.intensity = 1.4 * (1 - dark) + 0.12;
+      sun.intensity = 1.8 * (1 - dark);
+
+      for (const l of lights) {
+        const p = l.getPos();
+        l.sprite.position.set(p.x, p.y + l.dy, p.z);
+        let on = isOn(l.light, seconds, l.phase);
+        if (l.item.kind === 'sector') {
+          const c = sectorColour(l.item, boat.x, boat.z);
+          on = on && c !== null;
+          if (c) l.sprite.material.color.setHex(lightColour(c));
+        }
+        l.sprite.visible = dark > 0.05 && on;
+        l.sprite.material.opacity = dark;
+      }
+
+      boatModel.updateMatrixWorld();
+      for (const l of lanterns) {
+        l.sprite.position.set(...l.offset);
+        boatModel.localToWorld(l.sprite.position);
+        l.sprite.visible = dark > 0.05 && boatModel.visible;
+        l.sprite.material.opacity = dark;
+      }
+      return dark;
+    },
+  };
+}

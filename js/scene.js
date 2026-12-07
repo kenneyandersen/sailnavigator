@@ -405,3 +405,20 @@ export function buildBeaconModel(beacon, poleHeight) {
   g.rotation.y = Math.atan2(beacon.line.dir.x, beacon.line.dir.z);
   return g;
 }
+
+// ---------- Vinkelfyr (sector light) ----------
+
+/** A small white light tower with a red top. Origin at ground level. */
+export function buildSectorLightModel() {
+  const g = new THREE.Group();
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 6.5, 10), mat(WHITE));
+  tower.position.y = 3.25;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 1.2, 10), mat(RED));
+  band.position.y = 5.6;
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.0, 10), new THREE.MeshLambertMaterial({ color: 0xfff3b0, emissive: 0x665a20 }));
+  lantern.position.y = 7.0;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.8, 10), mat(RED));
+  cap.position.y = 7.9;
+  g.add(tower, band, lantern, cap);
+  return g;
+}

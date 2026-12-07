@@ -3,6 +3,7 @@
 // on top at a fixed screen size every time the chart is shown.
 
 import { mulberry32 } from './noise.js';
+import { lightsFor } from './lights.js';
 
 // Chart colours: land, then water from shallow to deep (deep water is white, as on paper charts).
 const LAND = [243, 230, 180];
@@ -420,8 +421,65 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     else drawLateralSymbol(ctx, p[0], p[1], m.type === 'port', k);
   }
 
+  // Vinkelfyr: the sector edges, with W, R and G written in each sector.
+  for (const sl of data.sectorLights || []) {
+    const p = project(view, sl.x, sl.z);
+    const edge = (deg, len) => {
+      const r = ((deg + 180) * Math.PI) / 180; // from the light out towards the sea
+      return project(view, sl.x + Math.sin(r) * len, sl.z - Math.cos(r) * len);
+    };
+    const len = 700;
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]);
+    for (const [deg, colour] of [[sl.bearing - sl.white, '#555'], [sl.bearing + sl.white, '#555'], [sl.bearing - sl.outer, '#15803d'], [sl.bearing + sl.outer, '#c1121f']]) {
+      const e = edge(deg, len);
+      ctx.strokeStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(e[0], e[1]);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (const [deg, letter, colour] of [[sl.bearing, 'W', '#333'], [sl.bearing + (sl.white + sl.outer) / 2, 'R', '#c1121f'], [sl.bearing - (sl.white + sl.outer) / 2, 'G', '#15803d']]) {
+      const e = edge(deg, len * 0.75);
+      ctx.fillStyle = colour;
+      ctx.fillText(letter, e[0], e[1]);
+    }
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 3.5 * k, 0, Math.PI * 2);
+    ctx.fillStyle = '#2a2a2a';
+    ctx.fill();
+  }
+
+  // Lights: a magenta flare and the fyrkarakter next to lit objects, as on paper charts.
+  if (opts.names !== false && view.scale > 0.45) {
+    ctx.save();
+    ctx.font = 'italic 11px Georgia, serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const it of [...data.marks, ...(data.beacons || []), ...(data.sectorLights || []), ...data.landmarks]) {
+      const lights = lightsFor(it);
+      if (!lights.length) continue;
+      const p = project(view, it.x, it.z);
+      if (!visible(p)) continue;
+      ctx.fillStyle = 'rgba(200, 30, 160, 0.7)';
+      ctx.beginPath();
+      ctx.ellipse(p[0] + 7 * k, p[1] - 7 * k, 2.5 * k, 6 * k, Math.PI / 4, 0, Math.PI * 2);
+      ctx.fill();
+      // The text only when zoomed in, so it does not crowd the chart.
+      if (view.scale > 1.3) {
+        ctx.fillStyle = 'rgb(150, 20, 115)';
+        ctx.fillText(lights.join(' / '), p[0] + 10 * k, p[1] + 9 * k);
+      }
+    }
+    ctx.restore();
+  }
+
   if (opts.names !== false) {
-    // Names of shoals and channels, once each, at their first mark.
     // Names of shoals and channels, once each, to the right of their marks so the symbols stay clear.
     const named = new Set();
     ctx.font = 'italic 13px Georgia, serif';
@@ -494,7 +552,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
 export function pickAt(view, data, sx, sy, maxPx = 22) {
   let best = null;
   let bestD = maxPx * maxPx;
-  for (const item of [...data.marks, ...data.landmarks, ...(data.beacons || [])]) {
+  for (const item of [...data.marks, ...data.landmarks, ...(data.beacons || []), ...(data.sectorLights || [])]) {
     const [x, y] = project(view, item.x, item.z);
     // Symbols are drawn above their position; test a point a little above it.
     const d = Math.min((x - sx) ** 2 + (y - sy) ** 2, (x - sx) ** 2 + (y - 8 - sy) ** 2);

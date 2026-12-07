@@ -1,6 +1,7 @@
 // Information about marks, beacons and landmarks (mærkeinfo), shown in a small panel.
 
 import { t, formatNumber } from './i18n.js';
+import { lightsFor } from './lights.js';
 
 const ON_LINE = 3; // m from a båkelinje that counts as "over et"
 const bearingText = (deg) => `${formatNumber(deg, 1).padStart(5, '0')}°`;
@@ -11,8 +12,18 @@ function compassDir(x, z) {
   return t('dirs')[Math.round(deg / 45) % 8];
 }
 
-/** Title, subtitle and lines for a mark, beacon, båkelinje status or landmark in the current language. */
+/** Title, subtitle and lines, with the fyrkarakter added for lit objects. */
 export function describe(item) {
+  const d = describeBase(item);
+  const lights = item.kind === 'leading' ? [] : lightsFor(item);
+  if (lights.length) d.lines = [...d.lines, t('lightLine', { light: lights.join(' / ') })];
+  return d;
+}
+
+function describeBase(item) {
+  if (item.kind === 'sector') {
+    return { title: t('sector.title'), subtitle: item.name, lines: [...t('sector.lines'), t('leading.bearing', { bearing: bearingText(item.bearing) })] };
+  }
   if (item.kind === 'landmark') {
     return { title: item.name, subtitle: t(`landmark.${item.type}`), lines: [t('landmarkLine')] };
   }
