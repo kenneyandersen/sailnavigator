@@ -8,6 +8,8 @@
   --gutter: 16px;
   --compass: 170px;
   --throttle-w: 64px;
+  --minimap: 200px;
+  --instr-h: 150px;
   color-scheme: dark;
 }
 
@@ -168,6 +170,90 @@ html, body {
   pointer-events: none;
 }
 
+/* Remarks, e.g. passing on the unsafe side of a mark */
+.remark {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(240, 180, 0, 0.94);
+  color: #1b1b1b;
+  font-weight: 600;
+  font-size: 16px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Minikort */
+#minimap {
+  position: absolute;
+  top: calc(var(--gutter) + env(safe-area-inset-top) + var(--instr-h));
+  right: calc(var(--gutter) + env(safe-area-inset-right));
+  width: var(--minimap);
+  height: var(--minimap);
+  overflow: hidden;
+  padding: 0;
+}
+#minimap-canvas { width: 100%; height: 100%; display: block; cursor: pointer; border-radius: 12px; }
+.mini-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+
+/* Fuldt søkort */
+.chart-overlay {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  z-index: 5;
+}
+#chart-canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.chart-bar {
+  position: absolute;
+  top: calc(var(--gutter) + env(safe-area-inset-top));
+  right: calc(var(--gutter) + env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+}
+
+/* Mærkeinfo */
+.info {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 84px);
+  width: min(360px, calc(100vw - 2 * var(--gutter)));
+  padding: 10px 36px 10px 14px;
+  z-index: 6;
+}
+.info-title { font-weight: 700; font-size: 16px; }
+.info-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.info-lines { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+.info-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 20px;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
 /* Help */
 .overlay {
   position: absolute;
@@ -187,7 +273,11 @@ html, body {
 
 /* Phones */
 @media (max-width: 600px), (max-height: 500px) {
-  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; }
+  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 112px; }
+  .topbar { max-width: calc(100vw - 2 * var(--gutter) - 180px); flex-wrap: wrap; }
+  .btn { font-size: 13px; padding: 5px 9px; }
+  .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 190px); }
+  .remark { top: 36%; font-size: 14px; }
   #instruments { min-width: 0; padding: 6px 10px; }
   #instruments .row { gap: 6px; padding: 1px 0; }
   #instruments .row span { font-size: 11px; }
@@ -198,4 +288,9 @@ html, body {
 }
 @media (max-height: 500px) {
   #throttle .track { height: 110px; }
+}
+@media (max-height: 500px) {
+  /* Phone on its side: minimap goes top left, under the buttons. */
+  #minimap { top: calc(var(--gutter) + env(safe-area-inset-top) + 44px); left: calc(var(--gutter) + env(safe-area-inset-left)); right: auto; --minimap: 110px; }
+  .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 76px); }
 }

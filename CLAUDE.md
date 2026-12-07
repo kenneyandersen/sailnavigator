@@ -18,8 +18,10 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 ## Conventions
 
 - World units are metres. x = east, z = south (north is −z), y up, sea level 0. Headings are degrees true, clockwise from north.
-- Pure logic (`terrain.js`, `boat.js`, `noise.js`, `config.js`) has no Three.js or DOM imports, so it can be tested with Node.
+- Pure logic (`terrain.js`, `boat.js`, `marks.js`, `noise.js`, `config.js`, `world-data.js`) has no Three.js or DOM imports, so it can be tested with Node.
 - Boats are data in `js/config.js`.
+- Hand-placed map features for the default seed live in `js/world-data.js`; marks are placed from them by rules in `js/marks.js`. Use `node tools/mapimage.mjs out.png` (or `--raw`) to see the map from above with a 100 m grid before placing things.
+- `?start=x,z,heading` and `?view=chart` help with testing specific spots in headless screenshots.
 - Code and comments in English; user-facing text and project docs in Danish.
 
 ## Run and test

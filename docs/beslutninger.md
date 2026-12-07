@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-07 (version 1 bygget).
+Sidst opdateret: 2026-12-08 (version 2 bygget).
 
 ## Formål
 
@@ -23,6 +23,9 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - Fantasiområde i skærgårdsstil: mange små øer, sund, bugter, sejlrender, snævre passager og områder med lavt vand. Noget nyt at se for hvert 30.–60. sekunds sejlads.
 - **Genereres proceduralt ud fra et fast seed** (`js/config.js`), så alle elever får samme kort. `?seed=` i adressen giver et andet kort.
 - **Halvautomatisk:** terrænet genereres. Vigtige steder (kendetegn på land som fyr, kirketårn, mølle og skorsten, havn, sejlrender, vigtige grunde) placeres manuelt i en lille datafil, og terrænet tilpasses omkring dem. Mærker foreslås ud fra regler (dybden) og kan rettes manuelt.
+- Datafilen er `js/world-data.js` og gælder kun det faste seed. Sejlrender graves ud til en fast dybde, grunde hæves, og kendetegn flyttes til nærmeste land. Mærkerne placeres af reglerne i `js/marks.js`: kardinalmærker der, hvor der er sikkert vand (mindst 3,5 m) i den angivne retning fra grundet, og lateralmærker i par langs renden med fast afstand. Kortet kan ses oppefra med `node tools/mapimage.mjs map.png`.
+- Startbassinet ligger i midten. Sydrenden går fra havet i syd og ind (afmærkningsretning mod nord), og Kalvegrund har fire kardinalmærker.
+- **Bunden skal kunne anes gennem vandet**, så eleverne kan se lavt vand. Vandet er derfor halvgennemsigtigt.
 - Koordinater: meter, x = øst, z = syd (nord = −z), højde 0 = havniveau. Kurs i grader retvisende, med uret fra nord.
 
 ## Både
@@ -45,6 +48,9 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - **Fuldt søkort: altid nord opad.** Skiftes til med tast eller knap.
 - **Minikort:** fungerer som en plotter. Nord opad som standard, kan skiftes til kurs opad.
 - **3D-kameraet** følger båden og drejer med den.
+- Søkortets farver: land gulligt, vand blåt efter dybde (0–2, 2–5, 5–10, 10–20 m, dybere er hvidt). Dybdekurver ved 2, 5, 10 og 20 m. Dybdetal i meter med decimal under 10 m. Kompasrose (retvisende) og målestok i sømil.
+- Fuldt søkort: træk for at flytte, hjul eller to fingre for at zoome, klik på et mærke for info. Minikortet viser ca. 380 m rundt om båden. Tryk på minikortet for at åbne det fulde søkort.
+- Taster: M søkort, I mærkeinfo til/fra, Esc lukker.
 
 ## Instrumenter
 
@@ -155,8 +161,8 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 
 ## Plan
 
-1. **Grundlaget** (bygget): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
-2. **Afmærkning:** mærker efter IALA A, mærkeinfo, kendetegn på land, søkort og minikort.
+1. **Grundlaget** (bygget 2026-12-07): genereret skærgård, motorbåd, styrekompas, log, ekkolod, grundstødning, dansk/engelsk, touch.
+2. **Afmærkning** (bygget 2026-12-08): mærker efter IALA A (kardinal- og lateralmærker), mærkeinfo, bemærkning ved usikker side, kendetegn på land (fyr, kirke, mølle, skorsten), søkort og minikort. Båker venter på afklaring (se åbne spørgsmål).
 3. **Navigation:** kursretteskema, misvisning, deviation og pejling med håndkompas.
 4. **Nat:** dag og nat, tid der går, fyrkarakterer og vinkelfyr.
 5. **Øvelser:** bestiksejlads, spor, waypoints, opgaver og link med opgave.
@@ -166,5 +172,14 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 
 ## Åbne spørgsmål
 
+- Hvad menes præcis med båker, og hvordan ser de ud? (Faste båker på land eller i lavt vand, stager med koste, eller noget tredje?)
+- Skal spillet være en installerbar webapp (PWA), så det kan bruges i fuld skærm og uden internet?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
 - Skal strøm og vind være ens over hele kortet, eller variere fx i snævre sund?
+
+## Adresseparametre
+
+- `?lang=en`: engelsk.
+- `?seed=123`: et andet genereret kort (uden de håndplacerede ting).
+- `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
+- `?view=chart`: åbner søkortet med det samme.

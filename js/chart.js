@@ -1,0 +1,401 @@
+// Søkort and minikort: a 2D nautical chart drawn from the same height map as the 3D world.
+// The terrain is drawn once into a raster; soundings, marks, landmarks and the boat are drawn
+// on top at a fixed screen size every time the chart is shown.
+
+import { mulberry32 } from './noise.js';
+
+// Chart colours: land, then water from shallow to deep (deep water is white, as on paper charts).
+const LAND = [243, 230, 180];
+const DEPTH_BANDS = [
+  { max: 2, rgb: [140, 190, 232] },
+  { max: 5, rgb: [178, 214, 242] },
+  { max: 10, rgb: [214, 234, 249] },
+  { max: 20, rgb: [238, 246, 252] },
+  { max: Infinity, rgb: [255, 255, 255] },
+];
+const COAST = [60, 58, 48];
+const CONTOUR = [110, 145, 180];
+
+const SOUNDING_SPACING = 60; // m, finest grid of depth figures
+
+function bandOf(depth) {
+  if (depth < 0) return 0;
+  for (let i = 0; i < DEPTH_BANDS.length; i++) if (depth < DEPTH_BANDS[i].max) return i + 1;
+  return DEPTH_BANDS.length;
+}
+
+/** Draws the terrain once. Returns { canvas, size, half }. mPerPx sets the detail. */
+export function buildChartRaster(terrain, mPerPx = 1.5) {
+  const px = Math.round(terrain.size / mPerPx);
+  const canvas = document.createElement('canvas');
+  canvas.width = px;
+  canvas.height = px;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(px, px);
+  const band = new Uint8Array(px * px);
+  for (let y = 0; y < px; y++) {
+    const z = -terrain.half + (y + 0.5) * mPerPx;
+    for (let x = 0; x < px; x++) {
+      band[y * px + x] = bandOf(terrain.depthAt(-terrain.half + (x + 0.5) * mPerPx, z));
+    }
+  }
+  const d = img.data;
+  for (let y = 0; y < px; y++) {
+    for (let x = 0; x < px; x++) {
+      const i = y * px + x;
+      const b = band[i];
+      let rgb = b === 0 ? LAND : DEPTH_BANDS[b - 1].rgb;
+      const right = x + 1 < px ? band[i + 1] : b;
+      const below = y + 1 < px ? band[i + px] : b;
+      if (right !== b || below !== b) {
+        const coast = b === 0 || right === 0 || below === 0;
+        rgb = coast ? COAST : CONTOUR;
+      }
+      d[i * 4] = rgb[0];
+      d[i * 4 + 1] = rgb[1];
+      d[i * 4 + 2] = rgb[2];
+      d[i * 4 + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return { canvas, size: terrain.size, half: terrain.half };
+}
+
+/**
+ * Depth figures (dybdetal) on a jittered grid. Each has a level: 0 = every 240 m,
+ * 1 = every 120 m, 2 = every 60 m. Fewer are shown when zoomed out.
+ */
+export function buildSoundings(terrain, marks, seed) {
+  const rand = mulberry32(seed ^ 0x5bd1e995);
+  const out = [];
+  const n = Math.floor(terrain.size / SOUNDING_SPACING);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = -terrain.half + (i + 0.5) * SOUNDING_SPACING + (rand() - 0.5) * 30;
+      const z = -terrain.half + (j + 0.5) * SOUNDING_SPACING + (rand() - 0.5) * 30;
+      const depth = terrain.depthAt(x, z);
+      if (depth < 0.3) continue;
+      if (marks.some((m) => (m.x - x) ** 2 + (m.z - z) ** 2 < 40 * 40)) continue;
+      const level = i % 4 === 0 && j % 4 === 0 ? 0 : i % 2 === 0 && j % 2 === 0 ? 1 : 2;
+      // Chart style: metres, with the decimal as a small figure for depths under 10 m.
+      const whole = depth < 10 ? Math.floor(depth * 10) / 10 : Math.round(depth);
+      const main = String(Math.floor(whole));
+      const dec = depth < 10 ? String(Math.round((whole - Math.floor(whole)) * 10)) : '';
+      out.push({ x, z, level, main, dec: dec === '0' ? '' : dec });
+    }
+  }
+  return out;
+}
+
+// ---------- Drawing ----------
+
+/** View: centre (cx, cz) in metres, scale in px per metre, rot in radians (0 = north up). */
+function project(view, x, z) {
+  const dx = (x - view.cx) * view.scale;
+  const dz = (z - view.cz) * view.scale;
+  const c = Math.cos(view.rot);
+  const s = Math.sin(view.rot);
+  return [view.w / 2 + dx * c - dz * s, view.h / 2 + dx * s + dz * c];
+}
+
+/** Inverse of project: screen pixel to world metres. */
+export function unproject(view, sx, sy) {
+  const dx = sx - view.w / 2;
+  const dz = sy - view.h / 2;
+  const c = Math.cos(-view.rot);
+  const s = Math.sin(-view.rot);
+  return [view.cx + (dx * c - dz * s) / view.scale, view.cz + (dx * s + dz * c) / view.scale];
+}
+
+function drawCardinalSymbol(ctx, x, y, q, k) {
+  const bands = { N: ['#111', '#f2c200'], S: ['#f2c200', '#111'], E: ['#111', '#f2c200', '#111'], W: ['#f2c200', '#111', '#f2c200'] }[q];
+  const w = 6 * k;
+  const h = 14 * k;
+  const bh = h / bands.length;
+  bands.forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x - w / 2, y - h + i * bh, w, bh);
+  });
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - w / 2, y - h, w, h);
+  // Topmark: two triangles
+  const tri = (cy, up) => {
+    ctx.beginPath();
+    ctx.moveTo(x - 4 * k, cy + (up ? 3 : -3) * k);
+    ctx.lineTo(x + 4 * k, cy + (up ? 3 : -3) * k);
+    ctx.lineTo(x, cy + (up ? -3 : 3) * k);
+    ctx.closePath();
+    ctx.fillStyle = '#111';
+    ctx.fill();
+  };
+  const top = y - h - 4 * k;
+  const pairs = { N: [true, true], S: [false, false], E: [true, false], W: [false, true] }[q];
+  tri(top - 7 * k, pairs[0]);
+  tri(top, pairs[1]);
+  ctx.beginPath();
+  ctx.arc(x, y, 2 * k, 0, Math.PI * 2);
+  ctx.fillStyle = '#111';
+  ctx.fill();
+}
+
+function drawLateralSymbol(ctx, x, y, port, k) {
+  ctx.fillStyle = port ? '#d1122f' : '#0b8a3a';
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (port) {
+    ctx.rect(x - 4.5 * k, y - 12 * k, 9 * k, 12 * k);
+  } else {
+    ctx.moveTo(x - 5 * k, y);
+    ctx.lineTo(x + 5 * k, y);
+    ctx.lineTo(x, y - 13 * k);
+    ctx.closePath();
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, 2 * k, 0, Math.PI * 2);
+  ctx.fillStyle = '#111';
+  ctx.fill();
+}
+
+function drawLandmarkSymbol(ctx, x, y, type, k) {
+  ctx.strokeStyle = '#2a2a2a';
+  ctx.fillStyle = '#2a2a2a';
+  ctx.lineWidth = 1.5;
+  if (type === 'lighthouse') {
+    // Star with a magenta light flare
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(200, 30, 160, 0.75)';
+    ctx.beginPath();
+    ctx.ellipse(9 * k, -9 * k, 4 * k, 10 * k, Math.PI / 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2a2a2a';
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = (i % 2 ? 2.5 : 7) * k;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  } else if (type === 'church') {
+    ctx.beginPath();
+    ctx.arc(x, y, 5 * k, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x, y - 9 * k);
+    ctx.lineTo(x, y + 9 * k);
+    ctx.moveTo(x - 6 * k, y - 3 * k);
+    ctx.lineTo(x + 6 * k, y - 3 * k);
+    ctx.stroke();
+  } else if (type === 'mill') {
+    ctx.beginPath();
+    ctx.arc(x, y, 3 * k, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x - 7 * k, y - 7 * k);
+    ctx.lineTo(x + 7 * k, y + 7 * k);
+    ctx.moveTo(x + 7 * k, y - 7 * k);
+    ctx.lineTo(x - 7 * k, y + 7 * k);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(x, y, 4 * k, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillRect(x - 1.5 * k, y - 12 * k, 3 * k, 12 * k);
+  }
+}
+
+/** The boat as a pointed shape along its heading. */
+function drawBoat(ctx, x, y, angle, k) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, -11 * k);
+  ctx.lineTo(6 * k, 8 * k);
+  ctx.lineTo(0, 4 * k);
+  ctx.lineTo(-6 * k, 8 * k);
+  ctx.closePath();
+  ctx.fillStyle = '#e63946';
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Heading line
+  ctx.beginPath();
+  ctx.moveTo(0, -11 * k);
+  ctx.lineTo(0, -60 * k);
+  ctx.strokeStyle = 'rgba(230, 57, 70, 0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Draws the chart into ctx for the given view.
+ * data: { raster, soundings, marks, landmarks }, boat: {x, z, heading} or null.
+ * opts: { soundings: bool, names: bool, symbolScale }
+ */
+export function drawChart(ctx, view, data, boat, opts = {}) {
+  const k = opts.symbolScale || 1;
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, view.w, view.h);
+
+  // Terrain raster
+  ctx.save();
+  ctx.translate(view.w / 2, view.h / 2);
+  ctx.rotate(view.rot);
+  ctx.scale(view.scale, view.scale);
+  ctx.translate(-view.cx, -view.cz);
+  ctx.imageSmoothingEnabled = view.scale < 1.2;
+  const r = data.raster;
+  ctx.drawImage(r.canvas, -r.half, -r.half, r.size, r.size);
+  ctx.restore();
+
+  const margin = 40;
+  const visible = ([sx, sy]) => sx > -margin && sy > -margin && sx < view.w + margin && sy < view.h + margin;
+
+  // Depth figures: show the levels whose spacing is at least ~34 px on screen.
+  if (opts.soundings !== false) {
+    const maxLevel = SOUNDING_SPACING * view.scale >= 34 ? 2
+      : SOUNDING_SPACING * 2 * view.scale >= 34 ? 1
+      : SOUNDING_SPACING * 4 * view.scale >= 34 ? 0 : -1;
+    ctx.fillStyle = '#2d3e50';
+    ctx.textBaseline = 'middle';
+    for (const s of data.soundings) {
+      if (s.level > maxLevel) continue;
+      const p = project(view, s.x, s.z);
+      if (!visible(p)) continue;
+      ctx.font = 'italic 12px Georgia, serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(s.main, p[0] + (s.dec ? 1 : 3), p[1]);
+      if (s.dec) {
+        ctx.font = 'italic 9px Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(s.dec, p[0] + 1, p[1] + 4);
+      }
+    }
+  }
+
+  // Landmarks
+  for (const lm of data.landmarks) {
+    const p = project(view, lm.x, lm.z);
+    if (!visible(p)) continue;
+    drawLandmarkSymbol(ctx, p[0], p[1], lm.type, k);
+    if (opts.names !== false) {
+      ctx.font = 'italic 12px Georgia, serif';
+      ctx.fillStyle = '#2a2a2a';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lm.name, p[0] + 12 * k, p[1] + 10 * k);
+    }
+  }
+
+  // Marks
+  for (const m of data.marks) {
+    const p = project(view, m.x, m.z);
+    if (!visible(p)) continue;
+    if (m.kind === 'cardinal') drawCardinalSymbol(ctx, p[0], p[1], m.quadrant, k);
+    else drawLateralSymbol(ctx, p[0], p[1], m.type === 'port', k);
+  }
+
+  if (opts.names !== false) {
+    // Names of shoals and channels, once each, at their first mark.
+    // Names of shoals and channels, once each, to the right of their marks so the symbols stay clear.
+    const named = new Set();
+    ctx.font = 'italic 13px Georgia, serif';
+    ctx.fillStyle = '#1d3557';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const m of data.marks) {
+      if (named.has(m.name)) continue;
+      named.add(m.name);
+      const pts = data.marks.filter((o) => o.name === m.name).map((o) => project(view, o.x, o.z));
+      const right = Math.max(...pts.map((p) => p[0]));
+      const midY = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      if (visible([right, midY])) ctx.fillText(m.name, right + 12, midY);
+    }
+  }
+
+  if (boat) {
+    const p = project(view, boat.x, boat.z);
+    drawBoat(ctx, p[0], p[1], (boat.heading * Math.PI) / 180 + view.rot, k);
+  }
+  ctx.restore();
+}
+
+/** Nearest mark or landmark to a screen point, within maxPx. */
+export function pickAt(view, data, sx, sy, maxPx = 22) {
+  let best = null;
+  let bestD = maxPx * maxPx;
+  for (const item of [...data.marks, ...data.landmarks]) {
+    const [x, y] = project(view, item.x, item.z);
+    // Symbols are drawn above their position; test a point a little above it.
+    const d = Math.min((x - sx) ** 2 + (y - sy) ** 2, (x - sx) ** 2 + (y - 8 - sy) ** 2);
+    if (d < bestD) { bestD = d; best = item; }
+  }
+  return best;
+}
+
+/** Draws a true compass rose and a scale bar in screen space (full chart). */
+export function drawChartFurniture(ctx, view, labels) {
+  // Compass rose, bottom left
+  const R = Math.min(70, Math.min(view.w, view.h) * 0.12);
+  const cx = R + 18;
+  const cy = view.h - R - 50;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.strokeStyle = 'rgba(160, 30, 120, 0.85)';
+  ctx.fillStyle = 'rgba(160, 30, 120, 0.9)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let d = 0; d < 360; d += 5) {
+    const a = (d * Math.PI) / 180;
+    const len = d % 30 === 0 ? 9 : d % 10 === 0 ? 6 : 3;
+    ctx.beginPath();
+    ctx.moveTo(Math.sin(a) * R, -Math.cos(a) * R);
+    ctx.lineTo(Math.sin(a) * (R - len), -Math.cos(a) * (R - len));
+    ctx.stroke();
+  }
+  ctx.font = '10px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let d = 0; d < 360; d += 30) {
+    const a = (d * Math.PI) / 180;
+    ctx.fillText(String(d), Math.sin(a) * (R - 17), -Math.cos(a) * (R - 17));
+  }
+  ctx.beginPath();
+  ctx.moveTo(0, -R + 22);
+  ctx.lineTo(5, 0);
+  ctx.lineTo(0, 6);
+  ctx.lineTo(-5, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Scale bar, bottom right: a round length in nautical miles that is 60–180 px long
+  const NM = 1852;
+  const choices = [0.02, 0.05, 0.1, 0.2, 0.5, 1];
+  let len = choices[0];
+  for (const c of choices) if (c * NM * view.scale <= 180) len = c;
+  const px = len * NM * view.scale;
+  const x0 = view.w - px - 20;
+  const y0 = view.h - 30;
+  ctx.save();
+  ctx.fillStyle = '#222';
+  ctx.fillRect(x0, y0, px / 2, 5);
+  ctx.strokeStyle = '#222';
+  ctx.strokeRect(x0, y0, px, 5);
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(labels.formatScale(len), x0 + px / 2, y0 - 8);
+  ctx.restore();
+}

@@ -1,22 +1,43 @@
 import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
+import { WORLD_FEATURES } from './world-data.js';
 import { generateTerrain, findStart } from './terrain.js';
+import { placeMarks, placeLandmarks, updateWrongSide, nearest } from './marks.js';
 import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
-import { initI18n, toggleLang } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel } from './scene.js';
+import { initI18n, toggleLang, onLangChange, t } from './i18n.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel } from './scene.js';
+import { buildChartRaster, buildSoundings } from './chart.js';
+import { createChartView, createMinimap } from './chart-ui.js';
+import { createInfoPanel, shortName } from './info.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
 initI18n(params.get('lang'));
 
-// World
-const terrain = generateTerrain({ seed, size: WORLD.size, resolution: WORLD.resolution });
-const start = findStart(terrain);
+// ---------- World ----------
+// The hand-placed features belong to the default seed; another seed gives a map without them.
+const features = seed === WORLD.seed ? WORLD_FEATURES : null;
+const terrain = generateTerrain({ seed, size: WORLD.size, resolution: WORLD.resolution, features });
+const marks = features ? placeMarks(terrain, features) : [];
+const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
+// ?start=x,z,heading overrides the start (used for links to exercises and for testing).
+const startParam = (params.get('start') || '').split(',').map(Number);
+const start = startParam.length === 3 && startParam.every(Number.isFinite)
+  ? { x: startParam[0], z: startParam[1], heading: startParam[2] }
+  : features?.start || findStart(terrain);
 const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
-// Renderer and scene
+// ---------- Settings kept between visits ----------
+const SETTINGS_KEY = 'sailnavigator.settings';
+const settings = { markInfo: true, minimap: 'north' };
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
+}
+
+// ---------- 3D scene ----------
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -35,6 +56,31 @@ scene.add(buildWater(WORLD.size));
 const boatModel = buildBoatModel(boat.spec);
 boatModel.rotation.order = 'YXZ';
 scene.add(boatModel);
+
+// Marks bob on the water; landmarks stand on the ground. Both can be clicked for info.
+const pickables = [];
+const markModels = marks.map((m, i) => {
+  const model = buildMarkModel(m);
+  model.position.set(m.x, 0, m.z);
+  model.userData = { item: m, phase: i * 1.7 };
+  scene.add(model);
+  pickables.push(model);
+  return model;
+});
+const spinners = [];
+for (const lm of landmarks) {
+  const { group, spin } = buildLandmarkModel(lm);
+  let ground = Infinity;
+  for (let a = 0; a < 6; a++) {
+    ground = Math.min(ground, terrain.heightAt(lm.x + Math.cos(a) * 5, lm.z + Math.sin(a) * 5));
+  }
+  group.position.set(lm.x, Math.max(0.2, ground) - 0.3, lm.z);
+  group.rotation.y = (lm.x * 0.013 + lm.z * 0.007) % Math.PI;
+  group.userData = { item: lm };
+  scene.add(group);
+  pickables.push(group);
+  if (spin) spinners.push(spin);
+}
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
 let camDistance = 22;
@@ -56,20 +102,119 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
 }, { passive: false });
 
-// Interface
+// ---------- Interface ----------
+const infoPanel = createInfoPanel(document.getElementById('info'));
+const remarkEl = document.getElementById('remark');
+let remarkUntil = 0;
+function showRemark(text, now) {
+  remarkEl.textContent = text;
+  remarkEl.classList.remove('hidden');
+  remarkUntil = now + 5000;
+}
+
 const helpEl = document.getElementById('help');
 const toggleHelp = () => helpEl.classList.toggle('hidden');
 document.getElementById('btn-help').addEventListener('click', toggleHelp);
 document.getElementById('btn-help-close').addEventListener('click', toggleHelp);
 document.getElementById('btn-lang').addEventListener('click', toggleLang);
 
+const markInfoBtn = document.getElementById('btn-markinfo');
+function renderMarkInfoBtn() {
+  markInfoBtn.textContent = t(settings.markInfo ? 'markInfoOn' : 'markInfoOff');
+  markInfoBtn.setAttribute('aria-pressed', String(settings.markInfo));
+}
+function toggleMarkInfo() {
+  settings.markInfo = !settings.markInfo;
+  saveSettings();
+  if (!settings.markInfo) infoPanel.clear();
+  renderMarkInfoBtn();
+}
+markInfoBtn.addEventListener('click', toggleMarkInfo);
+
+function pick(item) {
+  if (settings.markInfo) infoPanel.pin(item, performance.now());
+}
+
+// Charts
+const chartData = {
+  raster: buildChartRaster(terrain),
+  soundings: buildSoundings(terrain, marks, seed),
+  marks,
+  landmarks,
+};
+const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
+const chartView = createChartView({
+  overlay: document.getElementById('chart'),
+  canvas: document.getElementById('chart-canvas'),
+  data: chartData,
+  getBoat: boatOnChart,
+  onPick: pick,
+});
+document.getElementById('btn-chart').addEventListener('click', () => chartView.toggle());
+document.getElementById('btn-chart-close').addEventListener('click', () => chartView.close());
+document.getElementById('btn-chart-centre').addEventListener('click', () => chartView.centreOnBoat());
+
+const minimap = createMinimap({
+  canvas: document.getElementById('minimap-canvas'),
+  data: chartData,
+  getBoat: boatOnChart,
+  onTap: () => chartView.open(),
+});
+const minimapBtn = document.getElementById('btn-minimap-mode');
+if (settings.minimap === 'course') minimap.toggleMode();
+function renderMinimapBtn() {
+  minimapBtn.textContent = t(minimap.mode === 'north' ? 'northUp' : 'courseUp');
+}
+minimapBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  settings.minimap = minimap.toggleMode();
+  saveSettings();
+  renderMinimapBtn();
+});
+
+renderMarkInfoBtn();
+renderMinimapBtn();
+onLangChange(() => {
+  renderMarkInfoBtn();
+  renderMinimapBtn();
+  infoPanel.refresh();
+  chartView.render();
+});
+
 const input = createInput({
   throttleEl: document.getElementById('throttle'),
   rudderEl: document.getElementById('rudder'),
   onHelp: toggleHelp,
 });
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM') chartView.toggle();
+  if (e.code === 'KeyI') toggleMarkInfo();
+  if (e.code === 'Escape') {
+    if (chartView.isOpen) chartView.close();
+    else infoPanel.clear();
+  }
+});
 const hud = createHud();
+if (params.get('view') === 'chart') chartView.open();
 
+// Click or tap on a mark or landmark in 3D.
+const raycaster = new THREE.Raycaster();
+let pressAt = null;
+canvas.addEventListener('pointerdown', (e) => { pressAt = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!pressAt || Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) > 6) return;
+  pressAt = null;
+  const r = canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObjects(pickables, true)[0];
+  if (!hit) return;
+  let o = hit.object;
+  while (o && !o.userData.item) o = o.parent;
+  if (o) pick(o.userData.item);
+});
+
+// ---------- Loop ----------
 // Camera follows behind the boat and turns with it.
 function updateCamera(dt, snap) {
   const rad = (boat.heading * Math.PI) / 180;
@@ -86,10 +231,13 @@ function updateCamera(dt, snap) {
 
 const clock = new THREE.Clock();
 let elapsed = 0;
+const wrongSide = new Set();
+updateWrongSide(marks, boat.x, boat.z, wrongSide); // no remark for where the boat starts
 updateCamera(0, true);
 
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
+  const now = performance.now();
   elapsed += dt;
 
   input.update(dt);
@@ -104,9 +252,27 @@ function frame() {
   boatModel.rotation.x = speedFrac * 0.06 + Math.sin(elapsed * 1.1) * 0.012;
   boatModel.rotation.z = -boat.rudder * Math.max(0, speedFrac) * 0.09 + Math.sin(elapsed * 0.9) * 0.015;
 
+  for (const m of markModels) {
+    const p = m.userData.phase;
+    m.position.y = Math.sin(elapsed * 1.3 + p) * 0.12;
+    m.rotation.x = Math.sin(elapsed * 1.1 + p) * 0.05;
+    m.rotation.z = Math.cos(elapsed * 0.9 + p) * 0.05;
+  }
+  for (const s of spinners) s.rotation.z -= dt * 0.6;
+
+  // Remarks when passing on the unsafe side of a mark. The water depth alone decides grounding.
+  for (const m of updateWrongSide(marks, boat.x, boat.z, wrongSide)) {
+    showRemark(t('wrongSide', { mark: shortName(m) }), now);
+  }
+  if (now > remarkUntil) remarkEl.classList.add('hidden');
+
+  if (settings.markInfo) infoPanel.follow(nearest(marks, boat.x, boat.z, 70), now);
+
   updateCamera(dt, false);
-  hud.update(performance.now(), boat, terrain.depthAt(boat.x, boat.z), input.state);
-  renderer.render(scene, camera);
+  hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state);
+  minimap.render(now);
+  if (chartView.isOpen) chartView.render();
+  if (!chartView.isOpen) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

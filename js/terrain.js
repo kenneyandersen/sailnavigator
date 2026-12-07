@@ -16,7 +16,53 @@ function smoothstep(a, b, x) {
  * Builds the height grid for the whole map.
  * Returns an object with the grid and helpers to sample height and depth anywhere.
  */
-export function generateTerrain({ seed, size, resolution }) {
+/** Shortest distance from (x, z) to a polyline given as [[x, z], ...]. */
+export function distToPolyline(x, z, pts) {
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i];
+    const [bx, bz] = pts[i + 1];
+    const dx = bx - ax;
+    const dz = bz - az;
+    const len2 = dx * dx + dz * dz;
+    const t = len2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+    const d = Math.hypot(x - (ax + t * dx), z - (az + t * dz));
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+const CHANNEL_BANK = 30; // m over which a dug channel blends into the natural bottom
+
+/** Adjusts the generated heights around hand-placed features: raises shoals, digs out channels. */
+function applyFeatures(heights, n, cell, half, { shoals = [], channels = [] }) {
+  for (let iz = 0; iz < n; iz++) {
+    for (let ix = 0; ix < n; ix++) {
+      const i = iz * n + ix;
+      const x = -half + ix * cell;
+      const z = -half + iz * cell;
+      let h = heights[i];
+      for (const s of shoals) {
+        const d = Math.hypot(x - s.x, z - s.z);
+        if (d < s.radius) {
+          const target = -s.depth + (h + s.depth) * smoothstep(s.radius * 0.35, s.radius, d);
+          h = Math.max(h, target);
+        }
+      }
+      for (const c of channels) {
+        const edge = c.width / 2;
+        const d = distToPolyline(x, z, c.points);
+        if (d < edge + CHANNEL_BANK) {
+          const target = d <= edge ? -c.depth : -c.depth + (h + c.depth) * smoothstep(edge, edge + CHANNEL_BANK, d);
+          h = Math.min(h, target);
+        }
+      }
+      heights[i] = h;
+    }
+  }
+}
+
+export function generateTerrain({ seed, size, resolution, features = null }) {
   const rand = mulberry32(seed);
   const base = createNoise2D(rand);
   const warpX = createNoise2D(rand);
@@ -63,6 +109,7 @@ export function generateTerrain({ seed, size, resolution }) {
       heights[iz * n + ix] = toMetres(elevation(-half + ix * cell, -half + iz * cell));
     }
   }
+  if (features) applyFeatures(heights, n, cell, half, features);
 
   /** Height above sea level at (x, z); negative under water. Bilinear between grid points. */
   function heightAt(x, z) {

@@ -135,3 +135,150 @@ export function buildBoatModel(spec) {
   group.add(hull, stripe, cabin, windows);
   return group;
 }
+
+// ---------- Marks (afmærkning, IALA A) ----------
+
+const MAT = {};
+function mat(hex) {
+  if (!MAT[hex]) MAT[hex] = new THREE.MeshLambertMaterial({ color: hex });
+  return MAT[hex];
+}
+const YELLOW = 0xf2c200;
+const BLACK = 0x171717;
+const RED = 0xc8102e;
+const GREEN = 0x0b8a3a;
+const WHITE = 0xf2f2ee;
+
+function cone(colour, tipUp, y) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.6, 12), mat(colour));
+  if (!tipUp) m.rotation.x = Math.PI;
+  m.position.y = y;
+  return m;
+}
+
+/** Topmark on a short pole above height h. */
+function topmark(mark, h) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6), mat(BLACK));
+  pole.position.y = h + 0.95;
+  g.add(pole);
+  const a = h + 0.75; // lower cone centre
+  const b = h + 1.45; // upper cone centre
+  if (mark.kind === 'cardinal') {
+    const q = mark.quadrant;
+    if (q === 'N') g.add(cone(BLACK, true, a), cone(BLACK, true, b));
+    if (q === 'S') g.add(cone(BLACK, false, a), cone(BLACK, false, b));
+    if (q === 'E') g.add(cone(BLACK, false, h + 0.85), cone(BLACK, true, h + 1.45)); // base to base
+    if (q === 'W') g.add(cone(BLACK, true, h + 0.85), cone(BLACK, false, h + 1.45)); // point to point
+  } else if (mark.type === 'port') {
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.7, 12), mat(RED));
+    can.position.y = h + 1.4;
+    g.add(can);
+  } else {
+    g.add(cone(GREEN, true, h + 1.4));
+  }
+  return g;
+}
+
+/** A buoy built from a few shapes. Origin at the waterline. */
+export function buildMarkModel(mark) {
+  const g = new THREE.Group();
+  const S = 1.3; // a bit larger than life so marks can be seen at a distance
+  let top;
+  if (mark.kind === 'cardinal') {
+    const bands = {
+      N: [BLACK, YELLOW],
+      S: [YELLOW, BLACK],
+      E: [BLACK, YELLOW, BLACK],
+      W: [YELLOW, BLACK, YELLOW],
+    }[mark.quadrant];
+    const H = 4.2;
+    const bh = H / bands.length;
+    bands.forEach((colour, i) => {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, bh, 14), mat(colour));
+      band.position.y = H - bh * (i + 0.5);
+      g.add(band);
+    });
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.9, 16), mat(bands[bands.length - 1]));
+    float.position.y = -0.2;
+    g.add(float);
+    top = H;
+  } else if (mark.type === 'port') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.4, 16), mat(RED));
+    body.position.y = 1.2;
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.8, 16), mat(RED));
+    float.position.y = -0.2;
+    g.add(body, float);
+    top = 2.4;
+  } else {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.95, 2.8, 16), mat(GREEN));
+    body.position.y = 1.4;
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.8, 16), mat(GREEN));
+    float.position.y = -0.2;
+    g.add(body, float);
+    top = 2.8;
+  }
+  g.add(topmark(mark, top));
+  g.scale.setScalar(S);
+  return g;
+}
+
+// ---------- Landmarks (kendetegn) ----------
+
+/** Origin at ground level. Returns { group, spin? } where spin is a part that turns (mill sails). */
+export function buildLandmarkModel(lm) {
+  const g = new THREE.Group();
+  let spin = null;
+  if (lm.type === 'lighthouse') {
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.1, 14, 14), mat(WHITE));
+    tower.position.y = 7;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.8, 2.6, 14), mat(RED));
+    band.position.y = 9;
+    const gallery = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.3, 14), mat(0x333333));
+    gallery.position.y = 14.15;
+    const lantern = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.1, 1.1, 1.6, 12),
+      new THREE.MeshLambertMaterial({ color: 0xfff3b0, emissive: 0x665a20 }),
+    );
+    lantern.position.y = 15.1;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.2, 12), mat(RED));
+    cap.position.y = 16.5;
+    g.add(tower, band, gallery, lantern, cap);
+  } else if (lm.type === 'church') {
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(7, 6, 14), mat(WHITE));
+    nave.position.y = 3;
+    const roofGeo = new THREE.CylinderGeometry(4.4, 4.4, 14.4, 3).rotateX(-Math.PI / 2);
+    const roof = new THREE.Mesh(roofGeo, mat(0xa63d2a));
+    roof.position.y = 6 + 2.2;
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(5, 15, 5), mat(WHITE));
+    tower.position.set(0, 7.5, -9);
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(3.8, 4.5, 4).rotateY(Math.PI / 4), mat(0xa63d2a));
+    spire.position.set(0, 17.25, -9);
+    g.add(nave, roof, tower, spire);
+  } else if (lm.type === 'mill') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(2, 3.2, 10, 8), mat(0xe8e2d0));
+    body.position.y = 5;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.6, 8), mat(0x3b3b3b));
+    cap.position.y = 11.3;
+    spin = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 9, 0.15), mat(0x5a4632));
+      arm.position.y = 4.5;
+      const holder = new THREE.Group();
+      holder.rotation.z = (i * Math.PI) / 2;
+      holder.add(arm);
+      spin.add(holder);
+    }
+    spin.position.set(0, 10, 2.6);
+    g.add(body, cap, spin);
+  } else if (lm.type === 'chimney') {
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.7, 28, 12), mat(0x9c4a32));
+    stack.position.y = 14;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.1, 1.5, 12), mat(WHITE));
+    ring.position.y = 26.5;
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(12, 5, 8), mat(0xb5654a));
+    hall.position.set(7, 2.5, 0);
+    g.add(stack, ring, hall);
+  }
+  return { group: g, spin };
+}

@@ -25,13 +25,46 @@ const STRINGS = {
       '↓ / S: mindre gas, og bak',
       '← → / A D: ror (slip for midtskibs)',
       'Mellemrum: gas i neutral',
+      'M: søkort. I: mærkeinfo til/fra',
+      'Klik eller tryk på et mærke eller kendetegn for info',
       'Musehjul: zoom',
       'Mobil og tablet: brug skyderne for gas og ror',
       'Går du på grund, stopper båden. Bak fri.',
     ],
-    helpNote: 'Version 1: kompasset viser retvisende kurs. Misvisning, deviation og kursretteskema kommer i version 3.',
+    helpNote: 'Kompasset viser retvisende kurs. Misvisning, deviation og kursretteskema kommer i version 3. Afmærkning efter IALA region A.',
     close: 'Luk',
     cardinals: ['N', 'Ø', 'S', 'V'],
+
+    chart: 'Søkort',
+    centreBoat: 'Båden i midten',
+    markInfoOn: 'Mærkeinfo: til',
+    markInfoOff: 'Mærkeinfo: fra',
+    northUp: 'N op',
+    courseUp: 'K op',
+    minimapModeTitle: 'Skift mellem nord op og kurs op',
+    scaleUnit: 'sm',
+    wrongSide: 'Du sejlede på den usikre side af {mark}.',
+    buoyageDir: 'Afmærkningsretning: mod {dir}.',
+    dirs: ['nord', 'nordøst', 'øst', 'sydøst', 'syd', 'sydvest', 'vest', 'nordvest'],
+
+    'mark.N.title': 'Nordkardinal',
+    'mark.N.lines': ['Farve: sort over gul.', 'Topbetegnelse: to sorte kegler med spidserne opad.', 'Sikkert vand nord for mærket. Pas nord om.'],
+    'mark.E.title': 'Østkardinal',
+    'mark.E.lines': ['Farve: sort med et gult bælte.', 'Topbetegnelse: to sorte kegler med bunden mod hinanden.', 'Sikkert vand øst for mærket. Pas øst om.'],
+    'mark.S.title': 'Sydkardinal',
+    'mark.S.lines': ['Farve: gul over sort.', 'Topbetegnelse: to sorte kegler med spidserne nedad.', 'Sikkert vand syd for mærket. Pas syd om.'],
+    'mark.W.title': 'Vestkardinal',
+    'mark.W.lines': ['Farve: gul med et sort bælte.', 'Topbetegnelse: to sorte kegler med spidserne mod hinanden.', 'Sikkert vand vest for mærket. Pas vest om.'],
+    'mark.port.title': 'Bagbordsmærke',
+    'mark.port.lines': ['Farve: rød. Form: stump (cylinder).', 'Topbetegnelse: rød cylinder.', 'Holdes om bagbord, når man sejler i afmærkningsretningen (ind fra søen).'],
+    'mark.starboard.title': 'Styrbordsmærke',
+    'mark.starboard.lines': ['Farve: grøn. Form: spids (kegle).', 'Topbetegnelse: grøn kegle med spidsen opad.', 'Holdes om styrbord, når man sejler i afmærkningsretningen (ind fra søen).'],
+
+    'landmark.lighthouse': 'Fyr',
+    'landmark.church': 'Kirke',
+    'landmark.mill': 'Mølle',
+    'landmark.chimney': 'Skorsten',
+    landmarkLine: 'Kendetegn på land. Kan bruges til at bestemme sin position.',
   },
   en: {
     title: 'Sail Navigator',
@@ -57,13 +90,46 @@ const STRINGS = {
       '↓ / S: less throttle, then astern',
       '← → / A D: rudder (release to centre)',
       'Space: throttle to neutral',
+      'M: chart. I: mark info on/off',
+      'Click or tap a mark or landmark for info',
       'Mouse wheel: zoom',
       'Phone and tablet: use the sliders for throttle and rudder',
       'If you run aground, the boat stops. Reverse to get free.',
     ],
-    helpNote: 'Version 1: the compass shows true heading. Variation, deviation and the course correction table come in version 3.',
+    helpNote: 'The compass shows true heading. Variation, deviation and the course correction table come in version 3. Buoyage follows IALA region A.',
     close: 'Close',
     cardinals: ['N', 'E', 'S', 'W'],
+
+    chart: 'Chart',
+    centreBoat: 'Centre on boat',
+    markInfoOn: 'Mark info: on',
+    markInfoOff: 'Mark info: off',
+    northUp: 'N up',
+    courseUp: 'C up',
+    minimapModeTitle: 'Switch between north up and course up',
+    scaleUnit: 'NM',
+    wrongSide: 'You passed on the unsafe side of {mark}.',
+    buoyageDir: 'Direction of buoyage: towards the {dir}.',
+    dirs: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'],
+
+    'mark.N.title': 'North cardinal',
+    'mark.N.lines': ['Colour: black above yellow.', 'Topmark: two black cones, both pointing up.', 'Safe water to the north. Pass north of it.'],
+    'mark.E.title': 'East cardinal',
+    'mark.E.lines': ['Colour: black with a yellow band.', 'Topmark: two black cones, base to base.', 'Safe water to the east. Pass east of it.'],
+    'mark.S.title': 'South cardinal',
+    'mark.S.lines': ['Colour: yellow above black.', 'Topmark: two black cones, both pointing down.', 'Safe water to the south. Pass south of it.'],
+    'mark.W.title': 'West cardinal',
+    'mark.W.lines': ['Colour: yellow with a black band.', 'Topmark: two black cones, point to point.', 'Safe water to the west. Pass west of it.'],
+    'mark.port.title': 'Port lateral mark',
+    'mark.port.lines': ['Colour: red. Shape: can (cylinder).', 'Topmark: red cylinder.', 'Keep it on your port side when going in the direction of buoyage (in from the sea).'],
+    'mark.starboard.title': 'Starboard lateral mark',
+    'mark.starboard.lines': ['Colour: green. Shape: cone.', 'Topmark: green cone pointing up.', 'Keep it on your starboard side when going in the direction of buoyage (in from the sea).'],
+
+    'landmark.lighthouse': 'Lighthouse',
+    'landmark.church': 'Church',
+    'landmark.mill': 'Windmill',
+    'landmark.chimney': 'Chimney',
+    landmarkLine: 'Landmark. Can be used to fix your position.',
   },
 };
 
@@ -89,9 +155,20 @@ export function getLang() {
   return lang;
 }
 
-export function t(key) {
-  const value = STRINGS[lang][key];
-  return value !== undefined ? value : STRINGS.da[key] ?? key;
+/** Text for a key. With params, {name} placeholders are filled in. */
+export function t(key, params) {
+  let value = STRINGS[lang][key];
+  if (value === undefined) value = STRINGS.da[key] ?? key;
+  if (params && typeof value === 'string') {
+    value = value.replace(/\{(\w+)\}/g, (_, k) => (params[k] !== undefined ? params[k] : `{${k}}`));
+  }
+  return value;
+}
+
+/** Number with the decimal separator of the current language. */
+export function formatNumber(value, decimals) {
+  const s = value.toFixed(decimals);
+  return lang === 'da' ? s.replace('.', ',') : s;
 }
 
 export function setLang(next) {
@@ -116,6 +193,10 @@ export function applyI18n(root = document) {
   document.title = t('title');
   root.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
+  });
+  root.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+    el.setAttribute('aria-label', el.title);
   });
   // Lists: data-i18n-list="key" where the text is an array of lines.
   root.querySelectorAll('[data-i18n-list]').forEach((el) => {

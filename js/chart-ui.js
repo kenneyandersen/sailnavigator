@@ -1,0 +1,181 @@
+// The full-screen søkort (always north up) and the minikort (north up or course up).
+
+import { drawChart, drawChartFurniture, pickAt, unproject } from './chart.js';
+import { t, formatNumber } from './i18n.js';
+
+const furnitureLabels = {
+  formatScale: (nm) => `${formatNumber(nm, nm < 0.1 ? 2 : nm < 1 ? 1 : 0)} ${t('scaleUnit')}`,
+};
+
+function fitCanvas(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+/** Full-screen chart: drag to pan, wheel or pinch to zoom, tap a mark for info. */
+export function createChartView({ overlay, canvas, data, getBoat, onPick, onClose }) {
+  const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
+  let open = false;
+  const pointers = new Map();
+  let pinchStart = null;
+  let downAt = null;
+
+  function clampScale(s) {
+    return Math.min(8, Math.max(0.15, s));
+  }
+
+  function render() {
+    if (!open) return;
+    const { ctx, w, h } = fitCanvas(canvas);
+    view.w = w;
+    view.h = h;
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true });
+    drawChartFurniture(ctx, view, furnitureLabels);
+  }
+
+  function zoomAt(sx, sy, factor) {
+    const [wx, wz] = unproject(view, sx, sy);
+    view.scale = clampScale(view.scale * factor);
+    const [nx, nz] = unproject(view, sx, sy);
+    view.cx += wx - nx;
+    view.cz += wz - nz;
+  }
+
+  function local(e) {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, local(e));
+    downAt = pointers.size === 1 ? local(e) : null;
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchStart = { dist: Math.hypot(a[0] - b[0], a[1] - b[1]), scale: view.scale };
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const cur = local(e);
+    pointers.set(e.pointerId, cur);
+    if (pointers.size === 1) {
+      view.cx -= (cur[0] - prev[0]) / view.scale;
+      view.cz -= (cur[1] - prev[1]) / view.scale;
+      if (downAt && Math.hypot(cur[0] - downAt[0], cur[1] - downAt[1]) > 6) downAt = null;
+    } else if (pointers.size === 2 && pinchStart) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      zoomAt(mid[0], mid[1], clampScale((pinchStart.scale * dist) / pinchStart.dist) / view.scale);
+    }
+  });
+  const up = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchStart = null;
+    if (downAt && pointers.size === 0) {
+      const item = pickAt(view, data, downAt[0], downAt[1]);
+      if (item) onPick(item);
+    }
+    downAt = null;
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('wheel', (e) => {
+    const [sx, sy] = local(e);
+    zoomAt(sx, sy, e.deltaY > 0 ? 0.88 : 1.14);
+    e.preventDefault();
+  }, { passive: false });
+
+  function centreOnBoat() {
+    const b = getBoat();
+    if (b) {
+      view.cx = b.x;
+      view.cz = b.z;
+    }
+  }
+
+  return {
+    get isOpen() { return open; },
+    open() {
+      open = true;
+      overlay.classList.remove('hidden');
+      const { w, h } = fitCanvas(canvas);
+      view.scale = clampScale(Math.min(w, h) / 900);
+      centreOnBoat();
+      render();
+    },
+    close() {
+      open = false;
+      overlay.classList.add('hidden');
+      if (onClose) onClose();
+    },
+    toggle() {
+      if (open) this.close(); else this.open();
+    },
+    centreOnBoat() {
+      centreOnBoat();
+      render();
+    },
+    render,
+  };
+}
+
+const MINIMAP_RANGE = 380; // m from the boat to the edge of the minimap
+
+/** Small chart around the boat. mode 'north' (north up) or 'course' (course up). */
+export function createMinimap({ canvas, data, getBoat, onTap }) {
+  let mode = 'north';
+  let last = 0;
+
+  canvas.addEventListener('click', () => onTap && onTap());
+
+  function render(now, force) {
+    if (!force && now - last < 66) return; // about 15 times a second is plenty
+    last = now;
+    const boat = getBoat();
+    const { ctx, w, h } = fitCanvas(canvas);
+    const view = {
+      cx: boat.x,
+      cz: boat.z,
+      scale: Math.min(w, h) / 2 / MINIMAP_RANGE,
+      rot: mode === 'course' ? (-boat.heading * Math.PI) / 180 : 0,
+      w,
+      h,
+    };
+    drawChart(ctx, view, data, boat, { soundings: false, names: false, symbolScale: 0.75 });
+    // North arrow, useful when the map turns with the course.
+    ctx.save();
+    ctx.translate(16, 16);
+    ctx.rotate(view.rot);
+    ctx.fillStyle = '#c1121f';
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(5, 6);
+    ctx.lineTo(0, 3);
+    ctx.lineTo(-5, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  return {
+    get mode() { return mode; },
+    toggleMode() {
+      mode = mode === 'north' ? 'course' : 'north';
+      render(0, true);
+      return mode;
+    },
+    render,
+  };
+}

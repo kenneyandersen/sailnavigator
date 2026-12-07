@@ -18,13 +18,20 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 ## Adresseparametre
 
 - `?lang=en`: engelsk (standard er dansk).
-- `?seed=123`: et andet kort. Uden parameter bruges det faste seed fra `js/config.js`.
+- `?seed=123`: et andet kort (uden de håndplacerede ting). Uden parameter bruges det faste seed fra `js/config.js`.
+- `?start=x,z,kurs`: startposition, fx `?start=-60,260,180`.
+- `?view=chart`: åbner søkortet med det samme.
 
 ## Struktur
 
 | Fil | Indhold |
 | --- | --- |
 | `js/config.js` | Kortets seed og størrelse, bådenes data (dybgang, fart, drejeevne) |
+| `js/world-data.js` | Håndplacerede ting til det faste seed: sejlrende, grund, kendetegn, start |
+| `js/marks.js` | Regler for placering af mærker, bemærkning ved usikker side |
+| `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |
+| `js/chart-ui.js` | Fuldt søkort og minikort (zoom, flyt, nord op / kurs op) |
+| `js/info.js` | Mærkeinfo |
 | `js/noise.js` | Tilfældige tal og støj ud fra seed |
 | `js/terrain.js` | Generering af skærgården og opslag af dybde |
 | `js/boat.js` | Bådens bevægelse og grundstødning (ingen grafik) |
@@ -33,6 +40,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/input.js` | Tastatur, mus og touch |
 | `js/i18n.js` | Al tekst på dansk og engelsk |
 | `tools/serve.mjs` | Lille lokal server, kun til udvikling |
+| `tools/mapimage.mjs` | Tegner kortet oppefra som PNG med koordinatnet, til at placere ting i world-data.js |
 
 ## Styring
 
@@ -40,4 +48,6 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - ← → / A D: ror
 - Mellemrum: gas i neutral
 - H: hjælp
+- M: søkort, I: mærkeinfo til/fra, Esc: luk
+- Klik eller tryk på et mærke eller kendetegn for info
 - Mobil og tablet: skyderne for gas og ror
