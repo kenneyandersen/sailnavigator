@@ -122,6 +122,30 @@ Fra undervisningen. Alle linjer er kontrolleret: kurs mv = kurs dv + E / − W. 
 | 350° | W2° | 348° |
 | 360° | W2° | 358° |
 
+## Båker
+
+Båker er faste sømærker på land (eller på grunde), enkeltvis eller parvis. Et par består af en forbåke og en højere bagbåke. Når de står over et (den ene lige bag den anden), er man på båkelinjen. Engelsk: leading marks / leading beacons.
+
+Interessante typer:
+
+- **Sejladsbåker:** markerer en sejllinje gennem et snævert løb eller ind i en havn. Man sejler med båkerne over et. Når løbet drejer, står der et nyt par, som man følger videre (knækket linje).
+- **Skyde- og forbudsområder:** markerer den ydre grænse for et skydeområde.
+- **Kabelbåker:** viser et kabel på bunden. Man må ikke ankre inden for 200 m af kablet (oplyst af underviseren).
+- Desuden rørledninger, havnegrænser/fredningsområder og gravebåker.
+
+Udseende ifølge sejlguide.dk (uofficiel kilde, skal verificeres mod "Afmærkning af danske farvande"):
+
+| Type | Forbåke | Bagbåke | Lys |
+| --- | --- | --- | --- |
+| Sejladsbåker | Trekant, spidsen opad | Trekant, spidsen nedad | Evt. fluorescerende eller belyst |
+| Skyde-/forbudsområde | Trekant op, sort/gule vandrette striber | Trekant ned, sort/gule vandrette striber | Grøn (F.G / Iso.G.2s) ved højre grænse, rød (F.R / Iso.R.2s) ved venstre, set fra søen |
+| Kabelbåker | Cirkel med rødt centrum | Cirkel med rødt centrum og diamant med hvidt centrum | For: F.R. Bag: F.R lodret over F.W |
+| Rørledninger, kloakudløb | Gul diamant | Gul diamant | For: Fl.Y. Bag: F.Y |
+| Havnegrænser, fredningsområder | Gult kryds på gul pæl | Gult kryds på gul pæl | Fast gult |
+| Gravebåker (kant af gravet løb) | Hvidt kryds på hvid pæl | Hvidt kryds på hvid pæl | Fast hvidt |
+
+Sejladsbåker må have frie farver (oftest sort, hvid, rød, gul eller stribet), men aldrig gul og sort vandret stribet, som er forbeholdt militære områder.
+
 ## Pejling med håndkompas
 
 - Pejlevisning: sigt på et kendetegn på land eller et mærke i vandet.
@@ -172,7 +196,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 
 ## Åbne spørgsmål
 
-- Hvad menes præcis med båker, og hvordan ser de ud? (Faste båker på land eller i lavt vand, stager med koste, eller noget tredje?)
+- Båker: skal udseendet nedenfor verificeres mod den officielle "Afmærkning af danske farvande", og hvilke typer og steder skal med først?
 - Skal spillet være en installerbar webapp (PWA), så det kan bruges i fuld skærm og uden internet?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
 - Skal strøm og vind være ens over hele kortet, eller variere fx i snævre sund?
