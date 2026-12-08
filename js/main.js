@@ -12,7 +12,7 @@ import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem, encounterItem } from './info.js';
-import { courseSchema, compassFromTrue } from './nav.js';
+import { courseSchema, compassFromTrue, toLatLon, fromLatLon, degMin } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
 import { createPejling } from './pejling.js';
 import { createPlotting } from './plotting.js';
@@ -62,6 +62,7 @@ const settings = {
   boat: 'motorboat', // or 'sailboat'
   seeBottom: true, // the bottom shows through the water
   bearingSelfCalc: false, // the student works out Pejl.rv; the answer comes with facit
+  showFlow: true, // current and wind arrows on the chart and minimap
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
@@ -292,7 +293,38 @@ const chartData = {
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 // In bestiksejlads the boat and its track are hidden until facit is shown.
 const boatIfAllowed = () => (plotting && !plotting.boatVisible() ? null : boatOnChart());
+const flowOpts = () => (settings.showFlow
+  ? {
+    flow: { currentTo: settings.currentTo, currentKn: settings.currentKn, windFrom: settings.windFrom, windMs: settings.windMs },
+    flowLabels: {
+      wind: t('flowWind', { ms: formatNumber(settings.windMs, settings.windMs % 1 ? 1 : 0) }),
+      current: t('flowCurrent', { kn: formatNumber(settings.currentKn, 1) }),
+    },
+  }
+  : {});
+// Latitude and longitude: the made-up area lies at features.geo (or a default in the Kattegat).
+const geo = features?.geo || { lat: 56 + 10 / 60, lon: 11.5 };
+const comma = () => (getLang() === 'da' ? ',' : '.');
+const fmtLat = (lat) => `${degMin(lat, 2, 2, comma())}${lat >= 0 ? t('north') : t('south')}`;
+const fmtLon = (lon) => `${degMin(lon, 3, 2, comma())}${lon >= 0 ? t('east') : t('west')}`;
+const fmtPos = (x, z) => { const p = toLatLon(x, z, geo); return `${fmtLat(p.lat)} ${fmtLon(p.lon)}`; };
+const geoFns = {
+  geo,
+  toLatLon: (x, z) => toLatLon(x, z, geo),
+  fromLatLon: (lat, lon) => fromLatLon(lat, lon, geo),
+  fmtLat: (v) => fmtLat(v).replace(/,00'|\.00'/, "'"),
+  fmtLon: (v) => fmtLon(v).replace(/,00'|\.00'/, "'"),
+};
+const chartPosEl = document.getElementById('chart-pos');
+let cursorPos = null;
+function renderChartPos() {
+  const parts = [];
+  if (!settings.bestik) parts.push(`${t('posBoat')}: ${fmtPos(boat.x, boat.z)}`);
+  if (cursorPos) parts.push(`${t('posCursor')}: ${fmtPos(cursorPos[0], cursorPos[1])}`);
+  chartPosEl.textContent = parts.join('   ');
+}
 const chartDrawOpts = () => ({
+  ...flowOpts(),
   showTrack: !settings.bestik || chartData.facitOn,
   trackTo: { x: boat.x, z: boat.z },
   markLabel: (m) => (m.type === 'wp' ? `WP${m.n}` : t('markLabel', { time: m.time, log: formatNumber(m.log, 2) })),
@@ -305,6 +337,8 @@ const chartView = createChartView({
   getBoat: boatIfAllowed,
   getCentre: () => plotting && plotting.minimapCentre(),
   drawOpts: chartDrawOpts,
+  geoFns,
+  onPointer: (x, z) => { cursorPos = [x, z]; },
   onPick: pick,
   onOpenChange: (open) => {
     if (open) infoPanel.clear(); // nearby-mark info is not shown over the chart
@@ -323,7 +357,7 @@ const minimap = createMinimap({
   getBoat: boatIfAllowed,
   getCentre: () => plotting && plotting.minimapCentre(),
   getHeading: () => boat.heading,
-  drawOpts: chartDrawOpts,
+  drawOpts: () => ({ ...chartDrawOpts(), flowCompact: true }),
   onTap: () => chartView.open(),
 });
 const minimapBtn = document.getElementById('btn-minimap-mode');
@@ -504,6 +538,7 @@ function openSettings() {
   document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-boat').value = settings.boat;
   document.getElementById('set-seebottom').checked = settings.seeBottom;
+  document.getElementById('set-flow').checked = settings.showFlow;
   document.getElementById('set-selfcalc').checked = settings.bearingSelfCalc;
   document.getElementById('set-schema').checked = settings.schemaShow;
   document.getElementById('set-schema-dir').value = settings.schemaDir;
@@ -524,6 +559,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
   settings.seeBottom = document.getElementById('set-seebottom').checked;
+  settings.showFlow = document.getElementById('set-flow').checked;
   settings.bearingSelfCalc = document.getElementById('set-selfcalc').checked;
   const newBoat = document.getElementById('set-boat').value;
   if (newBoat !== settings.boat) {
@@ -788,7 +824,10 @@ function frame() {
     sailLabel: sailLabel(),
   });
   minimap.render(now);
-  if (chartView.isOpen) chartView.render();
+  if (chartView.isOpen) {
+    chartView.render();
+    renderChartPos();
+  }
   const waves = water.userData.waves.uniforms;
   waves.uTime.value = elapsed;
   waves.uAmp.value = Math.min(0.55, 0.07 + 0.035 * settings.windMs);

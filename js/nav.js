@@ -80,3 +80,31 @@ export function compassFromTrue(trueHeading, variation) {
 export function trueBearing(x1, z1, x2, z2) {
   return norm360((Math.atan2(x2 - x1, -(z2 - z1)) * 180) / Math.PI);
 }
+
+// ---------- Latitude and longitude ----------
+
+const M_PER_MINUTE = 1852; // one minute of latitude is one nautical mile
+
+/** Latitude and longitude (decimal degrees) of (x, z) metres, with geo = { lat, lon } at x = 0, z = 0. */
+export function toLatLon(x, z, geo) {
+  const lat = geo.lat - z / M_PER_MINUTE / 60;
+  const lon = geo.lon + x / (M_PER_MINUTE * Math.cos((geo.lat * Math.PI) / 180)) / 60;
+  return { lat, lon };
+}
+
+/** Inverse of toLatLon. */
+export function fromLatLon(lat, lon, geo) {
+  return {
+    x: (lon - geo.lon) * 60 * M_PER_MINUTE * Math.cos((geo.lat * Math.PI) / 180),
+    z: -(lat - geo.lat) * 60 * M_PER_MINUTE,
+  };
+}
+
+/** Degrees and minutes with decimals, e.g. 56°10,25' ; hemisphere letters are added by the caller. */
+export function degMin(value, degDigits, decimals = 2, comma = ',') {
+  const v = Math.abs(value);
+  let d = Math.floor(v);
+  let m = (v - d) * 60;
+  if (Number(m.toFixed(decimals)) >= 60) { d += 1; m = 0; }
+  return `${String(d).padStart(degDigits, '0')}°${m.toFixed(decimals).padStart(decimals + 3, '0').replace('.', comma)}'`;
+}

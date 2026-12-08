@@ -58,6 +58,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - **Fuldt søkort: altid nord opad.** Skiftes til med tast eller knap.
 - **Minikort:** fungerer som en plotter. Nord opad som standard, kan skiftes til kurs opad.
 - **3D-kameraet** følger båden og drejer med den.
+- **Bygget i trin 10:** højdekurver på land ved 5, 10, 20 og 30 m (land over 10 m lidt mørkere); bredde- og længdegrader med etiketter i kanten, tæthed efter zoom (kortets midte ligger i 56°10,0′N 011°30,0′Ø i Kattegat, `geo` i `js/world-data.js`); nederst på søkortet bådens position (skjult i bestiksejlads) og markørens position i grader og minutter; strøm som blå pile over kortet og et felt med vind og strøm (minikortet: to små pile). Kan slås fra med "Vis strøm og vind på søkortet".
 - Søkortets farver: land gulligt, vand blåt efter dybde (0–2, 2–5, 5–10, 10–20 m, dybere er hvidt). Dybdekurver ved 2, 5, 10 og 20 m. Dybdetal i meter med decimal under 10 m. Kompasrose (retvisende) og målestok i sømil.
 - Fuldt søkort: træk for at flytte, hjul eller to fingre for at zoome, klik på et mærke for info. Minikortet viser ca. 380 m rundt om båden. Tryk på minikortet for at åbne det fulde søkort.
 - Taster: M søkort, I mærkeinfo til/fra, Esc lukker.
@@ -249,7 +250,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
 - **Eleven regner selv i pejleretteskemaet** (bygget i trin 9 som indstilling: Pejl.rv står som "?", og eleven indtaster rv; facit viser de rigtige linjer): en mulighed, hvor eleven udfylder Pejl.rv selv, og skemaet først viser det rigtige tal bagefter som facit. Lige nu regner skemaet det ud med det samme, og det er fint indtil videre.
-- **Kort over strøm og vind:** en visning af strøm og vind, fx pile som overlay på minikortet og/eller søkortet, eller et separat strøm- og vindkort. Hvad der giver mest mening, er ikke afklaret. (Hvis strømmen senere skal variere over kortet, bliver sådan et kort vigtigere.)
+- **Kort over strøm og vind** (bygget i trin 10 som pile på søkort og minikort; et separat strømkort bliver først relevant, hvis strømmen skal variere over kortet).
 - **Højdekurver på land** på søkortet.
 - **Kig til siden** (bygget i trin 9): træk i 3D-billedet for at se rundt om båden; blikket glider tilbage til ligeud efter 2,5 s uden træk.
 - **PWA** (installerbar webapp, fuld skærm, virker uden net): tages op, når spillet er ved at være færdigt.
@@ -291,7 +292,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig, og noget kan rykkes frem, hvis det haster i undervisningen:
 
 9. **Justeringer og samlet test** (automatiske dele bygget 2026-12-08: båkernes fod efter laveste terræn med højere sokkel; sejlbådens kamera højere og til bagbord; kig til siden ved at trække i 3D-billedet, glider tilbage efter 2,5 s; "Se bunden gennem vandet" og "Eleven regner selv pejlinger om til rv" under Indstillinger; sejlbåd med sejl nede lægger sig på tværs af vinden; vand med bølger efter vinden): kabelbåkernes placering og størrelse; kameraet på sejlbåden, så masten ikke står midt i billedet; kig til siden (frit blik med træk, som i pejlevisningen); se gennem vandet til og fra; pejleretteskema hvor eleven selv regner Pejl.rv og får facit bagefter; sejlbåd med sejl nede driver på tværs af vinden; vand der ligner vand, med bølger efter vinden; det, der findes ved en samlet test. Manuelle justeringer (fx placering, der kræver underviserens øje) tages senere.
-10. **Mere på søkortet:** strøm og vind som pile på søkort og minikort (til og fra); højdekurver på land; bredde- og længdegrader (opfundet sted med rigtige koordinater, ca. 56°10′N 011°30′Ø i Kattegat) og bådens position i grader og minutter.
+10. **Mere på søkortet** (bygget 2026-12-08): strøm og vind som pile på søkort og minikort (til og fra); højdekurver på land; bredde- og længdegrader (opfundet sted med rigtige koordinater, ca. 56°10′N 011°30′Ø i Kattegat) og bådens position i grader og minutter.
 11. **Mere afmærkning:** isoleret faremærke, sikkert vand-mærke og specialmærke (med lys og søkortsymboler); bro med signaler efter "Afmærkning af danske farvande"; trafiksepareringssystem med Nordstjernen på ruten.
 12. **Omgivelser:** by og skov (mange ens simple former tegnet på én gang); tåge; lyd lavet i browseren (motor, tågehorn).
 13. **Undervisningsforløb:** tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.

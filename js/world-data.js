@@ -9,6 +9,9 @@
 export const WORLD_FEATURES = {
   start: { x: 20, z: 40, heading: 180 },
 
+  // Where the (made-up) area lies: the middle of the map (x = 0, z = 0) is at this position, in the Kattegat.
+  geo: { lat: 56 + 10 / 60, lon: 11 + 30 / 60 },
+
   // "Gå til": places to jump to for looking at a particular thing. label = text key in js/i18n.js.
   viewpoints: [
     { id: 'start', label: 'goto.start', x: 20, z: 40, heading: 180 },

@@ -1,6 +1,6 @@
 // The full-screen søkort (always north up) and the minikort (north up or course up).
 
-import { drawChart, drawChartFurniture, pickAt, unproject } from './chart.js';
+import { drawChart, drawChartFurniture, drawGraticule, pickAt, unproject } from './chart.js';
 import { t, formatNumber } from './i18n.js';
 
 /** Bearing in chart style, e.g. 020,6° (decimal comma in Danish). */
@@ -24,7 +24,7 @@ function fitCanvas(canvas) {
 }
 
 /** Full-screen chart: drag to pan, wheel or pinch to zoom, tap a mark for info. */
-export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts }) {
+export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
   let open = false;
   let pickHandler = null; // set while the student picks the object for a pejlelinje
@@ -43,6 +43,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     view.w = w;
     view.h = h;
     drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel') }, ...(drawOpts ? drawOpts() : {}) });
+    if (geoFns) drawGraticule(ctx, { ...view, geo: geoFns.geo }, geoFns);
     drawChartFurniture(ctx, view, furnitureLabels);
   }
 
@@ -69,6 +70,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     }
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (onPointer) onPointer(...unproject(view, ...local(e)));
     if (!pointers.has(e.pointerId)) return;
     const prev = pointers.get(e.pointerId);
     const cur = local(e);

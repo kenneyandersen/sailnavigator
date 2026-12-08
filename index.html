@@ -98,6 +98,7 @@
     <div id="chart" class="chart-overlay hidden">
       <canvas id="chart-canvas"></canvas>
       <div id="chart-banner" class="chart-banner hidden"></div>
+      <div id="chart-pos" class="chart-pos"></div>
       <div class="chart-tools panel">
         <div class="tools-title" data-i18n="tools">Værktøjer</div>
         <button id="btn-plot" class="btn" type="button" data-i18n="plot">Tegn pejlelinje</button>
@@ -203,6 +204,7 @@
           </select>
         </label>
         <p class="note" data-i18n="boatHelp"></p>
+        <label class="check"><input id="set-flow" type="checkbox"> <span data-i18n="showFlow">Vis strøm og vind på søkortet</span></label>
         <label class="check"><input id="set-seebottom" type="checkbox"> <span data-i18n="seeBottom">Se bunden gennem vandet</span></label>
         <label class="check"><input id="set-selfcalc" type="checkbox"> <span data-i18n="selfCalc">Eleven regner selv pejlinger om til rv</span></label>
         <label class="field"><span data-i18n="nightLevel">Nattens mørke</span>

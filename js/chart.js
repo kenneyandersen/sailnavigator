@@ -15,6 +15,9 @@ const DEPTH_BANDS = [
   { max: Infinity, rgb: [255, 255, 255] },
 ];
 const COAST = [60, 58, 48];
+const LAND_CONTOUR = [190, 160, 110];
+const LAND_HIGH = [232, 214, 160]; // land above 15 m is a little darker
+const LAND_LEVELS = [5, 10, 20, 30]; // m, height contours on land
 const CONTOUR = [110, 145, 180];
 
 const SOUNDING_SPACING = 60; // m, finest grid of depth figures
@@ -34,10 +37,14 @@ export function buildChartRaster(terrain, mPerPx = 1.5) {
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(px, px);
   const band = new Uint8Array(px * px);
+  const landStep = new Uint8Array(px * px);
   for (let y = 0; y < px; y++) {
     const z = -terrain.half + (y + 0.5) * mPerPx;
     for (let x = 0; x < px; x++) {
-      band[y * px + x] = bandOf(terrain.depthAt(-terrain.half + (x + 0.5) * mPerPx, z));
+      const depth = terrain.depthAt(-terrain.half + (x + 0.5) * mPerPx, z);
+      band[y * px + x] = bandOf(depth);
+      // Land height step for contours: 0 below 5 m, 1 for 5–10 m, and so on.
+      if (depth < 0) landStep[y * px + x] = LAND_LEVELS.filter((h) => -depth >= h).length;
     }
   }
   const d = img.data;
@@ -45,7 +52,12 @@ export function buildChartRaster(terrain, mPerPx = 1.5) {
     for (let x = 0; x < px; x++) {
       const i = y * px + x;
       const b = band[i];
-      let rgb = b === 0 ? LAND : DEPTH_BANDS[b - 1].rgb;
+      let rgb = b === 0 ? (landStep[i] >= 2 ? LAND_HIGH : LAND) : DEPTH_BANDS[b - 1].rgb;
+      if (b === 0) {
+        const r2 = x + 1 < px ? landStep[i + 1] : landStep[i];
+        const b2 = y + 1 < px ? landStep[i + px] : landStep[i];
+        if ((r2 !== landStep[i] && band[i + 1] === 0) || (b2 !== landStep[i] && band[i + px] === 0)) rgb = LAND_CONTOUR;
+      }
       const right = x + 1 < px ? band[i + 1] : b;
       const below = y + 1 < px ? band[i + px] : b;
       if (right !== b || below !== b) {
@@ -399,6 +411,9 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.stroke();
   }
 
+  // Current and wind as arrows (they are the same all over the map).
+  if (opts.flow) drawFlow(ctx, view, opts.flow, k, opts.flowLabels, opts.flowCompact);
+
   // Landmarks
   for (const lm of data.landmarks) {
     const p = project(view, lm.x, lm.z);
@@ -713,4 +728,129 @@ export function drawChartFurniture(ctx, view, labels) {
   ctx.textAlign = 'center';
   ctx.fillText(labels.formatScale(len), x0 + px / 2, y0 - 8);
   ctx.restore();
+}
+
+// ---------- Flow arrows and graticule ----------
+
+function arrow(ctx, x, y, angle, len, colour, width = 2) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = colour;
+  ctx.fillStyle = colour;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(0, len / 2);
+  ctx.lineTo(0, -len / 2 + 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -len / 2);
+  ctx.lineTo(5, -len / 2 + 9);
+  ctx.lineTo(-5, -len / 2 + 9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * flow: { currentTo, currentKn, windFrom, windMs }. Current: blue arrows across the view, longer with
+ * more current. Wind: one grey arrow in a corner box, pointing the way the wind blows.
+ */
+function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
+  if (compact) {
+    // Minimap: one small arrow for each, in the top right corner.
+    if (flow.windMs > 0) arrow(ctx, view.w - 14, 16, ((flow.windFrom + 180) * Math.PI) / 180 + view.rot, 18, '#555', 2);
+    if (flow.currentKn > 0) arrow(ctx, view.w - 32, 16, (flow.currentTo * Math.PI) / 180 + view.rot, 18, '#1d4ed8', 2);
+    return;
+  }
+  if (flow.currentKn > 0) {
+    const ang = (flow.currentTo * Math.PI) / 180 + view.rot;
+    const len = Math.min(60, 18 + flow.currentKn * 14) * k;
+    const step = Math.max(110, len * 2.4);
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    for (let y = step / 2; y < view.h; y += step) {
+      for (let x = step / 2 + ((y / step) % 2) * (step / 2); x < view.w; x += step) arrow(ctx, x, y, ang, len, '#1d4ed8', 2.2);
+    }
+    ctx.restore();
+  }
+  // Corner box with wind and current
+  const box = { x: 10 * k, y: view.h - 64 * k, w: 132 * k, h: 54 * k };
+  if (!(flow.windMs > 0) && !(flow.currentKn > 0)) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  ctx.strokeRect(box.x, box.y, box.w, box.h);
+  ctx.font = `${Math.round(11 * k)}px system-ui, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  if (flow.windMs > 0) {
+    arrow(ctx, box.x + 16 * k, box.y + 16 * k, ((flow.windFrom + 180) * Math.PI) / 180 + view.rot, 22 * k, '#555', 2);
+    ctx.fillStyle = '#222';
+    ctx.fillText(labels.wind || '', box.x + 32 * k, box.y + 16 * k);
+  }
+  if (flow.currentKn > 0) {
+    arrow(ctx, box.x + 16 * k, box.y + 39 * k, (flow.currentTo * Math.PI) / 180 + view.rot, 22 * k, '#1d4ed8', 2);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillText(labels.current || '', box.x + 32 * k, box.y + 39 * k);
+  }
+  ctx.restore();
+}
+
+/**
+ * Latitude and longitude lines with labels at the left and top edges (north up only).
+ * toLatLon(x, z) and fromLatLon(lat, lon) convert; fmtLat / fmtLon format a value for a label.
+ */
+export function drawGraticule(ctx, view, geoFns) {
+  const { toLatLon, fromLatLon, fmtLat, fmtLon } = geoFns;
+  const [x0, z0] = unproject(view, 0, 0);
+  const [x1, z1] = unproject(view, view.w, view.h);
+  const nw = toLatLon(x0, z0);
+  const se = toLatLon(x1, z1);
+  // Line spacing in minutes, so lines are at least ~110 px apart.
+  const pxPerMinute = 1852 * view.scale;
+  const steps = [0.1, 0.2, 0.5, 1, 2, 5];
+  const stepLat = steps.find((s) => s * pxPerMinute >= 110) || 5;
+  const pxPerMinuteLon = pxPerMinute * Math.cos((nw.lat * Math.PI) / 180);
+  const stepLon = steps.find((s) => s * pxPerMinuteLon >= 110) || 5;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(40, 60, 80, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#1b2a38';
+  ctx.font = '11px system-ui, sans-serif';
+  const latStart = Math.floor((se.lat * 60) / stepLat) * stepLat;
+  for (let m = latStart; m <= nw.lat * 60 + stepLat; m += stepLat) {
+    const { z } = fromLatLon(m / 60, nw.lon, view.geo);
+    const [, y] = projectPoint(view, 0, z);
+    if (y < 0 || y > view.h) continue;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(view.w, y);
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillText(fmtLat(m / 60), 4, y - 4);
+  }
+  const lonStart = Math.floor((nw.lon * 60) / stepLon) * stepLon;
+  for (let m = lonStart; m <= se.lon * 60 + stepLon; m += stepLon) {
+    const { x } = fromLatLon(nw.lat, m / 60, view.geo);
+    const [sx] = projectPoint(view, x, 0);
+    if (sx < 0 || sx > view.w) continue;
+    ctx.beginPath();
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(sx, view.h);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.save();
+    ctx.translate(sx + 4, view.h * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(fmtLon(m / 60), 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/** Exported projection for chart-ui (screen position of a world point). */
+export function projectPoint(view, x, z) {
+  return project(view, x, z);
 }

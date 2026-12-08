@@ -481,3 +481,11 @@ body.sighting .task { display: none; }
 .sail-buttons { display: flex; flex-direction: column; gap: 4px; }
 .sail-buttons .btn { font-size: 12px; padding: 5px 6px; min-width: 56px; }
 .sail-buttons .btn.active { background: #2a6f97; border-color: #2a6f97; }
+
+/* Position on the chart */
+.chart-pos {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.9); color: #1b2a38; border-radius: 8px; padding: 4px 10px;
+  font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 6;
+}
+.chart-pos:empty { display: none; }
