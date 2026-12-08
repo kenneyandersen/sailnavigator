@@ -233,6 +233,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **Bøjer med lys og fyrkarakter**, og **fyrkarakter på fyrtårne** (se Nat).
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
+- **Eleven regner selv i pejleretteskemaet:** en mulighed, hvor eleven udfylder Pejl.rv selv, og skemaet først viser det rigtige tal bagefter som facit. Lige nu regner skemaet det ud med det samme, og det er fint indtil videre.
 - **Se gennem vandet til og fra:** en indstilling, så man kan vælge, om bunden kan anes gennem vandet.
 - **Højdekurver på land** på søkortet.
 - **Kig til siden:** man skal kunne se til siderne og ikke kun ligeud. Hvordan det skal fungere bedst, er ikke afklaret endnu.
