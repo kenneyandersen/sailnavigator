@@ -50,7 +50,7 @@ function drawTape(ctx, w, h, reading) {
  * opts: { boat, getVariation, items (marks, landmarks, beacons), chartView, chartData, input, onChange }
  * Returns { active, yaw, fov, toggle(), update(dt, now) }.
  */
-export function createPejling({ boat, getVariation, items, chartView, chartData }) {
+export function createPejling({ boat, getVariation, getSelfCalc = () => false, items, chartView, chartData }) {
   // The hand compass reading is misvisende (mv); the chart needs retvisende (rv): rv = mv + E (v−, ø+).
   const $ = (id) => document.getElementById(id);
   const sightEl = $('sight');
@@ -79,7 +79,24 @@ export function createPejling({ boat, getVariation, items, chartView, chartData 
     if (v === null) return null;
     return kind() === 'mv' ? norm360(v + getVariation()) : v;
   }
+  let selectedReading = null; // the reading of the bearing picked from the list
   function renderSchema() {
+    const selfCalc = getSelfCalc();
+    // The student works out Pejl.rv: the input is the true bearing, and the schema shows "?".
+    document.querySelector('#plot-form .radios').closest('.field').classList.toggle('hidden', selfCalc);
+    if (selfCalc) kindInputs.find((r) => r.value === 'rv').checked = true;
+    if (selfCalc) {
+      schemaEl.classList.remove('hidden');
+      $('plot-input-label').textContent = t('plotSelfCalc');
+      const variation = getVariation();
+      const w = t('west').toLowerCase();
+      const e = t('east').toLowerCase();
+      $('ps-rule').textContent = `(${w}−, ${e}+)`;
+      $('ps-var').textContent = variation === 0 ? '0°' : `${Math.abs(variation)}° ${variation > 0 ? t('east') : t('west')}`;
+      $('ps-mv').textContent = selectedReading === null ? '–' : pad3(selectedReading);
+      $('ps-rv').textContent = '?';
+      return;
+    }
     const mvMode = kind() === 'mv';
     $('plot-input-label').textContent = mvMode ? 'Pejl.mv' : 'Pejl.rv';
     schemaEl.classList.toggle('hidden', !mvMode);
@@ -96,7 +113,8 @@ export function createPejling({ boat, getVariation, items, chartView, chartData 
   kindInputs.forEach((r) => r.addEventListener('change', renderSchema));
   sourceEl.addEventListener('change', () => {
     const b = bearings.find((x) => String(x.n) === sourceEl.value);
-    if (b) {
+    selectedReading = b ? b.reading : null;
+    if (b && !getSelfCalc()) {
       kindInputs.find((r) => r.value === 'mv').checked = true;
       dialogInput.value = String(b.reading);
     }
@@ -251,6 +269,7 @@ export function createPejling({ boat, getVariation, items, chartView, chartData 
         ...bearings.map((b) => new Option(t('bearingLine', { n: b.n, reading: pad3(b.reading), time: b.time, log: formatNumber(b.log, 2) }), String(b.n))),
       );
       kindInputs.find((r) => r.value === 'mv').checked = true;
+      selectedReading = null;
       renderSchema();
       dialogEl.classList.remove('hidden');
       dialogInput.focus();

@@ -60,6 +60,8 @@ const settings = {
   schemaShow: true,
   schemaDir: 'chartToCompass', // or 'compassToChart'
   boat: 'motorboat', // or 'sailboat'
+  seeBottom: true, // the bottom shows through the water
+  bearingSelfCalc: false, // the student works out Pejl.rv; the answer comes with facit
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
@@ -121,7 +123,8 @@ sun.position.set(-600, 900, -300);
 scene.add(sun);
 
 scene.add(buildTerrainMesh(terrain));
-scene.add(buildWater(WORLD.size));
+const water = buildWater(WORLD.size);
+scene.add(water);
 const boatModel = isSailboat ? buildSailboatModel(boat.spec) : buildBoatModel(boat.spec);
 boatModel.rotation.order = 'YXZ';
 scene.add(boatModel);
@@ -156,7 +159,12 @@ const lightPositions = new Map();
 
 // Båker: the rear beacon's daymark must stand clearly above the front one, seen from the water.
 for (const line of leadingLines) {
-  const groundAt = (b) => Math.max(0.2, terrain.heightAt(b.x, b.z));
+  // The lowest ground under the base, so the beacon does not hang over a slope.
+  const groundAt = (b) => {
+    let h = Infinity;
+    for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) h = Math.min(h, terrain.heightAt(b.x + dx, b.z + dz));
+    return Math.max(0.2, h);
+  };
   const frontGround = groundAt(line.front);
   const rearGround = groundAt(line.rear);
   const frontPole = 8;
@@ -423,6 +431,7 @@ renderSchemaShown();
 pejling = createPejling({
   boat,
   getVariation: () => settings.variation,
+  getSelfCalc: () => settings.bearingSelfCalc,
   items: [...marks, ...landmarks, ...beacons, ...sectorLights],
   chartView,
   chartData,
@@ -494,6 +503,8 @@ function openSettings() {
   document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-boat').value = settings.boat;
+  document.getElementById('set-seebottom').checked = settings.seeBottom;
+  document.getElementById('set-selfcalc').checked = settings.bearingSelfCalc;
   document.getElementById('set-schema').checked = settings.schemaShow;
   document.getElementById('set-schema-dir').value = settings.schemaDir;
   document.getElementById('set-bestik').checked = settings.bestik;
@@ -512,6 +523,8 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentTo = num('set-current-to', 0, 359);
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
+  settings.seeBottom = document.getElementById('set-seebottom').checked;
+  settings.bearingSelfCalc = document.getElementById('set-selfcalc').checked;
   const newBoat = document.getElementById('set-boat').value;
   if (newBoat !== settings.boat) {
     // A new boat starts again from the start position.
@@ -579,17 +592,43 @@ canvas.addEventListener('pointerup', (e) => {
 // ---------- Loop ----------
 // Camera follows behind the boat and turns with it.
 function updateCamera(dt, snap) {
-  const rad = (boat.heading * Math.PI) / 180;
+  // lookYaw turns the view around the boat (kig til siden); it is 0 when looking ahead.
+  const rad = ((boat.heading + lookYaw) * Math.PI) / 180;
   const fx = Math.sin(rad);
   const fz = -Math.cos(rad);
-  const wantPos = new THREE.Vector3(boat.x - fx * camDistance, camDistance * 0.38 + 2, boat.z - fz * camDistance);
-  const wantTarget = new THREE.Vector3(boat.x + fx * 12, 1, boat.z + fz * 12);
+  // The sailboat's camera sits a little higher and to port, so the mast is not in the middle of the view.
+  const side = isSailboat ? 3.5 : 0;
+  const lift = isSailboat ? 3 : 0;
+  const wantPos = new THREE.Vector3(
+    boat.x - fx * camDistance + fz * side,
+    camDistance * 0.38 + 2 + lift,
+    boat.z - fz * camDistance - fx * side,
+  );
+  const wantTarget = new THREE.Vector3(boat.x + fx * 12, 1 + lift * 0.5, boat.z + fz * 12);
   const k = snap ? 1 : 1 - Math.exp(-dt * 4);
   camPos.lerp(wantPos, k);
   camTarget.lerp(wantTarget, k);
   camera.position.copy(camPos);
   camera.lookAt(camTarget);
 }
+
+// Kig til siden: drag in the 3D view to look around the boat; the view glides back after a while.
+let lookYaw = 0;
+let lookDrag = null;
+let lookIdleSince = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  if (pejling.state.active) return;
+  lookDrag = { id: e.pointerId, x: e.clientX };
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!lookDrag || lookDrag.id !== e.pointerId) return;
+  lookYaw = (((lookYaw + (e.clientX - lookDrag.x) * 0.35) + 540) % 360) - 180;
+  lookDrag.x = e.clientX;
+  lookIdleSince = performance.now();
+});
+const endLook = () => { lookDrag = null; lookIdleSince = performance.now(); };
+canvas.addEventListener('pointerup', endLook);
+canvas.addEventListener('pointercancel', endLook);
 
 const clock = new THREE.Clock();
 let elapsed = 0;
@@ -653,7 +692,8 @@ function frame() {
 
   // A little motion on the water: bow lifts with speed, the boat leans into turns.
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
-  boatModel.position.set(boat.x, Math.sin(elapsed * 1.4) * 0.06, boat.z);
+  const swell = Math.min(0.55, 0.07 + 0.035 * settings.windMs);
+  boatModel.position.set(boat.x, Math.sin(elapsed * 1.4) * swell * 0.6, boat.z);
   boatModel.rotation.y = (-boat.heading * Math.PI) / 180;
   boatModel.rotation.x = speedFrac * 0.06 + Math.sin(elapsed * 1.1) * 0.012;
   boatModel.rotation.z = isSailboat
@@ -728,6 +768,7 @@ function frame() {
   } else {
     if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
     boatModel.visible = true;
+    if (!lookDrag && now - lookIdleSince > 2500) lookYaw *= Math.exp(-dt * 2.5);
     updateCamera(dt, false);
   }
   // Afdrift and strøm from the boat's courses (BB −, SB +). Only meaningful when moving through the water.
@@ -748,6 +789,12 @@ function frame() {
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
+  const waves = water.userData.waves.uniforms;
+  waves.uTime.value = elapsed;
+  waves.uAmp.value = Math.min(0.55, 0.07 + 0.035 * settings.windMs);
+  const surface = water.userData.surface;
+  surface.position.set(Math.round(camera.position.x / 5) * 5, 0, Math.round(camera.position.z / 5) * 5);
+  surface.material.opacity = settings.seeBottom ? 0.55 : 0.94;
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
   clockEl.textContent = gameClock();
   if (isSailboat) {

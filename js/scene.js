@@ -70,21 +70,77 @@ export function buildTerrainMesh(terrain) {
   return new THREE.Mesh(geo, mat);
 }
 
+/**
+ * A round water surface with rings that are close together near the middle and far apart at the edge,
+ * so waves look smooth near the boat and the water still reaches the horizon. It follows the camera.
+ */
+function radialPlane(radius, rings, segments) {
+  const pos = [0, 0, 0];
+  for (let r = 1; r <= rings; r++) {
+    const rad = radius * (r / rings) ** 2.2;
+    for (let s = 0; s < segments; s++) {
+      const a = (s / segments) * Math.PI * 2;
+      pos.push(Math.cos(a) * rad, 0, Math.sin(a) * rad);
+    }
+  }
+  const index = [];
+  for (let s = 0; s < segments; s++) index.push(0, 1 + ((s + 1) % segments), 1 + s);
+  for (let r = 1; r < rings; r++) {
+    const a0 = 1 + (r - 1) * segments;
+    const b0 = 1 + r * segments;
+    for (let s = 0; s < segments; s++) {
+      const s1 = (s + 1) % segments;
+      index.push(a0 + s, a0 + s1, b0 + s, a0 + s1, b0 + s1, b0 + s);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  geo.setIndex(index);
+  return geo;
+}
+
+/**
+ * Water. The surface is see-through (the bottom shows in shallow water) and moves in waves made of
+ * three sine swells, computed in the vertex shader from the world position, so they cost nothing to
+ * store. waves.uniforms.uTime / uAmp (wave height in metres) are set each frame; the surface follows
+ * the camera (surface.position).
+ */
 export function buildWater(size) {
   const group = new THREE.Group();
-  // See-through surface so shallow water shows its lighter bottom.
-  const surface = new THREE.Mesh(
-    new THREE.PlaneGeometry(size * 8, size * 8).rotateX(-Math.PI / 2),
-    new THREE.MeshPhongMaterial({
-      color: 0x1d6585,
-      transparent: true,
-      opacity: 0.55,
-      shininess: 90,
-      specular: 0x557788,
-      depthWrite: false,
-    }),
-  );
+  const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.12 } };
+  const material = new THREE.MeshPhongMaterial({
+    color: 0x1b6286,
+    transparent: true,
+    opacity: 0.55,
+    shininess: 110,
+    specular: 0x5f7a8a,
+    depthWrite: false,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = uniforms.uTime;
+    shader.uniforms.uAmp = uniforms.uAmp;
+    const waves = `
+      vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+      float fade = 1.0 - smoothstep(350.0, 1100.0, length(position.xz));
+      vec2 d1 = normalize(vec2(1.0, 0.35)), d2 = normalize(vec2(-0.45, 1.0)), d3 = normalize(vec2(0.75, -0.7));
+      float k1 = 0.105, k2 = 0.19, k3 = 0.31;
+      float p1 = dot(d1, wp.xz) * k1 + uTime * 1.0;
+      float p2 = dot(d2, wp.xz) * k2 + uTime * 1.45;
+      float p3 = dot(d3, wp.xz) * k3 + uTime * 1.9;
+      float a1 = uAmp * fade, a2 = uAmp * 0.45 * fade, a3 = uAmp * 0.2 * fade;
+      float dhx = a1 * k1 * d1.x * cos(p1) + a2 * k2 * d2.x * cos(p2) + a3 * k3 * d3.x * cos(p3);
+      float dhz = a1 * k1 * d1.y * cos(p1) + a2 * k2 * d2.y * cos(p2) + a3 * k3 * d3.y * cos(p3);
+    `;
+    shader.vertexShader = 'uniform float uTime;\nuniform float uAmp;\n' + shader.vertexShader
+      .replace('#include <beginnormal_vertex>', waves + 'vec3 objectNormal = normalize(vec3(-dhx * 1.6, 1.0, -dhz * 1.6));')
+      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position); transformed.y += a1 * sin(p1) + a2 * sin(p2) + a3 * sin(p3);');
+  };
+  const surface = new THREE.Mesh(radialPlane(size * 3, 70, 96), material);
+  surface.frustumCulled = false;
   surface.renderOrder = 1;
+  group.userData.surface = surface;
+  group.userData.waves = { uniforms };
   // Deep sea floor beyond the map.
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(size * 8, size * 8).rotateX(-Math.PI / 2),
@@ -392,8 +448,8 @@ function diamond(r, colour, z) {
 export function buildBeaconModel(beacon, poleHeight) {
   buildingLit = beacon.line.lit !== false;
   const g = new THREE.Group();
-  const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), mat(0x9a9a92));
-  base.position.y = 0.4;
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.6, 1.8), mat(0x9a9a92));
+  base.position.y = -0.6; // reaches down into a slope, so the beacon stands on the ground
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, poleHeight, 8), mat(0x3a3a3a));
   pole.position.y = poleHeight / 2;
   g.add(base, pole);

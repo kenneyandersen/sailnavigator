@@ -110,6 +110,12 @@ export class Boat {
         this.fallOffSide = Math.sign(off) || this.fallOffSide;
         fallOff = 3 * windFactor * sail;
       }
+      if (sail === 0 && windMs > 0 && slow && Math.abs(this.rudder) < 0.3) {
+        // Sails down, no way on: the boat slowly turns to lie across the wind.
+        const towardBeam = this.twa < 85 ? 1 : this.twa > 95 ? -1 : 0;
+        this.fallOffSide = Math.sign(off) || this.fallOffSide;
+        fallOff = 2 * towardBeam * windFactor;
+      }
       maxChange = (target > this.speed ? s.accelKn : 0.3) * KNOT * dt; // drag slows the boat gently, so it carries way
       this.heel = sail * sail * Math.min(1.2, windMs / 10) * Math.sin((this.twa * Math.PI) / 180) * 22 * -this.windSide;
     } else {

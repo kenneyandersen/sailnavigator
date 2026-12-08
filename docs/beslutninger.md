@@ -224,6 +224,11 @@ Bygget i version 5 (del 1):
 - **Spor:** bådens spor gemmes hver 15 m og vises på søkortet (uden for bestiksejlads altid, i bestiksejlads med facit). "Gå til" starter et nyt spor.
 - **Facit** (knappen i listen med pejlinger) viser pejlingernes facit, sporet og i bestiksejlads båden.
 
+## Vand og bølger
+
+- Vandet er en rund overflade, der følger kameraet, med tætte ringe nær båden og grove ude mod horisonten. Bølgerne er tre dønninger (sinusbølger) beregnet på grafikkortet ud fra positionen, så de ikke fylder noget. Bølgehøjden følger vinden: ca. 0,07 m i stille vejr, ca. 0,5 m ved 12 m/s. Bølgerne aftager ude mod horisonten. Båden gynger med bølgehøjden.
+- "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
+
 ## Opgaver og links
 
 - Opgaverne står i `js/tasks.js` med tekst på dansk og engelsk. Det er en bevidst undtagelse fra reglen om, at al tekst står i `js/i18n.js`, så underviseren kan tilføje og rette opgaver ét sted.
@@ -243,11 +248,10 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **Bøjer med lys og fyrkarakter**, og **fyrkarakter på fyrtårne** (se Nat).
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
-- **Eleven regner selv i pejleretteskemaet:** en mulighed, hvor eleven udfylder Pejl.rv selv, og skemaet først viser det rigtige tal bagefter som facit. Lige nu regner skemaet det ud med det samme, og det er fint indtil videre.
+- **Eleven regner selv i pejleretteskemaet** (bygget i trin 9 som indstilling: Pejl.rv står som "?", og eleven indtaster rv; facit viser de rigtige linjer): en mulighed, hvor eleven udfylder Pejl.rv selv, og skemaet først viser det rigtige tal bagefter som facit. Lige nu regner skemaet det ud med det samme, og det er fint indtil videre.
 - **Kort over strøm og vind:** en visning af strøm og vind, fx pile som overlay på minikortet og/eller søkortet, eller et separat strøm- og vindkort. Hvad der giver mest mening, er ikke afklaret. (Hvis strømmen senere skal variere over kortet, bliver sådan et kort vigtigere.)
-- **Se gennem vandet til og fra:** en indstilling, så man kan vælge, om bunden kan anes gennem vandet.
 - **Højdekurver på land** på søkortet.
-- **Kig til siden:** man skal kunne se til siderne og ikke kun ligeud. Hvordan det skal fungere bedst, er ikke afklaret endnu.
+- **Kig til siden** (bygget i trin 9): træk i 3D-billedet for at se rundt om båden; blikket glider tilbage til ligeud efter 2,5 s uden træk.
 - **PWA** (installerbar webapp, fuld skærm, virker uden net): tages op, når spillet er ved at være færdigt.
 
 ## Gå til
@@ -286,8 +290,8 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 
 Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig, og noget kan rykkes frem, hvis det haster i undervisningen:
 
-9. **Justeringer og samlet test:** kabelbåkernes placering og størrelse; kameraet på sejlbåden, så masten ikke står midt i billedet; kig til siden (frit blik med træk, som i pejlevisningen); se gennem vandet til og fra; pejleretteskema hvor eleven selv regner Pejl.rv og får facit bagefter; sejlbåd med sejl nede driver på tværs af vinden; det, der findes ved en samlet test.
-10. **Mere på søkortet:** strøm og vind som pile på søkort og minikort (til og fra); højdekurver på land.
+9. **Justeringer og samlet test** (automatiske dele bygget 2026-12-08: båkernes fod efter laveste terræn med højere sokkel; sejlbådens kamera højere og til bagbord; kig til siden ved at trække i 3D-billedet, glider tilbage efter 2,5 s; "Se bunden gennem vandet" og "Eleven regner selv pejlinger om til rv" under Indstillinger; sejlbåd med sejl nede lægger sig på tværs af vinden; vand med bølger efter vinden): kabelbåkernes placering og størrelse; kameraet på sejlbåden, så masten ikke står midt i billedet; kig til siden (frit blik med træk, som i pejlevisningen); se gennem vandet til og fra; pejleretteskema hvor eleven selv regner Pejl.rv og får facit bagefter; sejlbåd med sejl nede driver på tværs af vinden; vand der ligner vand, med bølger efter vinden; det, der findes ved en samlet test. Manuelle justeringer (fx placering, der kræver underviserens øje) tages senere.
+10. **Mere på søkortet:** strøm og vind som pile på søkort og minikort (til og fra); højdekurver på land; bredde- og længdegrader (opfundet sted med rigtige koordinater, ca. 56°10′N 011°30′Ø i Kattegat) og bådens position i grader og minutter.
 11. **Mere afmærkning:** isoleret faremærke, sikkert vand-mærke og specialmærke (med lys og søkortsymboler); bro med signaler efter "Afmærkning af danske farvande"; trafiksepareringssystem med Nordstjernen på ruten.
 12. **Omgivelser:** by og skov (mange ens simple former tegnet på én gang); tåge; lyd lavet i browseren (motor, tågehorn).
 13. **Undervisningsforløb:** tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
