@@ -912,34 +912,83 @@ function arrow(ctx, x, y, angle, len, colour, width = 2) {
  * flow: { currentTo, currentKn, windFrom, windMs }. Current: blue arrows across the view, longer with
  * more current. Wind: one grey arrow in a corner box, pointing the way the wind blows.
  */
+/** A grey wind arrow with two feathers at its tail, centred on (x, y), pointing along ang. */
+function windArrow(ctx, x, y, ang, len) {
+  const ux = Math.sin(ang);
+  const uy = -Math.cos(ang);
+  const tx = x - (ux * len) / 2;
+  const ty = y - (uy * len) / 2;
+  arrow(ctx, x, y, ang, len, '#5b6470', 1.6);
+  ctx.save();
+  ctx.strokeStyle = '#5b6470';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (const d of [0, 5]) {
+    const bx = tx + ux * d;
+    const by = ty + uy * d;
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - ux * 5 - uy * 5, by - uy * 5 + ux * 5);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
   if (compact) {
     // Minimap: one small arrow for each, in the top right corner.
-    if (flow.windMs > 0) arrow(ctx, view.w - 14, 16, ((flow.windFrom + 180) * Math.PI) / 180 + view.rot, 18, '#555', 2);
-    if (flow.currentKn > 0) arrow(ctx, view.w - 32, 16, (flow.currentTo * Math.PI) / 180 + view.rot, 18, '#1d4ed8', 2);
+    // Minimap: wind, and the current where the boat is, as small arrows in the top right corner.
+    if (flow.windMs > 0) windArrow(ctx, view.w - 14, 16, ((flow.windFrom + 180) * Math.PI) / 180 + view.rot, 18);
+    if (flow.currentKn > 0) {
+      const c = flow.currentAt && flow.here ? flow.currentAt(flow.here.x, flow.here.z) : { to: flow.currentTo, kn: flow.currentKn };
+      if (c.kn > 0.03) arrow(ctx, view.w - 32, 16, (c.to * Math.PI) / 180 + view.rot, 18, '#1d4ed8', 2);
+    }
     return;
   }
-  if (flow.currentKn > 0) {
-    // Current arrows stand on a grid fixed to the chart (they move with it when panning), about
-    // 180 px apart, every other row shifted.
-    const ang = (flow.currentTo * Math.PI) / 180 + view.rot;
-    const len = Math.min(46, 16 + flow.currentKn * 10) * k;
-    const nice = [50, 100, 200, 250, 500, 1000, 2000];
-    const grid = nice.find((g) => g * view.scale >= 180) || 2000;
-    const corners = [[0, 0], [view.w, 0], [0, view.h], [view.w, view.h]].map(([x, y]) => unproject(view, x, y));
+  // Arrows stand on grids fixed to the chart (they move with it when panning). Current: blue, about
+  // 150 px apart, following the water, longer where it runs faster, with its speed in knots.
+  // Wind: grey with feathers, on a grid twice as wide and shifted, so they do not mix.
+  const nice = [50, 100, 200, 250, 500, 1000, 2000];
+  const corners = [[0, 0], [view.w, 0], [0, view.h], [view.w, view.h]].map(([x, y]) => unproject(view, x, y));
+  const eachPoint = (grid, offset, fn) => {
     const minX = Math.min(...corners.map((c) => c[0])) - grid;
     const maxX = Math.max(...corners.map((c) => c[0])) + grid;
     const minZ = Math.min(...corners.map((c) => c[1])) - grid;
     const maxZ = Math.max(...corners.map((c) => c[1])) + grid;
-    ctx.save();
-    ctx.globalAlpha = 0.45;
-    for (let z = Math.floor(minZ / grid) * grid; z <= maxZ; z += grid) {
-      const shift = (Math.round(z / grid) % 2) * (grid / 2);
-      for (let x = Math.floor(minX / grid) * grid + shift; x <= maxX; x += grid) {
+    for (let z = Math.floor(minZ / grid) * grid + offset; z <= maxZ; z += grid) {
+      const shift = (Math.round((z - offset) / grid) % 2) * (grid / 2);
+      for (let x = Math.floor(minX / grid) * grid + shift + offset; x <= maxX; x += grid) {
         const p = project(view, x, z);
-        if (p[0] > -40 && p[1] > -40 && p[0] < view.w + 40 && p[1] < view.h + 40) arrow(ctx, p[0], p[1], ang, len, '#1d4ed8', 2);
+        if (p[0] > -40 && p[1] > -40 && p[0] < view.w + 40 && p[1] < view.h + 40) fn(x, z, p);
       }
     }
+  };
+  if (flow.currentKn > 0) {
+    const grid = nice.find((g) => g * view.scale >= 150) || 2000;
+    ctx.save();
+    ctx.font = `${Math.round(10 * k)}px system-ui, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    eachPoint(grid, 0, (x, z, p) => {
+      const c = flow.currentAt ? flow.currentAt(x, z) : { to: flow.currentTo, kn: flow.currentKn };
+      if (!(c.kn > 0.05)) return;
+      const len = Math.min(56, 14 + c.kn * 18) * k;
+      ctx.globalAlpha = 0.75;
+      arrow(ctx, p[0], p[1], (c.to * Math.PI) / 180 + view.rot, len, '#1d4ed8', 2);
+      if (labels.knots) {
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillText(labels.knots(c.kn), p[0] + 6 * k, p[1] + 9 * k);
+      }
+    });
+    ctx.restore();
+  }
+  if (flow.windMs > 0) {
+    const grid = 2 * (nice.find((g) => g * view.scale >= 150) || 2000);
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    const ang = ((flow.windFrom + 180) * Math.PI) / 180 + view.rot;
+    const len = Math.min(56, 22 + flow.windMs * 2.2) * k;
+    eachPoint(grid, grid / 4, (x, z, p) => windArrow(ctx, p[0], p[1], ang, len));
     ctx.restore();
   }
   // Corner box with wind and current
@@ -954,7 +1003,7 @@ function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   if (flow.windMs > 0) {
-    arrow(ctx, box.x + 16 * k, box.y + 16 * k, ((flow.windFrom + 180) * Math.PI) / 180 + view.rot, 22 * k, '#555', 2);
+    windArrow(ctx, box.x + 16 * k, box.y + 16 * k, ((flow.windFrom + 180) * Math.PI) / 180 + view.rot, 24 * k);
     ctx.fillStyle = '#222';
     ctx.fillText(labels.wind || '', box.x + 32 * k, box.y + 16 * k);
   }

@@ -129,7 +129,8 @@
         <button id="btn-tool-wp" class="btn tool" type="button"><span class="sym sym-wp"></span><span data-i18n="tool.wp">Waypoint</span></button>
         <button id="btn-tool-obs" class="btn tool" type="button"><span class="sym sym-obs"></span><span data-i18n="tool.obs">Observeret sted</span></button>
         <button id="btn-tool-dr" class="btn tool" type="button"><span class="sym sym-dr"></span><span data-i18n="tool.dr">Gisset sted</span></button>
-        <button id="btn-flow" class="btn tool" type="button" aria-pressed="true"><span class="sym sym-flow">➜</span><span data-i18n="flowToggle">Strøm og vind</span></button>
+        <button id="btn-flow" class="btn tool" type="button" aria-pressed="true"><span class="sym sym-flow">➜</span><span data-i18n="currentToggle">Strøm</span></button>
+        <button id="btn-flow-wind" class="btn tool" type="button" aria-pressed="true"><span class="sym sym-wind">➜</span><span data-i18n="windToggle">Vind</span></button>
         <div class="tools-row">
           <button id="btn-tool-undo" class="btn" type="button" data-i18n="undo">Fortryd</button>
           <button id="btn-clear-plots" class="btn" type="button" data-i18n="clearPlots">Ryd linjer</button>
@@ -250,6 +251,12 @@
             <input id="set-current-kn" type="number" min="0" max="6" step="0.1" inputmode="decimal" aria-label="Strøm knob"><span class="unit">kn</span>
           </span>
         </div>
+        <label class="field"><span data-i18n="currentMode">Strømmen</span>
+          <select id="set-current-mode">
+            <option value="water" data-i18n="currentModeWater">Følger farvandet</option>
+            <option value="uniform" data-i18n="currentModeUniform">Ens overalt</option>
+          </select>
+        </label>
         <p class="note" data-i18n="windHelp"></p>
         <label class="field static-only"><span data-i18n="fog">Tåge</span>
           <select id="set-fog">

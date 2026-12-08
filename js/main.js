@@ -28,6 +28,7 @@ import { getLang } from './i18n.js';
 import { createWeather, PACE } from './weather.js';
 import { drawWeatherMap } from './weathermap.js';
 import { createToolbar, icon } from './toolbar.js';
+import { createCurrentField } from './current.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -72,13 +73,18 @@ const settings = {
   boat: 'motorboat', // or 'sailboat'
   seeBottom: true, // the bottom shows through the water
   bearingSelfCalc: false, // the student works out Pejl.rv; the answer comes with facit
-  showFlow: true, // current and wind arrows on the chart and minimap
+  showCurrent: true, // current arrows on the chart and minimap
+  showWind: true, // wind arrows on the chart and minimap
+  currentMode: 'water', // 'water': follows the water (narrow sounds, bays); 'uniform': the same everywhere
   fog: 'none', // 'none', 'light' or 'thick'
   rain: 'none', // 'none', 'light' or 'heavy' (fixed weather)
   weather: 'static', // 'static': wind, fog and rain as set; 'dynamic': lows with fronts pass over
   sound: false,
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
+// Older saved settings had one switch for both arrows.
+if (settings.showFlow === false) { settings.showCurrent = false; settings.showWind = false; }
+delete settings.showFlow;
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
 if (mvParam) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
@@ -90,6 +96,7 @@ if (task) {
   if (task.timeFlows !== undefined) settings.timeFlows = task.timeFlows;
   if (task.fog) settings.fog = task.fog;
   if (task.weather) settings.weather = task.weather;
+  if (task.current) settings.currentMode = task.currentMode || 'uniform';
   if (task.rain) settings.rain = task.rain;
 }
 // Wind and current from a task or the address: ?wind=270/8 (from, m/s) and ?current=90/1.5 (towards, knots).
@@ -121,12 +128,16 @@ function updateWeather(elapsedS) {
     windNow.ms = settings.windMs;
   }
 }
-const environment = () => ({
-  windFrom: windNow.from,
-  windMs: windNow.ms,
-  currentTo: settings.currentTo,
-  currentKn: settings.currentKn,
-});
+// Current: the setting is the current in open water; with currentMode 'water' it follows the water.
+const currentField = features ? createCurrentField(terrain, WORLD.bounds) : null;
+function currentAt(x, z) {
+  if (settings.currentMode === 'uniform' || !currentField) return { to: settings.currentTo, kn: settings.currentKn };
+  return currentField.at(x, z, settings.currentTo, settings.currentKn);
+}
+const environment = () => {
+  const c = currentAt(boat.x, boat.z);
+  return { windFrom: windNow.from, windMs: windNow.ms, currentTo: c.to, currentKn: c.kn };
+};
 // Which boat: Settings, a task (boat: 'sail') or the address (?boat=sail / ?boat=motor).
 const boatWish = params.get('boat') || task?.boat;
 if (boatWish) settings.boat = /^sail/.test(boatWish) ? 'sailboat' : 'motorboat';
@@ -382,12 +393,20 @@ const chartData = {
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 // In bestiksejlads the boat and its track are hidden until facit is shown.
 const boatIfAllowed = () => (plotting && !plotting.boatVisible() ? null : boatOnChart());
-const flowOpts = () => (settings.showFlow
+const flowOpts = () => (settings.showCurrent || settings.showWind
   ? {
-    flow: { currentTo: settings.currentTo, currentKn: settings.currentKn, windFrom: windNow.from, windMs: windNow.ms },
+    flow: {
+      currentTo: settings.currentTo,
+      currentKn: settings.showCurrent ? settings.currentKn : 0,
+      currentAt,
+      here: { x: boat.x, z: boat.z },
+      windFrom: windNow.from,
+      windMs: settings.showWind ? windNow.ms : 0,
+    },
     flowLabels: {
       wind: t('flowWind', { ms: formatNumber(Math.round(windNow.ms)) }),
-      current: t('flowCurrent', { kn: formatNumber(settings.currentKn, 1) }),
+      current: t(settings.currentMode === 'uniform' ? 'flowCurrentUniform' : 'flowCurrent', { kn: formatNumber(settings.currentKn, 1) }),
+      knots: (kn) => formatNumber(kn, 1),
     },
   }
   : {});
@@ -440,8 +459,18 @@ document.getElementById('btn-chart-close').addEventListener('click', () => chart
 document.getElementById('btn-chart-centre').addEventListener('click', () => chartView.centreOnBoat());
 // Current and wind arrows on/off, straight from the chart.
 const flowBtn = document.getElementById('btn-flow');
-const renderFlowBtn = () => { flowBtn.classList.toggle('active', settings.showFlow); flowBtn.setAttribute('aria-pressed', String(settings.showFlow)); refreshToolbar(); };
-flowBtn.addEventListener('click', () => { settings.showFlow = !settings.showFlow; saveSettings(); renderFlowBtn(); chartView.render(); });
+const windBtn = document.getElementById('btn-flow-wind');
+const renderFlowBtn = () => {
+  flowBtn.classList.toggle('active', settings.showCurrent);
+  flowBtn.setAttribute('aria-pressed', String(settings.showCurrent));
+  windBtn.classList.toggle('active', settings.showWind);
+  windBtn.setAttribute('aria-pressed', String(settings.showWind));
+  refreshToolbar();
+};
+const toggleCurrentArrows = () => { settings.showCurrent = !settings.showCurrent; saveSettings(); renderFlowBtn(); chartView.render(); };
+const toggleWindArrows = () => { settings.showWind = !settings.showWind; saveSettings(); renderFlowBtn(); chartView.render(); };
+flowBtn.addEventListener('click', toggleCurrentArrows);
+windBtn.addEventListener('click', toggleWindArrows);
 renderFlowBtn();
 document.getElementById('btn-print').addEventListener('click', () => printChart(chartData, terrain, geoFns, chartDrawOpts()));
 
@@ -692,6 +721,7 @@ function openSettings(tabId) {
   document.getElementById('set-wind-ms').value = settings.windMs;
   document.getElementById('set-current-to').value = settings.currentTo;
   document.getElementById('set-current-kn').value = settings.currentKn;
+  document.getElementById('set-current-mode').value = settings.currentMode;
   document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-fog').value = settings.fog;
   document.getElementById('set-rain').value = settings.rain;
@@ -718,6 +748,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.windMs = num('set-wind-ms', 0, 30);
   settings.currentTo = num('set-current-to', 0, 359);
   settings.currentKn = num('set-current-kn', 0, 6);
+  settings.currentMode = document.getElementById('set-current-mode').value;
   settings.nightLevel = document.getElementById('set-night').value;
   settings.fog = document.getElementById('set-fog').value;
   settings.rain = document.getElementById('set-rain').value;
@@ -778,7 +809,8 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'markInfo', icon: 'markInfo', phone: true, label: () => t('tb.markInfo'), isOn: () => settings.markInfo, onClick: toggleMarkInfo },
   { id: 'night', icon: 'night', phone: true, label: () => t('tb.night'), isOn: isNight, onClick: toggleDayNight },
   { id: 'seeBottom', icon: 'seeBottom', label: () => t('tb.seeBottom'), isOn: () => settings.seeBottom, onClick: () => { settings.seeBottom = !settings.seeBottom; saveSettings(); } },
-  { id: 'flow', icon: 'flow', label: () => t('tb.flow'), isOn: () => settings.showFlow, onClick: () => { settings.showFlow = !settings.showFlow; saveSettings(); renderFlowBtn(); chartView.render(); } },
+  { id: 'current', icon: 'current', label: () => t('tb.current'), isOn: () => settings.showCurrent, onClick: toggleCurrentArrows },
+  { id: 'wind', icon: 'wind', label: () => t('tb.wind'), isOn: () => settings.showWind, onClick: toggleWindArrows },
   { id: 'schema', icon: 'schema', label: () => t('tb.schema'), isOn: () => settings.schemaShow, onClick: () => { settings.schemaShow = !settings.schemaShow; saveSettings(); renderSchemaShown(); } },
   { id: 'sound', icon: 'sound', label: () => t('tb.sound'), isOn: () => settings.sound, onClick: () => { settings.sound = !settings.sound; saveSettings(); sound.setEnabled(settings.sound); } },
   { id: 'fullscreen', icon: 'fullscreen', label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,

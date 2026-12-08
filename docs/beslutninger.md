@@ -260,7 +260,8 @@ Bygget i version 5 (del 1):
 
       Kortet tegnes om hvert sekund, mens det er åbent. `?view=weather` åbner det ved start.
     - Endnu ikke bygget: skyer (skytest først), lokale byger man kan se komme.
-- Strømpilene på søkortet står på et gitter, der følger kortet, og kan slås til og fra med knappen "Strøm og vind" i søkortets værktøjer.
+- **Strøm, der følger farvandet** (2026-12-08): strømmen i Indstillinger er strømmen i åbent vand. Med "Strømmen: Følger farvandet" (standard) beregnes den lokale strøm som potentialstrømning over kortets vand (gitter på 45 m, vægtet med dybden op til 12 m, beregnes én gang ved start på ca. 0,1 s; `js/current.js`). Strømmen løber uden om øer og mest i de dybe render, bliver stærkere i snævre sunde (op til 3 gange) og er næsten stille i lukkede bugter. Båden mærker strømmen, hvor den er. Med "Ens overalt" er den ens på hele kortet. Opgaver med strøm bruger altid "Ens overalt", så opgaven kan regnes.
+- **Pile på søkortet**: strøm og vind har hver sin slags pile og hver sin knap (søkortets værktøjer, ikonbjælken og menuen). Strøm: blå pile på et gitter (ca. 150 px), længere jo stærkere, med farten i knob ved siden af, og ingen pil hvor vandet står stille. Vind: grå pile med to fjer på et dobbelt så groft gitter, forskudt fra strømpilene. Pilene står fast på kortet, når man panorerer. Minikortet viser vinden og strømmen, hvor båden er.
 - "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
 
 ## Opgaver og links
