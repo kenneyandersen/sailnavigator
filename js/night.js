@@ -65,7 +65,9 @@ function makeSprite(size) {
 /** Height of the light above the waterline or ground for each kind of object. */
 function lightHeight(item) {
   if (item.kind === 'cardinal') return 6.9;
-  if (item.kind === 'lateral') return 4.6;
+  if (item.kind === 'lateral' || item.kind === 'special') return 4.6;
+  if (item.kind === 'isolated') return 6.9;
+  if (item.kind === 'safewater') return 6.2;
   if (item.kind === 'sector') return 7.5;
   if (item.kind === 'landmark') return 15.1;
   return 0; // beacons: set from their pole

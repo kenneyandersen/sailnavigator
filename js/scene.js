@@ -244,6 +244,27 @@ function topmark(mark, h) {
     if (q === 'S') g.add(cone(BLACK, false, a), cone(BLACK, false, b));
     if (q === 'E') g.add(cone(BLACK, false, h + 0.85), cone(BLACK, true, h + 1.45)); // base to base
     if (q === 'W') g.add(cone(BLACK, true, h + 0.85), cone(BLACK, false, h + 1.45)); // point to point
+  } else if (mark.kind === 'isolated') {
+    // Two black balls
+    for (const y of [h + 0.8, h + 1.55]) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), mat(BLACK));
+      ball.position.y = y;
+      g.add(ball);
+    }
+  } else if (mark.kind === 'safewater') {
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), mat(RED));
+    ball.position.y = h + 1.35;
+    g.add(ball);
+  } else if (mark.kind === 'special') {
+    // A yellow X, seen from all sides (two crossed X's)
+    for (const ry of [0, Math.PI / 2]) {
+      for (const rz of [Math.PI / 4, -Math.PI / 4]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), mat(YELLOW));
+        bar.rotation.set(0, ry, rz);
+        bar.position.y = h + 1.4;
+        g.add(bar);
+      }
+    }
   } else if (mark.type === 'port') {
     const can = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.7, 12), mat(RED));
     can.position.y = h + 1.4;
@@ -277,6 +298,41 @@ export function buildMarkModel(mark) {
     float.position.y = -0.2;
     g.add(float);
     top = H;
+  } else if (mark.kind === 'isolated') {
+    // Black with a broad red band
+    const H = 4.2;
+    [BLACK, RED, BLACK].forEach((colour, i) => {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, H / 3, 14), mat(colour));
+      band.position.y = H - (H / 3) * (i + 0.5);
+      g.add(band);
+    });
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.9, 16), mat(BLACK));
+    float.position.y = -0.2;
+    g.add(float);
+    top = H;
+  } else if (mark.kind === 'safewater') {
+    // Red and white vertical stripes
+    const H = 3.6;
+    const segs = 8;
+    for (let i = 0; i < segs; i++) {
+      const piece = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.75, H, 4, 1, false, (i / segs) * Math.PI * 2, (Math.PI * 2) / segs),
+        mat(i % 2 ? WHITE : RED),
+      );
+      piece.position.y = H / 2;
+      g.add(piece);
+    }
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.9, 16), mat(RED));
+    float.position.y = -0.2;
+    g.add(float);
+    top = H;
+  } else if (mark.kind === 'special') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 2.6, 16), mat(YELLOW));
+    body.position.y = 1.3;
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.8, 16), mat(YELLOW));
+    float.position.y = -0.2;
+    g.add(body, float);
+    top = 2.6;
   } else if (mark.type === 'port') {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.4, 16), mat(RED));
     body.position.y = 1.2;

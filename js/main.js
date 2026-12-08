@@ -758,7 +758,7 @@ function frame() {
 
   // Remarks when passing on the unsafe side of a mark. The water depth alone decides grounding.
   for (const m of updateWrongSide(marks, boat.x, boat.z, wrongSide)) {
-    showRemark(t('wrongSide', { mark: shortName(m) }), now);
+    showRemark(t(m.kind === 'isolated' ? 'tooClose' : 'wrongSide', { mark: shortName(m) }), now);
   }
   if (task?.goal && !taskDone && Math.hypot(boat.x - task.goal.x, boat.z - task.goal.z) < task.goal.radius) {
     taskDone = true;

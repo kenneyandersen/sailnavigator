@@ -173,6 +173,48 @@ function drawLateralSymbol(ctx, x, y, port, k) {
   ctx.fill();
 }
 
+/** Isolated danger, safe water and special marks: a pillar with the right colours and topmark. */
+function drawOtherMarkSymbol(ctx, x, y, kind, k) {
+  const w = 6 * k;
+  const h = 14 * k;
+  ctx.save();
+  if (kind === 'isolated') {
+    ['#111', '#d1122f', '#111'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x - w / 2, y - h + (i * h) / 3, w, h / 3); });
+  } else if (kind === 'safewater') {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x - w / 2, y - h, w, h);
+    ctx.fillStyle = '#d1122f';
+    ctx.fillRect(x - w / 2, y - h, w / 3, h);
+    ctx.fillRect(x + w / 6, y - h, w / 3, h);
+  } else {
+    ctx.fillStyle = '#f2c200';
+    ctx.fillRect(x - w / 2, y - h, w, h);
+  }
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x - w / 2, y - h, w, h);
+  const ty = y - h - 6 * k;
+  if (kind === 'isolated') {
+    ctx.fillStyle = '#111';
+    for (const dy of [0, -6 * k]) { ctx.beginPath(); ctx.arc(x, ty + dy, 2.6 * k, 0, Math.PI * 2); ctx.fill(); }
+  } else if (kind === 'safewater') {
+    ctx.fillStyle = '#d1122f';
+    ctx.beginPath(); ctx.arc(x, ty, 3 * k, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#c99a00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 3.5 * k, ty - 3.5 * k); ctx.lineTo(x + 3.5 * k, ty + 3.5 * k);
+    ctx.moveTo(x + 3.5 * k, ty - 3.5 * k); ctx.lineTo(x - 3.5 * k, ty + 3.5 * k);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, 2 * k, 0, Math.PI * 2);
+  ctx.fillStyle = '#111';
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawLandmarkSymbol(ctx, x, y, type, k) {
   ctx.strokeStyle = '#2a2a2a';
   ctx.fillStyle = '#2a2a2a';
@@ -433,7 +475,8 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     const p = project(view, m.x, m.z);
     if (!visible(p)) continue;
     if (m.kind === 'cardinal') drawCardinalSymbol(ctx, p[0], p[1], m.quadrant, k);
-    else drawLateralSymbol(ctx, p[0], p[1], m.type === 'port', k);
+    else if (m.kind === 'lateral') drawLateralSymbol(ctx, p[0], p[1], m.type === 'port', k);
+    else drawOtherMarkSymbol(ctx, p[0], p[1], m.kind, k);
   }
 
   // Vinkelfyr: the sector edges, with W, R and G written in each sector.

@@ -21,6 +21,8 @@ export const WORLD_FEATURES = {
     { id: 'fyr', label: 'goto.fyr', x: 80, z: 690, heading: 125 },
     { id: 'kabel', label: 'goto.kabel', x: -40, z: 215, heading: 270 },
     { id: 'skyd', label: 'goto.skyd', x: -1120, z: 670, heading: 90 },
+    { id: 'ansejling', label: 'goto.ansejling', x: 30, z: 1110, heading: 40 },
+    { id: 'udlob', label: 'goto.udlob', x: 40, z: 40, heading: 290 },
   ],
 
   // Channels: points listed in the direction of buoyage (from the sea and in).
@@ -58,6 +60,14 @@ export const WORLD_FEATURES = {
     // A wide flat north of the start basin; Nordløbet is dug through it.
     { id: 'nordflak', name: 'Nordflak', x: 175, z: -245, radius: 110, core: 0.7, depth: 0.6, cardinals: [] },
     { id: 'nordflak-syd', name: 'Nordflak', x: 80, z: -95, radius: 70, core: 0.7, depth: 0.6, cardinals: [] },
+    // A single rock with an isolated danger mark (isoleret faremærke) on top.
+    { id: 'stenen', name: 'Stenen', x: 220, z: 960, radius: 22, depth: 0.3, cardinals: [], isolated: true },
+  ],
+
+  // Single marks placed by hand: safe water (sikkert vand) and special (specialmærke).
+  marks: [
+    { id: 'ansejling', type: 'safewater', name: 'Sydrenden ansejling', x: 70, z: 1060 },
+    { id: 'udlob', type: 'special', name: 'Kloakudløb', x: -30, z: -20 },
   ],
 
   // Cables on the bottom (kabelbåker on each shore, in line with the cable). No anchoring within 200 m.

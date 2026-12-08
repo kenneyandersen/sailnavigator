@@ -49,6 +49,16 @@ export function placeMarks(terrain, features) {
     }
   }
 
+  // An isolated danger mark stands on the danger itself; pass clear of it on any side.
+  for (const s of features.shoals || []) {
+    if (!s.isolated) continue;
+    marks.push({ id: `${s.id}-isolated`, kind: 'isolated', type: 'isolated', x: s.x, z: s.z, name: s.name, dangerRadius: s.radius + 10 });
+  }
+  // Safe water and special marks, placed by hand.
+  for (const m of features.marks || []) {
+    marks.push({ id: m.id, kind: m.type, type: m.type, x: m.x, z: m.z, name: m.name });
+  }
+
   for (const ch of features.channels || []) {
     if (ch.lateralMarks === false) continue;
     const pts = ch.points;
@@ -125,6 +135,14 @@ export function updateWrongSide(marks, x, z, inside) {
     const dx = x - m.x;
     const dz = z - m.z;
     const dist = Math.hypot(dx, dz);
+    if (m.kind === 'isolated') {
+      // Too close to an isolated danger, on any side.
+      if (dist < m.dangerRadius) {
+        if (!inside.has(m.id)) { inside.add(m.id); entered.push(m); }
+      } else if (dist > m.dangerRadius + 10) inside.delete(m.id);
+      continue;
+    }
+    if (!m.unsafe) continue; // safe water and special marks have no unsafe side
     const near = dist < WRONG_SIDE_RANGE;
     // cos of the angle between "mark to boat" and the unsafe direction
     const cos = dist > 0 ? (dx * m.unsafe.x + dz * m.unsafe.z) / dist : 0;

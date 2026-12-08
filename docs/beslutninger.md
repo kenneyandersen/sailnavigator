@@ -47,7 +47,8 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 
 ## Afmærkning og grundstødning
 
-- **IALA region A.** Kardinalmærker, lateralmærker og båker først. Senere evt. isolerede faremærker, sikkert vand-mærker og specialmærker.
+- **IALA region A.** Kardinalmærker, lateralmærker og båker først.
+- **Bygget i trin 11:** isoleret faremærke på **Stenen** ved indsejlingen (sort med rødt bælte, to sorte kugler, Fl(2)W.5s; advarsel, hvis man kommer inden for ca. 30 m), **sikkert vand-mærke** i ansejlingen til Sydrenden (røde og hvide lodrette striber, rød kugle, LFl.W.10s) og **specialmærke** ved et kloakudløb i startbassinet (gult, gult kryds, Fl.Y.4s). Med søkortsymboler, mærkeinfo og to nye udsigtspunkter i "Gå til".
 - Info om et mærke: når man sejler tæt på eller klikker på det i 3D, og når man vælger det på søkortet. Kan slås til og fra.
 - Forkert side af et mærke giver kun en bemærkning ("Du sejlede på den usikre side af mærket"). Et kardinalmærke advarer kun, når båden er i mærkets farlige kvadrant (±45° om den usikre retning, inden for 60 m). Et lateralmærke advarer uden for renden ved siden af mærket (±60°). Man kan derfor sejle rundt om et grund uden for kardinalmærkerne uden advarsler.
 - **Grundstødning afgøres kun af dybden** sammenlignet med bådens dybgang. Båden stopper og skal bakke fri.

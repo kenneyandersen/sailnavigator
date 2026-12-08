@@ -48,6 +48,7 @@ const STRINGS = {
     minimapModeTitle: 'Skift mellem nord op og kurs op',
     scaleUnit: 'sm',
     wrongSide: 'Du sejlede på den usikre side af {mark}.',
+    tooClose: 'Du er for tæt på {mark}. Hold god afstand.',
     buoyageDir: 'Afmærkningsretning: mod {dir}.',
     dirs: ['nord', 'nordøst', 'øst', 'sydøst', 'syd', 'sydvest', 'vest', 'nordvest'],
 
@@ -64,6 +65,12 @@ const STRINGS = {
     'mark.starboard.title': 'Styrbordsmærke',
     'mark.starboard.lines': ['Farve: grøn. Form: spids (kegle).', 'Topbetegnelse: grøn kegle med spidsen opad.', 'Holdes om styrbord, når man sejler i afmærkningsretningen (ind fra søen).'],
 
+    'mark.isolated.title': 'Isoleret faremærke',
+    'mark.isolated.lines': ['Farve: sort med et bredt rødt bælte.', 'Topbetegnelse: to sorte kugler.', 'Står på en enkelt fare med farbart vand rundt om. Hold god afstand.'],
+    'mark.safewater.title': 'Sikkert vand-mærke',
+    'mark.safewater.lines': ['Farve: røde og hvide lodrette striber.', 'Topbetegnelse: en rød kugle.', 'Der er sikkert vand hele vejen rundt. Bruges fx som ansejlingsmærke midt i et løb.'],
+    'mark.special.title': 'Specialmærke',
+    'mark.special.lines': ['Farve: gul.', 'Topbetegnelse: et gult kryds.', 'Markerer et særligt område eller anlæg, fx et kloakudløb, et kabel eller et kapsejladsområde. Ikke beregnet til navigation.'],
     'landmark.lighthouse': 'Fyr',
     'landmark.church': 'Kirke',
     'landmark.mill': 'Mølle',
@@ -222,6 +229,8 @@ const STRINGS = {
     westLong: 'Vestlig (V)',
     save: 'Gem',
     'goto.skyd': 'Skydeområde Vest (båker)',
+    'goto.ansejling': 'Ansejlingen (sikkert vand, isoleret fare)',
+    'goto.udlob': 'Kloakudløbet (specialmærke)',
     'cable.title': 'Kabelbåke',
     'cable.lines': [
       'Viser et kabel på bunden. Kablet ligger i linjen gennem båkerne.',
@@ -287,6 +296,7 @@ const STRINGS = {
     minimapModeTitle: 'Switch between north up and course up',
     scaleUnit: 'NM',
     wrongSide: 'You passed on the unsafe side of {mark}.',
+    tooClose: 'You are too close to {mark}. Keep well clear.',
     buoyageDir: 'Direction of buoyage: towards the {dir}.',
     dirs: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'],
 
@@ -303,6 +313,12 @@ const STRINGS = {
     'mark.starboard.title': 'Starboard lateral mark',
     'mark.starboard.lines': ['Colour: green. Shape: cone.', 'Topmark: green cone pointing up.', 'Keep it on your starboard side when going in the direction of buoyage (in from the sea).'],
 
+    'mark.isolated.title': 'Isolated danger mark',
+    'mark.isolated.lines': ['Colour: black with a broad red band.', 'Topmark: two black balls.', 'Stands on a single danger with navigable water around it. Keep well clear.'],
+    'mark.safewater.title': 'Safe water mark',
+    'mark.safewater.lines': ['Colour: red and white vertical stripes.', 'Topmark: one red ball.', 'Safe water all round. Used for example as a landfall mark in the middle of a channel.'],
+    'mark.special.title': 'Special mark',
+    'mark.special.lines': ['Colour: yellow.', 'Topmark: a yellow X.', 'Marks a special area or feature, for example an outfall, a cable or a racing area. Not meant for navigation.'],
     'landmark.lighthouse': 'Lighthouse',
     'landmark.church': 'Church',
     'landmark.mill': 'Windmill',
@@ -461,6 +477,8 @@ const STRINGS = {
     westLong: 'West (W)',
     save: 'Save',
     'goto.skyd': 'Firing range West (beacons)',
+    'goto.ansejling': 'Landfall (safe water, isolated danger)',
+    'goto.udlob': 'Outfall (special mark)',
     'cable.title': 'Cable beacon',
     'cable.lines': [
       'Shows a cable on the bottom. The cable lies on the line through the beacons.',
