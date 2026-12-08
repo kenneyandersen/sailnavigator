@@ -350,6 +350,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyI') toggleMarkInfo();
   if (e.code === 'KeyN') toggleDayNight();
   if (e.code === 'KeyE') toggleMotor();
+  if (boat.isSailing && !e.repeat && (e.code === 'KeyW' || e.code === 'ArrowUp')) stepSail(1);
+  if (boat.isSailing && !e.repeat && (e.code === 'KeyS' || e.code === 'ArrowDown')) stepSail(-1);
   if (e.code === 'KeyK') document.querySelector('#schema .schema-toggle').click();
   if (e.code === 'Escape') {
     if (chartView.isOpen) chartView.close();
@@ -366,8 +368,25 @@ twaRow.classList.toggle('hidden', !isSailboat);
 // Sailboat: the throttle is the sail; the engine can be started for calm weather or to back off.
 const motorBtn = document.getElementById('btn-motor');
 motorBtn.classList.toggle('hidden', !isSailboat);
+// Sail levels: down, 2nd reef, 1st reef, full. ↑/W sets more sail, ↓/S takes sail in.
+const SAIL_LEVELS = [0, 0.5, 0.75, 1];
+const sailLabel = () => t({ 0: 'sailDown', 0.5: 'sailReef2', 0.75: 'sailReef1', 1: 'sailFull' }[boat.sail]);
+const sailButtons = [...document.querySelectorAll('#sail-buttons button')];
+function setSail(level) {
+  boat.sail = level;
+  renderBoatControls();
+}
+function stepSail(dir) {
+  const i = SAIL_LEVELS.indexOf(boat.sail);
+  setSail(SAIL_LEVELS[Math.min(SAIL_LEVELS.length - 1, Math.max(0, i + dir))]);
+}
+sailButtons.forEach((b) => b.addEventListener('click', () => setSail(Number(b.dataset.level))));
 function renderBoatControls() {
-  document.querySelector('#throttle .label').textContent = t(boat.isSailing ? 'sail' : 'throttle');
+  const sailing = boat.isSailing;
+  document.querySelector('#throttle .label').textContent = t(sailing ? 'sail' : 'throttle');
+  document.querySelector('#throttle .track').classList.toggle('hidden', sailing);
+  document.getElementById('sail-buttons').classList.toggle('hidden', !sailing);
+  sailButtons.forEach((b) => b.classList.toggle('active', Number(b.dataset.level) === boat.sail));
   motorBtn.textContent = t(boat.motor ? 'motorOn' : 'motorOff');
   motorBtn.setAttribute('aria-pressed', String(boat.motor));
 }
@@ -375,6 +394,7 @@ function toggleMotor() {
   if (!isSailboat) return;
   boat.motor = !boat.motor;
   input.state.throttle = 0;
+  if (boat.motor) boat.sail = 0; // sails down under engine
   renderBoatControls();
 }
 motorBtn.addEventListener('click', toggleMotor);
@@ -642,7 +662,11 @@ function frame() {
   if (isSailboat) {
     // Sails out to leeward, about half the wind angle; down under motor.
     const sails = boatModel.userData.sails;
-    sails.main.visible = sails.jib.visible = boat.isSailing && boat.throttle > 0.02;
+    sails.main.visible = sails.jib.visible = boat.isSailing && boat.sail > 0;
+    // Reefed: the mainsail is lower (scaled from the boom up) and the jib partly furled.
+    const reef = 0.45 + 0.55 * boat.sail;
+    sails.main.children[0].scale.y = reef;
+    sails.jib.children[0].scale.set(0.5 + 0.5 * boat.sail, 0.6 + 0.4 * boat.sail, 1);
     const angle = (Math.min(85, Math.max(8, boat.twa / 2)) * Math.PI) / 180 * -boat.windSide;
     sails.main.rotation.y += (angle - sails.main.rotation.y) * Math.min(1, dt * 2);
     sails.jib.rotation.y += (angle * 0.8 - sails.jib.rotation.y) * Math.min(1, dt * 2);
@@ -720,6 +744,7 @@ function frame() {
     readout: schema.stKdv,
     hideSog: settings.bestik,
     sailing: boat.isSailing,
+    sailLabel: sailLabel(),
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();

@@ -148,7 +148,7 @@ export function createHud() {
       el.heading.textContent = `${String(compass.readout).padStart(3, '0')}°`;
       const pct = Math.round(input.throttle * 100);
       el.throttleText.textContent = compass.sailing
-        ? `${t('sail')} ${Math.max(0, pct)}%`
+        ? compass.sailLabel
         : pct === 0 ? 'N' : `${pct > 0 ? t('ahead') : t('astern')} ${Math.abs(pct)}%`;
     }
 

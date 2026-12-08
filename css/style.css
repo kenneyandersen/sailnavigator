@@ -476,3 +476,8 @@ body.sighting .task { display: none; }
 /* Sailboat */
 .motor-btn { margin-top: 6px; font-size: 11px; padding: 4px 6px; white-space: nowrap; }
 #instruments .row.warn b { color: #ffb703; }
+
+/* Sail levels instead of the throttle slider */
+.sail-buttons { display: flex; flex-direction: column; gap: 4px; }
+.sail-buttons .btn { font-size: 12px; padding: 5px 6px; min-width: 56px; }
+.sail-buttons .btn.active { background: #2a6f97; border-color: #2a6f97; }

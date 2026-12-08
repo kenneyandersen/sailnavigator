@@ -67,5 +67,5 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - P: pejl med håndkompas (træk eller ← → for at sigte, hjul for kikkert, Enter tager pejlingen)
 - Klik eller tryk på et mærke, en båke eller et kendetegn for info
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker
-- Sejlbåd: skyderen sætter sejl, E starter og stopper motoren
+- Sejlbåd: ↑/W sætter mere sejl, ↓/S tager sejl ned (Oppe, 1. reb, 2. reb, Nede), E starter og stopper motoren
 - Mobil og tablet: skyderne for gas og ror

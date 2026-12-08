@@ -38,6 +38,9 @@ export class Boat {
     this.waterVel = { x: 0, z: 0 };  // m/s through the water (heading + leeway)
     this.groundVel = { x: 0, z: 0 }; // m/s over ground (through the water + current)
     this.motor = spec.kind !== 'sail'; // a sailboat starts under sail
+    // Sail set: 0 = down, 0.5 = 2nd reef, 0.75 = 1st reef, 1 = full sail (see SAIL_LEVELS).
+    this.sail = spec.kind === 'sail' ? 1 : 0;
+    this.fallOffSide = 1; // which way the bow falls off when dead in the wind's eye
     this.twa = 0;  // true wind angle off the bow, 0..180 (sailboat)
     this.windSide = 0; // +1 wind from starboard, −1 from port
     this.heel = 0; // degrees, + to starboard
@@ -83,15 +86,28 @@ export class Boat {
 
     let target;
     let maxChange;
+    let fallOff = 0; // degrees per second the wind turns the bow away from the wind
     if (this.isSailing) {
-      // Under sail the throttle is how much sail is set. The polar gives the speed for the wind angle;
-      // inside the no-go zone (vindøjet) the sails give nothing.
-      const sail = Math.max(0, this.throttle);
+      // Under sail the polar gives the speed for the wind angle. Reefing (less sail) costs a little
+      // speed but much less heel and leeway.
+      const sail = this.sail;
       const windFactor = Math.min(1.35, Math.pow(windMs / s.polarWindMs, 0.7));
-      const polar = this.twa < s.noGo ? 0 : polarSpeed(s.polar, this.twa);
-      target = sail * windFactor * polar * KNOT;
+      const inIrons = this.twa < s.noGo;
+      const polar = inIrons ? 0 : polarSpeed(s.polar, this.twa);
+      target = sail > 0 ? (0.55 + 0.45 * sail) * windFactor * polar * KNOT : 0;
+      if (inIrons && sail > 0 && windMs > 0) {
+        // In the wind's eye the sails flog: the boat drifts slowly astern, and the wind pushes the bow off
+        // to one side until the sails fill again.
+        target = -0.6 * windFactor * sail * KNOT;
+        if (Math.abs(off) > 1) this.fallOffSide = Math.sign(off);
+        fallOff = (6 + 6 * (1 - this.twa / s.noGo)) * windFactor * sail;
+      } else if (sail > 0 && windMs > 0 && Math.abs(this.speed) < 1.5 * KNOT && this.twa < s.noGo + 25) {
+        // Just outside it, with little speed, the bow still sags away from the wind.
+        this.fallOffSide = Math.sign(off) || this.fallOffSide;
+        fallOff = 3 * windFactor * sail;
+      }
       maxChange = (target > this.speed ? s.accelKn : 0.35) * KNOT * dt; // drag slows the boat more gently
-      this.heel = sail * Math.min(1.2, windMs / 10) * Math.sin((this.twa * Math.PI) / 180) * 22 * -this.windSide;
+      this.heel = sail * sail * Math.min(1.2, windMs / 10) * Math.sin((this.twa * Math.PI) / 180) * 22 * -this.windSide;
     } else {
       // Throttle sets a target speed; the boat accelerates towards it.
       target = this.throttle >= 0 ? this.throttle * s.maxSpeedKn * KNOT : this.throttle * s.reverseMaxKn * KNOT;
@@ -105,7 +121,8 @@ export class Boat {
     // The rudder only turns the boat when water flows past it. Astern, the stern leads.
     const flow = Math.min(1, Math.abs(this.speed) / (4 * KNOT));
     const dir = Math.sign(this.speed);
-    this.heading = (this.heading + this.rudder * s.turnRate * flow * dir * dt + 360) % 360;
+    // Wind from starboard (off > 0) pushes the bow to port, so the heading decreases, and vice versa.
+    this.heading = (this.heading + this.rudder * s.turnRate * flow * dir * dt - this.fallOffSide * fallOff * dt + 360) % 360;
 
     const rad = (this.heading * Math.PI) / 180;
     const fx = Math.sin(rad);
@@ -120,7 +137,7 @@ export class Boat {
       const pushX = Math.sin(to);
       const pushZ = -Math.cos(to);
       const across = pushX * rx + pushZ * rz; // +1: wind pushes to starboard
-      const windage = (s.windage ?? 0.035) + (this.isSailing ? (s.sailWindage ?? 0) * Math.max(0, this.throttle) : 0);
+      const windage = (s.windage ?? 0.035) + (this.isSailing ? (s.sailWindage ?? 0) * this.sail * this.sail : 0);
       lateral = windage * env.windMs * across; // m/s
     }
     this.waterVel = { x: fx * this.speed + rx * lateral, z: fz * this.speed + rz * lateral };
