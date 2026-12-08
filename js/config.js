@@ -27,7 +27,8 @@ export const BOATS = {
     maxSpeedKn: 6,     // under motor
     reverseMaxKn: 3,   // under motor
     accelKn: 0.6,
-    turnRate: 18,
+    turnRate: 24,
+    fullRudderKn: 2.5, // the rudder has full effect from this speed (a sailboat's rudder bites early)
     windage: 0.03,     // afdrift under motor (sails down)
     sailWindage: 0.05, // extra afdrift with full sail
     noGo: 40,          // degrees: cannot sail closer to the wind than this (vindøjet)

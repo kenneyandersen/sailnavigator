@@ -95,18 +95,22 @@ export class Boat {
       const inIrons = this.twa < s.noGo;
       const polar = inIrons ? 0 : polarSpeed(s.polar, this.twa);
       target = sail > 0 ? (0.55 + 0.45 * sail) * windFactor * polar * KNOT : 0;
+      const slow = Math.abs(this.speed) < 1 * KNOT;
       if (inIrons && sail > 0 && windMs > 0) {
-        // In the wind's eye the sails flog: the boat drifts slowly astern, and the wind pushes the bow off
-        // to one side until the sails fill again.
-        target = -0.6 * windFactor * sail * KNOT;
-        if (Math.abs(off) > 1) this.fallOffSide = Math.sign(off);
-        fallOff = (6 + 6 * (1 - this.twa / s.noGo)) * windFactor * sail;
-      } else if (sail > 0 && windMs > 0 && Math.abs(this.speed) < 1.5 * KNOT && this.twa < s.noGo + 25) {
-        // Just outside it, with little speed, the bow still sags away from the wind.
+        // In the wind's eye the sails flog and drive nothing. With way on, the boat glides through it
+        // (that is how a tack works). Once it has stopped, it drifts slowly astern and the wind pushes
+        // the bow off to one side until the sails fill again.
+        target = slow ? -0.6 * windFactor * sail * KNOT : 0;
+        if (slow) {
+          if (Math.abs(off) > 1) this.fallOffSide = Math.sign(off);
+          fallOff = (6 + 6 * (1 - this.twa / s.noGo)) * windFactor * sail;
+        }
+      } else if (sail > 0 && windMs > 0 && slow && this.twa < s.noGo + 25 && Math.abs(this.rudder) < 0.3) {
+        // Just outside it, with hardly any speed and no helm, the bow sags away from the wind.
         this.fallOffSide = Math.sign(off) || this.fallOffSide;
         fallOff = 3 * windFactor * sail;
       }
-      maxChange = (target > this.speed ? s.accelKn : 0.35) * KNOT * dt; // drag slows the boat more gently
+      maxChange = (target > this.speed ? s.accelKn : 0.3) * KNOT * dt; // drag slows the boat gently, so it carries way
       this.heel = sail * sail * Math.min(1.2, windMs / 10) * Math.sin((this.twa * Math.PI) / 180) * 22 * -this.windSide;
     } else {
       // Throttle sets a target speed; the boat accelerates towards it.
@@ -119,7 +123,7 @@ export class Boat {
     if (this.grounded && this.speed > 0) this.speed = 0; // aground: only astern helps
 
     // The rudder only turns the boat when water flows past it. Astern, the stern leads.
-    const flow = Math.min(1, Math.abs(this.speed) / (4 * KNOT));
+    const flow = Math.min(1, Math.abs(this.speed) / ((s.fullRudderKn ?? 4) * KNOT));
     const dir = Math.sign(this.speed);
     // Wind from starboard (off > 0) pushes the bow to port, so the heading decreases, and vice versa.
     this.heading = (this.heading + this.rudder * s.turnRate * flow * dir * dt - this.fallOffSide * fallOff * dt + 360) % 360;
