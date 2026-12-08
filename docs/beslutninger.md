@@ -234,6 +234,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
 - **Eleven regner selv i pejleretteskemaet:** en mulighed, hvor eleven udfylder Pejl.rv selv, og skemaet først viser det rigtige tal bagefter som facit. Lige nu regner skemaet det ud med det samme, og det er fint indtil videre.
+- **Kort over strøm og vind:** en visning af strøm og vind, fx pile som overlay på minikortet og/eller søkortet, eller et separat strøm- og vindkort. Hvad der giver mest mening, er ikke afklaret. (Hvis strømmen senere skal variere over kortet, bliver sådan et kort vigtigere.)
 - **Se gennem vandet til og fra:** en indstilling, så man kan vælge, om bunden kan anes gennem vandet.
 - **Højdekurver på land** på søkortet.
 - **Kig til siden:** man skal kunne se til siderne og ikke kun ligeud. Hvordan det skal fungere bedst, er ikke afklaret endnu.
