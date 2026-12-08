@@ -284,8 +284,19 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 7. **Trafik og vigeregler** (bygget 2026-12-08): tre skibe på ruter, vigeregler i mærkeinfo, lanterner med sektorer og AIS på søkortet.
 8. **Sejlbåde** (bygget 2026-12-08): sejlbåd med polartabel, vindøje og krydsning, sejl og motor, krængning, regel 12 og opgaven Kryds op gennem sundet.
 
+Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig, og noget kan rykkes frem, hvis det haster i undervisningen:
+
+9. **Justeringer og samlet test:** kabelbåkernes placering og størrelse; kameraet på sejlbåden, så masten ikke står midt i billedet; kig til siden (frit blik med træk, som i pejlevisningen); se gennem vandet til og fra; pejleretteskema hvor eleven selv regner Pejl.rv og får facit bagefter; sejlbåd med sejl nede driver på tværs af vinden; det, der findes ved en samlet test.
+10. **Mere på søkortet:** strøm og vind som pile på søkort og minikort (til og fra); højdekurver på land.
+11. **Mere afmærkning:** isoleret faremærke, sikkert vand-mærke og specialmærke (med lys og søkortsymboler); bro med signaler efter "Afmærkning af danske farvande"; trafiksepareringssystem med Nordstjernen på ruten.
+12. **Omgivelser:** by og skov (mange ens simple former tegnet på én gang); tåge; lyd lavet i browseren (motor, tågehorn).
+13. **Undervisningsforløb:** tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
+14. **PWA og afslutning:** installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
+
 ## Åbne spørgsmål
 
+- Bro med signaler: hvordan ser signalerne ud, og hvor skal broen ligge? (Opslag i "Afmærkning af danske farvande".)
+- Hvilke mærketyper skal tutorialen dække, og i hvilken rækkefølge?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
 - Skal strømmen variere over kortet, fx stærkere i de smalle sund? (Indtil videre ens over hele kortet.)
 
