@@ -71,14 +71,12 @@ export const WORLD_FEATURES = {
   marks: [
     { id: 'ansejling', type: 'safewater', name: 'Sydrenden ansejling', x: 70, z: 1060 },
     { id: 'udlob', type: 'special', name: 'Kloakudløb', x: -30, z: -20 },
-    // Traffic separation scheme: safe water marks at the entrances, a west cardinal at the tip where
-    // the lanes split, special marks (gule) on the separation zone at the bend and the east corners.
+    // Traffic separation scheme: safe water marks at the entrances and at the bend, and a west
+    // cardinal at the tip of the zone where the east-going lane splits.
     { id: 'tss-vest', type: 'safewater', name: 'TSS Vest ansejling', x: -1215, z: 1230 },
     { id: 'tss-oest', type: 'safewater', name: 'TSS Øst ansejling', x: 1215, z: 1400 },
-    { id: 'tss-spids', type: 'cardinal', quadrant: 'W', name: 'TSS Splitten', x: 135, z: 1400 },
-    { id: 'tss-knaek', type: 'special', name: 'TSS Knækket', x: -450, z: 1400 },
-    { id: 'tss-hjoerne-nord', type: 'special', name: 'TSS Nord', x: 1150, z: 1252 },
-    { id: 'tss-hjoerne-syd', type: 'special', name: 'TSS Syd', x: 1150, z: 1548 },
+    { id: 'tss-knaek', type: 'safewater', name: 'TSS Knækket', x: -450, z: 1400 },
+    { id: 'tss-spids', type: 'cardinal', quadrant: 'W', name: 'TSS Splitten', x: 525, z: 1475 },
   ],
 
   // Bridges with an opening span (klapbro) over a channel; east–west at z. Clearance in metres.
@@ -87,20 +85,24 @@ export const WORLD_FEATURES = {
   ],
 
   // Traffic separation scheme (trafiksepareringssystem) out at sea, with traffic keeping to the right:
-  // west-going in the northern lane, east-going in the southern lane (regel 10). It bends at x = -450
-  // and east of x = 150 the two lanes split around a widening separation zone (like at Helsingør).
+  // west-going in the northern lane, east-going in the southern lane (regel 10). It bends at x = -450,
+  // and from x = 250 the east-going lane splits in two around a separation zone (like at Helsingør):
+  // one branch straight on, one to the south-east. The west-going lane is one lane all the way.
   // Each lane: its centre line in the direction of traffic and its width. zones: separation zones.
-  // Lateral marks stand along the outer side of each lane, every lateralSpacing m; the direction of
-  // buoyage (afmærkningsretning) is buoyage degrees true, so here red to the north, green to the south.
+  // Lateral marks stand along the starboard side of each lane's traffic (and the port side too with
+  // markPort), every lateralSpacing m; the direction of buoyage (afmærkningsretning) is buoyage
+  // degrees true, so red to the north of a lane and green to the south.
   tss: [
     {
       id: 'tss-syd', name: 'Trafiksepareringen', buoyage: 90, lateralSpacing: 400,
       lanes: [
-        { points: [[1150, 1215], [150, 1355], [-450, 1355], [-1150, 1185]], width: 50 },
-        { points: [[-1150, 1275], [-450, 1445], [150, 1445], [1150, 1585]], width: 50 },
+        { points: [[1150, 1355], [-450, 1355], [-1150, 1185]], width: 50 },
+        { points: [[-1150, 1275], [-450, 1445], [1150, 1445]], width: 50 },
+        { points: [[250, 1445], [1150, 1610]], width: 50, markPort: true },
       ],
       zones: [
-        [[-1150, 1210], [-450, 1380], [150, 1380], [1150, 1240], [1150, 1560], [150, 1420], [-450, 1420], [-1150, 1250]],
+        [[-1150, 1210], [-450, 1380], [1150, 1380], [1150, 1420], [-450, 1420], [-1150, 1250]],
+        [[540, 1470], [1150, 1470], [1150, 1585]],
       ],
     },
   ],
@@ -140,8 +142,8 @@ export const WORLD_FEATURES = {
     // Atlas follows the traffic separation scheme: east in the southern lane, west in the northern.
     {
       id: 'atlas', name: 'Atlas', type: 'coaster', speedKn: 9,
-      points: [[-1150, 1275], [-450, 1445], [150, 1445], [1150, 1585], [1240, 1575], [1295, 1510], [1300, 1290],
-        [1245, 1210], [1150, 1215], [150, 1355], [-450, 1355], [-1150, 1185], [-1245, 1180], [-1300, 1230], [-1245, 1280]],
+      points: [[-1150, 1275], [-450, 1445], [1150, 1445], [1225, 1460], [1285, 1430], [1280, 1370], [1225, 1350],
+        [1150, 1355], [-450, 1355], [-1150, 1185], [-1245, 1180], [-1300, 1230], [-1245, 1280]],
     },
   ],
 

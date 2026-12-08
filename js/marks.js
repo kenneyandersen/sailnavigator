@@ -73,8 +73,13 @@ export function placeMarks(terrain, features) {
     const bx = Math.sin(br);
     const bz = -Math.cos(br);
     const tssLaterals = [];
-    for (const lane of s.lanes) {
-      const outer = laneEdges(lane, 4)[0];
+    // Not on a point that lies in another lane (where the lanes split).
+    const inOtherLane = (lane, x, z) => s.lanes.some((l) => l !== lane && tssAt([{ ...s, lanes: [l], zones: [] }], x, z));
+    const edges = s.lanes.flatMap((lane) => {
+      const [stb, port] = laneEdges(lane, 4);
+      return lane.markPort ? [[lane, stb, 1], [lane, port, -1]] : [[lane, stb, 1]];
+    });
+    for (const [lane, outer, sign] of edges) {
       let next = s.lateralSpacing / 2;
       let walked = 0;
       for (let i = 0; i < outer.length - 1; i++) {
@@ -83,12 +88,12 @@ export function placeMarks(terrain, features) {
         const len = Math.hypot(cx - ax, cz - az);
         const tx = (cx - ax) / len;
         const tz = (cz - az) / len;
-        const ox = -tz; // outwards: the starboard side of the traffic (x east, z south)
-        const oz = tx;
+        const ox = -tz * sign; // outwards: the starboard (sign 1) or port side of the traffic (x east, z south)
+        const oz = tx * sign;
         for (; next <= walked + len; next += s.lateralSpacing) {
           const x = ax + tx * (next - walked);
           const z = az + tz * (next - walked);
-          if (terrain.depthAt(x, z) < SAFE_DEPTH) continue;
+          if (terrain.depthAt(x, z) < SAFE_DEPTH || inOtherLane(lane, x, z)) continue;
           const side = ox * bz - oz * bx > 0 ? 'port' : 'starboard'; // left of the buoyage direction?
           const along = tx * bx + tz * bz > 0 ? 1 : -1;
           tssLaterals.push({ kind: 'lateral', type: side, x, z, name: s.name, unsafe: { x: ox, z: oz }, buoyage: { x: tx * along, z: tz * along } });
