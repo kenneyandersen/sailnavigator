@@ -266,7 +266,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **Kort over strøm og vind** (bygget i trin 10 som pile på søkort og minikort; et separat strømkort bliver først relevant, hvis strømmen skal variere over kortet).
 - **Højdekurver på land** på søkortet.
 - **Kig til siden** (bygget i trin 9): træk i 3D-billedet for at se rundt om båden; blikket glider tilbage til ligeud efter 2,5 s uden træk.
-- **PWA** (installerbar webapp, fuld skærm, virker uden net): tages op, når spillet er ved at være færdigt.
+- **PWA** (bygget i trin 14): `manifest.webmanifest` (fuld skærm, ikoner i `icons/`, laves med `node tools/icons.mjs`) og `sw.js`, en service worker der henter nyt fra nettet først og kun bruger den gemte kopi uden net. Eleverne får derfor altid den nyeste version, når de er online. Listen over filer og versionen (`CACHE`) i `sw.js` skal opdateres, når der kommer nye filer.
 
 ## Gå til
 
@@ -310,7 +310,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 11. **Mere afmærkning** (bygget 2026-12-08, inkl. kortudvidelse mod syd, tid 1:1 og stopur): isoleret faremærke, sikkert vand-mærke og specialmærke (med lys og søkortsymboler); bro med signaler efter "Afmærkning af danske farvande"; trafiksepareringssystem med Nordstjernen på ruten.
 12. **Omgivelser** (bygget 2026-12-08): by og skov (mange ens simple former tegnet på én gang); tåge; lyd lavet i browseren (motor, tågehorn).
 13. **Undervisningsforløb** (bygget 2026-12-08): tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
-14. **PWA og afslutning:** installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
+14. **PWA og afslutning** (bygget 2026-12-08): installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
 
 ## Åbne spørgsmål
 

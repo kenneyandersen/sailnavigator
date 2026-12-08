@@ -34,6 +34,10 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 
 Run `node --check` on every file in `js/` and `tools/`, and load the page once (e.g. a headless screenshot) after the last change. A syntax error in any module stops the whole game on GitHub Pages.
 
+## Web app (PWA)
+
+`sw.js` lists every file to keep for offline use. When adding a file under `js/`, add it to `FILES` and bump `CACHE`. The worker is network-first, so online users always get the newest files.
+
 ## Keeping docs current
 
 When a decision changes or a version is finished, update `docs/beslutninger.md` (and the plan section in it) in the same change.

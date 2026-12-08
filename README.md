@@ -13,7 +13,9 @@ Siden skal hentes via en webserver (ikke åbnes som fil), fordi den bruger JavaS
 
 Spillet hostes på GitHub Pages: https://kenneyandersen.github.io/sailnavigator/. Siden opdateres automatisk ved hvert push til `main`.
 
-Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.html`, `css/` og `js/`. Der skal ikke bygges eller installeres noget. Three.js hentes fra en CDN (jsDelivr).
+Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.html`, `manifest.webmanifest`, `sw.js`, `css/`, `js/` og `icons/`.
+
+Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åbner i fuld skærm og virker uden net, når det har været åbnet én gang. Når der er net, hentes altid den nyeste version. Der skal ikke bygges eller installeres noget. Three.js hentes fra en CDN (jsDelivr).
 
 ## Adresseparametre
 
@@ -59,6 +61,8 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/input.js` | Tastatur, mus og touch |
 | `js/i18n.js` | Al tekst på dansk og engelsk |
 | `tools/serve.mjs` | Lille lokal server, kun til udvikling |
+| `sw.js`, `manifest.webmanifest` | Webapp: virker uden net, installation og ikoner |
+| `tools/icons.mjs` | Laver app-ikonerne i `icons/` |
 | `tools/mapimage.mjs` | Tegner kortet oppefra som PNG med koordinatnet, til at placere ting i world-data.js |
 
 ## Styring
