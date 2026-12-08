@@ -13,7 +13,7 @@ import { createNight } from './night.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
-import { createChartView, createMinimap } from './chart-ui.js';
+import { createChartView, createMinimap, printChart } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem, encounterItem } from './info.js';
 import { courseSchema, compassFromTrue, toLatLon, fromLatLon, degMin } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
@@ -116,6 +116,15 @@ if (['none', 'light', 'thick'].includes(params.get('fog'))) settings.fog = param
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
+// Solved exercises are remembered in this browser.
+const PROGRESS_KEY = 'sailnavigator.progress';
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); } catch { /* ignore */ }
+function markSolved(id) {
+  progress[id] = new Date().toISOString();
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* storage unavailable */ }
+}
+
 function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
 }
@@ -213,6 +222,17 @@ for (const sl of sectorLights) {
 }
 for (const lm of landmarks) {
   lightPositions.set(lm.id, { x: lm.x, y: Math.max(0.2, terrain.heightAt(lm.x, lm.z)) - 0.3, z: lm.z });
+}
+
+// Tutorial: a green column marks the next waypoint.
+let routeBeam = null;
+if (task?.steps) {
+  routeBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(3, 3, 40, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, fog: false }),
+  );
+  routeBeam.geometry.translate(0, 20, 0);
+  scene.add(routeBeam);
 }
 
 // Bridges
@@ -319,6 +339,7 @@ const chartData = {
   areas,
   sectorLights,
   ships: traffic.ships,
+  route: task?.steps ? { points: task.steps, current: 0 } : null,
 };
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 // In bestiksejlads the boat and its track are hidden until facit is shown.
@@ -380,6 +401,7 @@ let pejling = null;
 document.getElementById('btn-chart').addEventListener('click', () => chartView.toggle());
 document.getElementById('btn-chart-close').addEventListener('click', () => chartView.close());
 document.getElementById('btn-chart-centre').addEventListener('click', () => chartView.centreOnBoat());
+document.getElementById('btn-print').addEventListener('click', () => printChart(chartData, terrain, geoFns, chartDrawOpts()));
 
 const minimap = createMinimap({
   canvas: document.getElementById('minimap-canvas'),
@@ -520,6 +542,8 @@ if (params.get('view') === 'sight') pejling.toggle();
 // The task panel and its goal.
 const taskEl = document.getElementById('task');
 let taskDone = false;
+let stepIndex = 0;
+let lastStepText = '';
 function renderTask() {
   if (!task) return;
   const text = task[getLang()] || task.da;
@@ -529,7 +553,16 @@ function renderTask() {
     li.textContent = line;
     return li;
   }));
-  taskEl.querySelector('.task-status').textContent = taskDone ? t('taskDone') : '';
+  if (task.steps) {
+    const st = task.steps[Math.min(stepIndex, task.steps.length - 1)];
+    const lines = taskEl.querySelector('.task-lines');
+    const li = document.createElement('li');
+    li.className = 'task-step';
+    li.textContent = taskDone ? '' : `${t('stepOf', { n: stepIndex + 1, total: task.steps.length })}${lastStepText ? ` · ${lastStepText}` : ''}`;
+    if (!taskDone) lines.append(li);
+    void st;
+  }
+  taskEl.querySelector('.task-status').textContent = taskDone ? t(task.steps ? 'tutorialDone' : 'taskDone') : '';
   taskEl.classList.remove('hidden');
 }
 taskEl.querySelector('.task-toggle').addEventListener('click', () => taskEl.classList.toggle('collapsed'));
@@ -639,7 +672,7 @@ function renderGoto() {
   if (features) {
     const group = document.createElement('optgroup');
     group.label = t('tasksGroup');
-    for (const tk of TASKS) group.append(new Option(tk[getLang()]?.title || tk.da.title, `task:${tk.id}`));
+    for (const tk of TASKS) group.append(new Option(`${progress[tk.id] ? '✓ ' : ''}${tk[getLang()]?.title || tk.da.title}`, `task:${tk.id}`));
     options.push(group);
   }
   gotoEl.replaceChildren(...options);
@@ -854,8 +887,31 @@ function frame() {
   }
   if (task?.goal && !taskDone && Math.hypot(boat.x - task.goal.x, boat.z - task.goal.z) < task.goal.radius) {
     taskDone = true;
+    markSolved(task.id);
     renderTask();
     showRemark(t('taskDone'), now, 8000);
+  }
+  // Tutorial: reach each waypoint in turn; its explanation is shown on arrival.
+  if (task?.steps && !taskDone) {
+    const st = task.steps[stepIndex];
+    if (Math.hypot(boat.x - st.x, boat.z - st.z) < st.r) {
+      lastStepText = st[getLang()] || st.da;
+      stepIndex++;
+      if (stepIndex >= task.steps.length) {
+        taskDone = true;
+        markSolved(task.id);
+        stepIndex = task.steps.length - 1;
+      }
+      chartData.route.current = taskDone ? -1 : stepIndex;
+      taskEl.classList.remove('collapsed');
+      renderTask();
+      showRemark(taskDone ? t('tutorialDone') : t('stepNext', { n: stepIndex + 1 }), now, 3500);
+    }
+  }
+  if (routeBeam) {
+    const st = task.steps[stepIndex];
+    routeBeam.visible = !taskDone;
+    routeBeam.position.set(st.x, 0, st.z);
   }
   // Regel 10: going against a lane or into the separation zone gives a remark (once per visit).
   const tr = tssRemark(tss, boat.x, boat.z, boat.courseOverGround ?? boat.heading);

@@ -13,6 +13,7 @@
 //   current: '90/1.5'          current setting towards 090° at 1.5 knots (optional)
 //   boat: 'sail'               sail this task in the sailboat (optional)
 //   fog: 'light' | 'thick'     fog for this task (optional)
+//   steps: [{ x, z, r, da, en }]  a tutorial: waypoints with an explanation at each (optional)
 
 export const TASKS = [
   {
@@ -230,10 +231,61 @@ TASKS.push({
     title: 'In through Sydrenden in fog',
     text: [
       'Thick fog: you can only see a couple of hundred metres.',
-      'Use compass, chart and echo sounder, and find the marks one at a time. Listen for the ships' fog signals (turn sound on under Settings).',
+      'Use compass, chart and echo sounder, and find the marks one at a time. Listen for the ships’ fog signals (turn sound on under Settings).',
       'Sail in to the start basin.',
     ],
   },
+});
+
+TASKS.unshift({
+  id: 'tutorial',
+  boat: 'motor',
+  start: { x: 20, z: 40, heading: 180 },
+  wind: '0/0',
+  current: '0/0',
+  da: {
+    title: 'Tutorial: afmærkning',
+    text: ['Sejl ruten fra waypoint til waypoint (den grønne søjle og den grønne linje på søkortet). Ved hvert waypoint får du en forklaring.'],
+  },
+  en: {
+    title: 'Tutorial: buoyage',
+    text: ['Sail the route from waypoint to waypoint (the green column and the green line on the chart). At each waypoint you get an explanation.'],
+  },
+  steps: [
+    { x: 5, z: 200, r: 35,
+      da: 'Du er i Sydrenden. Afmærkningsretningen er mod nord (ind fra søen). Sejler du sydpå, skal de røde mærker derfor være om styrbord og de grønne om bagbord.',
+      en: 'You are in Sydrenden. The direction of buoyage is north (in from the sea). Going south, the red marks must therefore be to starboard and the green to port.' },
+    { x: -60, z: 280, r: 30,
+      da: 'Nordkardinal ved Kalvegrund: sort over gul, to kegler med spidsen opad. Sikkert vand er nord for mærket, så bliv på nordsiden.',
+      en: 'North cardinal at Kalvegrund: black above yellow, two cones pointing up. Safe water is north of the mark, so stay on the north side.' },
+    { x: -130, z: 345, r: 30,
+      da: 'Vestkardinal: gul med sort bælte, kegler med spidserne mod hinanden. Sikkert vand er vest for. Du runder grundet på vestsiden.',
+      en: 'West cardinal: yellow with a black band, cones point to point. Safe water is to the west. You round the shoal on the west side.' },
+    { x: -60, z: 415, r: 30,
+      da: 'Sydkardinal: gul over sort, kegler med spidsen nedad. Sikkert vand er syd for.',
+      en: 'South cardinal: yellow above black, cones pointing down. Safe water is to the south.' },
+    { x: 15, z: 360, r: 30,
+      da: 'Østkardinal: sort med gult bælte, kegler med bunden mod hinanden. Sikkert vand er øst for. Nu har du set alle fire kardinalmærker.',
+      en: 'East cardinal: black with a yellow band, cones base to base. Safe water is to the east. You have now seen all four cardinal marks.' },
+    { x: 70, z: 400, r: 30,
+      da: 'Foran dig ligger Sundbroen. Ét fast rødt lys betyder: gennemsejling forbudt for høje både. Din motorbåd kan gå under broen (frihøjde 4 m), midt i gennemsejlingsfaget.',
+      en: 'Ahead is Sundbroen. One fixed red light means: no passage for tall boats. Your motorboat can pass under the bridge (clearance 4 m), in the middle of the opening.' },
+    { x: 75, z: 500, r: 30,
+      da: 'Du er under broen og videre gennem det smalle sund. Hold dig mellem de røde og grønne mærker.',
+      en: 'You are through the bridge and the narrow sound. Keep between the red and green marks.' },
+    { x: 95, z: 700, r: 35,
+      da: 'Forude, i forlængelse af renden, står Sydrenden Vinkelfyr. Om natten viser det hvidt over renden og rødt eller grønt, hvis du er kommet ud til siden.',
+      en: 'Ahead, in line with the channel, is Sydrenden sector light. At night it shows white over the channel and red or green if you have strayed to the side.' },
+    { x: 80, z: 960, r: 35,
+      da: 'Du er ude af renden. Øst for dig ligger Stenen med et isoleret faremærke: sort med rødt bælte og to sorte kugler. Der er en enkelt fare lige under mærket. Hold god afstand.',
+      en: 'You are out of the channel. To the east is Stenen with an isolated danger mark: black with a red band and two black balls. There is a single danger right under the mark. Keep well clear.' },
+    { x: 150, z: 980, r: 30,
+      da: 'Tættere skal du ikke på Stenen. Drej nu mod sydvest mod anduvningsbøjen med røde og hvide striber.',
+      en: 'Do not go any closer to Stenen. Now turn south-west towards the landfall buoy with red and white stripes.' },
+    { x: 70, z: 1050, r: 30,
+      da: 'Anduvningsbøjen (midtfarvandsmærke) markerer ansejlingen til Sydrenden fra søen. Der er sikkert vand hele vejen rundt. Tutorialen er slut, flot sejlet!',
+      en: 'The landfall buoy (safe water mark) marks the approach to Sydrenden from the sea. There is safe water all round. The tutorial is finished, well done!' },
+  ],
 });
 
 export function findTask(id) {

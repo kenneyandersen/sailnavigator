@@ -30,6 +30,10 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 - Logic can be tested with Node scripts that import the pure modules (`package.json` has `"type": "module"`).
 - Visual check: headless Chrome screenshot, e.g. `chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --virtual-time-budget=8000 --window-size=1280,800 --screenshot=out.png http://localhost:8080/`. Headless Chrome can't go narrower than ~500 px; for phone sizes, screenshot a page that embeds the game in a 390×844 iframe.
 
+## Before every push
+
+Run `node --check` on every file in `js/` and `tools/`, and load the page once (e.g. a headless screenshot) after the last change. A syntax error in any module stops the whole game on GitHub Pages.
+
 ## Keeping docs current
 
 When a decision changes or a version is finished, update `docs/beslutninger.md` (and the plan section in it) in the same change.

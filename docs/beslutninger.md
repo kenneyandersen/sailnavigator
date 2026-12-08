@@ -259,7 +259,9 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **By og skov** (bygget i trin 12, `js/scenery.js`): skov af kegletræer i pletter (støj ud fra seed) på land mellem 2,5 og 36 m, ikke i stejle skrænter og ikke tæt på kendetegn, båker og broen; huse med sadeltage i byerne Ørby, Teglværket og Havnby (`towns` i `js/world-data.js`). Alt tegnes som InstancedMesh, så det koster næsten intet.
 - **Tåge** (bygget i trin 12): Indstillinger "Tåge": ingen, let (ca. 700 m sigt) eller tæt (ca. 200 m). Også `?fog=thick` og i opgaver. Opgave: **Ind gennem Sydrenden i tåge** (`?task=taage`).
 - **Lyd** (bygget i trin 12, `js/sound.js`, ingen lydfiler): motorlyd efter gas, og i tåge giver de store skibe tågesignal (én lang tone hvert andet minut, regel 35), svagere med afstanden. Slås til under Indstillinger (standard fra); starter først efter et klik, som browseren kræver.
-- **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
+- **Tutorials** (bygget i trin 13): **Tutorial: afmærkning** (`?task=tutorial`, øverst i Opgaver): 11 waypoints fra startbassinet ned gennem Sydrenden, rundt om Kalvegrund (alle fire kardinalmærker), under Sundbroen, forbi vinkelfyret, Stenen (isoleret faremærke) og til anduvningsbøjen. Ved hvert waypoint vises en forklaring. Ruten står som grøn stiplet linje med numre på søkort og minikort, og det næste waypoint er en grøn søjle i 3D. En tutorial er en opgave med `steps` i `js/tasks.js`.
+- **Gem fremskridt** (bygget i trin 13): løste opgaver og tutorials gemmes i browseren og får ✓ i "Gå til"-menuen.
+- **Udskrift af søkort** (bygget i trin 13): knappen "Udskriv" på søkortet laver hele kortet i høj opløsning med dybdetal, navne, gradnet, kompasrose og målestok og åbner udskrift.
 - **Eleven regner selv i pejleretteskemaet** (bygget i trin 9 som indstilling: Pejl.rv står som "?", og eleven indtaster rv; facit viser de rigtige linjer): en mulighed, hvor eleven udfylder Pejl.rv selv, og skemaet først viser det rigtige tal bagefter som facit. Lige nu regner skemaet det ud med det samme, og det er fint indtil videre.
 - **Kort over strøm og vind** (bygget i trin 10 som pile på søkort og minikort; et separat strømkort bliver først relevant, hvis strømmen skal variere over kortet).
 - **Højdekurver på land** på søkortet.
@@ -307,7 +309,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 10. **Mere på søkortet** (bygget 2026-12-08): strøm og vind som pile på søkort og minikort (til og fra); højdekurver på land; bredde- og længdegrader (opfundet sted med rigtige koordinater, ca. 56°10′N 011°30′Ø i Kattegat) og bådens position i grader og minutter.
 11. **Mere afmærkning** (bygget 2026-12-08, inkl. kortudvidelse mod syd, tid 1:1 og stopur): isoleret faremærke, sikkert vand-mærke og specialmærke (med lys og søkortsymboler); bro med signaler efter "Afmærkning af danske farvande"; trafiksepareringssystem med Nordstjernen på ruten.
 12. **Omgivelser** (bygget 2026-12-08): by og skov (mange ens simple former tegnet på én gang); tåge; lyd lavet i browseren (motor, tågehorn).
-13. **Undervisningsforløb:** tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
+13. **Undervisningsforløb** (bygget 2026-12-08): tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
 14. **PWA og afslutning:** installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
 
 ## Åbne spørgsmål

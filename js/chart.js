@@ -456,6 +456,32 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.stroke();
   }
 
+  // Tutorial route: a green dashed line through the waypoints; the next one is filled.
+  if (data.route && data.route.points.length) {
+    const pts = data.route.points.map((p) => project(view, p.x, p.z));
+    ctx.save();
+    ctx.strokeStyle = 'rgba(21, 128, 61, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    pts.forEach((p, i) => {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], 7 * k, 0, Math.PI * 2);
+      ctx.fillStyle = i === data.route.current ? '#15803d' : i < data.route.current ? 'rgba(21,128,61,0.35)' : '#fff';
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = i === data.route.current ? '#fff' : '#15803d';
+      ctx.font = `600 ${Math.round(9 * k)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), p[0], p[1] + 0.5);
+    });
+    ctx.restore();
+  }
+
   // Traffic separation scheme: separation zone tinted magenta, lane limits dashed, open arrows for the
   // direction of traffic in each lane.
   for (const s of data.tss || []) {

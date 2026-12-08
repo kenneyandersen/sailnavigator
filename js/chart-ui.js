@@ -23,6 +23,29 @@ function fitCanvas(canvas) {
   return { ctx, w, h };
 }
 
+/**
+ * Draws the whole map as a chart for printing (north up, with soundings, names, graticule, compass
+ * rose and scale bar) and opens it in a new window ready to print.
+ */
+export function printChart(data, bounds, geoFns, extraOpts = {}) {
+  const W = 2400;
+  const scale = W / (bounds.maxX - bounds.minX);
+  const H = Math.round((bounds.maxZ - bounds.minZ) * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const view = { cx: (bounds.minX + bounds.maxX) / 2, cz: (bounds.minZ + bounds.maxZ) / 2, scale, rot: 0, w: W, h: H };
+  drawChart(ctx, view, data, null, { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }) }, ...extraOpts });
+  if (geoFns) drawGraticule(ctx, { ...view, geo: geoFns.geo }, geoFns);
+  drawChartFurniture(ctx, view, furnitureLabels);
+  const url = canvas.toDataURL('image/png');
+  const win = window.open('', '_blank');
+  if (!win) return;
+  win.document.write(`<!doctype html><title>${t('printTitle')}</title><style>body{margin:0}img{width:100%}@page{margin:8mm}</style><img src="${url}" onload="setTimeout(() => print(), 300)">`);
+  win.document.close();
+}
+
 /** Full-screen chart: drag to pan, wheel or pinch to zoom, tap a mark for info. */
 export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
