@@ -119,9 +119,25 @@
     <div id="plot-dialog" class="overlay plot-overlay hidden">
       <form class="dialog panel" id="plot-form">
         <h2 data-i18n="plotTitle">Pejlelinje</h2>
-        <label class="field"><span><span data-i18n="plotLabel">Retvisende pejling (rv) mod</span> <b id="plot-target"></b></span>
+        <p class="plot-to"><span data-i18n="plotTo">Pejlelinje fra</span> <b id="plot-target"></b></p>
+        <label class="field"><span data-i18n="plotFrom">Pejling</span>
+          <select id="plot-source"></select>
+        </label>
+        <div class="field">
+          <span data-i18n="plotKind">Pejlingen er</span>
+          <span class="field-row radios">
+            <label><input type="radio" name="plot-kind" value="mv" checked> <span data-i18n="plotMv">misvisende (mv)</span></label>
+            <label><input type="radio" name="plot-kind" value="rv"> <span data-i18n="plotRv">retvisende (rv)</span></label>
+          </span>
+        </div>
+        <label class="field"><span id="plot-input-label">Pejl.mv</span>
           <input id="plot-bearing" type="text" inputmode="decimal" autocomplete="off">
         </label>
+        <table class="pejleskema" id="plot-schema">
+          <tr><td class="rule" data-i18n="schemaCompass">KOMPAS</td><td>Pejl.mv</td><td id="ps-mv">–</td></tr>
+          <tr class="corr"><td class="rule" id="ps-rule"></td><td>mv</td><td id="ps-var">–</td></tr>
+          <tr><td class="rule" data-i18n="schemaChart">SØKORT</td><td>Pejl.rv</td><td id="ps-rv">–</td></tr>
+        </table>
         <div class="dialog-buttons">
           <button class="btn" type="button" id="btn-plot-cancel" data-i18n="close">Luk</button>
           <button class="btn primary" type="submit" data-i18n="plotDraw">Tegn</button>

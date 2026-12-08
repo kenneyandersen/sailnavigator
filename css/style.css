@@ -454,3 +454,16 @@ body.sighting .task { display: none; }
 .schema-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .schema-flip { font: inherit; font-size: 14px; color: var(--text); background: none; border: 1px solid var(--panel-border); border-radius: 6px; padding: 0 6px; cursor: pointer; }
 .schema.collapsed .schema-flip { display: none; }
+
+/* Pejleretteskema in the plot dialog */
+.plot-to { margin: 0 0 10px; font-size: 14px; }
+.radios { flex-wrap: wrap; gap: 14px; }
+.radios label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+#plot-source { width: 100%; }
+.pejleskema { border-collapse: collapse; margin: 0 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pejleskema td { padding: 2px 10px 2px 0; }
+.pejleskema td.rule { color: var(--muted); font-size: 12px; }
+.pejleskema td:last-child { text-align: right; font-weight: 700; min-width: 3.5em; }
+.pejleskema tr.corr td:nth-child(2) { color: var(--muted); padding-left: 10px; }
+.pejleskema tr.corr td { border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.field .radios input { width: auto; padding: 0; }

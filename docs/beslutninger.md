@@ -171,7 +171,7 @@ Bygget i version 3:
 - **Pejlevisning** (P eller knappen "Pejl" under styrekompasset): kameraet står ombord med et sigtekorn. Man drejer blikket ved at trække eller med ← →, og zoomer med hjulet eller + − som med en kikkert. A og D styrer stadig båden.
 - **Håndkompasset** vises som et kompasbånd med aflæsning i hele grader, misvisende (mv). Rystelsen er to langsomme bølger, i alt ca. ±1,5°.
 - **Tag pejling** (Enter) gemmer pejlingen med klokkeslæt og logværdi i listen "Pejlinger".
-- **På søkortet:** "Tegn pejlelinje", vælg det pejlede kendetegn eller mærke, og indtast den retvisende pejling, som eleven selv har regnet ud. Linjen tegnes i blåt fra objektet.
+- **På søkortet:** "Tegn pejlelinje", vælg det pejlede kendetegn eller mærke. Dialogen er et lille **pejleretteskema**: vælg en af de tagne pejlinger (aflæsningen udfyldes) eller indtast selv, og vælg om tallet er misvisende (mv) eller retvisende (rv). Ved mv vises omregningen KOMPAS Pejl.mv → mv (v−, ø+) → SØKORT Pejl.rv, og linjen tegnes med rv. Linjen tegnes i blåt fra objektet.
 - **Facit:** den rigtige linje stiplet i grønt fra det objekt, der var i sigtekornet, og bådens faktiske position som en grøn ring med pejlingens nummer.
 - `?view=sight` åbner pejlevisningen med det samme.
 
