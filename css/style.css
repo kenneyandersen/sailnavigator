@@ -571,3 +571,7 @@ body.sighting .task { display: none; }
 /* Dialogs and the menu always on top of the panels. */
 .overlay { z-index: 100; }
 .sym.sym-wind { border: none; width: auto; height: auto; color: #c3c9d1; font-size: 13px; line-height: 1; }
+
+/* "Red mig": under the grounding message */
+.rescue-btn { position: absolute; top: calc(30% + 56px); left: 50%; transform: translateX(-50%); z-index: 6;
+  background: #e9a23b; border-color: #e9a23b; color: #1a1205; font-weight: 700; font-size: 15px; padding: 8px 16px; }

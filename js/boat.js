@@ -23,6 +23,37 @@ function bearing(x, z) {
   return ((Math.atan2(x, -z) * 180) / Math.PI + 360) % 360;
 }
 
+/**
+ * Where to tow a boat that is aground: the nearest point (searching outwards in rings) where the whole
+ * boat lies in water at least 1.5 m deeper than its draft, pointing away from where it ran aground.
+ * Returns { x, z, heading } or null.
+ */
+export function rescuePosition(terrain, boat) {
+  const s = boat.spec;
+  const need = s.draft + 1.5;
+  const from = boat.groundedAt || { x: boat.x, z: boat.z };
+  for (let r = 6; r <= 400; r += 6) {
+    let best = null;
+    for (let a = 0; a < 360; a += 10) {
+      const rad = (a * Math.PI) / 180;
+      const x = boat.x + Math.sin(rad) * r;
+      const z = boat.z - Math.cos(rad) * r;
+      // Point away from the shoal: along the line from where the boat ran aground.
+      const heading = ((Math.atan2(x - from.x, -(z - from.z)) * 180) / Math.PI + 360) % 360;
+      const h = (heading * Math.PI) / 180;
+      const ok = [-0.5, -0.25, 0, 0.25, 0.5].every((f) => {
+        const d = (s.length + 6) * f;
+        return terrain.depthAt(x + Math.sin(h) * d, z - Math.cos(h) * d) >= need;
+      }) && [-1, 1].every((side) => terrain.depthAt(x + Math.cos(h) * side * (s.beam + 4), z + Math.sin(h) * side * (s.beam + 4)) >= need);
+      if (!ok) continue;
+      const depth = terrain.depthAt(x, z);
+      if (!best || depth > best.depth) best = { x, z, heading, depth };
+    }
+    if (best) return { x: best.x, z: best.z, heading: best.heading };
+  }
+  return null;
+}
+
 export class Boat {
   constructor(spec, x, z, heading) {
     this.spec = spec;

@@ -4,7 +4,7 @@ import { WORLD_FEATURES } from './world-data.js';
 import { generateTerrain, findStart } from './terrain.js';
 import { tssAt, tssRemark } from './marks.js';
 import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
-import { Boat } from './boat.js';
+import { Boat, rescuePosition } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
@@ -896,6 +896,28 @@ function callBridge() {
   showRemark(t('bridgeCalled', { name: nearestBridge.name }), performance.now(), 3500);
 }
 bridgeBtn.addEventListener('click', callBridge);
+// "Red mig": after some seconds aground, a tow can pull the boat out to deep water. The track and log
+// are kept, so the chart shows where it went wrong.
+const rescueBtn = document.getElementById('btn-rescue');
+let groundedSince = null;
+function rescue() {
+  const p = rescuePosition(terrain, boat);
+  const now = performance.now();
+  if (!p) { showRemark(t('rescueNone'), now, 6000); return; }
+  boat.x = p.x;
+  boat.z = p.z;
+  boat.heading = p.heading;
+  boat.speed = 0;
+  boat.groundVel = { x: 0, z: 0 };
+  boat.grounded = false;
+  input.state.throttle = 0;
+  input.state.rudder = 0;
+  groundedSince = null;
+  rescueBtn.classList.add('hidden');
+  updateCamera(0, true);
+  showRemark(t('rescued'), now, 7000);
+}
+rescueBtn.addEventListener('click', rescue);
 let collisionQuietUntil = 0;
 // A large ship in Sydrenden can only navigate in the channel (regel 9).
 const narrowChannels = (features?.channels || []).filter((c) => c.lateralMarks !== false);
@@ -943,6 +965,10 @@ function frame() {
   boat.throttle = input.state.throttle;
   boat.rudder = input.state.rudder;
   boat.update(dt, terrain, environment());
+  // Aground for 8 s: offer "Red mig".
+  if (boat.grounded) groundedSince ??= now;
+  else groundedSince = null;
+  rescueBtn.classList.toggle('hidden', !(groundedSince !== null && now - groundedSince > 8000));
   traffic.update(dt, boat, bridges, now);
   // Bridges: lift the leaf, show the signal, and see whether the boat fits.
   bridges.forEach((b, i) => {
