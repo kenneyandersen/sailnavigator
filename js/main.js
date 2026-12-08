@@ -49,6 +49,10 @@ const settings = {
   variation: 4, // degrees, East +
   timeFlows: true,
   nightLevel: 'normal', // 'normal', 'darker' or 'darkest'
+  windFrom: 270, // degrees the wind comes from
+  windMs: 0, // m/s
+  currentTo: 90, // degrees the current sets towards
+  currentKn: 0, // knots
   bestik: false,
   schemaShow: true,
   schemaDir: 'chartToCompass', // or 'compassToChart'
@@ -64,6 +68,23 @@ if (task) {
   if (task.bestik !== undefined) settings.bestik = task.bestik;
   if (task.timeFlows !== undefined) settings.timeFlows = task.timeFlows;
 }
+// Wind and current from a task or the address: ?wind=270/8 (from, m/s) and ?current=90/1.5 (towards, knots).
+function readPair(text) {
+  const m = /^(\d{1,3}(?:\.\d+)?)\/(\d{1,2}(?:\.\d+)?)$/.exec(String(text || ''));
+  return m ? [Number(m[1]) % 360, Number(m[2])] : null;
+}
+for (const [wind, current] of [[task?.wind, task?.current], [params.get('wind'), params.get('current')]]) {
+  const w = readPair(wind);
+  if (w) [settings.windFrom, settings.windMs] = w;
+  const c = readPair(current);
+  if (c) [settings.currentTo, settings.currentKn] = c;
+}
+const environment = () => ({
+  windFrom: settings.windFrom,
+  windMs: settings.windMs,
+  currentTo: settings.currentTo,
+  currentKn: settings.currentKn,
+});
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
@@ -309,6 +330,7 @@ window.addEventListener('keydown', (e) => {
 });
 const hud = createHud();
 const clockEl = document.getElementById('val-clock');
+const windEl = document.getElementById('val-wind');
 const dayNightBtn = document.getElementById('btn-daynight');
 function renderDayNight() {
   dayNightBtn.textContent = t(hours >= 6 && hours < 18 ? 'toNight' : 'toDay');
@@ -368,6 +390,8 @@ document.getElementById('btn-copy-link').addEventListener('click', async () => {
   q.set('mv', `${Math.abs(v)}${v < 0 ? 'W' : 'E'}`);
   q.set('time', String(Math.round(hours * 10) / 10));
   if (settings.bestik) q.set('bestik', '1');
+  if (settings.windMs > 0) q.set('wind', `${settings.windFrom}/${settings.windMs}`);
+  if (settings.currentKn > 0) q.set('current', `${settings.currentTo}/${settings.currentKn}`);
   q.set('lang', getLang());
   const url = `${location.origin}${location.pathname}?${q}`;
   const out = document.getElementById('link-out');
@@ -395,6 +419,10 @@ function openSettings() {
   varInput.value = Math.abs(settings.variation);
   varDir.value = settings.variation < 0 ? 'W' : 'E';
   timeFlowsInput.checked = settings.timeFlows;
+  document.getElementById('set-wind-from').value = settings.windFrom;
+  document.getElementById('set-wind-ms').value = settings.windMs;
+  document.getElementById('set-current-to').value = settings.currentTo;
+  document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-schema').checked = settings.schemaShow;
   document.getElementById('set-schema-dir').value = settings.schemaDir;
@@ -408,6 +436,11 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   const v = Math.min(30, Math.max(0, Number(varInput.value) || 0));
   settings.variation = varDir.value === 'W' ? -v : v;
   settings.timeFlows = timeFlowsInput.checked;
+  const num = (id, lo, hi) => Math.min(hi, Math.max(lo, Number(String(document.getElementById(id).value).replace(',', '.')) || 0));
+  settings.windFrom = num('set-wind-from', 0, 359);
+  settings.windMs = num('set-wind-ms', 0, 30);
+  settings.currentTo = num('set-current-to', 0, 359);
+  settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
   settings.schemaShow = document.getElementById('set-schema').checked;
   settings.schemaDir = document.getElementById('set-schema-dir').value;
@@ -519,7 +552,7 @@ function frame() {
   pejling.update(dt, now);
   boat.throttle = input.state.throttle;
   boat.rudder = input.state.rudder;
-  boat.update(dt, terrain);
+  boat.update(dt, terrain, environment());
 
   // A little motion on the water: bow lifts with speed, the boat leans into turns.
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
@@ -572,7 +605,14 @@ function frame() {
     boatModel.visible = true;
     updateCamera(dt, false);
   }
-  const schema = courseSchema({ trueHeading: boat.heading, variation: settings.variation });
+  // Afdrift and strøm from the boat's courses (BB −, SB +). Only meaningful when moving through the water.
+  const signedDiff = (a, b) => Math.round(((b - a + 540) % 360) - 180);
+  const moving = Math.abs(boat.speedKn) > 0.5;
+  const sejl = boat.courseThroughWater;
+  const beh = boat.courseOverGround;
+  const leeway = moving && sejl !== null ? signedDiff(boat.heading, sejl) : 0;
+  const current = moving && sejl !== null && beh !== null ? signedDiff(sejl, beh) : 0;
+  const schema = courseSchema({ trueHeading: boat.heading, variation: settings.variation, leeway, current });
   schemaPanel.update(schema, settings.schemaDir);
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {
     card: compassFromTrue(boat.heading, settings.variation),
@@ -583,6 +623,20 @@ function frame() {
   if (chartView.isOpen) chartView.render();
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
   clockEl.textContent = gameClock();
+  windEl.textContent = settings.windMs > 0
+    ? t('windValue', { ms: formatNumber(settings.windMs, settings.windMs % 1 ? 1 : 0), from: String(Math.round(settings.windFrom)).padStart(3, '0') })
+    : t('windCalm');
+  // The pennant streams with the apparent wind: the true wind minus the boat's own motion.
+  const pennant = boatModel.userData.pennant;
+  const to = ((settings.windFrom + 180) * Math.PI) / 180;
+  const ax = Math.sin(to) * settings.windMs - boat.waterVel.x;
+  const az = -Math.cos(to) * settings.windMs - boat.waterVel.z;
+  pennant.visible = Math.hypot(ax, az) > 0.3;
+  if (pennant.visible) {
+    const apparentTo = (Math.atan2(ax, -az) * 180) / Math.PI;
+    // Pennant points along +z (aft) at rotation 0; aft is the bearing heading + 180.
+    pennant.rotation.y = (-(apparentTo - boat.heading - 180) * Math.PI) / 180;
+  }
   plotting.update();
   if (!chartView.isOpen) renderer.render(scene, camera);
   requestAnimationFrame(frame);

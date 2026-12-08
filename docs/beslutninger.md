@@ -245,7 +245,14 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 
 ## Senere versioner
 
-- **Strøm og vind:** vind giver afdrift for alle både, strøm giver sæt og fart. Kursretteskemaet får værdier i strøm og afdrift.
+- **Strøm og vind** (bygget i version 6): vind giver afdrift for alle både, strøm giver sæt og fart. Strøm og vind er indtil videre **ens over hele kortet**; strøm, der varierer (fx stærkere i de smalle sund), kan komme senere.
+    - **Vind** angives som retningen, den kommer fra, og fart i m/s. **Strøm** som retningen, den sætter mod, og fart i knob. Under Indstillinger, i opgaver (`wind: '260/9'`, `current: '80/1.2'`) og i adressen (`?wind=260/9&current=80/1.2`). 0 slår dem fra (standard).
+    - **Afdrift:** vinden skubber båden sidelæns gennem vandet med en fart, der er proportional med vinden på tværs af båden (`windage` i `js/config.js`, 0,035 for motorbåden). Afdriftsvinklen bliver derfor størst ved lav fart og vind tværs. Ca. 5° ved 10 m/s tværs og 8 kn.
+    - **Kursretteskemaet** viser afdrift og strøm i hele grader med fortegn BB− / SB+, regnet ud fra bådens faktiske kurser. Når båden næsten ikke sejler gennem vandet, står de på 0.
+    - **Loggen** tæller distance og fart gennem vandet. Beholden fart er farten over grund.
+    - **Vind** vises ved instrumenterne ("9 m/s fra 260°"). Strømmen kan ikke ses; den står kun i Indstillinger og i opgaven.
+    - **Vimpel** på båden viser den tilsyneladende vind (vinden minus bådens egen fart).
+    - Ny opgave: **Strøm og vind i Sydrenden** (`?task=strom`).
 - **Trafik og vigeregler:** andre både og store skibe på faste ruter (punkter i data), store skibe i sejlrenden, evt. trafiksepareringssystem, lanterner om natten.
 - **Sejlbåde** (se Både).
 
@@ -256,14 +263,14 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 3. **Navigation** (bygget 2026-12-08): kursretteskema, misvisning (indstillelig), deviation efter tabellen, styrekompas med st.K.dv og pejling med håndkompas med pejlelinjer og facit på søkortet.
 4. **Nat** (bygget 2026-12-08): dag og nat, ur og tid der går, fyrkarakterer på mærker, båker og fyr, vinkelfyr og bådens lanterner.
 5. **Øvelser** (bygget 2026-12-08): bestiksejlads, spor, waypoints og markeringer, opgaver og link med opgave.
-6. **Strøm og vind**
+6. **Strøm og vind** (bygget 2026-12-08): ens over hele kortet, afdrift og strøm i kursretteskemaet, vind ved instrumenterne og vimpel på båden.
 7. **Trafik og vigeregler**
 8. **Sejlbåde**
 
 ## Åbne spørgsmål
 
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
-- Skal strøm og vind være ens over hele kortet, eller variere fx i snævre sund?
+- Skal strømmen variere over kortet, fx stærkere i de smalle sund? (Indtil videre ens over hele kortet.)
 
 ## Adresseparametre
 

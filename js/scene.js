@@ -132,7 +132,25 @@ export function buildBoatModel(spec) {
   );
   windows.position.set(0, 1.45, L * 0.0);
 
-  group.add(hull, stripe, cabin, windows);
+  // Mast with a pennant (vimpel); the pennant group is turned each frame to stream with the wind.
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 6), new THREE.MeshLambertMaterial({ color: 0x333333 }));
+  mast.position.set(0, 2.6, L * 0.02);
+  const pennantShape = new THREE.Shape();
+  pennantShape.moveTo(0, 0);
+  pennantShape.lineTo(0, 0.35);
+  pennantShape.lineTo(1.2, 0.17);
+  pennantShape.closePath();
+  const pennant = new THREE.Mesh(
+    new THREE.ShapeGeometry(pennantShape),
+    new THREE.MeshLambertMaterial({ color: 0xc1121f, side: THREE.DoubleSide }),
+  );
+  pennant.rotation.y = -Math.PI / 2; // shape +x points along +z (streams aft at rest)
+  const pennantHolder = new THREE.Group();
+  pennantHolder.position.set(0, 3.0, L * 0.02);
+  pennantHolder.add(pennant);
+  pennantHolder.visible = false;
+  group.add(hull, stripe, cabin, windows, mast, pennantHolder);
+  group.userData.pennant = pennantHolder;
   return group;
 }
 

@@ -9,6 +9,8 @@
 //   timeFlows: false           stop the clock (optional)
 //   bestik: true               bestiksejlads, no GPS (optional)
 //   goal: { x, z, radius }     reaching this circle completes the task (optional)
+//   wind: '270/8'              wind from 270° at 8 m/s (optional)
+//   current: '90/1.5'          current setting towards 090° at 1.5 knots (optional)
 
 export const TASKS = [
   {
@@ -139,6 +141,30 @@ export const TASKS = [
     },
   },
 ];
+
+TASKS.push({
+  id: 'strom',
+  start: { x: 95, z: 920, heading: 350 },
+  wind: '260/9',
+  current: '80/1.2',
+  goal: { x: 20, z: 80, radius: 60 },
+  da: {
+    title: 'Strøm og vind i Sydrenden',
+    text: [
+      'Vinden er 9 m/s fra 260°, og strømmen sætter 1,2 knob mod 080°.',
+      'Hold øje med kursretteskemaet: afdrift og strøm gør, at beholden kurs afviger fra styret kurs.',
+      'Sejl ind gennem Sydrenden, og ret kursen, så du holder dig i renden.',
+    ],
+  },
+  en: {
+    title: 'Current and wind in Sydrenden',
+    text: [
+      'The wind is 9 m/s from 260°, and the current sets 1.2 knots towards 080°.',
+      'Watch the course correction table: leeway and current make the course over ground differ from the course steered.',
+      'Sail in through Sydrenden and correct your course to stay in the channel.',
+    ],
+  },
+});
 
 export function findTask(id) {
   return TASKS.find((t) => t.id === id) || null;

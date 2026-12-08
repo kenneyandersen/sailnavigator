@@ -49,6 +49,7 @@
       <div class="row"><span data-i18n="log">Log</span><b id="val-log">0.00</b><small data-i18n="unitNm">sm</small></div>
       <div class="row"><span data-i18n="depth">Dybde</span><b id="val-depth">0.0</b><small data-i18n="unitM">m</small></div>
       <div class="row"><span data-i18n="clock">Ur</span><b id="val-clock">12:00</b><small></small></div>
+      <div class="row wide"><span data-i18n="wind">Vind</span><b id="val-wind">–</b></div>
       <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
     </section>
 
@@ -172,6 +173,21 @@
             <option value="compassToChart" data-i18n="schemaReverse">Kompas → søkort</option>
           </select>
         </label>
+        <div class="field">
+          <span data-i18n="windTitle">Vind (kommer fra, m/s)</span>
+          <span class="field-row">
+            <input id="set-wind-from" type="number" min="0" max="359" step="1" inputmode="numeric" aria-label="Vind fra"><span class="unit">°</span>
+            <input id="set-wind-ms" type="number" min="0" max="30" step="0.5" inputmode="decimal" aria-label="Vind m/s"><span class="unit">m/s</span>
+          </span>
+        </div>
+        <div class="field">
+          <span data-i18n="currentTitle">Strøm (sætter mod, knob)</span>
+          <span class="field-row">
+            <input id="set-current-to" type="number" min="0" max="359" step="1" inputmode="numeric" aria-label="Strøm mod"><span class="unit">°</span>
+            <input id="set-current-kn" type="number" min="0" max="6" step="0.1" inputmode="decimal" aria-label="Strøm knob"><span class="unit">kn</span>
+          </span>
+        </div>
+        <p class="note" data-i18n="windHelp"></p>
         <label class="field"><span data-i18n="nightLevel">Nattens mørke</span>
           <select id="set-night">
             <option value="normal" data-i18n="nightNormal">Normal</option>

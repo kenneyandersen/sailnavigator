@@ -16,5 +16,6 @@ export const BOATS = {
     reverseMaxKn: 4,   // knots astern at full reverse
     accelKn: 1.5,      // knots per second
     turnRate: 24,      // degrees per second at full rudder and speed
+    windage: 0.035,    // sideways speed through the water per unit of wind across the boat (afdrift)
   },
 };

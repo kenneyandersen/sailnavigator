@@ -1,7 +1,17 @@
 // Motorboat movement. Pure logic, no graphics, so it can be tested without a browser.
 // Heading in degrees true, clockwise from north. x = east, z = south.
+//
+// Wind and current (version 6):
+// - The boat moves through the water along its heading. The wind pushes it sideways (afdrift):
+//   the course through the water (sejl.K.rv) differs from the heading (st.K.rv).
+// - The current moves the water and the boat with it: the course over ground (beh.K.rv) differs again.
+// - The log measures speed through the water (sejlet fart); speed over ground is beholden fart.
 
 const KNOT = 1852 / 3600; // m/s
+
+function bearing(x, z) {
+  return ((Math.atan2(x, -z) * 180) / Math.PI + 360) % 360;
+}
 
 export class Boat {
   constructor(spec, x, z, heading) {
@@ -11,23 +21,39 @@ export class Boat {
     this.heading = heading;
     this.throttle = 0; // -1 (full astern) .. 1 (full ahead)
     this.rudder = 0;   // -1 (port) .. 1 (starboard)
-    this.speed = 0;    // m/s through the water, negative = astern
-    this.logNm = 0;    // distance sailed, nautical miles
+    this.speed = 0;    // m/s ahead through the water, negative = astern
+    this.logNm = 0;    // distance sailed through the water, nautical miles
     this.grounded = false;
     this.atEdge = false;
+    this.waterVel = { x: 0, z: 0 };  // m/s through the water (heading + leeway)
+    this.groundVel = { x: 0, z: 0 }; // m/s over ground (through the water + current)
   }
 
-  /** Speed through the water in knots (sejlet fart). */
+  /** Speed through the water in knots (sejlet fart, what the log shows). */
   get speedKn() {
     return this.speed / KNOT;
   }
 
-  /** Speed over ground in knots (beholden fart). Same as through the water until current and wind arrive. */
+  /** Speed over ground in knots (beholden fart). */
   get speedOverGroundKn() {
-    return Math.abs(this.speed) / KNOT;
+    return Math.hypot(this.groundVel.x, this.groundVel.z) / KNOT;
   }
 
-  update(dt, terrain) {
+  /** Course through the water (sejl.K.rv), or null when hardly moving through the water. */
+  get courseThroughWater() {
+    return Math.hypot(this.waterVel.x, this.waterVel.z) < 0.3 * KNOT ? null : bearing(this.waterVel.x, this.waterVel.z);
+  }
+
+  /** Course over ground (beh.K.rv), or null when hardly moving over ground. */
+  get courseOverGround() {
+    return Math.hypot(this.groundVel.x, this.groundVel.z) < 0.3 * KNOT ? null : bearing(this.groundVel.x, this.groundVel.z);
+  }
+
+  /**
+   * env: { windFrom (degrees the wind comes from), windMs (m/s), currentTo (degrees it sets towards),
+   *        currentKn (knots) }. All optional; without them the boat behaves as before.
+   */
+  update(dt, terrain, env = {}) {
     const s = this.spec;
 
     // Throttle sets a target speed; the boat accelerates towards it.
@@ -37,6 +63,7 @@ export class Boat {
     const maxChange = s.accelKn * KNOT * dt;
     const diff = target - this.speed;
     this.speed += Math.max(-maxChange, Math.min(maxChange, diff));
+    if (this.grounded && this.speed > 0) this.speed = 0; // aground: only astern helps
 
     // The rudder only turns the boat when water flows past it. Astern, the stern leads.
     const flow = Math.min(1, Math.abs(this.speed) / (4 * KNOT));
@@ -46,31 +73,50 @@ export class Boat {
     const rad = (this.heading * Math.PI) / 180;
     const fx = Math.sin(rad);
     const fz = -Math.cos(rad);
-    const nx = this.x + fx * this.speed * dt;
-    const nz = this.z + fz * this.speed * dt;
+    const rx = -fz; // starboard side (x east, z south)
+    const rz = fx;
 
-    // Check depth at the end of the boat that is moving forward (bow ahead, stern astern).
-    const lead = this.speed >= 0 ? s.length / 2 : -s.length / 2;
+    // Wind: the part of its push that is across the boat moves it sideways through the water.
+    let lateral = 0;
+    if (env.windMs) {
+      const to = (((env.windFrom ?? 0) + 180) * Math.PI) / 180;
+      const pushX = Math.sin(to);
+      const pushZ = -Math.cos(to);
+      const across = pushX * rx + pushZ * rz; // +1: wind pushes to starboard
+      lateral = (s.windage ?? 0.035) * (env.windMs / KNOT) * KNOT * across; // m/s
+    }
+    this.waterVel = { x: fx * this.speed + rx * lateral, z: fz * this.speed + rz * lateral };
+
+    // Current: the water itself moves.
+    let cx = 0;
+    let cz = 0;
+    if (env.currentKn) {
+      const c = ((env.currentTo ?? 0) * Math.PI) / 180;
+      cx = Math.sin(c) * env.currentKn * KNOT;
+      cz = -Math.cos(c) * env.currentKn * KNOT;
+    }
+    this.groundVel = { x: this.waterVel.x + cx, z: this.waterVel.z + cz };
+
+    const nx = this.x + this.groundVel.x * dt;
+    const nz = this.z + this.groundVel.z * dt;
+    if (Math.hypot(nx - this.x, nz - this.z) < 1e-6) return;
+
+    // Check the depth at the end of the boat that leads (bow ahead, stern astern) and amidships.
+    const along = this.groundVel.x * fx + this.groundVel.z * fz;
+    const lead = along >= 0 ? s.length / 2 : -s.length / 2;
     const px = nx + fx * lead;
     const pz = nz + fz * lead;
     const limit = terrain.half - 30;
     this.atEdge = Math.abs(px) > limit || Math.abs(pz) > limit;
-    const tooShallow = terrain.depthAt(px, pz) < s.draft;
-
-    if (Math.abs(this.speed) < 0.001) return;
-
-    // Aground: the boat cannot go ahead, only back off.
-    if (this.grounded && this.speed > 0) {
-      this.speed = 0;
-      return;
-    }
+    const tooShallow = Math.min(terrain.depthAt(px, pz), terrain.depthAt(nx, nz)) < s.draft;
 
     if (tooShallow || this.atEdge) {
-      if (tooShallow && this.speed > 0) {
+      if (tooShallow && this.speed > 0.05) {
         this.grounded = true;
         this.groundedAt = { x: this.x, z: this.z };
       }
-      this.speed = 0;
+      if (this.speed > 0) this.speed = 0;
+      this.groundVel = { x: 0, z: 0 };
       return;
     }
 

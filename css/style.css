@@ -9,7 +9,7 @@
   --compass: 170px;
   --throttle-w: 64px;
   --minimap: 200px;
-  --instr-h: 205px;
+  --instr-h: 235px;
   color-scheme: dark;
 }
 
@@ -273,7 +273,7 @@ html, body {
 
 /* Phones */
 @media (max-width: 600px), (max-height: 500px) {
-  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 150px; }
+  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 192px; }
   .topbar { max-width: calc(100vw - 2 * var(--gutter) - 180px); flex-wrap: wrap; }
   .btn { font-size: 13px; padding: 5px 9px; }
   .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 190px); }
@@ -467,3 +467,8 @@ body.sighting .task { display: none; }
 .pejleskema tr.corr td:nth-child(2) { color: var(--muted); padding-left: 10px; }
 .pejleskema tr.corr td { border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); }
 .field .radios input { width: auto; padding: 0; }
+
+/* Wind row and settings units */
+#instruments .row.wide { grid-template-columns: auto 1fr; }
+#instruments .row.wide b { font-size: 15px; }
+.field-row .unit { align-self: center; color: var(--muted); margin-right: 8px; }
