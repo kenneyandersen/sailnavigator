@@ -4,6 +4,7 @@
 
 import { mulberry32 } from './noise.js';
 import { lightsFor } from './lights.js';
+import { laneEdges } from './marks.js';
 
 // Chart colours: land, then water from shallow to deep (deep water is white, as on paper charts).
 const LAND = [243, 230, 180];
@@ -486,29 +487,33 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   // direction of traffic in each lane.
   for (const s of data.tss || []) {
     ctx.save();
-    const a = project(view, s.x1, s.separation.z1);
-    const b = project(view, s.x2, s.separation.z2);
+    const path = (pts) => {
+      ctx.beginPath();
+      pts.forEach(([x, z], i) => { const p = project(view, x, z); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+    };
     ctx.fillStyle = 'rgba(190, 30, 150, 0.16)';
-    ctx.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+    for (const zone of s.zones) { path(zone); ctx.closePath(); ctx.fill(); }
     ctx.strokeStyle = 'rgba(190, 30, 150, 0.8)';
     ctx.setLineDash([10, 6]);
     ctx.lineWidth = 1.5;
-    for (const l of s.lanes) {
-      for (const z of [l.z1, l.z2]) {
-        const p1 = project(view, s.x1, z);
-        const p2 = project(view, s.x2, z);
-        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
-      }
-    }
+    for (const l of s.lanes) for (const edge of laneEdges(l)) { path(edge); ctx.stroke(); }
     ctx.setLineDash([]);
     ctx.strokeStyle = 'rgba(190, 30, 150, 0.85)';
     ctx.lineWidth = 2;
+    // Open arrows along each lane's centre line, about every 260 m, pointing with the traffic.
     for (const l of s.lanes) {
-      const zc = (l.z1 + l.z2) / 2;
-      const dirX = l.dir === 90 ? 1 : -1;
-      for (let x = s.x1 + 120; x < s.x2 - 60; x += 260) {
-        const p = project(view, x, zc);
-        const q = project(view, x + dirX * 80, zc);
+      let next = 120;
+      let walked = 0;
+      for (let i = 0; i < l.points.length - 1; i++) {
+        const [ax, az] = l.points[i];
+        const [bx, bz] = l.points[i + 1];
+        const segLen = Math.hypot(bx - ax, bz - az);
+        const tx = (bx - ax) / segLen;
+        const tz = (bz - az) / segLen;
+        for (; next + 80 <= walked + segLen; next += 260) {
+        const d = next - walked;
+        const p = project(view, ax + tx * d, az + tz * d);
+        const q = project(view, ax + tx * (d + 80), az + tz * (d + 80));
         if (!visible(p) && !visible(q)) continue;
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
         const hx = q[0] - p[0];
@@ -520,10 +525,13 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
         ctx.lineTo(q[0], q[1]);
         ctx.lineTo(q[0] - ux * 9 + uy * 6, q[1] - uy * 9 - ux * 6);
         ctx.stroke();
+        }
+        walked += segLen;
+        next = Math.max(next, walked);
       }
     }
     if (opts.names !== false) {
-      const p = project(view, (s.x1 + s.x2) / 2, s.separation.z1 - 2);
+      const p = project(view, -800, 1270);
       ctx.font = 'italic 12px Georgia, serif';
       ctx.fillStyle = 'rgb(160, 20, 125)';
       ctx.textAlign = 'center';

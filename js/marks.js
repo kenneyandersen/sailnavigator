@@ -56,7 +56,55 @@ export function placeMarks(terrain, features) {
   }
   // Safe water and special marks, placed by hand.
   for (const m of features.marks || []) {
+    if (m.type === 'cardinal') {
+      const [ux, uz] = CARDINAL_UNSAFE[m.quadrant];
+      marks.push({ id: m.id, kind: 'cardinal', type: 'cardinal', quadrant: m.quadrant, x: m.x, z: m.z, name: m.name, unsafe: { x: ux, z: uz } });
+      continue;
+    }
     marks.push({ id: m.id, kind: m.type, type: m.type, x: m.x, z: m.z, name: m.name });
+  }
+
+  // Lateral marks along the outer side of each TSS lane (the starboard side of its traffic). The
+  // colour follows the scheme's direction of buoyage: port (red) on the left of it, starboard (green)
+  // on the right.
+  for (const s of features.tss || []) {
+    if (!s.lateralSpacing) continue;
+    const br = ((s.buoyage ?? 90) * Math.PI) / 180;
+    const bx = Math.sin(br);
+    const bz = -Math.cos(br);
+    const tssLaterals = [];
+    for (const lane of s.lanes) {
+      const outer = laneEdges(lane, 4)[0];
+      let next = s.lateralSpacing / 2;
+      let walked = 0;
+      for (let i = 0; i < outer.length - 1; i++) {
+        const [ax, az] = outer[i];
+        const [cx, cz] = outer[i + 1];
+        const len = Math.hypot(cx - ax, cz - az);
+        const tx = (cx - ax) / len;
+        const tz = (cz - az) / len;
+        const ox = -tz; // outwards: the starboard side of the traffic (x east, z south)
+        const oz = tx;
+        for (; next <= walked + len; next += s.lateralSpacing) {
+          const x = ax + tx * (next - walked);
+          const z = az + tz * (next - walked);
+          if (terrain.depthAt(x, z) < SAFE_DEPTH) continue;
+          const side = ox * bz - oz * bx > 0 ? 'port' : 'starboard'; // left of the buoyage direction?
+          const along = tx * bx + tz * bz > 0 ? 1 : -1;
+          tssLaterals.push({ kind: 'lateral', type: side, x, z, name: s.name, unsafe: { x: ox, z: oz }, buoyage: { x: tx * along, z: tz * along } });
+        }
+        walked += len;
+      }
+    }
+    // Numbered in the direction of buoyage: odd numbers green, even numbers red.
+    tssLaterals.sort((m, n) => m.x * bx + m.z * bz - (n.x * bx + n.z * bz));
+    const count = { port: 0, starboard: 0 };
+    for (const m of tssLaterals) {
+      const k = ++count[m.type];
+      m.number = m.type === 'port' ? k * 2 : k * 2 - 1;
+      m.id = `${s.id}-${m.type}-${k}`;
+      marks.push(m);
+    }
   }
 
   for (const ch of features.channels || []) {
@@ -363,15 +411,56 @@ export function activeLeadingLine(lines, x, z, corridor = 80) {
 
 // ---------- Traffic separation scheme (regel 10) ----------
 
-/** Where (x, z) is in a TSS: { tss, lane } (lane has dir), { tss, separation: true } or null. */
+/**
+ * Where (x, z) is in a TSS: { tss, lane: { dir } } in a traffic lane (dir: the direction of traffic
+ * there, degrees true), { tss, separation: true } in a separation zone, or null.
+ */
 export function tssAt(schemes, x, z) {
   for (const s of schemes) {
-    if (x < s.x1 || x > s.x2) continue;
-    if (z >= s.separation.z1 && z <= s.separation.z2) return { tss: s, separation: true };
-    const lane = s.lanes.find((l) => z >= l.z1 && z <= l.z2);
-    if (lane) return { tss: s, lane };
+    if (s.zones.some((p) => insidePolygon(p, x, z))) return { tss: s, separation: true };
+    for (const l of s.lanes) {
+      for (let i = 0; i < l.points.length - 1; i++) {
+        const [ax, az] = l.points[i];
+        const [bx, bz] = l.points[i + 1];
+        const dx = bx - ax;
+        const dz = bz - az;
+        const t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
+        if (t < 0 || t > 1) continue;
+        if (Math.hypot(x - ax - t * dx, z - az - t * dz) > l.width / 2) continue;
+        const dir = ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360;
+        return { tss: s, lane: { dir } };
+      }
+    }
   }
   return null;
+}
+
+/**
+ * The two side lines of a lane, mitred at bends: [starboard side, port side] of its traffic.
+ * extra: metres further out than the lane's edge.
+ */
+export function laneEdges(lane, extra = 0) {
+  const pts = lane.points;
+  const half = lane.width / 2 + extra;
+  const normal = (i) => {
+    const [ax, az] = pts[i];
+    const [bx, bz] = pts[i + 1];
+    const len = Math.hypot(bx - ax, bz - az);
+    return [-(bz - az) / len, (bx - ax) / len];
+  };
+  return [1, -1].map((side) =>
+    pts.map(([x, z], i) => {
+      const n0 = normal(Math.max(0, i - 1));
+      const n1 = normal(Math.min(pts.length - 2, i));
+      let mx = n0[0] + n1[0];
+      let mz = n0[1] + n1[1];
+      const ml = Math.hypot(mx, mz) || 1;
+      mx /= ml;
+      mz /= ml;
+      const k = half / Math.max(0.3, mx * n1[0] + mz * n1[1]);
+      return [x + side * mx * k, z + side * mz * k];
+    }),
+  );
 }
 
 /**
