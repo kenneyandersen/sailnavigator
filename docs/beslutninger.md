@@ -242,7 +242,14 @@ Bygget i version 5 (del 1):
         - Instrumentpanelet viser lufttrykket (hPa) og en kort beskrivelse af vejret, fx "Varm sektor: lave skyer, støvregn".
     - Regn ses som faldende streger, der driver med vinden. Den gør sigten kortere og himlen grå; overskyet vejr gør også himlen grå.
     - Adressen kan sætte `?weather=dynamic` og `?rain=light`/`heavy`; opgaver kan have `weather` og `rain`.
-    - Endnu ikke bygget: vejrkort med isobarer og fronter, skyer (skytest først), lokale byger man kan se komme.
+    - **Vejrkort** (knappen "Vejrkort" under Nat/Dag, kun ved skiftende vejr). Det viser et område på 3200 × 3200 km med:
+        - isobarer for hver 4 hPa
+        - lavtryk som L med trykket i midten og en stiplet linje for, hvor de går hen
+        - varmfronter (rød med halvcirkler) og koldfronter (blå med trekanter), med symbolerne på den side, fronten bevæger sig mod
+        - sejlområdet ("Her") med en vindpil
+
+      Kortet tegnes om hvert sekund, mens det er åbent. `?view=weather` åbner det ved start.
+    - Endnu ikke bygget: skyer (skytest først), lokale byger man kan se komme.
 - Strømpilene på søkortet står på et gitter, der følger kortet, og kan slås til og fra med knappen "Strøm og vind" i søkortets værktøjer.
 - "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
 

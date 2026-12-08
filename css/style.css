@@ -505,3 +505,7 @@ body.sighting .task { display: none; }
 /* Weather row (dynamic weather): the description may wrap instead of widening the panel. */
 #row-weather b { max-width: 190px; white-space: normal; text-align: right; line-height: 1.15; font-size: 13px; }
 #row-weather span { font-size: 12px; opacity: 0.85; }
+
+/* Weather map dialog */
+.wxmap-dialog { max-width: 460px; }
+#wxmap-canvas { display: block; width: min(420px, calc(100vw - 72px)); aspect-ratio: 1; border-radius: 8px; margin: 0 auto 10px; }

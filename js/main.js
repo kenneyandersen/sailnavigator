@@ -26,6 +26,7 @@ import { distToPolyline } from './terrain.js';
 import { findTask, TASKS } from './tasks.js';
 import { getLang } from './i18n.js';
 import { createWeather, PACE } from './weather.js';
+import { drawWeatherMap } from './weathermap.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -506,6 +507,18 @@ onLangChange(renderStopwatch);
 renderStopwatch();
 const windEl = document.getElementById('val-wind');
 const weatherRow = document.getElementById('row-weather');
+// Weather map: isobars, lows and fronts; redrawn every second while open.
+const wxMapEl = document.getElementById('wxmap');
+const wxMapBtn = document.getElementById('btn-wxmap');
+let wxMapNext = 0;
+function renderWeatherMap() {
+  if (!wx) return;
+  drawWeatherMap(document.getElementById('wxmap-canvas'), weather, weatherT, windNow, { area: t('weatherMapArea'), low: t('weatherMapLow') });
+  document.getElementById('wxmap-text').textContent = `${t(`wx.${wx.zone}`)} · ${Math.round(wx.pressure)} hPa · ${t('windValue', { ms: String(Math.round(windNow.ms)), from: String(Math.round(windNow.from / 5) * 5 % 360).padStart(3, '0') })}`;
+}
+wxMapBtn.addEventListener('click', () => { wxMapEl.classList.remove('hidden'); renderWeatherMap(); });
+document.getElementById('btn-wxmap-close').addEventListener('click', () => wxMapEl.classList.add('hidden'));
+wxMapEl.addEventListener('click', (e) => { if (e.target === wxMapEl) wxMapEl.classList.add('hidden'); });
 // The minimap sits just below the instruments, however many rows they show.
 {
   const instr = document.getElementById('instruments');
@@ -740,6 +753,7 @@ gotoEl.addEventListener('change', () => {
 renderGoto();
 onLangChange(renderGoto);
 if (params.get('view') === 'chart') chartView.open();
+if (params.get('view') === 'weather') wxMapEl.classList.remove('hidden'); // drawn once the weather is known
 
 // Click or tap on a mark or landmark in 3D.
 const raycaster = new THREE.Raycaster();
@@ -1084,6 +1098,8 @@ function frame() {
     ? t('windValue', { ms: formatNumber(msShown, msShown % 1 ? 1 : 0), from: String(Math.round(windNow.from / (wx ? 5 : 1)) * (wx ? 5 : 1) % 360).padStart(3, '0') })
     : t('windCalm');
   weatherRow.classList.toggle('hidden', !wx);
+  wxMapBtn.classList.toggle('hidden', !wx);
+  if (wx && !wxMapEl.classList.contains('hidden') && now > wxMapNext) { renderWeatherMap(); wxMapNext = now + 1000; }
   if (wx) {
     pressureEl.textContent = `${Math.round(wx.pressure)} hPa`;
     weatherEl.textContent = t(`wx.${wx.zone}`);

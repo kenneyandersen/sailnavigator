@@ -59,6 +59,7 @@
       <div class="row wide hidden" id="row-weather"><span id="val-pressure">–</span><b id="val-weather">–</b></div>
       <div class="row wide hidden" id="row-twa"><span data-i18n="twa">Vinkel til vind</span><b id="val-twa">–</b></div>
       <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
+      <button id="btn-wxmap" class="btn daynight hidden" type="button" data-i18n="weatherMap">Vejrkort</button>
     </section>
 
     <section id="compass-wrap" class="panel">
@@ -172,6 +173,15 @@
       <ul class="info-lines"></ul>
     </section>
 
+    <div id="wxmap" class="overlay hidden">
+      <div class="dialog panel wxmap-dialog">
+        <h2 data-i18n="weatherMap">Vejrkort</h2>
+        <canvas id="wxmap-canvas"></canvas>
+        <p class="note" id="wxmap-text"></p>
+        <p class="note" data-i18n="weatherMapHelp"></p>
+        <div class="dialog-buttons"><button class="btn" type="button" id="btn-wxmap-close" data-i18n="close">Luk</button></div>
+      </div>
+    </div>
     <div id="settings" class="overlay hidden">
       <form class="dialog panel" id="settings-form">
         <h2 data-i18n="settings">Indstillinger</h2>

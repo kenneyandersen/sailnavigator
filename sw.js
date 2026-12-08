@@ -3,12 +3,12 @@
 // copy is used. So students never get stuck on an old version.
 // Bump CACHE when the list of files changes.
 
-const CACHE = 'sailnavigator-v4';
+const CACHE = 'sailnavigator-v5';
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './icons/icon-192.png', './icons/icon-512.png',
-  './js/main.js', './js/config.js', './js/world-data.js', './js/weather.js', './js/tasks.js', './js/i18n.js',
+  './js/main.js', './js/config.js', './js/world-data.js', './js/weather.js', './js/weathermap.js', './js/tasks.js', './js/i18n.js',
   './js/noise.js', './js/terrain.js', './js/boat.js', './js/marks.js', './js/nav.js', './js/lights.js',
   './js/traffic.js', './js/colregs.js', './js/bridge.js', './js/scene.js', './js/scenery.js', './js/night.js',
   './js/sound.js', './js/hud.js', './js/input.js', './js/chart.js', './js/chart-ui.js', './js/info.js',
