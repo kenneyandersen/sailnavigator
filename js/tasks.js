@@ -166,6 +166,27 @@ TASKS.push({
   },
 });
 
+TASKS.push({
+  id: 'vigeregler',
+  start: { x: 5, z: 200, heading: 180 },
+  da: {
+    title: 'Vigeregler i sundet',
+    text: [
+      'Coasteren Nordstjernen sejler i Sydrenden, motorbåden Mågen krydser sundet, og sejlbåden Svanen sejler i startbassinet.',
+      'Sejl rundt og mød dem. Mærkeinfo viser, hvem der har vigepligt, og hvilken regel der gælder.',
+      'Husk regel 9: du må ikke hindre Nordstjernen i renden.',
+    ],
+  },
+  en: {
+    title: 'Collision regulations in the sound',
+    text: [
+      'The coaster Nordstjernen sails in Sydrenden, the motorboat Mågen crosses the sound, and the yacht Svanen sails in the start basin.',
+      'Sail around and meet them. Mark info shows who must give way and which rule applies.',
+      'Remember rule 9: you must not impede Nordstjernen in the channel.',
+    ],
+  },
+});
+
 export function findTask(id) {
   return TASKS.find((t) => t.id === id) || null;
 }

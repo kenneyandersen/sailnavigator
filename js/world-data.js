@@ -78,6 +78,19 @@ export const WORLD_FEATURES = {
     },
   ],
 
+  // Traffic: vessels that follow their route round and round. Points as the vessel sails them.
+  // Nordstjernen keeps to the starboard side of Sydrenden in both directions (regel 9).
+  traffic: [
+    {
+      id: 'nordstjernen', name: 'Nordstjernen', type: 'coaster', speedKn: 7,
+      points: [[118, 1099], [98, 869], [73, 730], [108, 652], [123, 560], [98, 487], [83, 439], [77, 377], [17, 297], [8, 200], [18, 111],
+        [28, 41], [60, 10], [85, 45], [55, 95], [2, 109], [-8, 200], [3, 303], [63, 383], [67, 441], [82, 493], [107, 560], [92, 648],
+        [57, 730], [82, 871], [102, 1101], [200, 1150], [60, 1200]],
+    },
+    { id: 'maagen', name: 'Mågen', type: 'motorboat', speedKn: 9, points: [[-100, 160], [30, 250], [0, 400], [-150, 440], [-170, 330], [-100, 285], [-100, 200]] },
+    { id: 'svanen', name: 'Svanen', type: 'sailboat', speedKn: 4, points: [[0, 0], [120, 20], [130, 90], [10, 95]] },
+  ],
+
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.
   landmarks: [
     { id: 'sydhoved-fyr', type: 'lighthouse', name: 'Sydhoved Fyr', x: 170, z: 740, light: 'Fl(3)W.15s' },

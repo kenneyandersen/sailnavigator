@@ -96,23 +96,57 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     });
   }
 
-  // The boat's own lanterns: masthead and stern white, port red, starboard green.
-  const lanterns = [
-    { colour: 0xfff6d8, offset: [0, 3.3, -0.5], size: 0.02 },
-    { colour: 0xfff6d8, offset: [0, 1.2, 4.0], size: 0.018 },
-    { colour: 0xff2a2a, offset: [-1.35, 1.4, -1.5], size: 0.016 },
-    { colour: 0x22ff66, offset: [1.35, 1.4, -1.5], size: 0.016 },
-  ].map((l) => {
-    const s = makeSprite(l.size);
-    s.material.color.setHex(l.colour);
-    scene.add(s);
-    return { ...l, sprite: s };
-  });
+  // Lanterns of vessels (own boat and traffic), each seen only inside its sector:
+  // masthead 225° ahead, sidelights 112.5° each side (red port, green starboard), stern 135° aft.
+  const vessels = [];
+  function addVessel({ model, lights, length, beam, getHeading }) {
+    const L = length;
+    const B = beam;
+    const W = 0xfff6d8;
+    let set;
+    if (lights === 'ship') {
+      set = [
+        { colour: W, arc: 'masthead', offset: [0, 12.2, -L * 0.3], size: 0.03 },
+        { colour: W, arc: 'masthead', offset: [0, 16.1, L * 0.3], size: 0.03 },
+        { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.48, 8.6, L * 0.28], size: 0.026 },
+        { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.48, 8.6, L * 0.28], size: 0.026 },
+        { colour: W, arc: 'stern', offset: [0, 4.0, L / 2], size: 0.026 },
+      ];
+    } else if (lights === 'sail') {
+      set = [
+        { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.45, 1.2, -L * 0.35], size: 0.018 },
+        { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.45, 1.2, -L * 0.35], size: 0.018 },
+        { colour: W, arc: 'stern', offset: [0, 1.1, L / 2], size: 0.018 },
+      ];
+    } else {
+      set = [
+        { colour: W, arc: 'masthead', offset: [0, 3.4, L * 0.02], size: 0.02 },
+        { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.48, 1.4, -L * 0.19], size: 0.016 },
+        { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.48, 1.4, -L * 0.19], size: 0.016 },
+        { colour: W, arc: 'stern', offset: [0, 1.2, L / 2], size: 0.018 },
+      ];
+    }
+    const lanterns = set.map((l) => {
+      const s = makeSprite(l.size);
+      s.material.color.setHex(l.colour);
+      scene.add(s);
+      return { ...l, sprite: s };
+    });
+    vessels.push({ model, getHeading, lanterns });
+  }
+  const inArc = (arc, rel) => {
+    const a = Math.abs(rel);
+    if (arc === 'masthead') return a <= 112.5;
+    if (arc === 'stern') return a >= 112.5;
+    if (arc === 'starboard') return rel >= 0 && rel <= 112.5;
+    return rel <= 0 && rel >= -112.5; // port
+  };
 
   const sky = new THREE.Color();
   const toCamera = new THREE.Vector3();
   return {
     /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
+    addVessel,
     update(hours, seconds, boat, boatModel, camera, level = 'normal') {
       const nightLevel = NIGHT_LEVELS[level] || NIGHT_LEVELS.normal;
       const dark = darkness(hours);
@@ -146,12 +180,19 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         l.sprite.material.opacity = dark;
       }
 
-      boatModel.updateMatrixWorld();
-      for (const l of lanterns) {
-        l.sprite.position.set(...l.offset);
-        boatModel.localToWorld(l.sprite.position);
-        l.sprite.visible = dark > 0.05 && boatModel.visible;
-        l.sprite.material.opacity = dark;
+      for (const v of vessels) {
+        v.model.updateMatrixWorld();
+        // Where the viewer is, seen from the vessel's bow (degrees, + to starboard).
+        const heading = v.getHeading();
+        const cam = camera ? camera.position : v.model.position;
+        const toViewer = ((Math.atan2(cam.x - v.model.position.x, -(cam.z - v.model.position.z)) * 180) / Math.PI + 360) % 360;
+        const rel = ((toViewer - heading + 540) % 360) - 180;
+        for (const l of v.lanterns) {
+          l.sprite.position.set(...l.offset);
+          v.model.localToWorld(l.sprite.position);
+          l.sprite.visible = dark > 0.05 && v.model.visible && inArc(l.arc, rel);
+          l.sprite.material.opacity = dark;
+        }
       }
       return dark;
     },

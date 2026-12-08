@@ -254,7 +254,13 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
     - **Vind** vises ved instrumenterne ("9 m/s fra 260°"). Strømmen kan ikke ses; den står kun i Indstillinger og i opgaven.
     - **Vimpel** på båden viser den tilsyneladende vind (vinden minus bådens egen fart).
     - Ny opgave: **Strøm og vind i Sydrenden** (`?task=strom`).
-- **Trafik og vigeregler:** andre både og store skibe på faste ruter (punkter i data), store skibe i sejlrenden, evt. trafiksepareringssystem, lanterner om natten.
+- **Trafik og vigeregler** (bygget i version 7): andre både og store skibe på faste ruter (punkter i data), store skibe i sejlrenden, lanterner om natten. Trafiksepareringssystem er ikke bygget endnu.
+    - **Tre skibe** på faste ruter i `traffic` i `js/world-data.js` (`js/traffic.js`): coasteren **Nordstjernen** (60 m, 7 kn) ind og ud gennem Sydrenden i styrbord side af renden; motorbåden **Mågen** (9 kn) i en sløjfe rundt om Kalvegrund på tværs af renden; sejlbåden **Svanen** (4 kn, for sejl) i startbassinet. Ruterne er testet, så skibene altid har vand nok under kølen.
+    - Skibene viger ikke, men sætter farten ned, hvis jeres båd ligger tæt foran dem. Rører man et skib, vises "Kollision med …!", og båden stopper.
+    - **Vigeregler** (`js/colregs.js`, testet): spillet beregner nærmeste passage (CPA) og tiden dertil. Er der risiko (under 80 m inden for 4 minutter), vises situationen i mærkeinfo: indhentning (13), stævn mod stævn (14), skærende kurser (15), sejl for motor (18) og snævert løb (9), med din rolle som vigepligtig (16) eller kursholder (17). Vigeregler går forud for mærkeinfo om nærmeste mærke.
+    - **Lanterner med sektorer:** toplanterne 225° forud, sidelanterner 112,5° (rød bagbord, grøn styrbord), hækslanterne 135° agter. Coasteren har to toplanterner (den agterste højest), sejlbåden for sejl ingen toplanterne. Det gælder også jeres egen båd.
+    - **AIS:** skibene vises som grå trekanter med navn på søkort og minikort. Klik på et skib for info om type, længde og lanterner.
+    - Ny opgave: **Vigeregler i sundet** (`?task=vigeregler`).
 - **Sejlbåde** (se Både).
 
 ## Plan
@@ -265,7 +271,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 4. **Nat** (bygget 2026-12-08): dag og nat, ur og tid der går, fyrkarakterer på mærker, båker og fyr, vinkelfyr og bådens lanterner.
 5. **Øvelser** (bygget 2026-12-08): bestiksejlads, spor, waypoints og markeringer, opgaver og link med opgave.
 6. **Strøm og vind** (bygget 2026-12-08): ens over hele kortet, afdrift og strøm i kursretteskemaet, vind ved instrumenterne og vimpel på båden.
-7. **Trafik og vigeregler**
+7. **Trafik og vigeregler** (bygget 2026-12-08): tre skibe på ruter, vigeregler i mærkeinfo, lanterner med sektorer og AIS på søkortet.
 8. **Sejlbåde**
 
 ## Åbne spørgsmål

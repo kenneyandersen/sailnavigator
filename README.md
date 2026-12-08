@@ -41,6 +41,8 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |
 | `js/lights.js` | Fyrkarakterer: fortolkning, blink og vinkelfyr (ingen grafik) |
 | `js/night.js` | Dag og nat, himmel og lys, blinkende lys og lanterner |
+| `js/traffic.js` | Andre skibe på faste ruter, kollision (ingen grafik) |
+| `js/colregs.js` | Vigeregler: nærmeste passage og hvem der har vigepligt (ingen grafik) |
 | `js/tasks.js` | Opgaver (tekst på dansk og engelsk, start, indstillinger, mål) |
 | `js/plotting.js` | Spor, waypoints, observeret og gisset sted, bestiksejlads |
 | `js/pejling.js` | Pejling med håndkompas, liste med pejlinger, pejlelinjer og facit |

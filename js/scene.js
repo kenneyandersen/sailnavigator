@@ -456,3 +456,75 @@ export function buildSectorLightModel() {
   g.add(tower, band, lantern, cap);
   return g;
 }
+
+// ---------- Other vessels ----------
+
+function hullOutline(L, B) {
+  const s = new THREE.Shape();
+  s.moveTo(0, L / 2);
+  s.quadraticCurveTo(B / 2, L * 0.28, B / 2, -L * 0.05);
+  s.lineTo(B * 0.47, -L / 2);
+  s.lineTo(-B * 0.47, -L / 2);
+  s.lineTo(-B / 2, -L * 0.05);
+  s.quadraticCurveTo(-B / 2, L * 0.28, 0, L / 2);
+  return s;
+}
+
+/** A hull from the outline, bow along −z, from y = bottom to y = bottom + depth. */
+function hull(L, B, depth, bottom, colour) {
+  const geo = new THREE.ExtrudeGeometry(hullOutline(L, B), { depth, bevelEnabled: false, curveSegments: 8 });
+  geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, mat(colour));
+  m.position.y = bottom;
+  return m;
+}
+
+/** Simple vessel models. Origin at the waterline; bow along −z. */
+export function buildShipModel(ship) {
+  const L = ship.length;
+  const B = ship.beam;
+  if (ship.type === 'motorboat') return buildBoatModel({ length: L, beam: B });
+  const g = new THREE.Group();
+  if (ship.type === 'coaster') {
+    g.add(hull(L, B, 6, -3.5, 0x7a1f1f));
+    const deck = hull(L * 0.98, B * 0.96, 0.3, 2.5, 0x4a4a46);
+    g.add(deck);
+    for (const z of [-L * 0.2, 0]) {
+      const hatch = new THREE.Mesh(new THREE.BoxGeometry(B * 0.7, 1.2, L * 0.16), mat(0x2f5d50));
+      hatch.position.set(0, 3.4, z);
+      g.add(hatch);
+    }
+    const house = new THREE.Mesh(new THREE.BoxGeometry(B * 0.85, 6, 9), mat(WHITE));
+    house.position.set(0, 5.8, L * 0.32);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(B * 0.95, 1.4, 3), mat(0x22313f));
+    bridge.position.set(0, 8.2, L * 0.28);
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 4, 10), mat(0x1d3557));
+    funnel.position.set(0, 10.5, L * 0.4);
+    const foremast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 9.5, 6), mat(0x333333));
+    foremast.position.set(0, 7.2, -L * 0.3);
+    const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 4, 6), mat(0x333333));
+    mainmast.position.set(0, 13.8, L * 0.3);
+    g.add(house, bridge, funnel, foremast, mainmast);
+  } else {
+    // Sailboat under sail
+    g.add(hull(L, B, 1.5, -0.6, WHITE));
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 13, 6), mat(0x9aa0a6));
+    mast.position.set(0, 7.4, -L * 0.08);
+    const sail = (pts) => {
+      const s = new THREE.Shape();
+      s.moveTo(pts[0][0], pts[0][1]);
+      for (const p of pts.slice(1)) s.lineTo(p[0], p[1]);
+      s.closePath();
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshLambertMaterial({ color: 0xf6f4ee, side: THREE.DoubleSide }));
+      return m;
+    };
+    const main = sail([[0, 1.4], [0, 13.6], [4.2, 1.6]]);
+    main.rotation.y = -Math.PI / 2 + 0.35;
+    main.position.set(0, 0, -L * 0.08);
+    const jib = sail([[0, 1.2], [0, 11.5], [-3.6, 1.3]]);
+    jib.rotation.y = -Math.PI / 2 + 0.3;
+    jib.position.set(0, 0, -L * 0.42);
+    g.add(mast, main, jib);
+  }
+  return g;
+}

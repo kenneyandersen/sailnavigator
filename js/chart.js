@@ -607,6 +607,37 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.fillText(String(f.n), p[0] + 8, p[1] + 4);
   }
 
+  // Other vessels, as AIS targets on a plotter: a grey triangle along the heading and the name.
+  for (const s of data.ships || []) {
+    const p = project(view, s.x, s.z);
+    if (!visible(p)) continue;
+    ctx.save();
+    ctx.translate(p[0], p[1]);
+    ctx.rotate((s.heading * Math.PI) / 180 + view.rot);
+    const r = (s.length > 30 ? 9 : 6) * k;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.4);
+    ctx.lineTo(r * 0.8, r);
+    ctx.lineTo(-r * 0.8, r);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(90, 100, 110, 0.85)';
+    ctx.fill();
+    ctx.strokeStyle = '#1b1b1b';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.4);
+    ctx.lineTo(0, -r * 1.4 - s.speed * 6 * k);
+    ctx.stroke();
+    ctx.restore();
+    if (opts.names !== false) {
+      ctx.font = '11px system-ui, sans-serif';
+      ctx.fillStyle = '#333';
+      ctx.textAlign = 'left';
+      ctx.fillText(s.name, p[0] + 10 * k, p[1] + 4);
+    }
+  }
+
   if (boat) {
     const p = project(view, boat.x, boat.z);
     drawBoat(ctx, p[0], p[1], (boat.heading * Math.PI) / 180 + view.rot, k);

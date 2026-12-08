@@ -15,12 +15,32 @@ function compassDir(x, z) {
 /** Title, subtitle and lines, with the fyrkarakter added for lit objects. */
 export function describe(item) {
   const d = describeBase(item);
-  const lights = item.kind === 'leading' ? [] : lightsFor(item);
+  const lights = item.kind === 'leading' || item.kind === 'encounter' || item.kind === 'ship' ? [] : lightsFor(item);
   if (lights.length) d.lines = [...d.lines, t('lightLine', { light: lights.join(' / ') })];
   return d;
 }
 
 function describeBase(item) {
+  if (item.kind === 'ship') {
+    return {
+      title: item.name,
+      subtitle: t(`ship.${item.type}`),
+      lines: [t('shipLength', { m: item.length }), t(`shipLights.${item.lights}`)],
+    };
+  }
+  if (item.kind === 'encounter') {
+    const e = item.encounter;
+    const secs = Math.max(0, Math.round(e.cpa.time));
+    return {
+      title: t('colregs.title'),
+      subtitle: `${e.ship.name} · ${t(`ship.${e.ship.type}`)}`,
+      lines: [
+        t(`colregs.${e.situation}`),
+        t(`colregs.role.${e.role}`),
+        t('colregs.cpa', { m: Math.round(e.cpa.distance / 10) * 10, min: Math.floor(secs / 60), s: String(secs % 60).padStart(2, '0') }),
+      ],
+    };
+  }
   if (item.kind === 'sector') {
     return { title: t('sector.title'), subtitle: item.name, lines: [...t('sector.lines'), t('leading.bearing', { bearing: bearingText(item.bearing) })] };
   }
@@ -63,6 +83,11 @@ function describeBase(item) {
   if (item.buoyage) lines.push(t('buoyageDir', { dir: compassDir(item.buoyage.x, item.buoyage.z) }));
   const name = item.number ? `${item.name} ${item.number}` : item.name;
   return { title: t(`${key}.title`), subtitle: name, lines };
+}
+
+/** The info item for an encounter (vigeregler), keyed so the panel only redraws when the text changes. */
+export function encounterItem(e) {
+  return { kind: 'encounter', encounter: e, key: `enc:${e.ship.id}:${e.situation}:${Math.round(e.cpa.time / 5)}:${Math.round(e.cpa.distance / 10)}` };
 }
 
 /** The status item for a båkelinje, with a key that only changes when the shown text would. */

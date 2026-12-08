@@ -7,15 +7,18 @@ import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
-import { createInfoPanel, shortName, leadingItem } from './info.js';
+import { createInfoPanel, shortName, leadingItem, encounterItem } from './info.js';
 import { courseSchema, compassFromTrue } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
 import { createPejling } from './pejling.js';
 import { createPlotting } from './plotting.js';
+import { createTraffic } from './traffic.js';
+import { assess } from './colregs.js';
+import { distToPolyline } from './terrain.js';
 import { findTask, TASKS } from './tasks.js';
 import { getLang } from './i18n.js';
 
@@ -32,6 +35,7 @@ const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
+const traffic = createTraffic(features?.traffic || []);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
 const task = features ? findTask(params.get('task')) : null;
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
@@ -172,6 +176,16 @@ for (const lm of landmarks) {
   lightPositions.set(lm.id, { x: lm.x, y: Math.max(0.2, terrain.heightAt(lm.x, lm.z)) - 0.3, z: lm.z });
 }
 
+// Other vessels: models that can be clicked for info.
+const shipModels = traffic.ships.map((s) => {
+  const model = buildShipModel(s);
+  model.rotation.order = 'YXZ';
+  model.userData = { item: s };
+  scene.add(model);
+  pickables.push(model);
+  return model;
+});
+
 // Night: lights on marks (they bob with their buoy), beacons, towers and lighthouses.
 const night = createNight({
   scene,
@@ -183,6 +197,8 @@ const night = createNight({
     ...[...beacons, ...sectorLights, ...landmarks].map((item) => ({ item, getPos: () => lightPositions.get(item.id) })),
   ],
 });
+night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading });
+traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, getHeading: () => s.heading }));
 
 // Time of day in hours. ?time=22 starts at 22:00. Game time runs 60 times faster than real time.
 const TIME_SPEED = 60;
@@ -253,6 +269,7 @@ const chartData = {
   cables: features?.cables || [],
   areas,
   sectorLights,
+  ships: traffic.ships,
 };
 const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 // In bestiksejlads the boat and its track are hidden until facit is shown.
@@ -514,6 +531,10 @@ function updateCamera(dt, snap) {
 const clock = new THREE.Clock();
 let elapsed = 0;
 const wrongSide = new Set();
+let collisionQuietUntil = 0;
+// A large ship in Sydrenden can only navigate in the channel (regel 9).
+const narrowChannels = (features?.channels || []).filter((c) => c.lateralMarks !== false);
+const inNarrowChannel = (s) => narrowChannels.some((c) => distToPolyline(s.x, s.z, c.points) < c.width / 2 + 25);
 const inAreas = new Set();
 updateWrongSide(marks, boat.x, boat.z, wrongSide); // no remark for where the boat starts
 updateAreas(areas, boat.x, boat.z, inAreas);
@@ -553,6 +574,19 @@ function frame() {
   boat.throttle = input.state.throttle;
   boat.rudder = input.state.rudder;
   boat.update(dt, terrain, environment());
+  traffic.update(dt, boat);
+  traffic.ships.forEach((s, i) => {
+    const model = shipModels[i];
+    model.position.set(s.x, Math.sin(elapsed * 0.9 + s.phase) * (s.length > 30 ? 0.05 : 0.08), s.z);
+    model.rotation.y = (-s.heading * Math.PI) / 180;
+    model.rotation.z = s.sailing ? -0.12 : Math.sin(elapsed * 0.7 + s.phase) * 0.01;
+  });
+  const hit = traffic.collision(boat, boat.spec.length);
+  if (hit && now > collisionQuietUntil) {
+    showRemark(t('collision', { name: hit.name }), now, 5000);
+    collisionQuietUntil = now + 6000;
+  }
+  if (hit) boat.speed = Math.min(boat.speed, 0);
 
   // A little motion on the water: bow lifts with speed, the boat leans into turns.
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
@@ -585,7 +619,13 @@ function frame() {
   if (now > remarkUntil) remarkEl.classList.add('hidden');
 
   if (settings.markInfo && !chartView.isOpen && !pejling.state.active) {
-    let item = nearest(marks, boat.x, boat.z, 70);
+    // Vigeregler first: an encounter with risk of collision matters more than the nearest mark.
+    const encounter = assess(
+      { x: boat.x, z: boat.z, course: boat.courseOverGround ?? boat.heading, speed: boat.speedOverGroundKn * (1852 / 3600) },
+      traffic.ships,
+      inNarrowChannel,
+    );
+    let item = encounter ? encounterItem(encounter) : nearest(marks, boat.x, boat.z, 70);
     if (!item) {
       const line = activeLeadingLine(leadingLines, boat.x, boat.z);
       if (line) item = leadingItem(line, leadingStatus(line, boat.x, boat.z).cross);
