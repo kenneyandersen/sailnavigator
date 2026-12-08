@@ -10,6 +10,8 @@ import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
 import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
+import { buildScenery } from './scenery.js';
+import { createSound } from './sound.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem, encounterItem } from './info.js';
@@ -68,6 +70,8 @@ const settings = {
   seeBottom: true, // the bottom shows through the water
   bearingSelfCalc: false, // the student works out Pejl.rv; the answer comes with facit
   showFlow: true, // current and wind arrows on the chart and minimap
+  fog: 'none', // 'none', 'light' or 'thick'
+  sound: false,
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
@@ -79,6 +83,7 @@ if (task) {
   if (m) settings.variation = Number(m[1]) * (/[WwVv]/.test(m[2]) ? -1 : 1);
   if (task.bestik !== undefined) settings.bestik = task.bestik;
   if (task.timeFlows !== undefined) settings.timeFlows = task.timeFlows;
+  if (task.fog) settings.fog = task.fog;
 }
 // Wind and current from a task or the address: ?wind=270/8 (from, m/s) and ?current=90/1.5 (towards, knots).
 function readPair(text) {
@@ -106,6 +111,8 @@ if (settings.boat === 'sailboat' && !(settings.windMs > 0)) settings.windMs = 6;
 const boat = new Boat(BOATS[settings.boat], start.x, start.z, start.heading);
 const isSailboat = boat.spec.kind === 'sail';
 
+// ?fog=light or ?fog=thick
+if (['none', 'light', 'thick'].includes(params.get('fog'))) settings.fog = params.get('fog');
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
@@ -184,6 +191,15 @@ for (const line of leadingLines) {
     pickables.push(model);
   }
 }
+
+// Forest and towns, kept clear of landmarks, beacons and towers.
+const scenery = buildScenery(terrain, seed, features?.towns || [], [
+  ...landmarks.map((l) => ({ x: l.x, z: l.z, r: 22 })),
+  ...beacons.map((b) => ({ x: b.x, z: b.z, r: 14 })),
+  ...sectorLights.map((s) => ({ x: s.x, z: s.z, r: 14 })),
+  ...bridges.flatMap((b) => [{ x: b.x1, z: b.z, r: 25 }, { x: b.x2, z: b.z, r: 25 }]),
+]);
+scene.add(scenery);
 
 // Vinkelfyr towers
 for (const sl of sectorLights) {
@@ -416,6 +432,9 @@ window.addEventListener('keydown', (e) => {
   }
 });
 const hud = createHud();
+const sound = createSound();
+sound.setEnabled(settings.sound);
+const FOG_GREY = new THREE.Color(0xaab4bc);
 queueMicrotask(() => renderBoatControls());
 const clockEl = document.getElementById('val-clock');
 const stopwatchEl = document.getElementById('val-stopwatch');
@@ -562,6 +581,8 @@ function openSettings() {
   document.getElementById('set-current-to').value = settings.currentTo;
   document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-night').value = settings.nightLevel;
+  document.getElementById('set-fog').value = settings.fog;
+  document.getElementById('set-sound').checked = settings.sound;
   document.getElementById('set-timespeed').value = String(settings.timeSpeed);
   document.getElementById('set-boat').value = settings.boat;
   document.getElementById('set-seebottom').checked = settings.seeBottom;
@@ -585,6 +606,9 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentTo = num('set-current-to', 0, 359);
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
+  settings.fog = document.getElementById('set-fog').value;
+  settings.sound = document.getElementById('set-sound').checked;
+  sound.setEnabled(settings.sound);
   settings.timeSpeed = Number(document.getElementById('set-timespeed').value) || 1;
   settings.seeBottom = document.getElementById('set-seebottom').checked;
   settings.showFlow = document.getElementById('set-flow').checked;
@@ -907,7 +931,27 @@ function frame() {
   const surface = water.userData.surface;
   surface.position.set(Math.round(camera.position.x / 5) * 5, 0, Math.round(camera.position.z / 5) * 5);
   surface.material.opacity = settings.seeBottom ? 0.55 : 0.94;
+  // Fog (tåge): the visible distance shrinks; lights still shine through a little further.
+  const FOG = { none: [400, 2200], light: [120, 700], thick: [30, 220] };
+  const [fogNear, fogFar] = FOG[settings.fog] || FOG.none;
+  scene.fog.near = fogNear;
+  scene.fog.far = fogFar;
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
+  // In fog, a fog grey sky blends in.
+  if (settings.fog !== 'none') scene.background.lerp(FOG_GREY, settings.fog === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));
+  scene.fog.color.copy(scene.background);
+  // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).
+  sound.engine(Math.abs(boat.throttle), !boat.isSailing);
+  if (settings.fog !== 'none' && settings.sound) {
+    for (const s of traffic.ships) {
+      if (s.type === 'sailboat') continue;
+      s.nextHorn ??= now + 5000 + s.phase * 7000;
+      if (now > s.nextHorn) {
+        sound.horn(Math.hypot(s.x - boat.x, s.z - boat.z));
+        s.nextHorn = now + 120000;
+      }
+    }
+  }
   clockEl.textContent = gameClock();
   // Stopwatch (for bestiksejlads): counts game time while running.
   if (stopwatch.running && settings.timeFlows) stopwatch.seconds += dt * settings.timeSpeed;

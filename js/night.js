@@ -147,6 +147,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   const sky = new THREE.Color();
   const toCamera = new THREE.Vector3();
   return {
+    lastDark: 0,
     /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
     addVessel,
     update(hours, seconds, boat, boatModel, camera, level = 'normal') {
@@ -196,6 +197,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
           l.sprite.material.opacity = dark;
         }
       }
+      this.lastDark = dark;
       return dark;
     },
   };

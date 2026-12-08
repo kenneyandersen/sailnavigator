@@ -24,6 +24,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - `?mv=3W` / `?mv=4E`: misvisning.
 - `?time=22`: start kl. 22.
 - `?bestik=1`: bestiksejlads (ingen GPS).
+- `?fog=light` / `?fog=thick`: tåge.
 - `?boat=sail`: sejlbåd.
 - `?wind=260/9`: vind fra 260° med 9 m/s. `?current=80/1.2`: strøm mod 080° med 1,2 knob.
 - `?task=nordlobet`: åbner en opgave fra `js/tasks.js`.
@@ -45,6 +46,8 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/bridge.js` | Klapbro: åbning, signaler og om en båd kan passere (ingen grafik) |
 | `js/traffic.js` | Andre skibe på faste ruter, kollision (ingen grafik) |
 | `js/colregs.js` | Vigeregler: nærmeste passage og hvem der har vigepligt (ingen grafik) |
+| `js/scenery.js` | Skov og byer bygget af simple former (InstancedMesh) |
+| `js/sound.js` | Lyd lavet i browseren: motor og tågesignaler |
 | `js/tasks.js` | Opgaver (tekst på dansk og engelsk, start, indstillinger, mål) |
 | `js/plotting.js` | Spor, waypoints, observeret og gisset sted, bestiksejlads |
 | `js/pejling.js` | Pejling med håndkompas, liste med pejlinger, pejlelinjer og facit |

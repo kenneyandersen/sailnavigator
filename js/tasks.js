@@ -12,6 +12,7 @@
 //   wind: '270/8'              wind from 270° at 8 m/s (optional)
 //   current: '90/1.5'          current setting towards 090° at 1.5 knots (optional)
 //   boat: 'sail'               sail this task in the sailboat (optional)
+//   fog: 'light' | 'thick'     fog for this task (optional)
 
 export const TASKS = [
   {
@@ -208,6 +209,29 @@ TASKS.push({
       'You are in the sailboat, and the wind is 7 m/s straight from the north.',
       'Beat up through the wide sound to the start basin. You cannot sail closer than about 40° to the wind.',
       'Watch out for Kalvegrund and the other boats, and remember rule 12 with Svanen.',
+    ],
+  },
+});
+
+TASKS.push({
+  id: 'taage',
+  start: { x: 95, z: 960, heading: 350 },
+  fog: 'thick',
+  goal: { x: 20, z: 80, radius: 60 },
+  da: {
+    title: 'Ind gennem Sydrenden i tåge',
+    text: [
+      'Tæt tåge: du kan kun se et par hundrede meter.',
+      'Brug kompas, søkort og ekkolod, og find mærkerne ét ad gangen. Lyt efter tågesignaler fra skibene (slå lyd til under Indstillinger).',
+      'Sejl ind til startbassinet.',
+    ],
+  },
+  en: {
+    title: 'In through Sydrenden in fog',
+    text: [
+      'Thick fog: you can only see a couple of hundred metres.',
+      'Use compass, chart and echo sounder, and find the marks one at a time. Listen for the ships' fog signals (turn sound on under Settings).',
+      'Sail in to the start basin.',
     ],
   },
 });

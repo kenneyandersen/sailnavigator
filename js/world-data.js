@@ -128,6 +128,13 @@ export const WORLD_FEATURES = {
     },
   ],
 
+  // Towns: houses are placed on gentle land within the radius (js/scenery.js).
+  towns: [
+    { name: 'Ørby', x: -170, z: -150, radius: 150 },
+    { name: 'Teglværket', x: -120, z: -45, radius: 60 },
+    { name: 'Havnby', x: -430, z: 1910, radius: 170 },
+  ],
+
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.
   landmarks: [
     { id: 'sydhoved-fyr', type: 'lighthouse', name: 'Sydhoved Fyr', x: 170, z: 740, light: 'Fl(3)W.15s' },
