@@ -99,7 +99,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   // Lanterns of vessels (own boat and traffic), each seen only inside its sector:
   // masthead 225° ahead, sidelights 112.5° each side (red port, green starboard), stern 135° aft.
   const vessels = [];
-  function addVessel({ model, lights, length, beam, getHeading }) {
+  function addVessel({ model, lights, length, beam, getHeading, active = () => true }) {
     const L = length;
     const B = beam;
     const W = 0xfff6d8;
@@ -132,7 +132,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
       scene.add(s);
       return { ...l, sprite: s };
     });
-    vessels.push({ model, getHeading, lanterns });
+    vessels.push({ model, getHeading, lanterns, active });
   }
   const inArc = (arc, rel) => {
     const a = Math.abs(rel);
@@ -190,7 +190,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         for (const l of v.lanterns) {
           l.sprite.position.set(...l.offset);
           v.model.localToWorld(l.sprite.position);
-          l.sprite.visible = dark > 0.05 && v.model.visible && inArc(l.arc, rel);
+          l.sprite.visible = dark > 0.05 && v.model.visible && v.active() && inArc(l.arc, rel);
           l.sprite.material.opacity = dark;
         }
       }

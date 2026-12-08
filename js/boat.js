@@ -9,6 +9,16 @@
 
 const KNOT = 1852 / 3600; // m/s
 
+/** Speed (knots) from a polar table [[angle, knots], ...] at a true wind angle 0..180. */
+export function polarSpeed(polar, twa) {
+  for (let i = 0; i < polar.length - 1; i++) {
+    const [a0, s0] = polar[i];
+    const [a1, s1] = polar[i + 1];
+    if (twa <= a1) return s0 + ((s1 - s0) * (twa - a0)) / (a1 - a0);
+  }
+  return polar[polar.length - 1][1];
+}
+
 function bearing(x, z) {
   return ((Math.atan2(x, -z) * 180) / Math.PI + 360) % 360;
 }
@@ -27,6 +37,14 @@ export class Boat {
     this.atEdge = false;
     this.waterVel = { x: 0, z: 0 };  // m/s through the water (heading + leeway)
     this.groundVel = { x: 0, z: 0 }; // m/s over ground (through the water + current)
+    this.motor = spec.kind !== 'sail'; // a sailboat starts under sail
+    this.twa = 0;  // true wind angle off the bow, 0..180 (sailboat)
+    this.windSide = 0; // +1 wind from starboard, −1 from port
+    this.heel = 0; // degrees, + to starboard
+  }
+
+  get isSailing() {
+    return this.spec.kind === 'sail' && !this.motor;
   }
 
   /** Speed through the water in knots (sejlet fart, what the log shows). */
@@ -56,11 +74,30 @@ export class Boat {
   update(dt, terrain, env = {}) {
     const s = this.spec;
 
-    // Throttle sets a target speed; the boat accelerates towards it.
-    const target = this.throttle >= 0
-      ? this.throttle * s.maxSpeedKn * KNOT
-      : this.throttle * s.reverseMaxKn * KNOT;
-    const maxChange = s.accelKn * KNOT * dt;
+    // Wind seen from the boat: the angle between the bow and where the wind comes from.
+    const windFrom = env.windFrom ?? 0;
+    const windMs = env.windMs ?? 0;
+    const off = ((windFrom - this.heading + 540) % 360) - 180;
+    this.twa = Math.abs(off);
+    this.windSide = off >= 0 ? 1 : -1;
+
+    let target;
+    let maxChange;
+    if (this.isSailing) {
+      // Under sail the throttle is how much sail is set. The polar gives the speed for the wind angle;
+      // inside the no-go zone (vindøjet) the sails give nothing.
+      const sail = Math.max(0, this.throttle);
+      const windFactor = Math.min(1.35, Math.pow(windMs / s.polarWindMs, 0.7));
+      const polar = this.twa < s.noGo ? 0 : polarSpeed(s.polar, this.twa);
+      target = sail * windFactor * polar * KNOT;
+      maxChange = (target > this.speed ? s.accelKn : 0.35) * KNOT * dt; // drag slows the boat more gently
+      this.heel = sail * Math.min(1.2, windMs / 10) * Math.sin((this.twa * Math.PI) / 180) * 22 * -this.windSide;
+    } else {
+      // Throttle sets a target speed; the boat accelerates towards it.
+      target = this.throttle >= 0 ? this.throttle * s.maxSpeedKn * KNOT : this.throttle * s.reverseMaxKn * KNOT;
+      maxChange = s.accelKn * KNOT * dt;
+      this.heel = 0;
+    }
     const diff = target - this.speed;
     this.speed += Math.max(-maxChange, Math.min(maxChange, diff));
     if (this.grounded && this.speed > 0) this.speed = 0; // aground: only astern helps
@@ -83,7 +120,8 @@ export class Boat {
       const pushX = Math.sin(to);
       const pushZ = -Math.cos(to);
       const across = pushX * rx + pushZ * rz; // +1: wind pushes to starboard
-      lateral = (s.windage ?? 0.035) * (env.windMs / KNOT) * KNOT * across; // m/s
+      const windage = (s.windage ?? 0.035) + (this.isSailing ? (s.sailWindage ?? 0) * Math.max(0, this.throttle) : 0);
+      lateral = windage * env.windMs * across; // m/s
     }
     this.waterVel = { x: fx * this.speed + rx * lateral, z: fz * this.speed + rz * lateral };
 

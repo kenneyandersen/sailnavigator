@@ -528,3 +528,57 @@ export function buildShipModel(ship) {
   }
   return g;
 }
+
+// ---------- The player's sailboat ----------
+
+/**
+ * A 10 m sailboat. Origin at the waterline, bow along −z. userData.sails = { main, jib } are pivots
+ * turned to the leeward side each frame; userData.pennant streams with the apparent wind.
+ */
+export function buildSailboatModel(spec) {
+  const L = spec.length;
+  const B = spec.beam;
+  const g = new THREE.Group();
+  g.add(hull(L, B, 1.6, -0.7, WHITE));
+  const stripe = hull(L * 1.005, B * 1.005, 0.16, 0.7, 0x1d3557);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(B * 0.55, 0.7, L * 0.3), mat(0xe9ecef));
+  cabin.position.set(0, 1.2, 0.2);
+  const mastZ = -L * 0.1;
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 13, 6), mat(0x9aa0a6));
+  mast.position.set(0, 7.4, mastZ);
+  const sailMat = new THREE.MeshLambertMaterial({ color: 0xf6f4ee, side: THREE.DoubleSide });
+  const sail = (pts) => {
+    const s = new THREE.Shape();
+    s.moveTo(pts[0][0], pts[0][1]);
+    for (const p of pts.slice(1)) s.lineTo(p[0], p[1]);
+    s.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), sailMat);
+    m.rotation.y = -Math.PI / 2; // shape +x runs aft (+z)
+    return m;
+  };
+  // Mainsail on a boom, pivoting at the mast; jib pivoting at the forestay.
+  const main = new THREE.Group();
+  main.position.set(0, 0, mastZ);
+  main.add(sail([[0.1, 1.9], [0.1, 13.6], [4.3, 1.9]]));
+  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 4.4, 6).rotateX(Math.PI / 2), mat(0x9aa0a6));
+  boom.position.set(0, 1.85, 2.2);
+  main.add(boom);
+  const jib = new THREE.Group();
+  jib.position.set(0, 0, -L * 0.47);
+  jib.add(sail([[0, 1.1], [0, 11.6], [3.4, 1.3]]));
+  const pennantShape = new THREE.Shape();
+  pennantShape.moveTo(0, 0);
+  pennantShape.lineTo(0, 0.3);
+  pennantShape.lineTo(1.0, 0.15);
+  pennantShape.closePath();
+  const pennant = new THREE.Mesh(new THREE.ShapeGeometry(pennantShape), new THREE.MeshLambertMaterial({ color: 0xc1121f, side: THREE.DoubleSide }));
+  pennant.rotation.y = -Math.PI / 2;
+  const pennantHolder = new THREE.Group();
+  pennantHolder.position.set(0, 13.9, mastZ);
+  pennantHolder.add(pennant);
+  pennantHolder.visible = false;
+  g.add(stripe, cabin, mast, main, jib, pennantHolder);
+  g.userData.sails = { main, jib };
+  g.userData.pennant = pennantHolder;
+  return g;
+}

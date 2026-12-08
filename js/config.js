@@ -18,4 +18,21 @@ export const BOATS = {
     turnRate: 24,      // degrees per second at full rudder and speed
     windage: 0.035,    // sideways speed through the water per unit of wind across the boat (afdrift)
   },
+  sailboat: {
+    id: 'sailboat',
+    kind: 'sail',
+    length: 10,
+    beam: 3.3,
+    draft: 1.6,
+    maxSpeedKn: 6,     // under motor
+    reverseMaxKn: 3,   // under motor
+    accelKn: 0.6,
+    turnRate: 18,
+    windage: 0.03,     // afdrift under motor (sails down)
+    sailWindage: 0.05, // extra afdrift with full sail
+    noGo: 40,          // degrees: cannot sail closer to the wind than this (vindøjet)
+    // Polar: boat speed in knots by true wind angle (degrees off the bow) at polarWindMs.
+    polarWindMs: 6,
+    polar: [[0, 0], [35, 0], [40, 4.2], [50, 5.4], [60, 6.0], [75, 6.4], [90, 6.5], [110, 6.6], [120, 6.4], [135, 5.9], [150, 5.2], [165, 4.6], [180, 4.3]],
+  },
 };

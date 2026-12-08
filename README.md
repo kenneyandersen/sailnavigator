@@ -24,6 +24,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - `?mv=3W` / `?mv=4E`: misvisning.
 - `?time=22`: start kl. 22.
 - `?bestik=1`: bestiksejlads (ingen GPS).
+- `?boat=sail`: sejlbåd.
 - `?wind=260/9`: vind fra 260° med 9 m/s. `?current=80/1.2`: strøm mod 080° med 1,2 knob.
 - `?task=nordlobet`: åbner en opgave fra `js/tasks.js`.
 
@@ -66,4 +67,5 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - P: pejl med håndkompas (træk eller ← → for at sigte, hjul for kikkert, Enter tager pejlingen)
 - Klik eller tryk på et mærke, en båke eller et kendetegn for info
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker
+- Sejlbåd: skyderen sætter sejl, E starter og stopper motoren
 - Mobil og tablet: skyderne for gas og ror

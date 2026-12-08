@@ -32,7 +32,16 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 
 - Første båd: motorbåd, dybgang 1 m, gas og ror.
 - Både beskrives som data (dybgang, fart, drejeevne), så en ny båd kun kræver nye tal og en simpel form.
-- Senere: flere motorbåde med anden dybgang og sejlbåde (kan ikke sejle op mod vinden, skal krydse, fart efter vindvinkel ud fra en lille tabel pr. båd, større afdrift).
+- Senere: flere motorbåde med anden dybgang.
+- **Sejlbåd** (bygget i version 8):
+    - **Valg af båd** under Indstillinger (Motorbåd eller Sejlbåd), i opgaver (`boat: 'sail'`) og med `?boat=sail`. Skifter man båd, starter man forfra. Uden vind får sejlbåden 6 m/s for besøget.
+    - `sailboat` i `js/config.js`: 10 m, dybgang 1,6 m. Farten kommer fra en polartabel ved 6 m/s og skaleres med vinden: 0 kn i vindøjet (under 40°), ca. 4 kn ved 40°, 6,5 kn ved halvvind og 4,3 kn ved lænsning. En vending gennem vinden koster fart.
+    - **Skyderen er sejl** (hvor meget sejl der er sat). **Motoren** (knap under skyderen eller E) giver 6 kn og bakgear, til stille vejr og til at bakke fri.
+    - **Afdriften er større under sejl**, og båden **krænger** til læ. Sejlene står ud til læ efter vindvinklen og skifter side ved vending.
+    - **Vinkel til vind** vises ved instrumenterne, fx "45° SB", og "i vindøjet" i gult.
+    - **Lanterner:** under sejl sidelanterner og hækslanterne; under motor også toplanterne.
+    - **Vigeregler for egen sejlbåd:** regel 12 mellem to sejlbåde (vinden om bagbord viger; samme side: luvart viger), og motorbåde skal vige for jer (regel 18), undtagen ved indhentning og i snævert løb (regel 9). Testet i `js/colregs.js`.
+    - Ny opgave: **Kryds op gennem sundet** (`?task=kryds`).
 - Realistisk fart (ikke skruet op), så log og distance passer til bestiksejlads.
 
 ## Afmærkning og grundstødning
@@ -261,7 +270,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
     - **Lanterner med sektorer:** toplanterne 225° forud, sidelanterner 112,5° (rød bagbord, grøn styrbord), hækslanterne 135° agter. Coasteren har to toplanterner (den agterste højest), sejlbåden for sejl ingen toplanterne. Det gælder også jeres egen båd.
     - **AIS:** skibene vises som grå trekanter med navn på søkort og minikort. Klik på et skib for info om type, længde og lanterner.
     - Ny opgave: **Vigeregler i sundet** (`?task=vigeregler`).
-- **Sejlbåde** (se Både).
+- **Sejlbåde** (se Både, bygget i version 8).
 
 ## Plan
 
@@ -272,7 +281,7 @@ En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan 
 5. **Øvelser** (bygget 2026-12-08): bestiksejlads, spor, waypoints og markeringer, opgaver og link med opgave.
 6. **Strøm og vind** (bygget 2026-12-08): ens over hele kortet, afdrift og strøm i kursretteskemaet, vind ved instrumenterne og vimpel på båden.
 7. **Trafik og vigeregler** (bygget 2026-12-08): tre skibe på ruter, vigeregler i mærkeinfo, lanterner med sektorer og AIS på søkortet.
-8. **Sejlbåde**
+8. **Sejlbåde** (bygget 2026-12-08): sejlbåd med polartabel, vindøje og krydsning, sejl og motor, krængning, regel 12 og opgaven Kryds op gennem sundet.
 
 ## Åbne spørgsmål
 

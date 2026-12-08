@@ -7,7 +7,7 @@ import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
@@ -43,7 +43,6 @@ const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
   ? { x: startParam[0], z: startParam[1], heading: startParam[2] }
   : task?.start || features?.start || findStart(terrain);
-const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
@@ -60,6 +59,7 @@ const settings = {
   bestik: false,
   schemaShow: true,
   schemaDir: 'chartToCompass', // or 'compassToChart'
+  boat: 'motorboat', // or 'sailboat'
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
@@ -89,6 +89,15 @@ const environment = () => ({
   currentTo: settings.currentTo,
   currentKn: settings.currentKn,
 });
+// Which boat: Settings, a task (boat: 'sail') or the address (?boat=sail / ?boat=motor).
+const boatWish = params.get('boat') || task?.boat;
+if (boatWish) settings.boat = /^sail/.test(boatWish) ? 'sailboat' : 'motorboat';
+if (!BOATS[settings.boat]) settings.boat = 'motorboat';
+// A sailboat needs wind: without any, it gets a moderate breeze for this visit.
+if (settings.boat === 'sailboat' && !(settings.windMs > 0)) settings.windMs = 6;
+const boat = new Boat(BOATS[settings.boat], start.x, start.z, start.heading);
+const isSailboat = boat.spec.kind === 'sail';
+
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
@@ -113,7 +122,7 @@ scene.add(sun);
 
 scene.add(buildTerrainMesh(terrain));
 scene.add(buildWater(WORLD.size));
-const boatModel = buildBoatModel(boat.spec);
+const boatModel = isSailboat ? buildSailboatModel(boat.spec) : buildBoatModel(boat.spec);
 boatModel.rotation.order = 'YXZ';
 scene.add(boatModel);
 
@@ -197,7 +206,8 @@ const night = createNight({
     ...[...beacons, ...sectorLights, ...landmarks].map((item) => ({ item, getPos: () => lightPositions.get(item.id) })),
   ],
 });
-night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading });
+night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => !boat.isSailing });
+if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => boat.isSailing });
 traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, getHeading: () => s.heading }));
 
 // Time of day in hours. ?time=22 starts at 22:00. Game time runs 60 times faster than real time.
@@ -339,6 +349,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') chartView.toggle();
   if (e.code === 'KeyI') toggleMarkInfo();
   if (e.code === 'KeyN') toggleDayNight();
+  if (e.code === 'KeyE') toggleMotor();
   if (e.code === 'KeyK') document.querySelector('#schema .schema-toggle').click();
   if (e.code === 'Escape') {
     if (chartView.isOpen) chartView.close();
@@ -346,8 +357,28 @@ window.addEventListener('keydown', (e) => {
   }
 });
 const hud = createHud();
+queueMicrotask(() => renderBoatControls());
 const clockEl = document.getElementById('val-clock');
 const windEl = document.getElementById('val-wind');
+const twaEl = document.getElementById('val-twa');
+const twaRow = document.getElementById('row-twa');
+twaRow.classList.toggle('hidden', !isSailboat);
+// Sailboat: the throttle is the sail; the engine can be started for calm weather or to back off.
+const motorBtn = document.getElementById('btn-motor');
+motorBtn.classList.toggle('hidden', !isSailboat);
+function renderBoatControls() {
+  document.querySelector('#throttle .label').textContent = t(boat.isSailing ? 'sail' : 'throttle');
+  motorBtn.textContent = t(boat.motor ? 'motorOn' : 'motorOff');
+  motorBtn.setAttribute('aria-pressed', String(boat.motor));
+}
+function toggleMotor() {
+  if (!isSailboat) return;
+  boat.motor = !boat.motor;
+  input.state.throttle = 0;
+  renderBoatControls();
+}
+motorBtn.addEventListener('click', toggleMotor);
+onLangChange(renderBoatControls);
 const dayNightBtn = document.getElementById('btn-daynight');
 function renderDayNight() {
   dayNightBtn.textContent = t(hours >= 6 && hours < 18 ? 'toNight' : 'toDay');
@@ -407,6 +438,7 @@ document.getElementById('btn-copy-link').addEventListener('click', async () => {
   q.set('mv', `${Math.abs(v)}${v < 0 ? 'W' : 'E'}`);
   q.set('time', String(Math.round(hours * 10) / 10));
   if (settings.bestik) q.set('bestik', '1');
+  if (isSailboat) q.set('boat', 'sail');
   if (settings.windMs > 0) q.set('wind', `${settings.windFrom}/${settings.windMs}`);
   if (settings.currentKn > 0) q.set('current', `${settings.currentTo}/${settings.currentKn}`);
   q.set('lang', getLang());
@@ -441,6 +473,7 @@ function openSettings() {
   document.getElementById('set-current-to').value = settings.currentTo;
   document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-night').value = settings.nightLevel;
+  document.getElementById('set-boat').value = settings.boat;
   document.getElementById('set-schema').checked = settings.schemaShow;
   document.getElementById('set-schema-dir').value = settings.schemaDir;
   document.getElementById('set-bestik').checked = settings.bestik;
@@ -459,6 +492,16 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentTo = num('set-current-to', 0, 359);
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
+  const newBoat = document.getElementById('set-boat').value;
+  if (newBoat !== settings.boat) {
+    // A new boat starts again from the start position.
+    settings.boat = newBoat;
+    saveSettings();
+    const q = new URLSearchParams(location.search);
+    q.delete('boat');
+    location.search = q.toString();
+    return;
+  }
   settings.schemaShow = document.getElementById('set-schema').checked;
   settings.schemaDir = document.getElementById('set-schema-dir').value;
   renderSchemaShown();
@@ -593,7 +636,17 @@ function frame() {
   boatModel.position.set(boat.x, Math.sin(elapsed * 1.4) * 0.06, boat.z);
   boatModel.rotation.y = (-boat.heading * Math.PI) / 180;
   boatModel.rotation.x = speedFrac * 0.06 + Math.sin(elapsed * 1.1) * 0.012;
-  boatModel.rotation.z = -boat.rudder * Math.max(0, speedFrac) * 0.09 + Math.sin(elapsed * 0.9) * 0.015;
+  boatModel.rotation.z = isSailboat
+    ? (-boat.heel * Math.PI) / 180 + Math.sin(elapsed * 0.9) * 0.01
+    : -boat.rudder * Math.max(0, speedFrac) * 0.09 + Math.sin(elapsed * 0.9) * 0.015;
+  if (isSailboat) {
+    // Sails out to leeward, about half the wind angle; down under motor.
+    const sails = boatModel.userData.sails;
+    sails.main.visible = sails.jib.visible = boat.isSailing && boat.throttle > 0.02;
+    const angle = (Math.min(85, Math.max(8, boat.twa / 2)) * Math.PI) / 180 * -boat.windSide;
+    sails.main.rotation.y += (angle - sails.main.rotation.y) * Math.min(1, dt * 2);
+    sails.jib.rotation.y += (angle * 0.8 - sails.jib.rotation.y) * Math.min(1, dt * 2);
+  }
 
   for (const m of markModels) {
     const p = m.userData.phase;
@@ -621,9 +674,17 @@ function frame() {
   if (settings.markInfo && !chartView.isOpen && !pejling.state.active) {
     // Vigeregler first: an encounter with risk of collision matters more than the nearest mark.
     const encounter = assess(
-      { x: boat.x, z: boat.z, course: boat.courseOverGround ?? boat.heading, speed: boat.speedOverGroundKn * (1852 / 3600) },
+      {
+        x: boat.x,
+        z: boat.z,
+        course: boat.courseOverGround ?? boat.heading,
+        speed: boat.speedOverGroundKn * (1852 / 3600),
+        sailing: boat.isSailing,
+        windSide: boat.windSide,
+      },
       traffic.ships,
       inNarrowChannel,
+      settings.windFrom,
     );
     let item = encounter ? encounterItem(encounter) : nearest(marks, boat.x, boat.z, 70);
     if (!item) {
@@ -658,11 +719,17 @@ function frame() {
     card: compassFromTrue(boat.heading, settings.variation),
     readout: schema.stKdv,
     hideSog: settings.bestik,
+    sailing: boat.isSailing,
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
   clockEl.textContent = gameClock();
+  if (isSailboat) {
+    const inNoGo = boat.isSailing && boat.twa < boat.spec.noGo;
+    twaEl.textContent = `${Math.round(boat.twa)}° ${boat.windSide > 0 ? t('sb') : t('bb')}${inNoGo ? ` · ${t('noGo')}` : ''}`;
+    twaRow.classList.toggle('warn', inNoGo);
+  }
   windEl.textContent = settings.windMs > 0
     ? t('windValue', { ms: formatNumber(settings.windMs, settings.windMs % 1 ? 1 : 0), from: String(Math.round(settings.windFrom)).padStart(3, '0') })
     : t('windCalm');

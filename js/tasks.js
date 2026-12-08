@@ -11,6 +11,7 @@
 //   goal: { x, z, radius }     reaching this circle completes the task (optional)
 //   wind: '270/8'              wind from 270° at 8 m/s (optional)
 //   current: '90/1.5'          current setting towards 090° at 1.5 knots (optional)
+//   boat: 'sail'               sail this task in the sailboat (optional)
 
 export const TASKS = [
   {
@@ -183,6 +184,30 @@ TASKS.push({
       'The coaster Nordstjernen sails in Sydrenden, the motorboat Mågen crosses the sound, and the yacht Svanen sails in the start basin.',
       'Sail around and meet them. Mark info shows who must give way and which rule applies.',
       'Remember rule 9: you must not impede Nordstjernen in the channel.',
+    ],
+  },
+});
+
+TASKS.push({
+  id: 'kryds',
+  boat: 'sail',
+  start: { x: -120, z: 460, heading: 330 },
+  wind: '0/7',
+  goal: { x: 20, z: 80, radius: 60 },
+  da: {
+    title: 'Kryds op gennem sundet',
+    text: [
+      'Du sejler sejlbåd, og vinden er 7 m/s lige fra nord.',
+      'Kryds op gennem det brede sund til startbassinet. Du kan ikke sejle tættere end ca. 40° på vinden.',
+      'Pas på Kalvegrund og de andre både, og husk regel 12 over for Svanen.',
+    ],
+  },
+  en: {
+    title: 'Beat up through the sound',
+    text: [
+      'You are in the sailboat, and the wind is 7 m/s straight from the north.',
+      'Beat up through the wide sound to the start basin. You cannot sail closer than about 40° to the wind.',
+      'Watch out for Kalvegrund and the other boats, and remember rule 12 with Svanen.',
     ],
   },
 });

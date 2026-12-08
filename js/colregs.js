@@ -3,6 +3,8 @@
 //
 // Rules used (same numbers in Danish and English):
 //   9  narrow channel: a small vessel shall not impede a vessel that can only navigate in the channel
+//   12 sailing vessels: wind on different sides -> the one with the wind on port gives way;
+//      same side -> the windward one gives way
 //   13 overtaking: the overtaking vessel keeps out of the way
 //   14 head-on: both alter course to starboard
 //   15 crossing: the vessel that has the other on her own starboard side keeps out of the way
@@ -42,12 +44,14 @@ const LOOK_RANGE = 900; // m
 
 /**
  * The encounter that matters most for own boat, or null.
- * own: { x, z, course (over ground), speed (m/s) }
+ * own: { x, z, course (over ground), speed (m/s), sailing?, windSide? (+1 wind from starboard, −1 port) }
  * ships: [{ x, z, heading, speed, length, sailing, name, ... }]
  * inNarrowChannel(ship) -> true if that ship can only navigate in a narrow channel it is in.
  * Returns { ship, rule, role: 'giveway' | 'standon' | 'both', situation, cpa }.
  */
-export function assess(own, ships, inNarrowChannel = () => false) {
+export function assess(own, ships, inNarrowChannel = () => false, windFrom = 0) {
+  const wf = (windFrom * Math.PI) / 180;
+  const up = { x: Math.sin(wf), z: -Math.cos(wf) }; // towards where the wind comes from
   let best = null;
   for (const s of ships) {
     const other = { x: s.x, z: s.z, course: s.heading, speed: s.speed };
@@ -71,8 +75,26 @@ export function assess(own, ships, inNarrowChannel = () => false) {
     } else {
       situation = 'crossingPort'; role = 'standon'; rule = 17;
     }
-    // A sailing vessel has right of way over a power-driven vessel, unless she is overtaking.
-    if (s.sailing && situation !== 'overtaking' && situation !== 'overtaken') {
+    const overtakingCase = situation === 'overtaking' || situation === 'overtaken';
+    if (!overtakingCase && own.sailing && s.sailing) {
+      // Two sailing vessels (regel 12).
+      const otherSide = signedDiff(s.heading, windFrom) >= 0 ? 1 : -1;
+      if (otherSide !== own.windSide) {
+        situation = 'sail12port';
+        role = own.windSide < 0 ? 'giveway' : 'standon';
+      } else {
+        // Same side: the one further to windward gives way.
+        const ownUp = own.x * up.x + own.z * up.z;
+        const otherUp = s.x * up.x + s.z * up.z;
+        situation = 'sail12same';
+        role = ownUp > otherUp ? 'giveway' : 'standon';
+      }
+      rule = 12;
+    } else if (!overtakingCase && own.sailing && !s.sailing) {
+      // Own boat under sail, the other power-driven: the other gives way (regel 18).
+      situation = 'ownSailing'; role = 'standon'; rule = 18;
+    } else if (!overtakingCase && s.sailing) {
+      // A sailing vessel has right of way over a power-driven vessel (regel 18).
       situation = 'sailing'; role = 'giveway'; rule = 18;
     }
     // A small vessel must not impede a ship that can only navigate in the narrow channel.

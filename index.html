@@ -50,6 +50,7 @@
       <div class="row"><span data-i18n="depth">Dybde</span><b id="val-depth">0.0</b><small data-i18n="unitM">m</small></div>
       <div class="row"><span data-i18n="clock">Ur</span><b id="val-clock">12:00</b><small></small></div>
       <div class="row wide"><span data-i18n="wind">Vind</span><b id="val-wind">–</b></div>
+      <div class="row wide hidden" id="row-twa"><span data-i18n="twa">Vinkel til vind</span><b id="val-twa">–</b></div>
       <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
     </section>
 
@@ -64,6 +65,7 @@
       <span class="label" data-i18n="throttle">Gas</span>
       <div class="track"><div class="zero"></div><div class="knob"></div></div>
       <span id="val-throttle" class="value">N</span>
+      <button id="btn-motor" class="btn motor-btn hidden" type="button" aria-pressed="false">Motor</button>
     </div>
 
     <div id="rudder" class="slider horizontal">
@@ -188,6 +190,13 @@
           </span>
         </div>
         <p class="note" data-i18n="windHelp"></p>
+        <label class="field"><span data-i18n="boatChoice">Båd</span>
+          <select id="set-boat">
+            <option value="motorboat" data-i18n="boatMotor">Motorbåd</option>
+            <option value="sailboat" data-i18n="boatSail">Sejlbåd</option>
+          </select>
+        </label>
+        <p class="note" data-i18n="boatHelp"></p>
         <label class="field"><span data-i18n="nightLevel">Nattens mørke</span>
           <select id="set-night">
             <option value="normal" data-i18n="nightNormal">Normal</option>

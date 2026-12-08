@@ -9,7 +9,7 @@
   --compass: 170px;
   --throttle-w: 64px;
   --minimap: 200px;
-  --instr-h: 235px;
+  --instr-h: 262px;
   color-scheme: dark;
 }
 
@@ -273,7 +273,7 @@ html, body {
 
 /* Phones */
 @media (max-width: 600px), (max-height: 500px) {
-  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 192px; }
+  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 212px; }
   .topbar { max-width: calc(100vw - 2 * var(--gutter) - 180px); flex-wrap: wrap; }
   .btn { font-size: 13px; padding: 5px 9px; }
   .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 190px); }
@@ -472,3 +472,7 @@ body.sighting .task { display: none; }
 #instruments .row.wide { grid-template-columns: auto 1fr; }
 #instruments .row.wide b { font-size: 15px; }
 .field-row .unit { align-self: center; color: var(--muted); margin-right: 8px; }
+
+/* Sailboat */
+.motor-btn { margin-top: 6px; font-size: 11px; padding: 4px 6px; white-space: nowrap; }
+#instruments .row.warn b { color: #ffb703; }
