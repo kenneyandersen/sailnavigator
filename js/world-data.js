@@ -71,11 +71,10 @@ export const WORLD_FEATURES = {
   marks: [
     { id: 'ansejling', type: 'safewater', name: 'Sydrenden ansejling', x: 70, z: 1060 },
     { id: 'udlob', type: 'special', name: 'Kloakudløb', x: -30, z: -20 },
-    // Traffic separation scheme: safe water marks at the entrances and at the bend, and a west
-    // cardinal at the tip of the zone where the east-going lane splits.
+    // Traffic separation scheme: safe water marks at the entrances, and a west cardinal at the tip of
+    // the zone where the east-going lane splits (the bend's marks are a gate in tss below).
     { id: 'tss-vest', type: 'safewater', name: 'TSS Vest ansejling', x: -1215, z: 1230 },
     { id: 'tss-oest', type: 'safewater', name: 'TSS Øst ansejling', x: 1215, z: 1400 },
-    { id: 'tss-knaek', type: 'safewater', name: 'TSS Knækket', x: -450, z: 1400 },
     { id: 'tss-spids', type: 'cardinal', quadrant: 'W', name: 'TSS Splitten', x: 525, z: 1475 },
   ],
 
@@ -89,12 +88,14 @@ export const WORLD_FEATURES = {
   // and from x = 250 the east-going lane splits in two around a separation zone (like at Helsingør):
   // one branch straight on, one to the south-east. The west-going lane is one lane all the way.
   // Each lane: its centre line in the direction of traffic and its width. zones: separation zones.
-  // Lateral marks stand along the starboard side of each lane's traffic (and the port side too with
-  // markPort), every lateralSpacing m; the direction of buoyage (afmærkningsretning) is buoyage
-  // degrees true, so red to the north of a lane and green to the south.
+  // Lateral marks stand in gates across the scheme, abreast of each other, on the starboard side of
+  // each lane's traffic (and the port side too with markPort); the direction of buoyage
+  // (afmærkningsretning) is buoyage degrees true, so red to the north of a lane and green to the south.
   tss: [
     {
-      id: 'tss-syd', name: 'Trafiksepareringen', buoyage: 90, lateralSpacing: 400,
+      id: 'tss-syd', name: 'Trafiksepareringen', buoyage: 90,
+      // Gates (porte) across the scheme at these x: red and green abreast, safe water in the middle if named.
+      gates: [{ x: -1000 }, { x: -450, safewater: 'TSS Knækket' }, { x: -50 }, { x: 400 }, { x: 750 }, { x: 1100 }],
       lanes: [
         { points: [[1150, 1355], [-450, 1355], [-1150, 1185]], width: 50 },
         { points: [[-1150, 1275], [-450, 1445], [1150, 1445]], width: 50 },

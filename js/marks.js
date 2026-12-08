@@ -64,11 +64,13 @@ export function placeMarks(terrain, features) {
     marks.push({ id: m.id, kind: m.type, type: m.type, x: m.x, z: m.z, name: m.name });
   }
 
-  // Lateral marks along the outer side of each TSS lane (the starboard side of its traffic). The
-  // colour follows the scheme's direction of buoyage: port (red) on the left of it, starboard (green)
-  // on the right.
+  // TSS marks stand in gates (porte): on a line across the scheme, each marked lane edge gets a lateral
+  // mark abreast of the others, and optionally a safe water mark in the separation zone between them.
+  // Marked edges: the starboard side of each lane's traffic, and the port side too with markPort.
+  // The colour follows the scheme's direction of buoyage: port (red) on the left of it, starboard
+  // (green) on the right.
   for (const s of features.tss || []) {
-    if (!s.lateralSpacing) continue;
+    if (!s.gates) continue;
     const br = ((s.buoyage ?? 90) * Math.PI) / 180;
     const bx = Math.sin(br);
     const bz = -Math.cos(br);
@@ -79,26 +81,55 @@ export function placeMarks(terrain, features) {
       const [stb, port] = laneEdges(lane, 4);
       return lane.markPort ? [[lane, stb, 1], [lane, port, -1]] : [[lane, stb, 1]];
     });
-    for (const [lane, outer, sign] of edges) {
-      let next = s.lateralSpacing / 2;
-      let walked = 0;
-      for (let i = 0; i < outer.length - 1; i++) {
-        const [ax, az] = outer[i];
-        const [cx, cz] = outer[i + 1];
-        const len = Math.hypot(cx - ax, cz - az);
-        const tx = (cx - ax) / len;
-        const tz = (cz - az) / len;
+    // z on a polyline at x (the scheme runs roughly east–west).
+    const zAt = (pts, x) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, az] = pts[i];
+        const [cx, cz] = pts[i + 1];
+        if ((x - ax) * (x - cx) <= 0 && ax !== cx) return az + ((cz - az) * (x - ax)) / (cx - ax);
+      }
+      return null;
+    };
+    for (const g of s.gates) {
+      const main = s.lanes[1].points;
+      const z0 = zAt(main, g.x - 20);
+      const z1 = zAt(main, g.x + 20);
+      const za = zAt(s.lanes[0].points, g.x);
+      const zb = zAt(main, g.x);
+      if (z0 === null || z1 === null || za === null || zb === null) continue;
+      const tl = Math.hypot(40, z1 - z0);
+      const nx = -(z1 - z0) / tl; // across the scheme
+      const nz = 40 / tl;
+      const px = g.x;
+      const pz = (za + zb) / 2;
+      if (g.safewater) marks.push({ id: `${s.id}-${g.x}-safewater`, kind: 'safewater', type: 'safewater', x: px, z: pz, name: g.safewater });
+      for (const [lane, poly, sign] of edges) {
+        // Where the gate line crosses this edge.
+        let best = null;
+        for (let i = 0; i < poly.length - 1; i++) {
+          const [ax, az] = poly[i];
+          const [cx, cz] = poly[i + 1];
+          const ex = cx - ax;
+          const ez = cz - az;
+          const den = nx * ez - nz * ex;
+          if (Math.abs(den) < 1e-9) continue;
+          const u = ((ax - px) * ez - (az - pz) * ex) / den; // along the gate line
+          const v = ((ax - px) * nz - (az - pz) * nx) / den; // along the edge segment
+          if (v < 0 || v > 1) continue;
+          if (!best || Math.abs(u) < Math.abs(best.u)) best = { u, ex, ez };
+        }
+        if (!best) continue;
+        const x = px + nx * best.u;
+        const z = pz + nz * best.u;
+        if (terrain.depthAt(x, z) < SAFE_DEPTH || inOtherLane(lane, x, z)) continue;
+        const el = Math.hypot(best.ex, best.ez);
+        const tx = best.ex / el;
+        const tz = best.ez / el;
         const ox = -tz * sign; // outwards: the starboard (sign 1) or port side of the traffic (x east, z south)
         const oz = tx * sign;
-        for (; next <= walked + len; next += s.lateralSpacing) {
-          const x = ax + tx * (next - walked);
-          const z = az + tz * (next - walked);
-          if (terrain.depthAt(x, z) < SAFE_DEPTH || inOtherLane(lane, x, z)) continue;
-          const side = ox * bz - oz * bx > 0 ? 'port' : 'starboard'; // left of the buoyage direction?
-          const along = tx * bx + tz * bz > 0 ? 1 : -1;
-          tssLaterals.push({ kind: 'lateral', type: side, x, z, name: s.name, unsafe: { x: ox, z: oz }, buoyage: { x: tx * along, z: tz * along } });
-        }
-        walked += len;
+        const side = ox * bz - oz * bx > 0 ? 'port' : 'starboard'; // left of the buoyage direction?
+        const along = tx * bx + tz * bz > 0 ? 1 : -1;
+        tssLaterals.push({ kind: 'lateral', type: side, x, z, name: s.name, unsafe: { x: ox, z: oz }, buoyage: { x: tx * along, z: tz * along } });
       }
     }
     // Numbered in the direction of buoyage: odd numbers green, even numbers red.
