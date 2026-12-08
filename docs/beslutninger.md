@@ -230,7 +230,7 @@ Bygget i version 5 (del 1):
 
 ## Vand og bølger
 
-- Vandet er en rund overflade, der følger kameraet, med tætte ringe nær båden og grove ude mod horisonten. Bølgerne er seks Gerstner-bølger (skarpe toppe, brede dale) med forskellig længde (4,6–44 m), spredt omkring vindens retning og løbende med vinden; beregnet på grafikkortet, så de ikke fylder noget. Toppe er lysere og dale mørkere, der er hvide skumtoppe fra ca. 7 m/s, og små krusninger i overfladen giver glimt. Bølgehøjden følger vinden: ca. 0,08 m i stille vejr, ca. 0,55 m ved 12 m/s. Båden gynger med bølgehøjden.
+- Vandet består af et fint gitter (2,5 m mellem punkterne) inden for 240 m af kameraet og en flad flade ud til horisonten. Gitteret flytter sig med kameraet i hele gittertrin, så punkterne står de samme steder i verden og bølgerne ikke flimrer. Bølgerne er seks Gerstner-bølger (skarpe toppe, brede dale), 4,5–40 m lange, der løber med vinden og kun er spredt lidt om vindretningen, så de ruller i rækker. De fire længste løfter gitteret op og ned. Lys og farve beregnes i hver pixel ud fra alle seks bølger, så det er det samme, uanset hvor groft gitteret er, og korte bølger fades ud med afstanden, så de ikke glimter. Toppene er lysere og dalene mørkere, og der er hvide skumtoppe fra ca. 7 m/s. Bølgehøjden følger vinden: ca. 0,08 m i stille vejr, ca. 0,55 m ved 12 m/s. Båden gynger med bølgehøjden.
 - Strømpilene på søkortet står på et gitter, der følger kortet, og kan slås til og fra med knappen "Strøm og vind" i søkortets værktøjer.
 - "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
 

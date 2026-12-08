@@ -69,115 +69,132 @@ export function buildTerrainMesh(terrain) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   return new THREE.Mesh(geo, mat);
 }
-
 /**
- * A round water surface with rings that are close together near the middle and far apart at the edge,
- * so waves look smooth near the boat and the water still reaches the horizon. It follows the camera.
+ * Water. The surface is see-through (the bottom shows in shallow water) and moves in six Gerstner
+ * waves travelling with the wind, computed on the graphics card from the world position, so they
+ * cost nothing to store. waves.uniforms: uTime, uAmp (wave height in metres), uDir (direction the
+ * waves travel, x/z), uFoam (0..1 white caps). The surface follows the camera in steps of
+ * surface.userData.snap metres, so the grid points stay at the same places in the world and the
+ * waves do not shimmer.
+ *
+ * Near the camera a fine grid (2.5 m) carries the long waves up and down; farther out the water is
+ * flat. The light and colour of every pixel come from all six waves at that point, so the waves look
+ * the same however coarse the grid is, and short waves fade out with distance so they do not glitter.
  */
-function radialPlane(radius, rings, segments) {
-  const pos = [0, 0, 0];
-  for (let r = 1; r <= rings; r++) {
-    const rad = radius * (r / rings) ** 2.2;
-    for (let s = 0; s < segments; s++) {
-      const a = (s / segments) * Math.PI * 2;
-      pos.push(Math.cos(a) * rad, 0, Math.sin(a) * rad);
-    }
+const WAVE_GLSL = `
+  uniform float uTime;
+  uniform float uAmp;
+  uniform vec2 uDir;
+  uniform float uFoam;
+  varying vec2 vPlane;
+  // Wave i: direction spread a little around the wind, length in metres, relative height.
+  const float W_ANG[6] = float[](0.0, 0.3, -0.35, 0.55, -0.6, 0.85);
+  const float W_LEN[6] = float[](40.0, 26.0, 17.0, 11.0, 7.0, 4.5);
+  const float W_AMP[6] = float[](1.0, 0.6, 0.4, 0.26, 0.15, 0.08);
+  const float W_Q = 0.55; // Gerstner steepness: sharper crests, broader troughs
+  vec2 waveDir(int i) {
+    float c = cos(W_ANG[i]);
+    float s = sin(W_ANG[i]);
+    return normalize(vec2(uDir.x * c - uDir.y * s, uDir.x * s + uDir.y * c));
   }
-  const index = [];
-  for (let s = 0; s < segments; s++) index.push(0, 1 + ((s + 1) % segments), 1 + s);
-  for (let r = 1; r < rings; r++) {
-    const a0 = 1 + (r - 1) * segments;
-    const b0 = 1 + r * segments;
-    for (let s = 0; s < segments; s++) {
-      const s1 = (s + 1) % segments;
-      index.push(a0 + s, a0 + s1, b0 + s, a0 + s1, b0 + s1, b0 + s);
-    }
+  float wavePhase(int i, vec2 p) {
+    float k = 6.2831853 / W_LEN[i];
+    return k * dot(waveDir(i), p) - sqrt(9.81 * k) * uTime + float(i) * 1.7;
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-  geo.setIndex(index);
-  return geo;
-}
+`;
 
-/**
- * Water. The surface is see-through (the bottom shows in shallow water) and moves in waves made of
- * three sine swells, computed in the vertex shader from the world position, so they cost nothing to
- * store. waves.uniforms.uTime / uAmp (wave height in metres) are set each frame; the surface follows
- * the camera (surface.position).
- */
 export function buildWater(size) {
   const group = new THREE.Group();
   const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.12 }, uDir: { value: new THREE.Vector2(1, 0) }, uFoam: { value: 0 } };
-  const material = new THREE.MeshPhongMaterial({
-    color: 0x1b6286,
-    transparent: true,
-    opacity: 0.55,
-    shininess: 160,
-    specular: 0x8aa6b6,
-    depthWrite: false,
-  });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uniforms.uTime;
-    shader.uniforms.uAmp = uniforms.uAmp;
-    shader.uniforms.uDir = uniforms.uDir;
-    shader.uniforms.uFoam = uniforms.uFoam;
-    // Six Gerstner waves travelling with the wind (uDir, in x/z), long and short, spread around the
-    // wind direction. Gerstner waves have sharp crests and broad troughs, like real waves.
-    const waves = `
-      vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
-      float fade = 1.0 - smoothstep(350.0, 1100.0, length(position.xz));
-      float ang[6] = float[](0.0, 0.38, -0.42, 0.8, -0.85, 1.35);
-      float len[6] = float[](44.0, 28.0, 19.0, 12.0, 7.5, 4.6);
-      float amp[6] = float[](1.0, 0.62, 0.4, 0.24, 0.13, 0.07);
-      vec3 disp = vec3(0.0);
-      vec3 nrm = vec3(0.0, 1.0, 0.0);
-      for (int i = 0; i < 6; i++) {
-        float c = cos(ang[i]);
-        float s = sin(ang[i]);
-        vec2 d = normalize(vec2(uDir.x * c - uDir.y * s, uDir.x * s + uDir.y * c));
-        float k = 6.2831853 / len[i];
-        float w = sqrt(9.81 * k);
-        float A = uAmp * amp[i] * fade;
-        float ph = k * dot(d, wp.xz) - w * uTime + float(i) * 1.7;
-        float Q = 0.6;
-        disp.x += Q * A * d.x * cos(ph);
-        disp.z += Q * A * d.y * cos(ph);
-        disp.y += A * sin(ph);
-        nrm.x -= d.x * k * A * cos(ph);
-        nrm.z -= d.y * k * A * cos(ph);
-        nrm.y -= Q * k * A * sin(ph);
-      }
-      vWaveH = disp.y / max(uAmp, 0.001);
-      vWorld = wp + disp;
-      vFade = fade;
-    `;
-    const head = 'uniform float uTime;\nuniform float uAmp;\nuniform vec2 uDir;\nuniform float uFoam;\nvarying float vWaveH;\nvarying vec3 vWorld;\nvarying float vFade;\n';
-    shader.vertexShader = head + shader.vertexShader
-      .replace('#include <beginnormal_vertex>', waves + 'vec3 objectNormal = normalize(nrm);')
-      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) + disp;');
-    shader.fragmentShader = head + shader.fragmentShader
-      // Colour: darker troughs, lighter crests, white caps in a fresh breeze.
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float crest = smoothstep(0.4, 1.8, vWaveH);
-        diffuseColor.rgb = mix(diffuseColor.rgb * 0.78, diffuseColor.rgb * 1.35 + vec3(0.02, 0.06, 0.06), crest);
-        float foam = uFoam * smoothstep(1.35, 1.9, vWaveH + 0.25 * sin(vWorld.x * 0.9 + vWorld.z * 0.7));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 0.97), foam * vFade);
-        diffuseColor.a = mix(diffuseColor.a, 0.95, foam * vFade);`)
-      // Small ripples on top of the waves, so the light glitters.
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        vec2 rp = vWorld.xz;
-        float rs = (0.05 + uAmp * 0.12) * vFade;
-        vec3 rip = vec3(
-          cos(rp.x * 1.3 + uTime * 2.1) * 0.5 + cos((rp.x + rp.y) * 2.3 - uTime * 2.9) * 0.4 + cos(rp.x * 3.7 - rp.y * 1.9 + uTime * 3.6) * 0.25,
-          0.0,
-          sin(rp.y * 1.1 - uTime * 1.7) * 0.5 + cos((rp.x + rp.y) * 2.3 - uTime * 2.9) * 0.4 + cos(rp.y * 3.3 + rp.x * 1.4 - uTime * 3.1) * 0.25
-        ) * rs;
-        normal = normalize(normal + (viewMatrix * vec4(rip, 0.0)).xyz);`);
+  const NEAR = 240; // half side of the fine grid, m
+  const CELL = 2.5;
+  const makeMaterial = (moving) => {
+    const material = new THREE.MeshPhongMaterial({
+      color: 0x1b6286,
+      transparent: true,
+      opacity: 0.55,
+      shininess: 90,
+      specular: 0x6f8a99,
+      depthWrite: false,
+    });
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      // Vertex: only the four longest waves move the grid (the short ones are too short for it).
+      const vertex = moving ? `
+        vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
+        vPlane = wp.xz;
+        float edge = 1.0 - smoothstep(170.0, 235.0, max(abs(position.x), abs(position.z)));
+        vec3 disp = vec3(0.0);
+        for (int i = 0; i < 4; i++) {
+          vec2 d = waveDir(i);
+          float ph = wavePhase(i, wp.xz);
+          float A = uAmp * W_AMP[i] * edge;
+          disp += vec3(W_Q * A * d.x * cos(ph), A * sin(ph), W_Q * A * d.y * cos(ph));
+        }
+        vec3 transformed = vec3(position) + disp;` : `
+        vPlane = (modelMatrix * vec4(position, 1.0)).xz;
+        vec3 transformed = vec3(position);`;
+      shader.vertexShader = WAVE_GLSL + shader.vertexShader.replace('#include <begin_vertex>', vertex);
+      shader.fragmentShader = WAVE_GLSL + shader.fragmentShader
+        // Height and slope of all six waves at this pixel; short waves fade out with distance.
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float dist = length(vPlane - cameraPosition.xz);
+          float far = 1.0 - smoothstep(350.0, 1400.0, dist);
+          float h = 0.0;
+          vec3 nW = vec3(0.0, 1.0, 0.0);
+          for (int i = 0; i < 6; i++) {
+            float aa = 1.0 - smoothstep(W_LEN[i] * 6.0, W_LEN[i] * 22.0, dist);
+            float A = uAmp * W_AMP[i] * aa * far;
+            vec2 d = waveDir(i);
+            float ph = wavePhase(i, vPlane);
+            float k = 6.2831853 / W_LEN[i];
+            h += A * sin(ph);
+            nW.x -= d.x * k * A * cos(ph);
+            nW.z -= d.y * k * A * cos(ph);
+            nW.y -= W_Q * k * A * sin(ph);
+          }
+          float H = h / max(uAmp, 0.001);
+          // Darker troughs, lighter crests, white caps in a fresh breeze.
+          float crest = smoothstep(-0.2, 1.6, H);
+          diffuseColor.rgb = mix(diffuseColor.rgb * 0.8, diffuseColor.rgb * 1.3 + vec3(0.02, 0.05, 0.05), crest);
+          float foam = uFoam * far * smoothstep(1.3, 1.9, H + 0.2 * sin(vPlane.x * 0.7 + vPlane.y * 0.5));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 0.97), foam);
+          diffuseColor.a = mix(diffuseColor.a, 0.95, foam);`)
+        // The surface normal from the waves, with faint slow ripples close by.
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          float rs = (0.015 + uAmp * 0.04) * (1.0 - smoothstep(15.0, 90.0, dist));
+          vec2 rp = vPlane;
+          nW.x += rs * (sin(rp.x * 0.9 + rp.y * 0.4 - uTime * 1.6) + 0.6 * sin(rp.x * 1.7 - rp.y * 1.1 - uTime * 2.3));
+          nW.z += rs * (sin(rp.y * 0.8 - rp.x * 0.5 - uTime * 1.4) + 0.6 * sin(rp.y * 1.9 + rp.x * 0.9 - uTime * 2.1));
+          normal = normalize((viewMatrix * vec4(normalize(nW), 0.0)).xyz);`);
+    };
+    return material;
   };
-  const surface = new THREE.Mesh(radialPlane(size * 3, 70, 96), material);
-  surface.frustumCulled = false;
-  surface.renderOrder = 1;
+
+  // Fine grid near the camera, and a flat frame around it out to the horizon (no overlap).
+  const segs = Math.round((NEAR * 2) / CELL);
+  const near = new THREE.Mesh(new THREE.PlaneGeometry(NEAR * 2, NEAR * 2, segs, segs).rotateX(-Math.PI / 2), makeMaterial(true));
+  const R = size * 3;
+  const framePos = [];
+  const frameIdx = [];
+  for (const [x, z] of [[-R, -R], [R, -R], [R, R], [-R, R], [-NEAR, -NEAR], [NEAR, -NEAR], [NEAR, NEAR], [-NEAR, NEAR]]) framePos.push(x, 0, z);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    frameIdx.push(i, 4 + i, j, j, 4 + i, 4 + j);
+  }
+  const frameGeo = new THREE.BufferGeometry();
+  frameGeo.setAttribute('position', new THREE.Float32BufferAttribute(framePos, 3));
+  frameGeo.setAttribute('normal', new THREE.Float32BufferAttribute(framePos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  frameGeo.setIndex(frameIdx);
+  const frame = new THREE.Mesh(frameGeo, makeMaterial(false));
+  frame.material.side = THREE.DoubleSide;
+  const surface = new THREE.Group();
+  for (const m of [near, frame]) {
+    m.frustumCulled = false;
+    m.renderOrder = 1;
+    surface.add(m);
+  }
+  surface.userData.snap = CELL;
   group.userData.surface = surface;
   group.userData.waves = { uniforms };
   // Deep sea floor beyond the map.

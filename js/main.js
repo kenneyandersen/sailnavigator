@@ -995,8 +995,9 @@ function frame() {
   waves.uDir.value.set(Math.sin(windTo), -Math.cos(windTo));
   waves.uFoam.value = Math.min(1, Math.max(0, (windNow.ms - 7) / 6)); // white caps from about 7 m/s
   const surface = water.userData.surface;
-  surface.position.set(Math.round(camera.position.x / 5) * 5, 0, Math.round(camera.position.z / 5) * 5);
-  surface.material.opacity = settings.seeBottom ? 0.55 : 0.94;
+  const snap = surface.userData.snap || 5;
+  surface.position.set(Math.round(camera.position.x / snap) * snap, 0, Math.round(camera.position.z / snap) * snap);
+  for (const m of surface.children) m.material.opacity = settings.seeBottom ? 0.55 : 0.94;
   // Fog (tåge): the visible distance shrinks; lights still shine through a little further.
   const FOG = { none: [400, 2200], light: [120, 700], thick: [30, 220] };
   const [fogNear, fogFar] = FOG[settings.fog] || FOG.none;
