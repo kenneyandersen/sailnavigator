@@ -360,3 +360,29 @@ export function activeLeadingLine(lines, x, z, corridor = 80) {
   }
   return best;
 }
+
+// ---------- Traffic separation scheme (regel 10) ----------
+
+/** Where (x, z) is in a TSS: { tss, lane } (lane has dir), { tss, separation: true } or null. */
+export function tssAt(schemes, x, z) {
+  for (const s of schemes) {
+    if (x < s.x1 || x > s.x2) continue;
+    if (z >= s.separation.z1 && z <= s.separation.z2) return { tss: s, separation: true };
+    const lane = s.lanes.find((l) => z >= l.z1 && z <= l.z2);
+    if (lane) return { tss: s, lane };
+  }
+  return null;
+}
+
+/**
+ * Remarks for the boat in a TSS: 'tssAgainst' (sailing against the lane's traffic), 'tssSeparation'
+ * (in the separation zone) or null. Crossing at about right angles (60–120° to the lane) is fine.
+ */
+export function tssRemark(schemes, x, z, course) {
+  const at = tssAt(schemes, x, z);
+  if (!at) return null;
+  if (at.separation) return { key: 'tssSeparation', tss: at.tss };
+  const off = Math.abs(((course - at.lane.dir + 540) % 360) - 180);
+  if (off > 120) return { key: 'tssAgainst', tss: at.tss };
+  return null;
+}

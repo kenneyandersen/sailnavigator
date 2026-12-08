@@ -171,8 +171,10 @@ export class Boat {
     const lead = along >= 0 ? s.length / 2 : -s.length / 2;
     const px = nx + fx * lead;
     const pz = nz + fz * lead;
-    const limit = terrain.half - 30;
-    this.atEdge = Math.abs(px) > limit || Math.abs(pz) > limit;
+    const m = 30; // keep this far from the edge of the map
+    this.atEdge = terrain.minX !== undefined
+      ? px < terrain.minX + m || px > terrain.maxX - m || pz < terrain.minZ + m || pz > terrain.maxZ - m
+      : Math.abs(px) > terrain.half - m || Math.abs(pz) > terrain.half - m;
     const tooShallow = Math.min(terrain.depthAt(px, pz), terrain.depthAt(nx, nz)) < s.draft;
 
     if (tooShallow || this.atEdge) {

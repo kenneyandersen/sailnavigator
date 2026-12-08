@@ -92,7 +92,7 @@ export function createTraffic(routes = []) {
       s.x += Math.sin(rad) * s.speed * dt;
       s.z -= Math.cos(rad) * s.speed * dt;
       // Close enough to the waypoint (scaled to how fast the ship turns): head for the next one.
-      if (Math.hypot(tx - s.x, tz - s.z) < Math.max(20, s.speed * 4 + s.length * 0.4)) {
+      if (Math.hypot(tx - s.x, tz - s.z) < Math.max(15, s.speed * 2.5 + s.length * 0.2)) {
         s.next = (s.next + 1) % s.route.length;
       }
     }

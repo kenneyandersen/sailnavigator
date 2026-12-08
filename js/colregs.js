@@ -3,6 +3,7 @@
 //
 // Rules used (same numbers in Danish and English):
 //   9  narrow channel: a small vessel shall not impede a vessel that can only navigate in the channel
+//   10 traffic separation scheme: a small vessel shall not impede a vessel following a traffic lane
 //   12 sailing vessels: wind on different sides -> the one with the wind on port gives way;
 //      same side -> the windward one gives way
 //   13 overtaking: the overtaking vessel keeps out of the way
@@ -98,7 +99,10 @@ export function assess(own, ships, inNarrowChannel = () => false, windFrom = 0) 
       situation = 'sailing'; role = 'giveway'; rule = 18;
     }
     // A small vessel must not impede a ship that can only navigate in the narrow channel.
-    if (s.length >= 20 && inNarrowChannel(s) && situation !== 'overtaken') {
+    const restricted = s.length >= 20 && situation !== 'overtaken' ? inNarrowChannel(s) : false;
+    if (restricted === 'tss') {
+      situation = 'tss'; role = 'giveway'; rule = 10;
+    } else if (restricted) {
       situation = 'narrowChannel'; role = 'giveway'; rule = 9;
     }
     const score = c.time + c.distance; // soonest and closest first

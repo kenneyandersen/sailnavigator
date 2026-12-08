@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { generateTerrain, findStart } from './terrain.js';
+import { tssAt, tssRemark } from './marks.js';
 import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
 import { Boat } from './boat.js';
 import { createInput } from './input.js';
@@ -30,13 +31,14 @@ initI18n(params.get('lang'));
 // ---------- World ----------
 // The hand-placed features belong to the default seed; another seed gives a map without them.
 const features = seed === WORLD.seed ? WORLD_FEATURES : null;
-const terrain = generateTerrain({ seed, size: WORLD.size, resolution: WORLD.resolution, features });
+const terrain = generateTerrain({ ...WORLD, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
 const traffic = createTraffic(features?.traffic || []);
+const tss = features?.tss || [];
 const bridges = (features?.bridges || []).map(createBridge);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
 const task = features ? findTask(params.get('task')) : null;
@@ -127,7 +129,7 @@ sun.position.set(-600, 900, -300);
 scene.add(sun);
 
 scene.add(buildTerrainMesh(terrain));
-const water = buildWater(WORLD.size);
+const water = buildWater(3500);
 scene.add(water);
 const boatModel = isSailboat ? buildSailboatModel(boat.spec) : buildBoatModel(boat.spec);
 boatModel.rotation.order = 'YXZ';
@@ -289,7 +291,7 @@ function pick(item) {
 
 // Charts
 const chartData = {
-  raster: buildChartRaster(terrain),
+  raster: buildChartRaster(terrain, 1.75),
   soundings: buildSoundings(terrain, marks, seed),
   marks,
   landmarks,
@@ -297,6 +299,7 @@ const chartData = {
   lines: leadingLines,
   cables: features?.cables || [],
   bridges,
+  tss,
   areas,
   sectorLights,
   ships: traffic.ships,
@@ -706,7 +709,9 @@ bridgeBtn.addEventListener('click', callBridge);
 let collisionQuietUntil = 0;
 // A large ship in Sydrenden can only navigate in the channel (regel 9).
 const narrowChannels = (features?.channels || []).filter((c) => c.lateralMarks !== false);
-const inNarrowChannel = (s) => narrowChannels.some((c) => distToPolyline(s.x, s.z, c.points) < c.width / 2 + 25);
+// Returns 'tss' for a ship following a lane, true in a narrow channel, otherwise false.
+const inNarrowChannel = (s) => (tssAt(tss, s.x, s.z)?.lane ? 'tss' : narrowChannels.some((c) => distToPolyline(s.x, s.z, c.points) < c.width / 2 + 25));
+let tssRemarkKey = null;
 const inAreas = new Set();
 updateWrongSide(marks, boat.x, boat.z, wrongSide); // no remark for where the boat starts
 updateAreas(areas, boat.x, boat.z, inAreas);
@@ -828,6 +833,11 @@ function frame() {
     renderTask();
     showRemark(t('taskDone'), now, 8000);
   }
+  // Regel 10: going against a lane or into the separation zone gives a remark (once per visit).
+  const tr = tssRemark(tss, boat.x, boat.z, boat.courseOverGround ?? boat.heading);
+  const trKey = tr ? `${tr.tss.id}:${tr.key}` : null;
+  if (trKey && trKey !== tssRemarkKey) showRemark(t(tr.key, { name: tr.tss.name }), now, 6000);
+  tssRemarkKey = trKey;
   // Entering a firing range gives a longer warning.
   for (const area of updateAreas(areas, boat.x, boat.z, inAreas)) {
     if (area.type === 'firing') showRemark(t('firing.enter', { name: area.name }), now, 9000);

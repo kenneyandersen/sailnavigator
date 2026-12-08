@@ -35,12 +35,13 @@ export function distToPolyline(x, z, pts) {
 const CHANNEL_BANK = 30; // m over which a dug channel blends into the natural bottom
 
 /** Adjusts the generated heights around hand-placed features: raises shoals, digs out channels. */
-function applyFeatures(heights, n, cell, half, { shoals = [], channels = [] }) {
-  for (let iz = 0; iz < n; iz++) {
-    for (let ix = 0; ix < n; ix++) {
-      const i = iz * n + ix;
-      const x = -half + ix * cell;
-      const z = -half + iz * cell;
+function applyFeatures(heights, grid, { shoals = [], channels = [] }) {
+  const { nx, nz, cell, minX, minZ } = grid;
+  for (let iz = 0; iz < nz; iz++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const i = iz * nx + ix;
+      const x = minX + ix * cell;
+      const z = minZ + iz * cell;
       let h = heights[i];
       for (const s of shoals) {
         const d = Math.hypot(x - s.x, z - s.z);
@@ -63,12 +64,15 @@ function applyFeatures(heights, n, cell, half, { shoals = [], channels = [] }) {
   }
 }
 
-export function generateTerrain({ seed, size, resolution, features = null }) {
+export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds, features = null, coreHalf = null, southCoast = null }) {
   const rand = mulberry32(seed);
   const base = createNoise2D(rand);
   const warpX = createNoise2D(rand);
   const warpZ = createNoise2D(rand);
-  const half = size / 2;
+  // A rectangle (bounds + cell) or, as before, a square of `size` with `resolution` points per side.
+  const b = bounds || { minX: -size / 2, maxX: size / 2, minZ: -size / 2, maxZ: size / 2 };
+  const cell = cellSize || size / (resolution - 1);
+  const half = Math.max(-b.minX, b.maxX, -b.minZ, b.maxZ);
 
   // Several layers of noise: large islands plus small islets and shoals.
   function fbm(x, z) {
@@ -88,8 +92,11 @@ export function generateTerrain({ seed, size, resolution, features = null }) {
     const wz = warpZ(x / 900 + 31.7, z / 900 - 12.3) * 120;
     let e = fbm((x + wx) / 480, (z + wz) / 480);
     // Open, deep sea towards the edge of the map.
-    const r = Math.max(Math.abs(x), Math.abs(z)) / half;
-    e -= smoothstep(0.72, 0.97, r) * 0.6;
+    // Open, deep sea towards the edge of the archipelago (coreHalf; the whole map if not given).
+    const r = Math.max(Math.abs(x), Math.abs(z)) / (coreHalf || half);
+    e -= smoothstep(0.72, 0.97, r) * 0.6 + smoothstep(1.0, 1.08, r) * 0.5;
+    // A coast on the far side of the sea to the south, from the same noise, so it looks natural.
+    if (southCoast) e += smoothstep(southCoast.from, southCoast.to, z) * 1.25;
     return e;
   }
 
@@ -102,28 +109,29 @@ export function generateTerrain({ seed, size, resolution, features = null }) {
     return -Math.min(MAX_DEPTH, depth);
   }
 
-  const n = resolution;
-  const cell = size / (n - 1);
-  const heights = new Float32Array(n * n);
-  for (let iz = 0; iz < n; iz++) {
-    for (let ix = 0; ix < n; ix++) {
-      heights[iz * n + ix] = toMetres(elevation(-half + ix * cell, -half + iz * cell));
+  const nx = Math.round((b.maxX - b.minX) / cell) + 1;
+  const nz = Math.round((b.maxZ - b.minZ) / cell) + 1;
+  const grid = { nx, nz, cell, minX: b.minX, minZ: b.minZ };
+  const heights = new Float32Array(nx * nz);
+  for (let iz = 0; iz < nz; iz++) {
+    for (let ix = 0; ix < nx; ix++) {
+      heights[iz * nx + ix] = toMetres(elevation(b.minX + ix * cell, b.minZ + iz * cell));
     }
   }
-  if (features) applyFeatures(heights, n, cell, half, features);
+  if (features) applyFeatures(heights, grid, features);
 
   /** Height above sea level at (x, z); negative under water. Bilinear between grid points. */
   function heightAt(x, z) {
-    const fx = (x + half) / cell;
-    const fz = (z + half) / cell;
-    if (fx < 0 || fz < 0 || fx > n - 1 || fz > n - 1) return -MAX_DEPTH;
-    const ix = Math.min(n - 2, Math.floor(fx));
-    const iz = Math.min(n - 2, Math.floor(fz));
+    const fx = (x - b.minX) / cell;
+    const fz = (z - b.minZ) / cell;
+    if (fx < 0 || fz < 0 || fx > nx - 1 || fz > nz - 1) return -MAX_DEPTH;
+    const ix = Math.min(nx - 2, Math.floor(fx));
+    const iz = Math.min(nz - 2, Math.floor(fz));
     const tx = fx - ix;
     const tz = fz - iz;
-    const i = iz * n + ix;
+    const i = iz * nx + ix;
     const h00 = heights[i], h10 = heights[i + 1];
-    const h01 = heights[i + n], h11 = heights[i + n + 1];
+    const h01 = heights[i + nx], h11 = heights[i + nx + 1];
     return (h00 * (1 - tx) + h10 * tx) * (1 - tz) + (h01 * (1 - tx) + h11 * tx) * tz;
   }
 
@@ -132,7 +140,7 @@ export function generateTerrain({ seed, size, resolution, features = null }) {
     return -heightAt(x, z);
   }
 
-  return { seed, size, half, resolution: n, cell, heights, heightAt, depthAt, maxDepth: MAX_DEPTH };
+  return { seed, ...b, half, nx, nz, cell, heights, heightAt, depthAt, maxDepth: MAX_DEPTH, width: b.maxX - b.minX, height: b.maxZ - b.minZ };
 }
 
 /** Distance (m) one can go from (x, z) along a heading before the water gets shallower than minDepth. */
@@ -149,7 +157,7 @@ function freeRun(terrain, x, z, headingDeg, minDepth, maxDist) {
 /** Finds a safe start in deep water near the centre, pointing towards the most open water. */
 export function findStart(terrain) {
   const step = 20;
-  const limit = terrain.half * 0.8;
+  const limit = Math.min(-terrain.minX, terrain.maxX, -terrain.minZ, terrain.maxZ) * 0.8;
   for (let r = 0; r <= limit; r += step) {
     const count = Math.max(1, Math.round((2 * Math.PI * r) / step));
     for (let k = 0; k < count; k++) {

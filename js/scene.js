@@ -32,30 +32,30 @@ function colourForHeight(h, out) {
 }
 
 export function buildTerrainMesh(terrain) {
-  const { resolution: n, cell, half, heights } = terrain;
-  const positions = new Float32Array(n * n * 3);
-  const colours = new Float32Array(n * n * 3);
+  const { nx, nz, cell, minX, minZ, heights } = terrain;
+  const positions = new Float32Array(nx * nz * 3);
+  const colours = new Float32Array(nx * nz * 3);
   const c = new THREE.Color();
-  for (let iz = 0; iz < n; iz++) {
-    for (let ix = 0; ix < n; ix++) {
-      const i = iz * n + ix;
+  for (let iz = 0; iz < nz; iz++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const i = iz * nx + ix;
       const h = heights[i];
-      positions[i * 3] = -half + ix * cell;
+      positions[i * 3] = minX + ix * cell;
       positions[i * 3 + 1] = h;
-      positions[i * 3 + 2] = -half + iz * cell;
+      positions[i * 3 + 2] = minZ + iz * cell;
       colourForHeight(h, c);
       colours[i * 3] = c.r;
       colours[i * 3 + 1] = c.g;
       colours[i * 3 + 2] = c.b;
     }
   }
-  const index = new Uint32Array((n - 1) * (n - 1) * 6);
+  const index = new Uint32Array((nx - 1) * (nz - 1) * 6);
   let k = 0;
-  for (let iz = 0; iz < n - 1; iz++) {
-    for (let ix = 0; ix < n - 1; ix++) {
-      const a = iz * n + ix;
+  for (let iz = 0; iz < nz - 1; iz++) {
+    for (let ix = 0; ix < nx - 1; ix++) {
+      const a = iz * nx + ix;
       const b = a + 1;
-      const d = a + n;
+      const d = a + nx;
       const e = d + 1;
       index[k++] = a; index[k++] = d; index[k++] = b;
       index[k++] = b; index[k++] = d; index[k++] = e;

@@ -19,9 +19,10 @@ const features = !raw && seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ ...WORLD, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 
-const PX = 800;
-const mPerPx = WORLD.size / PX;
-const img = Buffer.alloc(PX * PX * 3);
+const PX = 800; // width
+const mPerPx = terrain.width / PX;
+const PY = Math.round(terrain.height / mPerPx);
+const img = Buffer.alloc(PX * PY * 3);
 
 function colour(h) {
   if (h >= 0) return h < 2 ? [226, 210, 150] : h < 12 ? [140, 170, 100] : [110, 130, 90];
@@ -33,10 +34,10 @@ function colour(h) {
   return [30, 60, 120];
 }
 
-for (let py = 0; py < PX; py++) {
+for (let py = 0; py < PY; py++) {
   for (let px = 0; px < PX; px++) {
-    const x = -terrain.half + (px + 0.5) * mPerPx;
-    const z = -terrain.half + (py + 0.5) * mPerPx;
+    const x = terrain.minX + (px + 0.5) * mPerPx;
+    const z = terrain.minZ + (py + 0.5) * mPerPx;
     let c = colour(terrain.heightAt(x, z));
     const gx = Math.abs(((x % 100) + 100) % 100) < mPerPx;
     const gz = Math.abs(((z % 100) + 100) % 100) < mPerPx;
@@ -53,12 +54,12 @@ for (let py = 0; py < PX; py++) {
 const MARK_COLOUR = { port: [220, 30, 30], starboard: [20, 170, 60] };
 for (const m of marks) {
   const c = MARK_COLOUR[m.type] || [250, 220, 0];
-  const cx = Math.round((m.x + terrain.half) / mPerPx);
-  const cy = Math.round((m.z + terrain.half) / mPerPx);
+  const cx = Math.round((m.x - terrain.minX) / mPerPx);
+  const cy = Math.round((m.z - terrain.minZ) / mPerPx);
   for (let dy = -3; dy <= 3; dy++) {
     for (let dx = -3; dx <= 3; dx++) {
       const x = cx + dx, y = cy + dy;
-      if (x >= 0 && y >= 0 && x < PX && y < PX) img.set(Math.abs(dx) === 3 || Math.abs(dy) === 3 ? [0, 0, 0] : c, (y * PX + x) * 3);
+      if (x >= 0 && y >= 0 && x < PX && y < PY) img.set(Math.abs(dx) === 3 || Math.abs(dy) === 3 ? [0, 0, 0] : c, (y * PX + x) * 3);
     }
   }
 }
@@ -84,14 +85,14 @@ function chunk(type, data) {
 }
 const ihdr = Buffer.alloc(13);
 ihdr.writeUInt32BE(PX, 0);
-ihdr.writeUInt32BE(PX, 4);
+ihdr.writeUInt32BE(PY, 4);
 ihdr[8] = 8; ihdr[9] = 2;
-const rows = Buffer.alloc(PX * (PX * 3 + 1));
-for (let y = 0; y < PX; y++) img.copy(rows, y * (PX * 3 + 1) + 1, y * PX * 3, (y + 1) * PX * 3);
+const rows = Buffer.alloc(PY * (PX * 3 + 1));
+for (let y = 0; y < PY; y++) img.copy(rows, y * (PX * 3 + 1) + 1, y * PX * 3, (y + 1) * PX * 3);
 fs.writeFileSync(out, Buffer.concat([
   Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
   chunk('IHDR', ihdr),
   chunk('IDAT', zlib.deflateSync(rows)),
   chunk('IEND', Buffer.alloc(0)),
 ]));
-console.log(`Wrote ${out} (${PX}x${PX}, ${mPerPx} m per pixel, ${marks.length} marks)`);
+console.log(`Wrote ${out} (${PX}x${PY}, ${mPerPx} m per pixel, ${marks.length} marks)`);

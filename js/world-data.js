@@ -23,6 +23,8 @@ export const WORLD_FEATURES = {
     { id: 'skyd', label: 'goto.skyd', x: -1120, z: 670, heading: 90 },
     { id: 'ansejling', label: 'goto.ansejling', x: 30, z: 1110, heading: 40 },
     { id: 'broen', label: 'goto.broen', x: 80, z: 560, heading: 350 },
+    { id: 'tss', label: 'goto.tss', x: -200, z: 1290, heading: 180 },
+    { id: 'sydkysten', label: 'goto.sydkysten', x: 60, z: 1600, heading: 180 },
     { id: 'udlob', label: 'goto.udlob', x: 40, z: 40, heading: 290 },
   ],
 
@@ -76,6 +78,16 @@ export const WORLD_FEATURES = {
     { id: 'sundbroen', name: 'Sundbroen', x1: 5, x2: 115, z: 440, openFrom: 50, openTo: 100, clearance: 4 },
   ],
 
+  // Traffic separation scheme (trafiksepareringssystem) out at sea, east–west, with traffic keeping
+  // to the right: west-going in the northern lane, east-going in the southern lane (regel 10).
+  tss: [
+    {
+      id: 'tss-syd', name: 'Trafiksepareringen', x1: -1150, x2: 1150,
+      lanes: [{ z1: 1330, z2: 1380, dir: 270 }, { z1: 1410, z2: 1460, dir: 90 }],
+      separation: { z1: 1380, z2: 1410 },
+    },
+  ],
+
   // Cables on the bottom (kabelbåker on each shore, in line with the cable). No anchoring within 200 m.
   cables: [
     { id: 'sundkablet', name: 'Sundkablet', points: [[-125, 245], [130, 245]], lit: false },
@@ -104,10 +116,16 @@ export const WORLD_FEATURES = {
       id: 'nordstjernen', name: 'Nordstjernen', type: 'coaster', speedKn: 7,
       points: [[118, 1099], [98, 869], [73, 730], [108, 652], [123, 560], [98, 487], [83, 439], [77, 377], [17, 297], [8, 200], [18, 111],
         [28, 41], [60, 10], [85, 45], [55, 95], [2, 109], [-8, 200], [3, 303], [63, 383], [67, 441], [82, 493], [107, 560], [92, 648],
-        [57, 730], [82, 871], [102, 1101], [200, 1150], [60, 1200]],
+        [57, 730], [82, 871], [102, 1101], [115, 1250], [118, 1520], [80, 1565], [42, 1520], [48, 1250]], // crosses the TSS at right angles
     },
     { id: 'maagen', name: 'Mågen', type: 'motorboat', speedKn: 9, points: [[-100, 160], [30, 250], [0, 400], [-150, 440], [-170, 330], [-100, 285], [-100, 200]] },
     { id: 'svanen', name: 'Svanen', type: 'sailboat', speedKn: 4, points: [[0, 0], [120, 20], [130, 90], [10, 95]] },
+    // Atlas follows the traffic separation scheme: east in the southern lane, west in the northern.
+    {
+      id: 'atlas', name: 'Atlas', type: 'coaster', speedKn: 9,
+      points: [[-1150, 1435], [1150, 1435], [1225, 1450], [1285, 1420], [1280, 1370], [1225, 1350], [1150, 1355],
+        [-1150, 1355], [-1225, 1340], [-1285, 1370], [-1280, 1420], [-1225, 1450]],
+    },
   ],
 
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.
@@ -116,5 +134,8 @@ export const WORLD_FEATURES = {
     { id: 'orby-kirke', type: 'church', name: 'Ørby Kirke', x: -150, z: -150 },
     { id: 'vestmolle', type: 'mill', name: 'Vestmølle', x: -700, z: -300 },
     { id: 'teglvaerket', type: 'chimney', name: 'Teglværkets skorsten', x: -90, z: -40 },
+    // On the coast across the traffic separation scheme
+    { id: 'sydkyst-fyr', type: 'lighthouse', name: 'Sydkyst Fyr', x: 0, z: 1770, light: 'Oc(2)W.8s' },
+    { id: 'havnby-kirke', type: 'church', name: 'Havnby Kirke', x: -420, z: 1900 },
   ],
 };

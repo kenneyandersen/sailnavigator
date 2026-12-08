@@ -2,8 +2,14 @@
 
 export const WORLD = {
   seed: 20261207,   // fixed seed: everyone gets the same map
-  size: 2400,       // m, side length of the map
-  resolution: 257,  // grid points per side (about 9.4 m between points)
+  // The map is a rectangle of 9.375 m grid cells (the grid of the first 2400 m map, so the archipelago
+  // in the middle is unchanged). x = east, z = south, metres.
+  cell: 9.375,
+  bounds: { minX: -1350, maxX: 1350, minZ: -1350, maxZ: 2100 },
+  // The archipelago fills the middle 2400 m; outside it there is open sea, and to the south
+  // (from z = southCoast.from) a new coast rises on the far side of the traffic separation scheme.
+  coreHalf: 1200,
+  southCoast: { from: 1640, to: 1790 },
 };
 
 export const BOATS = {

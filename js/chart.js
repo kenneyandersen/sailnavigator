@@ -30,36 +30,38 @@ function bandOf(depth) {
 
 /** Draws the terrain once. Returns { canvas, size, half }. mPerPx sets the detail. */
 export function buildChartRaster(terrain, mPerPx = 1.5) {
-  const px = Math.round(terrain.size / mPerPx);
+  const pw = Math.round(terrain.width / mPerPx);
+  const ph = Math.round(terrain.height / mPerPx);
+  const px = pw; // row length
   const canvas = document.createElement('canvas');
-  canvas.width = px;
-  canvas.height = px;
+  canvas.width = pw;
+  canvas.height = ph;
   const ctx = canvas.getContext('2d');
-  const img = ctx.createImageData(px, px);
-  const band = new Uint8Array(px * px);
-  const landStep = new Uint8Array(px * px);
-  for (let y = 0; y < px; y++) {
-    const z = -terrain.half + (y + 0.5) * mPerPx;
-    for (let x = 0; x < px; x++) {
-      const depth = terrain.depthAt(-terrain.half + (x + 0.5) * mPerPx, z);
+  const img = ctx.createImageData(pw, ph);
+  const band = new Uint8Array(pw * ph);
+  const landStep = new Uint8Array(pw * ph);
+  for (let y = 0; y < ph; y++) {
+    const z = terrain.minZ + (y + 0.5) * mPerPx;
+    for (let x = 0; x < pw; x++) {
+      const depth = terrain.depthAt(terrain.minX + (x + 0.5) * mPerPx, z);
       band[y * px + x] = bandOf(depth);
       // Land height step for contours: 0 below 5 m, 1 for 5–10 m, and so on.
       if (depth < 0) landStep[y * px + x] = LAND_LEVELS.filter((h) => -depth >= h).length;
     }
   }
   const d = img.data;
-  for (let y = 0; y < px; y++) {
-    for (let x = 0; x < px; x++) {
+  for (let y = 0; y < ph; y++) {
+    for (let x = 0; x < pw; x++) {
       const i = y * px + x;
       const b = band[i];
       let rgb = b === 0 ? (landStep[i] >= 2 ? LAND_HIGH : LAND) : DEPTH_BANDS[b - 1].rgb;
       if (b === 0) {
         const r2 = x + 1 < px ? landStep[i + 1] : landStep[i];
-        const b2 = y + 1 < px ? landStep[i + px] : landStep[i];
+        const b2 = y + 1 < ph ? landStep[i + px] : landStep[i];
         if ((r2 !== landStep[i] && band[i + 1] === 0) || (b2 !== landStep[i] && band[i + px] === 0)) rgb = LAND_CONTOUR;
       }
       const right = x + 1 < px ? band[i + 1] : b;
-      const below = y + 1 < px ? band[i + px] : b;
+      const below = y + 1 < ph ? band[i + px] : b;
       if (right !== b || below !== b) {
         const coast = b === 0 || right === 0 || below === 0;
         rgb = coast ? COAST : CONTOUR;
@@ -71,7 +73,7 @@ export function buildChartRaster(terrain, mPerPx = 1.5) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  return { canvas, size: terrain.size, half: terrain.half };
+  return { canvas, minX: terrain.minX, minZ: terrain.minZ, width: terrain.width, height: terrain.height };
 }
 
 /**
@@ -81,11 +83,12 @@ export function buildChartRaster(terrain, mPerPx = 1.5) {
 export function buildSoundings(terrain, marks, seed) {
   const rand = mulberry32(seed ^ 0x5bd1e995);
   const out = [];
-  const n = Math.floor(terrain.size / SOUNDING_SPACING);
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const x = -terrain.half + (i + 0.5) * SOUNDING_SPACING + (rand() - 0.5) * 30;
-      const z = -terrain.half + (j + 0.5) * SOUNDING_SPACING + (rand() - 0.5) * 30;
+  const nI = Math.floor(terrain.width / SOUNDING_SPACING);
+  const nJ = Math.floor(terrain.height / SOUNDING_SPACING);
+  for (let j = 0; j < nJ; j++) {
+    for (let i = 0; i < nI; i++) {
+      const x = terrain.minX + (i + 0.5) * SOUNDING_SPACING + (rand() - 0.5) * 30;
+      const z = terrain.minZ + (j + 0.5) * SOUNDING_SPACING + (rand() - 0.5) * 30;
       const depth = terrain.depthAt(x, z);
       if (depth < 0.3) continue;
       if (marks.some((m) => (m.x - x) ** 2 + (m.z - z) ** 2 < 40 * 40)) continue;
@@ -310,7 +313,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   ctx.translate(-view.cx, -view.cz);
   ctx.imageSmoothingEnabled = view.scale < 1.2;
   const r = data.raster;
-  ctx.drawImage(r.canvas, -r.half, -r.half, r.size, r.size);
+  ctx.drawImage(r.canvas, r.minX, r.minZ, r.width, r.height);
   ctx.restore();
 
   const margin = 40;
@@ -451,6 +454,56 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.strokeStyle = "#1b1b1b";
     ctx.lineWidth = 1;
     ctx.stroke();
+  }
+
+  // Traffic separation scheme: separation zone tinted magenta, lane limits dashed, open arrows for the
+  // direction of traffic in each lane.
+  for (const s of data.tss || []) {
+    ctx.save();
+    const a = project(view, s.x1, s.separation.z1);
+    const b = project(view, s.x2, s.separation.z2);
+    ctx.fillStyle = 'rgba(190, 30, 150, 0.16)';
+    ctx.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+    ctx.strokeStyle = 'rgba(190, 30, 150, 0.8)';
+    ctx.setLineDash([10, 6]);
+    ctx.lineWidth = 1.5;
+    for (const l of s.lanes) {
+      for (const z of [l.z1, l.z2]) {
+        const p1 = project(view, s.x1, z);
+        const p2 = project(view, s.x2, z);
+        ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(190, 30, 150, 0.85)';
+    ctx.lineWidth = 2;
+    for (const l of s.lanes) {
+      const zc = (l.z1 + l.z2) / 2;
+      const dirX = l.dir === 90 ? 1 : -1;
+      for (let x = s.x1 + 120; x < s.x2 - 60; x += 260) {
+        const p = project(view, x, zc);
+        const q = project(view, x + dirX * 80, zc);
+        if (!visible(p) && !visible(q)) continue;
+        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        const hx = q[0] - p[0];
+        const hy = q[1] - p[1];
+        const len = Math.hypot(hx, hy) || 1;
+        const ux = hx / len, uy = hy / len;
+        ctx.beginPath();
+        ctx.moveTo(q[0] - ux * 9 - uy * 6, q[1] - uy * 9 + ux * 6);
+        ctx.lineTo(q[0], q[1]);
+        ctx.lineTo(q[0] - ux * 9 + uy * 6, q[1] - uy * 9 - ux * 6);
+        ctx.stroke();
+      }
+    }
+    if (opts.names !== false) {
+      const p = project(view, (s.x1 + s.x2) / 2, s.separation.z1 - 2);
+      ctx.font = 'italic 12px Georgia, serif';
+      ctx.fillStyle = 'rgb(160, 20, 125)';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.name, p[0], p[1] - 4);
+    }
+    ctx.restore();
   }
 
   // Bridges: the deck as a thick line, the opening marked, with the clearance.
