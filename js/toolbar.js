@@ -1,0 +1,68 @@
+// Toolbar and menu: quick on/off switches as icons in the top bar, and the same switches with text in
+// the menu (☰), plus the menu's own buttons. DOM only; the actions come from main.js.
+
+// Small line icons (20 × 20, drawn with the text colour), so no image files are needed.
+const PATHS = {
+  menu: 'M3 5h14M3 10h14M3 15h14',
+  chart: 'M3 5.5l4.5-2 5 2 4.5-2v11l-4.5 2-5-2-4.5 2zM7.5 3.5v11M12.5 5.5v11',
+  weatherMap: 'M10 10m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M10 10m-6.5 0a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0',
+  markInfo: 'M10 10m-7.5 0a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M10 9v5.5M10 5.8v.4',
+  night: 'M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z',
+  seeBottom: 'M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10zM10 10m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0',
+  flow: 'M3 7h11.5l-3-3M3 13h11.5l-3 3',
+  schema: 'M3.5 3.5h13v13h-13zM3.5 8h13M3.5 12.5h13M9 3.5v13',
+  sound: 'M3 8h3l4-3.5v11L6 12H3zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5.3a6.5 6.5 0 0 1 0 9.4',
+  fullscreen: 'M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5',
+  help: 'M10 10m-7.5 0a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M7.8 7.8a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.6M10 14.3v.4',
+  settings: 'M10 10m-2.8 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8',
+  lang: 'M10 10m-7.5 0a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M2.5 10h15M10 2.5c-2.5 2.2-2.5 12.8 0 15M10 2.5c2.5 2.2 2.5 12.8 0 15',
+  link: 'M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-1 1M11.5 8.5a3 3 0 0 0-4.2 0L4.7 11.1a3 3 0 0 0 4.2 4.2l1-1',
+  close: 'M5 5l10 10M15 5L5 15',
+};
+
+export function icon(name) {
+  return `<svg class="icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[name] || ''}"/></svg>`;
+}
+
+/**
+ * items: [{ id, icon, label: () => text, isOn?: () => bool (a switch), onClick, visible?: () => bool,
+ * phone?: true (also in the top bar on a phone) }].
+ * bar: element for the icon buttons; list: element in the menu for the rows with text.
+ */
+export function createToolbar(bar, list, items) {
+  const buttons = items.map((item) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `icon-btn${item.phone ? ' phone' : ''}`;
+    b.innerHTML = icon(item.icon);
+    b.addEventListener('click', () => { item.onClick(); refresh(); });
+    bar.append(b);
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'menu-row';
+    row.innerHTML = `${icon(item.icon)}<span class="menu-label"></span><span class="menu-state"></span>`;
+    row.addEventListener('click', () => { item.onClick(); refresh(); });
+    list.append(row);
+    return { item, b, row };
+  });
+  function refresh() {
+    for (const { item, b, row } of buttons) {
+      const label = item.label();
+      const shown = !item.visible || item.visible();
+      b.classList.toggle('hidden', !shown);
+      row.classList.toggle('hidden', !shown);
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      row.querySelector('.menu-label').textContent = label;
+      if (item.isOn) {
+        const on = item.isOn();
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+        row.classList.toggle('on', on);
+        row.setAttribute('aria-pressed', String(on));
+      }
+    }
+  }
+  refresh();
+  return { refresh };
+}

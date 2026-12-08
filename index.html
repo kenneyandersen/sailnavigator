@@ -20,14 +20,31 @@
 
   <div id="hud">
     <header class="topbar">
+      <button id="btn-menu" class="icon-btn menu-btn" type="button" data-i18n-title="menu" aria-label="Menu"></button>
       <span class="title" data-i18n="title">Sail Navigator</span>
-      <button id="btn-help" class="btn" type="button" data-i18n="help">Hjælp</button>
-      <button id="btn-chart" class="btn" type="button" data-i18n="chart">Søkort</button>
-      <button id="btn-markinfo" class="btn" type="button" aria-pressed="true">Mærkeinfo: til</button>
-      <select id="goto" class="btn goto" aria-label="Gå til"></select>
-      <button id="btn-settings" class="btn" type="button" data-i18n="settings">Indstillinger</button>
-      <button id="btn-lang" class="btn" type="button" data-i18n="switchLang">English</button>
+      <div id="toolbar" class="toolbar" role="toolbar"></div>
     </header>
+
+    <div id="menu" class="overlay menu-overlay hidden">
+      <nav class="menu panel" aria-label="Menu">
+        <div class="menu-head">
+          <b data-i18n="title">Sail Navigator</b>
+          <button id="btn-menu-close" class="icon-btn" type="button" data-i18n-title="close" aria-label="Luk"></button>
+        </div>
+        <label class="field menu-goto"><span data-i18n="gotoTitle">Gå til eller start en opgave</span>
+          <select id="goto" class="btn goto" aria-label="Gå til"></select>
+        </label>
+        <div class="menu-section" data-i18n="menuShow">Vis og slå til/fra</div>
+        <div id="menu-toggles"></div>
+        <div class="menu-section" data-i18n="menuMore">Mere</div>
+        <button id="btn-settings" class="menu-row" type="button"><span class="menu-icon" data-icon="settings"></span><span class="menu-label" data-i18n="settings">Indstillinger</span></button>
+        <button id="btn-help" class="menu-row" type="button"><span class="menu-icon" data-icon="help"></span><span class="menu-label" data-i18n="help">Hjælp</span></button>
+        <button id="btn-lang" class="menu-row" type="button"><span class="menu-icon" data-icon="lang"></span><span class="menu-label" data-i18n="switchLang">English</span></button>
+        <button id="btn-copy-link" class="menu-row" type="button"><span class="menu-icon" data-icon="link"></span><span class="menu-label" data-i18n="copyLink">Kopiér link til denne position</span></button>
+        <input id="link-out" class="link-out hidden" type="text" readonly>
+        <span id="link-status" class="note"></span>
+      </nav>
+    </div>
 
     <section id="task" class="panel task hidden">
       <button class="task-toggle" type="button"><span class="task-title"></span></button>
@@ -55,11 +72,9 @@
       <div class="row"><span data-i18n="depth">Dybde</span><b id="val-depth">0.0</b><small data-i18n="unitM">m</small></div>
       <div class="row"><span data-i18n="clock">Ur</span><b id="val-clock">12:00</b><small></small></div>
       <div class="row stopwatch"><span data-i18n="stopwatch">Stopur</span><b id="val-stopwatch">00:00:00</b><span class="sw-buttons"><button id="btn-sw-start" class="mini-btn" type="button">▶</button><button id="btn-sw-reset" class="mini-btn" type="button" data-i18n-title="swReset">↺</button></span></div>
-      <div class="row wide"><span data-i18n="wind">Vind</span><b id="val-wind">–</b></div>
+      <button id="row-wind" class="row wide row-btn" type="button" data-i18n-title="windEdit"><span data-i18n="wind">Vind</span><b id="val-wind">–</b></button>
       <div class="row wide hidden" id="row-weather"><span id="val-pressure">–</span><b id="val-weather">–</b></div>
       <div class="row wide hidden" id="row-twa"><span data-i18n="twa">Vinkel til vind</span><b id="val-twa">–</b></div>
-      <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
-      <button id="btn-wxmap" class="btn daynight hidden" type="button" data-i18n="weatherMap">Vejrkort</button>
     </section>
 
     <section id="compass-wrap" class="panel">
@@ -183,8 +198,16 @@
       </div>
     </div>
     <div id="settings" class="overlay hidden">
-      <form class="dialog panel" id="settings-form">
+      <form class="dialog panel settings-dialog" id="settings-form">
         <h2 data-i18n="settings">Indstillinger</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab" data-tab="nav" data-i18n="tabNav">Navigation</button>
+          <button type="button" class="tab" data-tab="weather" data-i18n="tabWeather">Vejr og strøm</button>
+          <button type="button" class="tab" data-tab="boat" data-i18n="tabBoat">Båd</button>
+          <button type="button" class="tab" data-tab="time" data-i18n="tabTime">Tid og nat</button>
+        </div>
+        <div class="tab-pages">
+        <div class="tab-page" data-tab="nav">
         <label class="field"><span data-i18n="variation">Misvisning</span>
           <span class="field-row">
             <input id="set-variation" type="number" min="0" max="30" step="1" inputmode="numeric">
@@ -195,13 +218,17 @@
           </span>
         </label>
         <p class="note" data-i18n="variationHelp"></p>
-        <label class="check"><input id="set-schema" type="checkbox"> <span data-i18n="schemaShow">Vis kursretteskema</span></label>
         <label class="field"><span data-i18n="schemaDirection">Kursretteskemaets retning</span>
           <select id="set-schema-dir">
             <option value="chartToCompass" data-i18n="schemaForward">Søkort → kompas</option>
             <option value="compassToChart" data-i18n="schemaReverse">Kompas → søkort</option>
           </select>
         </label>
+        <label class="check"><input id="set-selfcalc" type="checkbox"> <span data-i18n="selfCalc">Eleven regner selv pejlinger om til rv</span></label>
+        <label class="check"><input id="set-bestik" type="checkbox"> <span data-i18n="bestik">Bestiksejlads (ingen GPS)</span></label>
+        <p class="note" data-i18n="bestikHelp"></p>
+        </div>
+        <div class="tab-page" data-tab="weather">
         <label class="field"><span data-i18n="weatherMode">Vejr</span>
           <select id="set-weather">
             <option value="static" data-i18n="weatherStatic">Fast (vind, tåge og regn som angivet)</option>
@@ -209,7 +236,7 @@
           </select>
         </label>
         <p class="note" data-i18n="weatherHelp"></p>
-        <div class="field">
+        <div class="field static-only">
           <span data-i18n="windTitle">Vind (kommer fra, m/s)</span>
           <span class="field-row">
             <input id="set-wind-from" type="number" min="0" max="359" step="1" inputmode="numeric" aria-label="Vind fra"><span class="unit">°</span>
@@ -224,6 +251,22 @@
           </span>
         </div>
         <p class="note" data-i18n="windHelp"></p>
+        <label class="field static-only"><span data-i18n="fog">Tåge</span>
+          <select id="set-fog">
+            <option value="none" data-i18n="fogNone">Ingen</option>
+            <option value="light" data-i18n="fogLight">Let tåge</option>
+            <option value="thick" data-i18n="fogThick">Tæt tåge</option>
+          </select>
+        </label>
+        <label class="field static-only"><span data-i18n="rain">Regn</span>
+          <select id="set-rain">
+            <option value="none" data-i18n="rainNone">Ingen</option>
+            <option value="light" data-i18n="rainLight">Let regn</option>
+            <option value="heavy" data-i18n="rainHeavy">Kraftig regn</option>
+          </select>
+        </label>
+        </div>
+        <div class="tab-page" data-tab="boat">
         <label class="field"><span data-i18n="boatChoice">Båd</span>
           <select id="set-boat">
             <option value="motorboat" data-i18n="boatMotor">Motorbåd</option>
@@ -231,31 +274,8 @@
           </select>
         </label>
         <p class="note" data-i18n="boatHelp"></p>
-        <label class="check"><input id="set-flow" type="checkbox"> <span data-i18n="showFlow">Vis strøm og vind på søkortet</span></label>
-        <label class="check"><input id="set-seebottom" type="checkbox"> <span data-i18n="seeBottom">Se bunden gennem vandet</span></label>
-        <label class="check"><input id="set-selfcalc" type="checkbox"> <span data-i18n="selfCalc">Eleven regner selv pejlinger om til rv</span></label>
-        <label class="field"><span data-i18n="fog">Tåge</span>
-          <select id="set-fog">
-            <option value="none" data-i18n="fogNone">Ingen</option>
-            <option value="light" data-i18n="fogLight">Let tåge</option>
-            <option value="thick" data-i18n="fogThick">Tæt tåge</option>
-          </select>
-        </label>
-        <label class="field"><span data-i18n="rain">Regn</span>
-          <select id="set-rain">
-            <option value="none" data-i18n="rainNone">Ingen</option>
-            <option value="light" data-i18n="rainLight">Let regn</option>
-            <option value="heavy" data-i18n="rainHeavy">Kraftig regn</option>
-          </select>
-        </label>
-        <label class="check"><input id="set-sound" type="checkbox"> <span data-i18n="soundOn">Lyd (motor og tågesignaler)</span></label>
-        <label class="field"><span data-i18n="nightLevel">Nattens mørke</span>
-          <select id="set-night">
-            <option value="normal" data-i18n="nightNormal">Normal</option>
-            <option value="darker" data-i18n="nightDarker">Mørkere</option>
-            <option value="darkest" data-i18n="nightDarkest">Meget mørkt (ingen måne)</option>
-          </select>
-        </label>
+        </div>
+        <div class="tab-page" data-tab="time">
         <label class="check"><input id="set-timeflows" type="checkbox"> <span data-i18n="timeFlows">Tiden går</span></label>
         <label class="field"><span data-i18n="timeSpeed">Tidens hastighed</span>
           <select id="set-timespeed">
@@ -264,14 +284,16 @@
             <option value="60" data-i18n="timeSpeed60">60 gange hurtigere</option>
           </select>
         </label>
-        <label class="check"><input id="set-bestik" type="checkbox"> <span data-i18n="bestik">Bestiksejlads (ingen GPS)</span></label>
-        <p class="note" data-i18n="bestikHelp"></p>
-        <div class="field">
-          <button class="btn" type="button" id="btn-copy-link" data-i18n="copyLink">Kopiér link til denne position</button>
-          <input id="link-out" class="link-out hidden" type="text" readonly>
-          <span id="link-status" class="note"></span>
-        </div>
         <p class="note" data-i18n="timeFlowsHelp"></p>
+        <label class="field"><span data-i18n="nightLevel">Nattens mørke</span>
+          <select id="set-night">
+            <option value="normal" data-i18n="nightNormal">Normal</option>
+            <option value="darker" data-i18n="nightDarker">Mørkere</option>
+            <option value="darkest" data-i18n="nightDarkest">Meget mørkt (ingen måne)</option>
+          </select>
+        </label>
+        </div>
+        </div>
         <div class="dialog-buttons">
           <button class="btn" type="button" id="btn-settings-cancel" data-i18n="close">Luk</button>
           <button class="btn primary" type="submit" data-i18n="save">Gem</button>

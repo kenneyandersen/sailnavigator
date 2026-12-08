@@ -27,6 +27,7 @@ import { findTask, TASKS } from './tasks.js';
 import { getLang } from './i18n.js';
 import { createWeather, PACE } from './weather.js';
 import { drawWeatherMap } from './weathermap.js';
+import { createToolbar, icon } from './toolbar.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -332,15 +333,24 @@ function showRemark(text, now, ms = 5000) {
 }
 
 const helpEl = document.getElementById('help');
-const toggleHelp = () => helpEl.classList.toggle('hidden');
+const toggleHelp = () => { helpEl.classList.toggle('hidden'); closeMenu(); };
+// Menu (☰)
+const menuEl = document.getElementById('menu');
+function closeMenu() { menuEl.classList.add('hidden'); }
+document.getElementById('btn-menu').innerHTML = icon('menu');
+document.getElementById('btn-menu-close').innerHTML = icon('close');
+for (const el of document.querySelectorAll('.menu-icon[data-icon]')) el.innerHTML = icon(el.dataset.icon);
+document.getElementById('btn-menu').addEventListener('click', () => menuEl.classList.remove('hidden'));
+document.getElementById('btn-menu-close').addEventListener('click', closeMenu);
+menuEl.addEventListener('click', (e) => { if (e.target === menuEl) closeMenu(); });
+let toolbar = null;
+const refreshToolbar = () => toolbar?.refresh();
 document.getElementById('btn-help').addEventListener('click', toggleHelp);
 document.getElementById('btn-help-close').addEventListener('click', toggleHelp);
 document.getElementById('btn-lang').addEventListener('click', toggleLang);
 
-const markInfoBtn = document.getElementById('btn-markinfo');
 function renderMarkInfoBtn() {
-  markInfoBtn.textContent = t(settings.markInfo ? 'markInfoOn' : 'markInfoOff');
-  markInfoBtn.setAttribute('aria-pressed', String(settings.markInfo));
+  refreshToolbar();
 }
 function toggleMarkInfo() {
   settings.markInfo = !settings.markInfo;
@@ -348,7 +358,6 @@ function toggleMarkInfo() {
   if (!settings.markInfo) infoPanel.clear();
   renderMarkInfoBtn();
 }
-markInfoBtn.addEventListener('click', toggleMarkInfo);
 
 function pick(item) {
   if (settings.markInfo) infoPanel.pin(item, performance.now());
@@ -427,12 +436,11 @@ const chartView = createChartView({
   },
 });
 let pejling = null;
-document.getElementById('btn-chart').addEventListener('click', () => chartView.toggle());
 document.getElementById('btn-chart-close').addEventListener('click', () => chartView.close());
 document.getElementById('btn-chart-centre').addEventListener('click', () => chartView.centreOnBoat());
 // Current and wind arrows on/off, straight from the chart.
 const flowBtn = document.getElementById('btn-flow');
-const renderFlowBtn = () => { flowBtn.classList.toggle('active', settings.showFlow); flowBtn.setAttribute('aria-pressed', String(settings.showFlow)); };
+const renderFlowBtn = () => { flowBtn.classList.toggle('active', settings.showFlow); flowBtn.setAttribute('aria-pressed', String(settings.showFlow)); refreshToolbar(); };
 flowBtn.addEventListener('click', () => { settings.showFlow = !settings.showFlow; saveSettings(); renderFlowBtn(); chartView.render(); });
 renderFlowBtn();
 document.getElementById('btn-print').addEventListener('click', () => printChart(chartData, terrain, geoFns, chartDrawOpts()));
@@ -509,14 +517,13 @@ const windEl = document.getElementById('val-wind');
 const weatherRow = document.getElementById('row-weather');
 // Weather map: isobars, lows and fronts; redrawn every second while open.
 const wxMapEl = document.getElementById('wxmap');
-const wxMapBtn = document.getElementById('btn-wxmap');
 let wxMapNext = 0;
 function renderWeatherMap() {
   if (!wx) return;
   drawWeatherMap(document.getElementById('wxmap-canvas'), weather, weatherT, windNow, { area: t('weatherMapArea'), low: t('weatherMapLow') });
   document.getElementById('wxmap-text').textContent = `${t(`wx.${wx.zone}`)} · ${Math.round(wx.pressure)} hPa · ${t('windValue', { ms: String(Math.round(windNow.ms)), from: String(Math.round(windNow.from / 5) * 5 % 360).padStart(3, '0') })}`;
 }
-wxMapBtn.addEventListener('click', () => { wxMapEl.classList.remove('hidden'); renderWeatherMap(); });
+const openWeatherMap = () => { wxMapEl.classList.remove('hidden'); renderWeatherMap(); };
 document.getElementById('btn-wxmap-close').addEventListener('click', () => wxMapEl.classList.add('hidden'));
 wxMapEl.addEventListener('click', (e) => { if (e.target === wxMapEl) wxMapEl.classList.add('hidden'); });
 // The minimap sits just below the instruments, however many rows they show.
@@ -565,15 +572,14 @@ function toggleMotor() {
 }
 motorBtn.addEventListener('click', toggleMotor);
 onLangChange(renderBoatControls);
-const dayNightBtn = document.getElementById('btn-daynight');
+const isNight = () => !(hours >= 6 && hours < 18);
 function renderDayNight() {
-  dayNightBtn.textContent = t(hours >= 6 && hours < 18 ? 'toNight' : 'toDay');
+  refreshToolbar();
 }
 function toggleDayNight() {
   hours = hours >= 6 && hours < 18 ? 22 : 12;
   renderDayNight();
 }
-dayNightBtn.addEventListener('click', toggleDayNight);
 onLangChange(renderDayNight);
 renderDayNight();
 const timeFlowsInput = document.getElementById('set-timeflows');
@@ -662,7 +668,23 @@ if (window.matchMedia('(max-height: 500px)').matches) document.getElementById('s
 const settingsEl = document.getElementById('settings');
 const varInput = document.getElementById('set-variation');
 const varDir = document.getElementById('set-variation-dir');
-function openSettings() {
+const settingsTabs = [...document.querySelectorAll('#settings .tab')];
+function showSettingsTab(id) {
+  for (const b of settingsTabs) b.classList.toggle('active', b.dataset.tab === id);
+  for (const p of document.querySelectorAll('#settings .tab-page')) p.classList.toggle('active', p.dataset.tab === id);
+}
+for (const b of settingsTabs) b.addEventListener('click', () => showSettingsTab(b.dataset.tab));
+// With changing weather, the fixed wind, fog and rain do not apply: hide them.
+const weatherSelect = document.getElementById('set-weather');
+const renderWeatherFields = () => {
+  for (const el of document.querySelectorAll('#settings .static-only')) el.classList.toggle('hidden', weatherSelect.value === 'dynamic');
+};
+weatherSelect.addEventListener('change', renderWeatherFields);
+let settingsTab = 'nav';
+function openSettings(tabId) {
+  if (typeof tabId === 'string') settingsTab = tabId;
+  showSettingsTab(settingsTab);
+  closeMenu();
   varInput.value = Math.abs(settings.variation);
   varDir.value = settings.variation < 0 ? 'W' : 'E';
   timeFlowsInput.checked = settings.timeFlows;
@@ -674,18 +696,17 @@ function openSettings() {
   document.getElementById('set-fog').value = settings.fog;
   document.getElementById('set-rain').value = settings.rain;
   document.getElementById('set-weather').value = settings.weather;
-  document.getElementById('set-sound').checked = settings.sound;
+  renderWeatherFields();
   document.getElementById('set-timespeed').value = String(settings.timeSpeed);
   document.getElementById('set-boat').value = settings.boat;
-  document.getElementById('set-seebottom').checked = settings.seeBottom;
-  document.getElementById('set-flow').checked = settings.showFlow;
   document.getElementById('set-selfcalc').checked = settings.bearingSelfCalc;
-  document.getElementById('set-schema').checked = settings.schemaShow;
   document.getElementById('set-schema-dir').value = settings.schemaDir;
   document.getElementById('set-bestik').checked = settings.bestik;
   settingsEl.classList.remove('hidden');
 }
-document.getElementById('btn-settings').addEventListener('click', openSettings);
+document.getElementById('btn-settings').addEventListener('click', () => openSettings());
+document.getElementById('row-wind').addEventListener('click', () => openSettings('weather'));
+for (const b of settingsTabs) b.addEventListener('click', () => { settingsTab = b.dataset.tab; });
 document.getElementById('btn-settings-cancel').addEventListener('click', () => settingsEl.classList.add('hidden'));
 document.getElementById('settings-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -701,11 +722,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.fog = document.getElementById('set-fog').value;
   settings.rain = document.getElementById('set-rain').value;
   settings.weather = document.getElementById('set-weather').value;
-  settings.sound = document.getElementById('set-sound').checked;
-  sound.setEnabled(settings.sound);
   settings.timeSpeed = Number(document.getElementById('set-timespeed').value) || 1;
-  settings.seeBottom = document.getElementById('set-seebottom').checked;
-  settings.showFlow = document.getElementById('set-flow').checked;
   settings.bearingSelfCalc = document.getElementById('set-selfcalc').checked;
   const newBoat = document.getElementById('set-boat').value;
   if (newBoat !== settings.boat) {
@@ -717,12 +734,12 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
     location.search = q.toString();
     return;
   }
-  settings.schemaShow = document.getElementById('set-schema').checked;
   settings.schemaDir = document.getElementById('set-schema-dir').value;
   renderSchemaShown();
   settings.bestik = document.getElementById('set-bestik').checked;
   saveSettings();
   settingsEl.classList.add('hidden');
+  refreshToolbar();
 });
 
 // "Gå til": jump to a place to look at a particular thing.
@@ -748,12 +765,31 @@ gotoEl.addEventListener('change', () => {
   const vp = (features?.viewpoints || []).find((v) => v.id === gotoEl.value);
   gotoEl.value = '';
   gotoEl.blur();
+  closeMenu();
   if (vp) teleport(vp);
 });
 renderGoto();
 onLangChange(renderGoto);
+
+// Toolbar: quick switches in the top bar (the most used also on a phone) and in the menu.
+toolbar = createToolbar(document.getElementById('toolbar'), document.getElementById('menu-toggles'), [
+  { id: 'chart', icon: 'chart', phone: true, label: () => t('tb.chart'), onClick: () => { closeMenu(); chartView.toggle(); } },
+  { id: 'weatherMap', icon: 'weatherMap', phone: true, label: () => t('tb.weatherMap'), visible: () => settings.weather === 'dynamic', onClick: () => { closeMenu(); openWeatherMap(); } },
+  { id: 'markInfo', icon: 'markInfo', phone: true, label: () => t('tb.markInfo'), isOn: () => settings.markInfo, onClick: toggleMarkInfo },
+  { id: 'night', icon: 'night', phone: true, label: () => t('tb.night'), isOn: isNight, onClick: toggleDayNight },
+  { id: 'seeBottom', icon: 'seeBottom', label: () => t('tb.seeBottom'), isOn: () => settings.seeBottom, onClick: () => { settings.seeBottom = !settings.seeBottom; saveSettings(); } },
+  { id: 'flow', icon: 'flow', label: () => t('tb.flow'), isOn: () => settings.showFlow, onClick: () => { settings.showFlow = !settings.showFlow; saveSettings(); renderFlowBtn(); chartView.render(); } },
+  { id: 'schema', icon: 'schema', label: () => t('tb.schema'), isOn: () => settings.schemaShow, onClick: () => { settings.schemaShow = !settings.schemaShow; saveSettings(); renderSchemaShown(); } },
+  { id: 'sound', icon: 'sound', label: () => t('tb.sound'), isOn: () => settings.sound, onClick: () => { settings.sound = !settings.sound; saveSettings(); sound.setEnabled(settings.sound); } },
+  { id: 'fullscreen', icon: 'fullscreen', label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
+    onClick: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); } },
+]);
+document.addEventListener('fullscreenchange', refreshToolbar);
+onLangChange(refreshToolbar);
 if (params.get('view') === 'chart') chartView.open();
 if (params.get('view') === 'weather') wxMapEl.classList.remove('hidden'); // drawn once the weather is known
+if (params.get('view') === 'menu') menuEl.classList.remove('hidden');
+if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 
 // Click or tap on a mark or landmark in 3D.
 const raycaster = new THREE.Raycaster();
@@ -1105,7 +1141,6 @@ function frame() {
     ? t('windValue', { ms: formatNumber(msShown, msShown % 1 ? 1 : 0), from: String(Math.round(windNow.from / (wx ? 5 : 1)) * (wx ? 5 : 1) % 360).padStart(3, '0') })
     : t('windCalm');
   weatherRow.classList.toggle('hidden', !wx);
-  wxMapBtn.classList.toggle('hidden', !wx);
   if (wx && !wxMapEl.classList.contains('hidden') && now > wxMapNext) { renderWeatherMap(); wxMapNext = now + 1000; }
   if (wx) {
     pressureEl.textContent = `${Math.round(wx.pressure)} hPa`;
