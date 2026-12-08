@@ -453,6 +453,32 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.stroke();
   }
 
+  // Bridges: the deck as a thick line, the opening marked, with the clearance.
+  for (const b of data.bridges || []) {
+    const a = project(view, b.x1, b.z);
+    const c = project(view, b.x2, b.z);
+    const o1 = project(view, b.openFrom, b.z);
+    const o2 = project(view, b.openTo, b.z);
+    ctx.save();
+    ctx.strokeStyle = '#3a3a3a';
+    ctx.lineWidth = Math.max(2, 9 * view.scale);
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]); ctx.lineTo(o1[0], o1[1]);
+    ctx.moveTo(o2[0], o2[1]); ctx.lineTo(c[0], c[1]);
+    ctx.stroke();
+    ctx.strokeStyle = '#a63d2a';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(o1[0], o1[1]); ctx.lineTo(o2[0], o2[1]); ctx.stroke();
+    ctx.setLineDash([]);
+    if (opts.names !== false && opts.labels?.bridge) {
+      ctx.font = 'italic 12px Georgia, serif';
+      ctx.fillStyle = '#1b1b1b';
+      ctx.textAlign = 'left';
+      ctx.fillText(opts.labels.bridge(b), c[0] + 8, c[1] + 4);
+    }
+    ctx.restore();
+  }
+
   // Current and wind as arrows (they are the same all over the map).
   if (opts.flow) drawFlow(ctx, view, opts.flow, k, opts.flowLabels, opts.flowCompact);
 

@@ -21,6 +21,15 @@ export function describe(item) {
 }
 
 function describeBase(item) {
+  if (item.kind === 'bridge') {
+    const s = item.signal();
+    const now = s.count === 1 ? t('bridge.closedNow') : t(s.flashing ? 'bridge.preparingNow' : 'bridge.openNow', { from: t(`bridge.from.${item.from}`) });
+    return {
+      title: item.name,
+      subtitle: t('bridge.subtitle', { m: item.clearance }),
+      lines: [now, ...t('bridge.lines')],
+    };
+  }
   if (item.kind === 'ship') {
     return {
       title: item.name,

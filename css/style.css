@@ -9,7 +9,7 @@
   --compass: 170px;
   --throttle-w: 64px;
   --minimap: 200px;
-  --instr-h: 262px;
+  --instr-h: 292px;
   color-scheme: dark;
 }
 
@@ -273,7 +273,7 @@ html, body {
 
 /* Phones */
 @media (max-width: 600px), (max-height: 500px) {
-  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 212px; }
+  :root { --compass: 112px; --throttle-w: 56px; --gutter: 12px; --minimap: 130px; --instr-h: 236px; }
   .topbar { max-width: calc(100vw - 2 * var(--gutter) - 180px); flex-wrap: wrap; }
   .btn { font-size: 13px; padding: 5px 9px; }
   .info { bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 190px); }
@@ -489,3 +489,14 @@ body.sighting .task { display: none; }
   font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 6;
 }
 .chart-pos:empty { display: none; }
+
+/* Call the bridge: to the right of the rudder slider (above the throttle on small screens) */
+.bridge-btn { position: absolute; right: calc(var(--gutter) + var(--throttle-w) + 24px + env(safe-area-inset-right)); bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 20px); z-index: 4; background: #a63d2a; border-color: #a63d2a; }
+@media (max-width: 900px), (max-height: 500px) {
+  .bridge-btn { right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 230px); }
+}
+
+/* Stopwatch row */
+#instruments .row.stopwatch { grid-template-columns: 1fr auto auto; }
+.sw-buttons { display: flex; gap: 4px; }
+#instruments .mini-btn { position: static; padding: 1px 7px; font-size: 12px; }

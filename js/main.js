@@ -7,7 +7,7 @@ import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
@@ -17,6 +17,7 @@ import { createSchemaPanel } from './schema-ui.js';
 import { createPejling } from './pejling.js';
 import { createPlotting } from './plotting.js';
 import { createTraffic } from './traffic.js';
+import { createBridge } from './bridge.js';
 import { assess } from './colregs.js';
 import { distToPolyline } from './terrain.js';
 import { findTask, TASKS } from './tasks.js';
@@ -36,6 +37,7 @@ const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, featur
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
 const traffic = createTraffic(features?.traffic || []);
+const bridges = (features?.bridges || []).map(createBridge);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
 const task = features ? findTask(params.get('task')) : null;
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
@@ -51,6 +53,7 @@ const settings = {
   minimap: 'north',
   variation: 4, // degrees, East +
   timeFlows: true,
+  timeSpeed: 1, // 1 = real time; 10 or 60 = faster
   nightLevel: 'normal', // 'normal', 'darker' or 'darkest'
   windFrom: 270, // degrees the wind comes from
   windMs: 0, // m/s
@@ -194,6 +197,14 @@ for (const lm of landmarks) {
   lightPositions.set(lm.id, { x: lm.x, y: Math.max(0.2, terrain.heightAt(lm.x, lm.z)) - 0.3, z: lm.z });
 }
 
+// Bridges
+const bridgeModels = bridges.map((b) => {
+  const model = buildBridgeModel(b, (x, z) => terrain.heightAt(x, z));
+  scene.add(model);
+  pickables.push(model);
+  return model;
+});
+
 // Other vessels: models that can be clicked for info.
 const shipModels = traffic.ships.map((s) => {
   const model = buildShipModel(s);
@@ -219,8 +230,7 @@ night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, b
 if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => boat.isSailing });
 traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, getHeading: () => s.heading }));
 
-// Time of day in hours. ?time=22 starts at 22:00. Game time runs 60 times faster than real time.
-const TIME_SPEED = 60;
+// Time of day in hours. ?time=22 starts at 22:00. Time runs at real speed unless Settings says otherwise.
 const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
 let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : task?.time ?? 12;
 
@@ -286,6 +296,7 @@ const chartData = {
   beacons,
   lines: leadingLines,
   cables: features?.cables || [],
+  bridges,
   areas,
   sectorLights,
   ships: traffic.ships,
@@ -391,6 +402,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') chartView.toggle();
   if (e.code === 'KeyI') toggleMarkInfo();
   if (e.code === 'KeyN') toggleDayNight();
+  if (e.code === 'KeyB') callBridge();
   if (e.code === 'KeyE') toggleMotor();
   if (boat.isSailing && !e.repeat && (e.code === 'KeyW' || e.code === 'ArrowUp')) stepSail(1);
   if (boat.isSailing && !e.repeat && (e.code === 'KeyS' || e.code === 'ArrowDown')) stepSail(-1);
@@ -403,6 +415,17 @@ window.addEventListener('keydown', (e) => {
 const hud = createHud();
 queueMicrotask(() => renderBoatControls());
 const clockEl = document.getElementById('val-clock');
+const stopwatchEl = document.getElementById('val-stopwatch');
+const stopwatch = { running: false, seconds: 0 };
+const swStartBtn = document.getElementById('btn-sw-start');
+function renderStopwatch() {
+  swStartBtn.textContent = stopwatch.running ? '❚❚' : '▶';
+  swStartBtn.title = t(stopwatch.running ? 'swStop' : 'swStart');
+}
+swStartBtn.addEventListener('click', () => { stopwatch.running = !stopwatch.running; renderStopwatch(); });
+document.getElementById('btn-sw-reset').addEventListener('click', () => { stopwatch.seconds = 0; });
+onLangChange(renderStopwatch);
+renderStopwatch();
 const windEl = document.getElementById('val-wind');
 const twaEl = document.getElementById('val-twa');
 const twaRow = document.getElementById('row-twa');
@@ -536,6 +559,7 @@ function openSettings() {
   document.getElementById('set-current-to').value = settings.currentTo;
   document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-night').value = settings.nightLevel;
+  document.getElementById('set-timespeed').value = String(settings.timeSpeed);
   document.getElementById('set-boat').value = settings.boat;
   document.getElementById('set-seebottom').checked = settings.seeBottom;
   document.getElementById('set-flow').checked = settings.showFlow;
@@ -558,6 +582,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentTo = num('set-current-to', 0, 359);
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
+  settings.timeSpeed = Number(document.getElementById('set-timespeed').value) || 1;
   settings.seeBottom = document.getElementById('set-seebottom').checked;
   settings.showFlow = document.getElementById('set-flow').checked;
   settings.bearingSelfCalc = document.getElementById('set-selfcalc').checked;
@@ -669,6 +694,15 @@ canvas.addEventListener('pointercancel', endLook);
 const clock = new THREE.Clock();
 let elapsed = 0;
 const wrongSide = new Set();
+let bridgeQuietUntil = 0;
+let nearestBridge = null;
+const bridgeBtn = document.getElementById('btn-bridge');
+function callBridge() {
+  if (!nearestBridge) return;
+  nearestBridge.request(nearestBridge.sideOf(boat.z), performance.now());
+  showRemark(t('bridgeCalled', { name: nearestBridge.name }), performance.now(), 3500);
+}
+bridgeBtn.addEventListener('click', callBridge);
 let collisionQuietUntil = 0;
 // A large ship in Sydrenden can only navigate in the channel (regel 9).
 const narrowChannels = (features?.channels || []).filter((c) => c.lateralMarks !== false);
@@ -704,7 +738,7 @@ function frame() {
 
   if (settings.timeFlows) {
     const before = hours;
-    hours = (hours + (dt * TIME_SPEED) / 3600) % 24;
+    hours = (hours + (dt * settings.timeSpeed) / 3600) % 24;
     if ((before < 6) !== (hours < 6) || (before < 18) !== (hours < 18)) renderDayNight();
   }
   input.update(dt, { arrowsForSight: pejling.state.active });
@@ -712,7 +746,36 @@ function frame() {
   boat.throttle = input.state.throttle;
   boat.rudder = input.state.rudder;
   boat.update(dt, terrain, environment());
-  traffic.update(dt, boat);
+  traffic.update(dt, boat, bridges, now);
+  // Bridges: lift the leaf, show the signal, and see whether the boat fits.
+  bridges.forEach((b, i) => {
+    b.update(dt, now);
+    const m = bridgeModels[i].userData;
+    m.leaf.rotation.z = (b.angle * 80 * Math.PI) / 180;
+    const sig = b.signal();
+    const lit = !sig.flashing || Math.floor(elapsed * 1.5) % 2 === 0;
+    m.signal.forEach((lamp, j) => lamp.material.color.setHex(j < sig.count && lit ? 0xff2020 : 0x3a0a0a));
+    const result = b.check(boat.x, boat.z, boat.spec.airDraft ?? 3.5);
+    if (result !== 'ok') {
+      boat.speed = Math.min(0, boat.speed);
+      boat.groundVel = { x: 0, z: 0 };
+      if (now > bridgeQuietUntil) {
+        showRemark(t(result === 'hitPier' ? 'bridgeHitPier' : 'bridgeHitSpan', { name: b.name }), now, 5000);
+        bridgeQuietUntil = now + 6000;
+      }
+      // Back out of the bridge line
+      const back = b.sideOf(boat.z) === 'north' ? -1 : 1;
+      boat.z = b.z + back * 5.2;
+    } else if (b.inOpening(boat.x, boat.z, 8) && b.state === 'open' && !b.mayPass(b.sideOf(boat.z)) && now > bridgeQuietUntil) {
+      showRemark(t('bridgeWrongWay', { name: b.name }), now, 4000);
+      bridgeQuietUntil = now + 6000;
+    }
+  });
+  // The call button shows when a boat that is too tall for the bridge is near it.
+  const nearBridge = bridges.find((b) => (boat.spec.airDraft ?? 3.5) > b.clearance
+    && Math.abs(boat.z - b.z) < 500 && boat.x > b.x1 - 100 && boat.x < b.x2 + 100);
+  bridgeBtn.classList.toggle('hidden', !nearBridge);
+  nearestBridge = nearBridge || null;
   traffic.ships.forEach((s, i) => {
     const model = shipModels[i];
     model.position.set(s.x, Math.sin(elapsed * 0.9 + s.phase) * (s.length > 30 ? 0.05 : 0.08), s.z);
@@ -836,6 +899,10 @@ function frame() {
   surface.material.opacity = settings.seeBottom ? 0.55 : 0.94;
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
   clockEl.textContent = gameClock();
+  // Stopwatch (for bestiksejlads): counts game time while running.
+  if (stopwatch.running && settings.timeFlows) stopwatch.seconds += dt * settings.timeSpeed;
+  const sw = Math.floor(stopwatch.seconds);
+  stopwatchEl.textContent = `${String(Math.floor(sw / 3600)).padStart(2, '0')}:${String(Math.floor((sw % 3600) / 60)).padStart(2, '0')}:${String(sw % 60).padStart(2, '0')}`;
   if (isSailboat) {
     const inNoGo = boat.isSailing && boat.twa < boat.spec.noGo;
     twaEl.textContent = `${Math.round(boat.twa)}° ${boat.windSide > 0 ? t('sb') : t('bb')}${inNoGo ? ` · ${t('noGo')}` : ''}`;

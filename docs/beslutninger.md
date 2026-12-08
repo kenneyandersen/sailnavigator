@@ -48,7 +48,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 ## Afmærkning og grundstødning
 
 - **IALA region A.** Kardinalmærker, lateralmærker og båker først.
-- **Bygget i trin 11:** isoleret faremærke på **Stenen** ved indsejlingen (sort med rødt bælte, to sorte kugler, Fl(2)W.5s; advarsel, hvis man kommer inden for ca. 30 m), **sikkert vand-mærke** i ansejlingen til Sydrenden (røde og hvide lodrette striber, rød kugle, LFl.W.10s) og **specialmærke** ved et kloakudløb i startbassinet (gult, gult kryds, Fl.Y.4s). Med søkortsymboler, mærkeinfo og to nye udsigtspunkter i "Gå til".
+- **Bygget i trin 11:** isoleret faremærke på **Stenen** ved indsejlingen (sort med rødt bælte, to sorte kugler, Fl(2)W.5s; advarsel, hvis man kommer inden for ca. 30 m), **anduvningsbøje** (midtfarvandsmærke; engelsk: safe water mark) i ansejlingen til Sydrenden (røde og hvide lodrette striber, rød kugle, LFl.W.10s) og **specialmærke** ved et kloakudløb i startbassinet (gult, gult kryds, Fl.Y.4s). Med søkortsymboler, mærkeinfo og to nye udsigtspunkter i "Gå til".
 - Info om et mærke: når man sejler tæt på eller klikker på det i 3D, og når man vælger det på søkortet. Kan slås til og fra.
 - Forkert side af et mærke giver kun en bemærkning ("Du sejlede på den usikre side af mærket"). Et kardinalmærke advarer kun, når båden er i mærkets farlige kvadrant (±45° om den usikre retning, inden for 60 m). Et lateralmærke advarer uden for renden ved siden af mærket (±60°). Man kan derfor sejle rundt om et grund uden for kardinalmærkerne uden advarsler.
 - **Grundstødning afgøres kun af dybden** sammenlignet med bådens dybgang. Båden stopper og skal bakke fri.
@@ -195,7 +195,8 @@ Bygget i version 3:
 
 Bygget i version 4:
 
-- **Ur** ved instrumenterne og knappen **Dag/Nat** (eller N), som skifter direkte til kl. 12 eller kl. 22. **Tiden går** kan slås fra under Indstillinger. 1 time i spillet tager 1 minut. `?time=22` starter kl. 22.
+- **Ur** ved instrumenterne og knappen **Dag/Nat** (eller N), som skifter direkte til kl. 12 eller kl. 22. **Tiden går** kan slås fra under Indstillinger. Tiden går som standard **1:1 med virkeligheden** (underviserens ønske: hurtig tid stresser). Under Indstillinger kan man vælge 10 eller 60 gange hurtigere. `?time=22` starter kl. 22.
+- **Stopur** ved instrumenterne (start/stop og nulstil) til bestiksejlads. Det tæller spillets tid.
 - **Himmel og lys** følger solens højde: dag, varm skumring omkring kl. 6 og 18, og nat.
 - **Nattens mørke** vælges under Indstillinger: Normal, Mørkere eller Meget mørkt (ingen måne). Ved Meget mørkt kan land og vand næsten ikke ses, kun lysene.
 - **Fyrkarakterer** skrives som på søkortet og regnes ud i `js/lights.js` (testet): Q, VQ, Fl, LFl, Iso, Oc, F, grupper som Q(3) og sammensatte som Q(6)+LFl.
@@ -246,7 +247,13 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 
 Ønsket senere:
 
-- **Bro med signaler** (broåbning), som beskrevet i "Afmærkning af danske farvande".
+- **Bro med signaler** (bygget i trin 11): **Sundbroen**, en klapbro over Sydrenden i det smalle sund (z ≈ 440), frihøjde 4 m (`bridges` i `js/world-data.js`, logik i `js/bridge.js`).
+    - Signaler efter den generelle broregel: 1 fast rødt = gennemsejling forbudt; 2 / 3 blinkende røde = åbner for trafik fra nord / syd; 2 / 3 faste røde = gennemsejling for trafik fra nord / syd. Lysene kan ses både dag og nat.
+    - Gennemsejlingsfaget: rødt lys om bagbord (vest) og grønt om styrbord (øst), set ind fra søen.
+    - Motorbåden (3,5 m over vandet) kan gå under den lukkede bro. Sejlbåden (14,5 m) og coasteren (16 m) skal have broen åbnet. Man kalder broen med knappen "Kald broen" eller B, når man er tæt på; den blinker 15 s, løfter klappen på 8 s og står åben, så længe der kaldes, og 45 s efter.
+    - Coasteren kalder selv, når dens rute krydser broen inden for 650 m, og venter før broen, til den må passere (testet: den sejler aldrig under en lukket bro).
+    - Sejler man ind i broen med for høj mast, eller rammer et brofag, stopper båden med en besked. Sejler man ind, når broen er åbnet for den anden retning, får man besked om at vente.
+    - Kilder: generel broregel og broreglementer (fx Frederik IXs Bro, Limfjordsbroen) og "Afmærkning af danske farvande" (Farvandsvæsenet).
 - **Bøjer med lys og fyrkarakter**, og **fyrkarakter på fyrtårne** (se Nat).
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.

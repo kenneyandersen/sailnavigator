@@ -17,6 +17,7 @@ export const BOATS = {
     accelKn: 1.5,      // knots per second
     turnRate: 24,      // degrees per second at full rudder and speed
     windage: 0.035,    // sideways speed through the water per unit of wind across the boat (afdrift)
+    airDraft: 3.5,     // m above the water (for bridges)
   },
   sailboat: {
     id: 'sailboat',
@@ -24,6 +25,7 @@ export const BOATS = {
     length: 10,
     beam: 3.3,
     draft: 1.6,
+    airDraft: 14.5,    // m above the water: the mast
     maxSpeedKn: 6,     // under motor
     reverseMaxKn: 3,   // under motor
     accelKn: 0.6,

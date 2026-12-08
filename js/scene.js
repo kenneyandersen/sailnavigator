@@ -694,3 +694,66 @@ export function buildSailboatModel(spec) {
   g.userData.pennant = pennantHolder;
   return g;
 }
+
+// ---------- Bridge (klapbro) ----------
+
+/**
+ * An east–west bridge with a single bascule leaf over the opening. userData.leaf is the pivot to lift
+ * (rotation.z); userData.signal = [three red lamps, top first]; userData.passage = { port, starboard }.
+ */
+export function buildBridgeModel(b, groundAt) {
+  const g = new THREE.Group();
+  const deckY = b.clearance + 0.6;
+  const deckMat = mat(0x8d8d86);
+  const fixed = (x1, x2) => {
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, 1.2, 9), deckMat);
+    deck.position.set((x1 + x2) / 2, deckY, b.z);
+    g.add(deck);
+    // Pillars every 15 m down to the bottom or the ground
+    for (let x = x1 + 7; x < x2 - 2; x += 15) {
+      const bottom = Math.min(0, groundAt(x, b.z)) - 1;
+      const h = deckY - bottom;
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, h, 6), mat(0x9a9a92));
+      pillar.position.set(x, bottom + h / 2, b.z);
+      g.add(pillar);
+    }
+  };
+  fixed(b.x1, b.openFrom - 2);
+  fixed(b.openTo + 2, b.x2);
+  // Piers on each side of the opening
+  for (const x of [b.openFrom, b.openTo]) {
+    const bottom = Math.min(0, groundAt(x, b.z)) - 1;
+    const h = deckY + 2 - bottom;
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(5, h, 11), mat(0x7f7f78));
+    pier.position.set(x, bottom + h / 2, b.z);
+    g.add(pier);
+  }
+  // The leaf, hinged at the west pier
+  const leaf = new THREE.Group();
+  leaf.position.set(b.openFrom + 2.5, deckY, b.z);
+  const span = b.openTo - b.openFrom - 5;
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(span, 1.0, 8.6), mat(0xa63d2a));
+  deck.position.x = span / 2;
+  leaf.add(deck);
+  g.add(leaf);
+  // Signal mast on the west pier, with three red lamps
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 7, 6), mat(0x333333));
+  mast.position.set(b.openFrom, deckY + 5.5, b.z);
+  g.add(mast);
+  const lamps = [0, 1, 2].map((i) => {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshBasicMaterial({ color: 0x3a0a0a }));
+    lamp.position.set(b.openFrom, deckY + 8.5 - i * 1.3, b.z);
+    g.add(lamp);
+    return lamp;
+  });
+  // Passage lights: red on the west (port side coming in from the sea, northwards), green on the east
+  const passage = {};
+  for (const [side, x, colour] of [['port', b.openFrom, 0xff2a2a], ['starboard', b.openTo, 0x22ff66]]) {
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 10, 8), new THREE.MeshBasicMaterial({ color: colour }));
+    lamp.position.set(x + (side === 'port' ? 2.6 : -2.6), deckY + 0.2, b.z + 4.8);
+    g.add(lamp);
+    passage[side] = lamp;
+  }
+  g.userData = { item: b, leaf, signal: lamps, passage };
+  return g;
+}

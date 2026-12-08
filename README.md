@@ -42,6 +42,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |
 | `js/lights.js` | Fyrkarakterer: fortolkning, blink og vinkelfyr (ingen grafik) |
 | `js/night.js` | Dag og nat, himmel og lys, blinkende lys og lanterner |
+| `js/bridge.js` | Klapbro: åbning, signaler og om en båd kan passere (ingen grafik) |
 | `js/traffic.js` | Andre skibe på faste ruter, kollision (ingen grafik) |
 | `js/colregs.js` | Vigeregler: nærmeste passage og hvem der har vigepligt (ingen grafik) |
 | `js/tasks.js` | Opgaver (tekst på dansk og engelsk, start, indstillinger, mål) |
@@ -63,7 +64,7 @@ Til et andet webhotel: kopiér disse filer og mapper til webhotellet: `index.htm
 - ← → / A D: ror
 - Mellemrum: gas i neutral
 - H: hjælp
-- M: søkort, I: mærkeinfo til/fra, K: kursretteskema, N: dag/nat, Esc: luk
+- M: søkort, I: mærkeinfo til/fra, K: kursretteskema, N: dag/nat, B: kald broen, Esc: luk
 - P: pejl med håndkompas (træk eller ← → for at sigte, hjul for kikkert, Enter tager pejlingen)
 - Klik eller tryk på et mærke, en båke eller et kendetegn for info
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker

@@ -5,14 +5,34 @@ const KNOT = 1852 / 3600;
 
 /** Kinds of vessel: size, draft and which lanterns they carry (see js/night.js). */
 export const VESSEL_TYPES = {
-  coaster: { length: 60, beam: 11, draft: 3.5, turnRate: 7, lights: 'ship' },
-  motorboat: { length: 8, beam: 2.8, draft: 1, turnRate: 20, lights: 'power' },
-  sailboat: { length: 10, beam: 3.2, draft: 1.6, turnRate: 12, lights: 'sail', sailing: true },
+  coaster: { length: 60, beam: 11, draft: 3.5, airDraft: 16, turnRate: 7, lights: 'ship' },
+  motorboat: { length: 8, beam: 2.8, draft: 1, airDraft: 3.5, turnRate: 20, lights: 'power' },
+  sailboat: { length: 10, beam: 3.2, draft: 1.6, airDraft: 14.5, turnRate: 12, lights: 'sail', sailing: true },
 };
 
 function bearing(dx, dz) {
   return ((Math.atan2(dx, -dz) * 180) / Math.PI + 360) % 360;
 }
+/** Does the ship's route cross the bridge within the next `ahead` metres? */
+function routeCrossesBridge(s, b, ahead = 650) {
+  let px = s.x;
+  let pz = s.z;
+  let left = ahead;
+  for (let i = 0; i < s.route.length && left > 0; i++) {
+    const [qx, qz] = s.route[(s.next + i) % s.route.length];
+    const len = Math.hypot(qx - px, qz - pz);
+    if ((pz - b.z) * (qz - b.z) <= 0 && pz !== qz) {
+      const t = (b.z - pz) / (qz - pz);
+      const x = px + (qx - px) * t;
+      if (x > b.x1 && x < b.x2 && len * t <= left) return true;
+    }
+    left -= len;
+    px = qx;
+    pz = qz;
+  }
+  return false;
+}
+
 function signedDiff(a, b) {
   return ((b - a + 540) % 360) - 180;
 }
@@ -43,7 +63,7 @@ export function createTraffic(routes = []) {
    * Moves every ship along its route. A ship slows right down when the player's boat is close ahead
    * of it, so it does not run the boat down; it never stops for anything else.
    */
-  function update(dt, player) {
+  function update(dt, player, bridges = [], now = 0) {
     for (const s of ships) {
       const [tx, tz] = s.route[s.next];
       const want = bearing(tx - s.x, tz - s.z);
@@ -57,6 +77,14 @@ export function createTraffic(routes = []) {
         const dist = Math.hypot(dx, dz);
         const ahead = Math.abs(signedDiff(s.heading, bearing(dx, dz))) < 30;
         if (ahead && dist < s.length * 0.6 + 60) target = s.cruise * 0.2;
+      }
+      // A tall ship calls a bridge ahead in time, and waits before it until it may pass.
+      for (const b of bridges) {
+        if (s.airDraft <= b.clearance || !routeCrossesBridge(s, b)) continue;
+        const dist = Math.abs(b.z - s.z);
+        const side = b.sideOf(s.z);
+        if (dist < 500) b.request(side, now);
+        if (!b.mayPass(side) && dist < s.length / 2 + 60) target = 0;
       }
       s.speed += Math.max(-0.4 * dt, Math.min(0.2 * dt, target - s.speed));
 

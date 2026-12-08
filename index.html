@@ -49,6 +49,7 @@
       <div class="row"><span data-i18n="log">Log</span><b id="val-log">0.00</b><small data-i18n="unitNm">sm</small></div>
       <div class="row"><span data-i18n="depth">Dybde</span><b id="val-depth">0.0</b><small data-i18n="unitM">m</small></div>
       <div class="row"><span data-i18n="clock">Ur</span><b id="val-clock">12:00</b><small></small></div>
+      <div class="row stopwatch"><span data-i18n="stopwatch">Stopur</span><b id="val-stopwatch">00:00:00</b><span class="sw-buttons"><button id="btn-sw-start" class="mini-btn" type="button">▶</button><button id="btn-sw-reset" class="mini-btn" type="button" data-i18n-title="swReset">↺</button></span></div>
       <div class="row wide"><span data-i18n="wind">Vind</span><b id="val-wind">–</b></div>
       <div class="row wide hidden" id="row-twa"><span data-i18n="twa">Vinkel til vind</span><b id="val-twa">–</b></div>
       <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
@@ -79,6 +80,7 @@
       <span class="label" data-i18n="rudder">Ror</span>
     </div>
 
+    <button id="btn-bridge" class="btn bridge-btn hidden" type="button" data-i18n="callBridge">Kald broen (B)</button>
     <div id="message" class="message hidden" role="status"></div>
     <div id="remark" class="remark hidden" role="status"></div>
 
@@ -215,6 +217,13 @@
           </select>
         </label>
         <label class="check"><input id="set-timeflows" type="checkbox"> <span data-i18n="timeFlows">Tiden går</span></label>
+        <label class="field"><span data-i18n="timeSpeed">Tidens hastighed</span>
+          <select id="set-timespeed">
+            <option value="1" data-i18n="timeSpeed1">Som i virkeligheden (1:1)</option>
+            <option value="10" data-i18n="timeSpeed10">10 gange hurtigere</option>
+            <option value="60" data-i18n="timeSpeed60">60 gange hurtigere</option>
+          </select>
+        </label>
         <label class="check"><input id="set-bestik" type="checkbox"> <span data-i18n="bestik">Bestiksejlads (ingen GPS)</span></label>
         <p class="note" data-i18n="bestikHelp"></p>
         <div class="field">

@@ -42,7 +42,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     const { ctx, w, h } = fitCanvas(canvas);
     view.w = w;
     view.h = h;
-    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel') }, ...(drawOpts ? drawOpts() : {}) });
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }) }, ...(drawOpts ? drawOpts() : {}) });
     if (geoFns) drawGraticule(ctx, { ...view, geo: geoFns.geo }, geoFns);
     drawChartFurniture(ctx, view, furnitureLabels);
   }
