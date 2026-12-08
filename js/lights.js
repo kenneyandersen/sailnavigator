@@ -84,19 +84,14 @@ export function lightColour(letter) {
 const CARDINAL_LIGHTS = { N: 'Q', E: 'Q(3)10s', S: 'Q(6)+LFl.15s', W: 'Q(9)15s' };
 
 /**
- * The lights a mark, beacon or landmark carries, top light first, or [] if it is unlit.
- * The kabelbåke at the rear shows red over white.
+ * The lights a mark or landmark carries, top light first, or [] if it has none.
  */
 export function lightsFor(item) {
   if (item.light) return [item.light];
   if (item.kind === 'cardinal') return [CARDINAL_LIGHTS[item.quadrant]];
   if (item.kind === 'lateral') return [item.type === 'port' ? 'Fl.R.4s' : 'Fl.G.4s'];
   if (item.kind === 'sector') return [item.text];
-  if (item.kind === 'beacon') {
-    if (item.type === 'cable') return item.role === 'rear' ? ['F.R', 'F.W'] : ['F.R'];
-    if (item.type === 'firing') return [item.line.side === 'right' ? 'F.G' : 'F.R'];
-    if (item.type === 'leading') return ['Iso.W.4s'];
-  }
+  // Båker carry no lights; a lit båke only means its daymark can be seen at night.
   return [];
 }
 

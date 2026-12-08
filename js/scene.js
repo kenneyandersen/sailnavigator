@@ -290,10 +290,20 @@ export function buildLandmarkModel(lm) {
  * poleHeight in metres; the daymark faces along the line (dir) so it is seen from the channel.
  */
 // Daymarks keep their full colour whatever the light and haze, like real high-visibility boards.
+// A båke is either lit (oplyst: the daymark can be seen at night) or unlit (uoplyst: it fades into the
+// dark). Unlit daymark materials are collected so the night can dim them.
 const DAY = {};
+export const UNLIT_DAYMARKS = [];
+let buildingLit = true;
 function dayMat(hex) {
-  if (!DAY[hex]) DAY[hex] = new THREE.MeshBasicMaterial({ color: hex, fog: false, side: THREE.DoubleSide });
-  return DAY[hex];
+  const key = `${hex}${buildingLit ? 'L' : 'U'}`;
+  if (!DAY[key]) {
+    const m = new THREE.MeshBasicMaterial({ color: hex, fog: false, side: THREE.DoubleSide });
+    m.userData.base = new THREE.Color(hex);
+    if (!buildingLit) UNLIT_DAYMARKS.push(m);
+    DAY[key] = m;
+  }
+  return DAY[key];
 }
 
 function flat(shape, colour, z = 0, depth = 0.12) {
@@ -362,6 +372,7 @@ function diamond(r, colour, z) {
  * - cable (kabelbåke): front a circle with a red centre; rear a circle above a diamond with a white centre
  */
 export function buildBeaconModel(beacon, poleHeight) {
+  buildingLit = beacon.line.lit !== false;
   const g = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), mat(0x9a9a92));
   base.position.y = 0.4;
@@ -405,6 +416,7 @@ export function buildBeaconModel(beacon, poleHeight) {
   }
   g.add(mark);
   g.rotation.y = Math.atan2(beacon.line.dir.x, beacon.line.dir.z);
+  buildingLit = true;
   return g;
 }
 

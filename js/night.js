@@ -69,7 +69,7 @@ function lightHeight(item) {
  * opts: { scene, hemi, sun, items: [{ item, getPos() -> {x, y, z} }], boatModel }
  * Returns { update(hours, seconds, camera, boat) } that sets sky, light and blinking lights.
  */
-export function createNight({ scene, hemi, sun, items }) {
+export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   const lights = [];
   for (const { item, getPos } of items) {
     const texts = lightsFor(item);
@@ -116,6 +116,9 @@ export function createNight({ scene, hemi, sun, items }) {
       scene.background.copy(sky);
       scene.fog.color.copy(sky);
       hemi.intensity = 1.4 * (1 - dark) + 0.12;
+      // Unlit båker fade into the dark; lit ones keep their colour.
+      const f = Math.max(0.004, 1 - dark); // colours are linear: at night only a faint silhouette is left
+      for (const m of unlitDaymarks) m.color.copy(m.userData.base).multiplyScalar(f);
       sun.intensity = 1.8 * (1 - dark);
 
       for (const l of lights) {

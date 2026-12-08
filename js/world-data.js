@@ -43,6 +43,7 @@ export const WORLD_FEATURES = {
       bank: 8,         // m, steep sides: off the line it soon gets shallow
       lateralMarks: false,
       leadingBeacons: true,
+      beaconsLit: true, // oplyste: the daymarks can be seen at night
       points: [[40, -20], [85, -140], [250, -330]],
     },
   ],
@@ -58,7 +59,7 @@ export const WORLD_FEATURES = {
 
   // Cables on the bottom (kabelbåker on each shore, in line with the cable). No anchoring within 200 m.
   cables: [
-    { id: 'sundkablet', name: 'Sundkablet', points: [[-125, 245], [130, 245]] },
+    { id: 'sundkablet', name: 'Sundkablet', points: [[-125, 245], [130, 245]], lit: false },
   ],
 
   // Areas. type 'firing' = skydeområde: entering gives a warning. Each boundary gets a pair of båker
@@ -68,6 +69,7 @@ export const WORLD_FEATURES = {
       id: 'skydeomraade-vest',
       name: 'Skydeområde Vest',
       type: 'firing',
+      beaconsLit: false,
       polygon: [[-1190, 520], [-945, 520], [-930, 820], [-1190, 820]],
       boundaries: [
         { from: [-1150, 520], to: [-900, 520], side: 'left' },

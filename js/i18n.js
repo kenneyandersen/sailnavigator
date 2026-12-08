@@ -70,6 +70,8 @@ const STRINGS = {
     landmarkLine: 'Kendetegn på land. Kan bruges til at bestemme sin position.',
 
     'beacon.front': 'Forbåke',
+    beaconLit: 'Oplyst: kan ses om natten.',
+    beaconUnlit: 'Uoplyst: kan næsten ikke ses i mørke.',
     'beacon.rear': 'Bagbåke',
     'beacon.leading.lines': [
       'Sejladsbåke: markerer en sejllinje gennem et snævert løb.',
@@ -245,6 +247,8 @@ const STRINGS = {
     landmarkLine: 'Landmark. Can be used to fix your position.',
 
     'beacon.front': 'Front beacon',
+    beaconLit: 'Lit: can be seen at night.',
+    beaconUnlit: 'Unlit: hard to see in the dark.',
     'beacon.rear': 'Rear beacon',
     'beacon.leading.lines': [
       'Leading beacon: marks a line through a narrow channel.',

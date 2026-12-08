@@ -29,20 +29,21 @@ function describeBase(item) {
   }
   if (item.kind === 'beacon') {
     const role = t(`beacon.${item.role}`).toLowerCase();
+    const litLine = t(item.line.lit === false ? 'beaconUnlit' : 'beaconLit');
     if (item.type === 'cable') {
-      return { title: `${t('cable.title')} (${role})`, subtitle: item.name, lines: t('cable.lines') };
+      return { title: `${t('cable.title')} (${role})`, subtitle: item.name, lines: [...t('cable.lines'), litLine] };
     }
     if (item.type === 'firing') {
       return {
         title: `${t('firing.title')} (${role})`,
         subtitle: item.name,
-        lines: [...t('firing.lines'), t(`firing.${item.line.side}`)],
+        lines: [...t('firing.lines'), t(`firing.${item.line.side}`), litLine],
       };
     }
     return {
       title: t(`beacon.${item.role}`),
       subtitle: `${item.name} ${item.number}`,
-      lines: [...t('beacon.leading.lines'), t('leading.bearing', { bearing: bearingText(item.line.bearing) })],
+      lines: [...t('beacon.leading.lines'), t('leading.bearing', { bearing: bearingText(item.line.bearing) }), litLine],
     };
   }
   if (item.kind === 'leading') {

@@ -7,7 +7,7 @@ import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel } from './scene.js';
+import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
 import { createChartView, createMinimap } from './chart-ui.js';
@@ -155,6 +155,7 @@ const night = createNight({
   scene,
   hemi,
   sun,
+  unlitDaymarks: UNLIT_DAYMARKS,
   items: [
     ...markModels.map((model) => ({ item: model.userData.item, getPos: () => model.position })),
     ...[...beacons, ...sectorLights, ...landmarks].map((item) => ({ item, getPos: () => lightPositions.get(item.id) })),

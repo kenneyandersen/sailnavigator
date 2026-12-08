@@ -219,7 +219,7 @@ export function placeBeacons(terrain, features) {
       const tx = (bx - ax) / len;
       const tz = (bz - az) / len;
       const line = beaconPair(terrain, bx, bz, tx, tz, 110, {
-        id: `${ch.id}-${i + 1}`, kind: 'leading', type: 'leading', name: ch.name, number: i + 1,
+        id: `${ch.id}-${i + 1}`, kind: 'leading', type: 'leading', name: ch.name, number: i + 1, lit: ch.beaconsLit ?? true,
       });
       if (line) {
         line.start = { x: ax, z: az };
@@ -235,7 +235,7 @@ export function placeBeacons(terrain, features) {
     ends.forEach(([[x, z], [px, pz]], i) => {
       const len = Math.hypot(x - px, z - pz);
       add(beaconPair(terrain, x, z, (x - px) / len, (z - pz) / len, 50, {
-        id: `${cable.id}-${i + 1}`, kind: 'cable', type: 'cable', name: cable.name, number: i + 1, cable,
+        id: `${cable.id}-${i + 1}`, kind: 'cable', type: 'cable', name: cable.name, number: i + 1, cable, lit: cable.lit ?? false,
       }));
     });
   }
@@ -246,7 +246,7 @@ export function placeBeacons(terrain, features) {
       const [ex, ez] = bd.to;
       const len = Math.hypot(ex - sx, ez - sz);
       add(beaconPair(terrain, sx, sz, (ex - sx) / len, (ez - sz) / len, 80, {
-        id: `${area.id}-${i + 1}`, kind: 'boundary', type: area.type, name: area.name, number: i + 1, side: bd.side, area,
+        id: `${area.id}-${i + 1}`, kind: 'boundary', type: area.type, name: area.name, number: i + 1, side: bd.side, area, lit: area.beaconsLit ?? false,
       }));
     });
   }

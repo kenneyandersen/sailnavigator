@@ -186,7 +186,8 @@ Bygget i version 4:
 - **Ur** ved instrumenterne og knappen **Dag/Nat** (eller N), som skifter direkte til kl. 12 eller kl. 22. **Tiden går** kan slås fra under Indstillinger. 1 time i spillet tager 1 minut. `?time=22` starter kl. 22.
 - **Himmel og lys** følger solens højde: dag, varm skumring omkring kl. 6 og 18, og nat.
 - **Fyrkarakterer** skrives som på søkortet og regnes ud i `js/lights.js` (testet): Q, VQ, Fl, LFl, Iso, Oc, F, grupper som Q(3) og sammensatte som Q(6)+LFl.
-- **Lys efter IALA A:** kardinalmærker N Q, Ø Q(3)10s, S Q(6)+LFl.15s, V Q(9)15s (hvide). Bagbordsmærker Fl.R.4s, styrbordsmærker Fl.G.4s. Sydhoved Fyr Fl(3)W.15s. Kabelbåker: forbåke F.R, bagbåke F.R over F.W. Skydeområde: højre grænse F.G, venstre F.R. Sejladsbåker (ledefyr): Iso.W.4s (antaget, kan ændres).
+- **Lys efter IALA A:** kardinalmærker N Q, Ø Q(3)10s, S Q(6)+LFl.15s, V Q(9)15s (hvide). Bagbordsmærker Fl.R.4s, styrbordsmærker Fl.G.4s. Sydhoved Fyr Fl(3)W.15s.
+- **Båker har ingen lanterner.** En båke er enten **oplyst**, hvor dagmærket kan ses om natten, eller **uoplyst**, hvor den kun anes som en svag silhuet i mørke. Det står pr. sted i `js/world-data.js`: `beaconsLit` på sejlrender og områder, `lit` på kabler. Nu er sejladsbåkerne i Nordløbet oplyst, mens kabelbåkerne og skydeområdets båker er uoplyste. Mærkeinfo viser, om en båke er oplyst.
 - **Vinkelfyr** (Sydrenden Vinkelfyr, Iso.WRG.4s) på land i forlængelse af Sydrendens første ben. Hvid sektor ±2,5° over renden, rød til bagbord og grøn til styrbord set fra søen, ud til ±15°. Søkortet viser sektorerne.
 - **Bådens lanterner:** hvid i masten og agter, rød om bagbord, grøn om styrbord.
 - Søkortet viser lysblus ved alle lys og fyrkarakteren, når man zoomer ind. Mærkeinfo viser fyrkarakteren.
@@ -231,6 +232,8 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **Bøjer med lys og fyrkarakter**, og **fyrkarakter på fyrtårne** (se Nat).
 - **By og skov** på land, hvis det kan gøres uden at gå ud over ydelse og størrelse (fx mange ens, simple former tegnet på én gang).
 - **Tutorials:** fx en introduktion til bøjetyperne, hvor man følger en rute med waypoints på søkortet forbi de forskellige mærker.
+- **Se gennem vandet til og fra:** en indstilling, så man kan vælge, om bunden kan anes gennem vandet.
+- **Højdekurver på land** på søkortet.
 - **Kig til siden:** man skal kunne se til siderne og ikke kun ligeud. Hvordan det skal fungere bedst, er ikke afklaret endnu.
 - **PWA** (installerbar webapp, fuld skærm, virker uden net): tages op, når spillet er ved at være færdigt.
 
