@@ -79,6 +79,8 @@ Altid synligt. Læses fra søkort (øverst) til kompas (nederst). Forkortelser o
 
 Hele skemaet vises fra start. Strøm og afdrift står på 0, indtil strøm og vind kommer med.
 
+Skemaet kan slås til og fra under Indstillinger ("Vis kursretteskema", standard til). Det kan vises i to retninger: **søkort → kompas** (som ovenfor) eller **kompas → søkort**, hvor rækkefølgen vendes, og fortegnene bliver (v−, ø+) og (BB+, SB−). Retningen vælges under Indstillinger eller med ⇅-knappen i skemaet. Tallene er de samme i begge retninger.
+
 Bygget i version 3: skemaet står altid fremme (øverst til venstre, kan foldes sammen med K eller et klik). Tallene er hele grader, og hver linje regnes ud fra linjen over, så skemaet altid går op. Deviationen slås op i Kurs mv-kolonnen med interpolation mellem tabellens linjer. Beregningerne ligger i `js/nav.js` og er testet mod alle 37 linjer i tabellen.
 
 ### Deviationstabel

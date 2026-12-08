@@ -31,7 +31,10 @@
     </section>
 
     <section id="schema" class="panel schema">
-      <button class="schema-toggle" type="button" aria-expanded="true"><span data-i18n="schemaTitle">Kursretteskema</span></button>
+      <div class="schema-head">
+        <button class="schema-toggle" type="button" aria-expanded="true"><span data-i18n="schemaTitle">Kursretteskema</span></button>
+        <button class="schema-flip" type="button">⇅</button>
+      </div>
       <table><tbody class="schema-rows"></tbody></table>
     </section>
 
@@ -146,6 +149,13 @@
           </span>
         </label>
         <p class="note" data-i18n="variationHelp"></p>
+        <label class="check"><input id="set-schema" type="checkbox"> <span data-i18n="schemaShow">Vis kursretteskema</span></label>
+        <label class="field"><span data-i18n="schemaDirection">Kursretteskemaets retning</span>
+          <select id="set-schema-dir">
+            <option value="chartToCompass" data-i18n="schemaForward">Søkort → kompas</option>
+            <option value="compassToChart" data-i18n="schemaReverse">Kompas → søkort</option>
+          </select>
+        </label>
         <label class="check"><input id="set-timeflows" type="checkbox"> <span data-i18n="timeFlows">Tiden går</span></label>
         <label class="check"><input id="set-bestik" type="checkbox"> <span data-i18n="bestik">Bestiksejlads (ingen GPS)</span></label>
         <p class="note" data-i18n="bestikHelp"></p>

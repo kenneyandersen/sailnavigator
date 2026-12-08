@@ -43,7 +43,15 @@ const boat = new Boat(BOATS.motorboat, start.x, start.z, start.heading);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
-const settings = { markInfo: true, minimap: 'north', variation: 4, timeFlows: true, bestik: false }; // variation in degrees, East +
+const settings = {
+  markInfo: true,
+  minimap: 'north',
+  variation: 4, // degrees, East +
+  timeFlows: true,
+  bestik: false,
+  schemaShow: true,
+  schemaDir: 'chartToCompass', // or 'compassToChart'
+};
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
@@ -311,7 +319,15 @@ dayNightBtn.addEventListener('click', toggleDayNight);
 onLangChange(renderDayNight);
 renderDayNight();
 const timeFlowsInput = document.getElementById('set-timeflows');
-const schemaPanel = createSchemaPanel(document.getElementById('schema'));
+const schemaEl = document.getElementById('schema');
+const schemaPanel = createSchemaPanel(schemaEl, {
+  onFlip: () => {
+    settings.schemaDir = settings.schemaDir === 'compassToChart' ? 'chartToCompass' : 'compassToChart';
+    saveSettings();
+  },
+});
+const renderSchemaShown = () => schemaEl.classList.toggle('hidden', !settings.schemaShow);
+renderSchemaShown();
 pejling = createPejling({
   boat,
   getVariation: () => settings.variation,
@@ -377,6 +393,8 @@ function openSettings() {
   varInput.value = Math.abs(settings.variation);
   varDir.value = settings.variation < 0 ? 'W' : 'E';
   timeFlowsInput.checked = settings.timeFlows;
+  document.getElementById('set-schema').checked = settings.schemaShow;
+  document.getElementById('set-schema-dir').value = settings.schemaDir;
   document.getElementById('set-bestik').checked = settings.bestik;
   settingsEl.classList.remove('hidden');
 }
@@ -387,6 +405,9 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   const v = Math.min(30, Math.max(0, Number(varInput.value) || 0));
   settings.variation = varDir.value === 'W' ? -v : v;
   settings.timeFlows = timeFlowsInput.checked;
+  settings.schemaShow = document.getElementById('set-schema').checked;
+  settings.schemaDir = document.getElementById('set-schema-dir').value;
+  renderSchemaShown();
   settings.bestik = document.getElementById('set-bestik').checked;
   saveSettings();
   settingsEl.classList.add('hidden');
@@ -548,7 +569,7 @@ function frame() {
     updateCamera(dt, false);
   }
   const schema = courseSchema({ trueHeading: boat.heading, variation: settings.variation });
-  schemaPanel.update(schema);
+  schemaPanel.update(schema, settings.schemaDir);
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {
     card: compassFromTrue(boat.heading, settings.variation),
     readout: schema.stKdv,
@@ -556,7 +577,7 @@ function frame() {
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
-  night.update(hours, elapsed, boat, boatModel);
+  night.update(hours, elapsed, boat, boatModel, camera);
   clockEl.textContent = gameClock();
   plotting.update();
   if (!chartView.isOpen) renderer.render(scene, camera);

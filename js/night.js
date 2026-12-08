@@ -104,8 +104,10 @@ export function createNight({ scene, hemi, sun, items }) {
   });
 
   const sky = new THREE.Color();
+  const toCamera = new THREE.Vector3();
   return {
-    update(hours, seconds, boat, boatModel) {
+    /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
+    update(hours, seconds, boat, boatModel, camera) {
       const dark = darkness(hours);
       const h = sunHeight(hours);
       // Sky: day, then a warm dusk near sunset and sunrise, then night.
@@ -119,6 +121,11 @@ export function createNight({ scene, hemi, sun, items }) {
       for (const l of lights) {
         const p = l.getPos();
         l.sprite.position.set(p.x, p.y + l.dy, p.z);
+        if (camera) {
+          toCamera.copy(camera.position).sub(l.sprite.position);
+          const d = toCamera.length();
+          if (d > 3) l.sprite.position.addScaledVector(toCamera, 2.2 / d);
+        }
         let on = isOn(l.light, seconds, l.phase);
         if (l.item.kind === 'sector') {
           const c = sectorColour(l.item, boat.x, boat.z);

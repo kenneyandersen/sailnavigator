@@ -450,3 +450,7 @@ body.sighting .task { display: none; }
   /* Little room on a phone on its side: the list of bearings is shown with the chart instead. */
   body.sighting .bearings { display: none; }
 }
+
+.schema-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.schema-flip { font: inherit; font-size: 14px; color: var(--text); background: none; border: 1px solid var(--panel-border); border-radius: 6px; padding: 0 6px; cursor: pointer; }
+.schema.collapsed .schema-flip { display: none; }
