@@ -349,8 +349,9 @@ html, body {
 .sight-btn { margin-top: 6px; width: 100%; }
 body.sighting #compass-wrap, body.sighting #throttle, body.sighting #rudder, body.sighting #schema,
 body.sighting #minimap, body.sighting #info { display: none; }
-.sight { position: absolute; inset: 0; pointer-events: none; }
-.sight > * { pointer-events: auto; }
+/* The sighting view covers the screen and takes the drags that turn the sight. */
+#hud > .sight { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; }
+.sight-hint { position: absolute; left: 50%; top: calc(50% + 70px); transform: translateX(-50%); color: var(--text); font-size: 13px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none; }
 #sight-tape {
   position: absolute; top: calc(var(--gutter) + env(safe-area-inset-top) + 54px); left: 50%; transform: translateX(-50%);
   width: min(420px, calc(100vw - 2 * var(--gutter))); height: 46px; border-radius: 8px; pointer-events: none;
@@ -444,4 +445,8 @@ body.sighting .task { display: none; }
 }
 @media (max-width: 600px) {
   .task { top: calc(var(--gutter) + env(safe-area-inset-top) + 300px); left: auto; right: calc(var(--gutter) + env(safe-area-inset-right)); transform: none; width: 200px; }
+}
+@media (max-height: 500px) {
+  /* Little room on a phone on its side: the list of bearings is shown with the chart instead. */
+  body.sighting .bearings { display: none; }
 }

@@ -372,7 +372,9 @@ export function buildBeaconModel(beacon, poleHeight) {
   // Larger than life, and larger the further it stands from where it is used, so it can be seen.
   const from = beacon.line.start || beacon.line.origin;
   const fromUse = Math.hypot(beacon.x - from.x, beacon.z - from.z);
-  const size = Math.min(11, Math.max(6, fromUse / 55));
+  // Kabelbåker stand near where they are used, so they stay closer to real size.
+  const minSize = beacon.type === 'cable' ? 3.5 : 6;
+  const size = Math.min(11, Math.max(minSize, fromUse / 55));
   const up = beacon.role === 'front';
   const mark = new THREE.Group();
 

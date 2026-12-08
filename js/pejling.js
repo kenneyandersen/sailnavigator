@@ -96,21 +96,23 @@ export function createPejling({ boat, getVariation, items, chartView, chartData 
   });
   window.addEventListener('keyup', (e) => keys.delete(e.code));
 
-  const canvas = $('scene');
+  // Drag anywhere on the sighting view (it covers the screen) to turn the sight; buttons keep their clicks.
+  const dragArea = sightEl;
   let drag = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!state.active) return;
+  dragArea.addEventListener('pointerdown', (e) => {
+    if (!state.active || e.target.closest('button')) return;
     drag = { id: e.pointerId, x: e.clientX };
+    try { dragArea.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
   });
-  canvas.addEventListener('pointermove', (e) => {
+  dragArea.addEventListener('pointermove', (e) => {
     if (!state.active || !drag || drag.id !== e.pointerId) return;
     state.yaw = norm360(state.yaw - (e.clientX - drag.x) * DRAG * (state.fov / 55));
     drag.x = e.clientX;
   });
   const endDrag = () => { drag = null; };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
-  canvas.addEventListener('wheel', (e) => {
+  dragArea.addEventListener('pointerup', endDrag);
+  dragArea.addEventListener('pointercancel', endDrag);
+  dragArea.addEventListener('wheel', (e) => {
     if (!state.active) return;
     state.fov = Math.min(55, Math.max(12, state.fov * (e.deltaY > 0 ? 1.12 : 0.89)));
   }, { passive: true });
