@@ -130,7 +130,9 @@ function updateWeather(elapsedS) {
 }
 // Current: the setting is the current in open water; with currentMode 'water' it follows the water.
 const currentField = features ? createCurrentField(terrain, WORLD.bounds) : null;
+const isWater = (x, z) => terrain.depthAt(x, z) > 0.3;
 function currentAt(x, z) {
+  if (!isWater(x, z)) return { to: settings.currentTo, kn: 0 }; // no current on land
   if (settings.currentMode === 'uniform' || !currentField) return { to: settings.currentTo, kn: settings.currentKn };
   return currentField.at(x, z, settings.currentTo, settings.currentKn);
 }
@@ -399,6 +401,7 @@ const flowOpts = () => (settings.showCurrent || settings.showWind
       currentTo: settings.currentTo,
       currentKn: settings.showCurrent ? settings.currentKn : 0,
       currentAt,
+      isWater,
       here: { x: boat.x, z: boat.z },
       windFrom: windNow.from,
       windMs: settings.showWind ? windNow.ms : 0,

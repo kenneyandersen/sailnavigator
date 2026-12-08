@@ -972,6 +972,12 @@ function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
       const c = flow.currentAt ? flow.currentAt(x, z) : { to: flow.currentTo, kn: flow.currentKn };
       if (!(c.kn > 0.05)) return;
       const len = Math.min(56, 14 + c.kn * 18) * k;
+      // Only where the whole arrow is on water (not across a coast).
+      if (flow.isWater) {
+        const r = (c.to * Math.PI) / 180;
+        const half = len / 2 / view.scale;
+        if (!flow.isWater(x + Math.sin(r) * half, z - Math.cos(r) * half) || !flow.isWater(x - Math.sin(r) * half, z + Math.cos(r) * half)) return;
+      }
       ctx.globalAlpha = 0.75;
       arrow(ctx, p[0], p[1], (c.to * Math.PI) / 180 + view.rot, len, '#1d4ed8', 2);
       if (labels.knots) {
