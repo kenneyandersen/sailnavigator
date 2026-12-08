@@ -414,6 +414,8 @@ export function buildBeaconModel(beacon, poleHeight) {
     }
     mark.position.y = poleHeight - h * 0.15;
   }
+  // The daymark is mounted on the water side of the pole (−z), so the pole is not seen across it.
+  mark.position.z = -0.5;
   g.add(mark);
   g.rotation.y = Math.atan2(beacon.line.dir.x, beacon.line.dir.z);
   buildingLit = true;
