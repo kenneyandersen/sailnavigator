@@ -8,7 +8,7 @@ import { Boat } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
@@ -25,6 +25,7 @@ import { assess } from './colregs.js';
 import { distToPolyline } from './terrain.js';
 import { findTask, TASKS } from './tasks.js';
 import { getLang } from './i18n.js';
+import { createWeather, PACE } from './weather.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -71,6 +72,8 @@ const settings = {
   bearingSelfCalc: false, // the student works out Pejl.rv; the answer comes with facit
   showFlow: true, // current and wind arrows on the chart and minimap
   fog: 'none', // 'none', 'light' or 'thick'
+  rain: 'none', // 'none', 'light' or 'heavy' (fixed weather)
+  weather: 'static', // 'static': wind, fog and rain as set; 'dynamic': lows with fronts pass over
   sound: false,
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
@@ -84,6 +87,8 @@ if (task) {
   if (task.bestik !== undefined) settings.bestik = task.bestik;
   if (task.timeFlows !== undefined) settings.timeFlows = task.timeFlows;
   if (task.fog) settings.fog = task.fog;
+  if (task.weather) settings.weather = task.weather;
+  if (task.rain) settings.rain = task.rain;
 }
 // Wind and current from a task or the address: ?wind=270/8 (from, m/s) and ?current=90/1.5 (towards, knots).
 function readPair(text) {
@@ -96,9 +101,27 @@ for (const [wind, current] of [[task?.wind, task?.current], [params.get('wind'),
   const c = readPair(current);
   if (c) [settings.currentTo, settings.currentKn] = c;
 }
+// The wind this moment: as set in Settings, or from the dynamic weather (with small gusts).
+const weather = createWeather(seed);
+// Weather time in hours (runs PACE times faster than the clock). It starts before a warm front.
+let weatherT = Number.isFinite(Number(params.get('wxt'))) && params.get('wxt') !== null ? Number(params.get('wxt')) : -22;
+let wx = null;
+const windNow = { from: settings.windFrom, ms: settings.windMs };
+function updateWeather(elapsedS) {
+  if (settings.weather === 'dynamic') {
+    wx = weather.at(weatherT);
+    const gust = 1 + 0.1 * Math.sin(elapsedS * 0.21) + 0.06 * Math.sin(elapsedS * 0.53 + 1);
+    windNow.from = (wx.windFrom + 4 * Math.sin(elapsedS * 0.13) + 360) % 360;
+    windNow.ms = wx.windMs * gust;
+  } else {
+    wx = null;
+    windNow.from = settings.windFrom;
+    windNow.ms = settings.windMs;
+  }
+}
 const environment = () => ({
-  windFrom: settings.windFrom,
-  windMs: settings.windMs,
+  windFrom: windNow.from,
+  windMs: windNow.ms,
   currentTo: settings.currentTo,
   currentKn: settings.currentKn,
 });
@@ -113,6 +136,9 @@ const isSailboat = boat.spec.kind === 'sail';
 
 // ?fog=light or ?fog=thick
 if (['none', 'light', 'thick'].includes(params.get('fog'))) settings.fog = params.get('fog');
+// ?weather=dynamic (lows passing) or ?weather=static; ?rain=light or ?rain=heavy
+if (['static', 'dynamic'].includes(params.get('weather'))) settings.weather = params.get('weather');
+if (['none', 'light', 'heavy'].includes(params.get('rain'))) settings.rain = params.get('rain');
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
@@ -146,6 +172,8 @@ scene.add(sun);
 
 scene.add(buildTerrainMesh(terrain));
 const water = buildWater(3500);
+const rain = buildRain();
+scene.add(rain);
 scene.add(water);
 const boatModel = isSailboat ? buildSailboatModel(boat.spec) : buildBoatModel(boat.spec);
 boatModel.rotation.order = 'YXZ';
@@ -346,9 +374,9 @@ const boatOnChart = () => ({ x: boat.x, z: boat.z, heading: boat.heading });
 const boatIfAllowed = () => (plotting && !plotting.boatVisible() ? null : boatOnChart());
 const flowOpts = () => (settings.showFlow
   ? {
-    flow: { currentTo: settings.currentTo, currentKn: settings.currentKn, windFrom: settings.windFrom, windMs: settings.windMs },
+    flow: { currentTo: settings.currentTo, currentKn: settings.currentKn, windFrom: windNow.from, windMs: windNow.ms },
     flowLabels: {
-      wind: t('flowWind', { ms: formatNumber(settings.windMs, settings.windMs % 1 ? 1 : 0) }),
+      wind: t('flowWind', { ms: formatNumber(Math.round(windNow.ms)) }),
       current: t('flowCurrent', { kn: formatNumber(settings.currentKn, 1) }),
     },
   }
@@ -462,6 +490,7 @@ const hud = createHud();
 const sound = createSound();
 sound.setEnabled(settings.sound);
 const FOG_GREY = new THREE.Color(0xaab4bc);
+const OVERCAST_GREY = new THREE.Color(0x98a4ae);
 queueMicrotask(() => renderBoatControls());
 const clockEl = document.getElementById('val-clock');
 const stopwatchEl = document.getElementById('val-stopwatch');
@@ -476,6 +505,16 @@ document.getElementById('btn-sw-reset').addEventListener('click', () => { stopwa
 onLangChange(renderStopwatch);
 renderStopwatch();
 const windEl = document.getElementById('val-wind');
+const weatherRow = document.getElementById('row-weather');
+// The minimap sits just below the instruments, however many rows they show.
+{
+  const instr = document.getElementById('instruments');
+  const place = () => document.documentElement.style.setProperty('--instr-h', `${instr.offsetHeight + 8}px`);
+  if (window.ResizeObserver) new ResizeObserver(place).observe(instr);
+  place();
+}
+const pressureEl = document.getElementById('val-pressure');
+const weatherEl = document.getElementById('val-weather');
 const twaEl = document.getElementById('val-twa');
 const twaRow = document.getElementById('row-twa');
 twaRow.classList.toggle('hidden', !isSailboat);
@@ -620,6 +659,8 @@ function openSettings() {
   document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-fog').value = settings.fog;
+  document.getElementById('set-rain').value = settings.rain;
+  document.getElementById('set-weather').value = settings.weather;
   document.getElementById('set-sound').checked = settings.sound;
   document.getElementById('set-timespeed').value = String(settings.timeSpeed);
   document.getElementById('set-boat').value = settings.boat;
@@ -645,6 +686,8 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.nightLevel = document.getElementById('set-night').value;
   settings.fog = document.getElementById('set-fog').value;
+  settings.rain = document.getElementById('set-rain').value;
+  settings.weather = document.getElementById('set-weather').value;
   settings.sound = document.getElementById('set-sound').checked;
   sound.setEnabled(settings.sound);
   settings.timeSpeed = Number(document.getElementById('set-timespeed').value) || 1;
@@ -806,8 +849,10 @@ function frame() {
   if (settings.timeFlows) {
     const before = hours;
     hours = (hours + (dt * settings.timeSpeed) / 3600) % 24;
+    weatherT += (dt * settings.timeSpeed * PACE) / 3600;
     if ((before < 6) !== (hours < 6) || (before < 18) !== (hours < 18)) renderDayNight();
   }
+  updateWeather(elapsed);
   input.update(dt, { arrowsForSight: pejling.state.active });
   pejling.update(dt, now);
   boat.throttle = input.state.throttle;
@@ -858,7 +903,7 @@ function frame() {
 
   // A little motion on the water: bow lifts with speed, the boat leans into turns.
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
-  const swell = Math.min(0.6, 0.08 + 0.04 * settings.windMs);
+  const swell = Math.min(0.6, 0.08 + 0.04 * windNow.ms);
   boatModel.position.set(boat.x, Math.sin(elapsed * 1.4) * swell * 0.6, boat.z);
   boatModel.rotation.y = (-boat.heading * Math.PI) / 180;
   boatModel.rotation.x = speedFrac * 0.06 + Math.sin(elapsed * 1.1) * 0.012;
@@ -942,7 +987,7 @@ function frame() {
       },
       traffic.ships,
       inNarrowChannel,
-      settings.windFrom,
+      windNow.from,
     );
     let item = encounter ? encounterItem(encounter) : nearest(marks, boat.x, boat.z, 70);
     if (!item) {
@@ -986,7 +1031,6 @@ function frame() {
     chartView.render();
     renderChartPos();
   }
-  const windNow = { from: settings.windFrom, ms: settings.windMs };
   const waves = water.userData.waves.uniforms;
   waves.uTime.value = elapsed;
   waves.uAmp.value = Math.min(0.6, 0.08 + 0.04 * windNow.ms);
@@ -998,18 +1042,24 @@ function frame() {
   const snap = surface.userData.snap || 5;
   surface.position.set(Math.round(camera.position.x / snap) * snap, 0, Math.round(camera.position.z / snap) * snap);
   for (const m of surface.children) m.material.opacity = settings.seeBottom ? 0.55 : 0.94;
-  // Fog (tåge): the visible distance shrinks; lights still shine through a little further.
+  // Fog (tåge) and rain: the visible distance shrinks; lights still shine through a little further.
+  const fogLevel = wx ? ['none', 'light', 'thick'][wx.fog] : settings.fog;
+  const rainNow = wx ? wx.rain : { none: 0, light: 0.35, heavy: 0.9 }[settings.rain] || 0;
+  const cloudNow = wx ? wx.cloud : Math.min(1, rainNow * 1.4);
   const FOG = { none: [400, 2200], light: [120, 700], thick: [30, 220] };
-  const [fogNear, fogFar] = FOG[settings.fog] || FOG.none;
-  scene.fog.near = fogNear;
-  scene.fog.far = fogFar;
+  const [fogNear, fogFar] = FOG[fogLevel] || FOG.none;
+  scene.fog.near = Math.min(fogNear, 400 - 330 * rainNow);
+  scene.fog.far = Math.min(fogFar, 2200 - 1650 * rainNow);
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
-  // In fog, a fog grey sky blends in.
-  if (settings.fog !== 'none') scene.background.lerp(FOG_GREY, settings.fog === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));
+  // An overcast sky is grey; in fog, a fog grey sky blends in.
+  if (cloudNow > 0.3) scene.background.lerp(OVERCAST_GREY, (cloudNow - 0.3) * 0.75 * (1 - night.lastDark));
+  if (fogLevel !== 'none') scene.background.lerp(FOG_GREY, fogLevel === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));
   scene.fog.color.copy(scene.background);
+  const rainTo = ((windNow.from + 180) * Math.PI) / 180;
+  rain.userData.update(dt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
   // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).
   sound.engine(Math.abs(boat.throttle), !boat.isSailing);
-  if (settings.fog !== 'none' && settings.sound) {
+  if (fogLevel !== 'none' && settings.sound) {
     for (const s of traffic.ships) {
       if (s.type === 'sailboat') continue;
       s.nextHorn ??= now + 5000 + s.phase * 7000;
@@ -1029,14 +1079,20 @@ function frame() {
     twaEl.textContent = `${Math.round(boat.twa)}° ${boat.windSide > 0 ? t('sb') : t('bb')}${inNoGo ? ` · ${t('noGo')}` : ''}`;
     twaRow.classList.toggle('warn', inNoGo);
   }
-  windEl.textContent = settings.windMs > 0
-    ? t('windValue', { ms: formatNumber(settings.windMs, settings.windMs % 1 ? 1 : 0), from: String(Math.round(settings.windFrom)).padStart(3, '0') })
+  const msShown = wx ? Math.round(windNow.ms) : windNow.ms;
+  windEl.textContent = windNow.ms > 0.4
+    ? t('windValue', { ms: formatNumber(msShown, msShown % 1 ? 1 : 0), from: String(Math.round(windNow.from / (wx ? 5 : 1)) * (wx ? 5 : 1) % 360).padStart(3, '0') })
     : t('windCalm');
+  weatherRow.classList.toggle('hidden', !wx);
+  if (wx) {
+    pressureEl.textContent = `${Math.round(wx.pressure)} hPa`;
+    weatherEl.textContent = t(`wx.${wx.zone}`);
+  }
   // The pennant streams with the apparent wind: the true wind minus the boat's own motion.
   const pennant = boatModel.userData.pennant;
-  const to = ((settings.windFrom + 180) * Math.PI) / 180;
-  const ax = Math.sin(to) * settings.windMs - boat.waterVel.x;
-  const az = -Math.cos(to) * settings.windMs - boat.waterVel.z;
+  const to = ((windNow.from + 180) * Math.PI) / 180;
+  const ax = Math.sin(to) * windNow.ms - boat.waterVel.x;
+  const az = -Math.cos(to) * windNow.ms - boat.waterVel.z;
   pennant.visible = Math.hypot(ax, az) > 0.3;
   if (pennant.visible) {
     const apparentTo = (Math.atan2(ax, -az) * 180) / Math.PI;

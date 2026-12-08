@@ -207,6 +207,54 @@ export function buildWater(size) {
   return group;
 }
 
+/**
+ * Rain: short falling streaks in a box round the camera, drifting with the wind. update(dt, camera
+ * position, intensity 0..1, wind towards x/z in m/s) moves them; more streaks show the harder it rains.
+ */
+export function buildRain() {
+  const COUNT = 2400;
+  const BOX = 70; // m, side of the box round the camera
+  const HEIGHT = 36;
+  const pos = new Float32Array(COUNT * 6);
+  const drops = [];
+  for (let i = 0; i < COUNT; i++) drops.push({ x: (Math.random() - 0.5) * BOX, y: Math.random() * HEIGHT, z: (Math.random() - 0.5) * BOX });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.LineBasicMaterial({ color: 0xc4cfd8, transparent: true, opacity: 0.45, depthWrite: false, fog: false });
+  const rain = new THREE.LineSegments(geo, mat);
+  rain.frustumCulled = false;
+  rain.visible = false;
+  rain.userData.update = (dt, cam, intensity, wx, wz) => {
+    rain.visible = intensity > 0.02;
+    if (!rain.visible) return;
+    const n = Math.floor(COUNT * Math.min(1, intensity));
+    const fall = 9;
+    const len = 0.9;
+    for (let i = 0; i < n; i++) {
+      const d = drops[i];
+      d.y -= fall * dt;
+      d.x += wx * 0.6 * dt;
+      d.z += wz * 0.6 * dt;
+      if (d.y < -1) d.y += HEIGHT;
+      // Keep each drop in the box round the camera.
+      let x = d.x - cam.x;
+      let z = d.z - cam.z;
+      x = ((x + BOX / 2) % BOX + BOX) % BOX - BOX / 2;
+      z = ((z + BOX / 2) % BOX + BOX) % BOX - BOX / 2;
+      d.x = cam.x + x;
+      d.z = cam.z + z;
+      const y = cam.y - 8 + d.y;
+      const k = i * 6;
+      pos[k] = d.x; pos[k + 1] = y; pos[k + 2] = d.z;
+      pos[k + 3] = d.x - (wx * 0.6 * len) / fall; pos[k + 4] = y + len; pos[k + 5] = d.z - (wz * 0.6 * len) / fall;
+    }
+    geo.setDrawRange(0, n * 2);
+    geo.attributes.position.needsUpdate = true;
+    mat.opacity = 0.3 + 0.25 * intensity;
+  };
+  return rain;
+}
+
 /** Simple motorboat from a few shapes. Bow points along -z (north at heading 0). */
 export function buildBoatModel(spec) {
   const L = spec.length;

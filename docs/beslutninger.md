@@ -231,6 +231,18 @@ Bygget i version 5 (del 1):
 ## Vand og bølger
 
 - Vandet består af et fint gitter (2,5 m mellem punkterne) inden for 240 m af kameraet og en flad flade ud til horisonten. Gitteret flytter sig med kameraet i hele gittertrin, så punkterne står de samme steder i verden og bølgerne ikke flimrer. Bølgerne er seks Gerstner-bølger (skarpe toppe, brede dale), 4,5–40 m lange, der løber med vinden og kun er spredt lidt om vindretningen, så de ruller i rækker. De fire længste løfter gitteret op og ned. Lys og farve beregnes i hver pixel ud fra alle seks bølger, så det er det samme, uanset hvor groft gitteret er, og korte bølger fades ud med afstanden, så de ikke glimter. Toppene er lysere og dalene mørkere, og der er hvide skumtoppe fra ca. 7 m/s. Bølgehøjden følger vinden: ca. 0,08 m i stille vejr, ca. 0,55 m ved 12 m/s. Båden gynger med bølgehøjden.
+- **Vejr** (bygget 2026-12-08): i Indstillinger kan man vælge **fast** eller **skiftende** vejr.
+    - *Fast*: vind, tåge og regn (ingen, let, kraftig) som angivet.
+    - *Skiftende*: en række lavtryk med varm- og koldfront passerer hen over området fra vest, de fleste nord om (modellen ligger i `js/weather.js`).
+        - Lufttrykket er en baggrund plus en fordybning for hvert lavtryk, 8–22 hPa dybe og 380–640 km i radius.
+        - Vinden beregnes som den geostrofiske vind ud fra trykgradienten: langs isobarerne med lavtrykket på venstre hånd, altså mod uret om lavtrykket (Buys Ballot). Over havet er den ca. 70 % af den geostrofiske vind og drejet ca. 20° ind mod lavtrykket, højst 16 m/s. Der er små vindstød og drejninger på få grader.
+        - Vejret følger fronterne. Foran varmfronten tætner skyerne, og det ender i vedvarende regn. Den varme sektor har lave skyer, støvregn og nogle gange tåge. Ved koldfronten er der et bælte med kraftig regn. Bag koldfronten er der klar luft med byger.
+        - Når et lavtryk passerer nord om, krymper vinden (drejer mod uret) til syd foran varmfronten, drejer (med uret) til sydvest i den varme sektor og til vest–nordvest efter koldfronten.
+        - Vejret går **12 gange hurtigere end uret**, så et lavtryk passerer på ca. 2 timer i stedet for 1–2 døgn. Ved start ligger området lige før en varmfront.
+        - Instrumentpanelet viser lufttrykket (hPa) og en kort beskrivelse af vejret, fx "Varm sektor: lave skyer, støvregn".
+    - Regn ses som faldende streger, der driver med vinden. Den gør sigten kortere og himlen grå; overskyet vejr gør også himlen grå.
+    - Adressen kan sætte `?weather=dynamic` og `?rain=light`/`heavy`; opgaver kan have `weather` og `rain`.
+    - Endnu ikke bygget: vejrkort med isobarer og fronter, skyer (skytest først), lokale byger man kan se komme.
 - Strømpilene på søkortet står på et gitter, der følger kortet, og kan slås til og fra med knappen "Strøm og vind" i søkortets værktøjer.
 - "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
 

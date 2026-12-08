@@ -13,6 +13,8 @@
 //   current: '90/1.5'          current setting towards 090° at 1.5 knots (optional)
 //   boat: 'sail'               sail this task in the sailboat (optional)
 //   fog: 'light' | 'thick'     fog for this task (optional)
+//   rain: 'light' | 'heavy'    rain for this task (optional)
+//   weather: 'dynamic'         changing weather: lows with fronts pass over (optional)
 //   steps: [{ x, z, r, da, en }]  a tutorial: waypoints with an explanation at each (optional)
 
 export const TASKS = [

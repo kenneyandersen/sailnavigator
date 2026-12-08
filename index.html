@@ -56,6 +56,7 @@
       <div class="row"><span data-i18n="clock">Ur</span><b id="val-clock">12:00</b><small></small></div>
       <div class="row stopwatch"><span data-i18n="stopwatch">Stopur</span><b id="val-stopwatch">00:00:00</b><span class="sw-buttons"><button id="btn-sw-start" class="mini-btn" type="button">▶</button><button id="btn-sw-reset" class="mini-btn" type="button" data-i18n-title="swReset">↺</button></span></div>
       <div class="row wide"><span data-i18n="wind">Vind</span><b id="val-wind">–</b></div>
+      <div class="row wide hidden" id="row-weather"><span id="val-pressure">–</span><b id="val-weather">–</b></div>
       <div class="row wide hidden" id="row-twa"><span data-i18n="twa">Vinkel til vind</span><b id="val-twa">–</b></div>
       <button id="btn-daynight" class="btn daynight" type="button">Nat</button>
     </section>
@@ -191,6 +192,13 @@
             <option value="compassToChart" data-i18n="schemaReverse">Kompas → søkort</option>
           </select>
         </label>
+        <label class="field"><span data-i18n="weatherMode">Vejr</span>
+          <select id="set-weather">
+            <option value="static" data-i18n="weatherStatic">Fast (vind, tåge og regn som angivet)</option>
+            <option value="dynamic" data-i18n="weatherDynamic">Skiftende (lavtryk med fronter passerer)</option>
+          </select>
+        </label>
+        <p class="note" data-i18n="weatherHelp"></p>
         <div class="field">
           <span data-i18n="windTitle">Vind (kommer fra, m/s)</span>
           <span class="field-row">
@@ -221,6 +229,13 @@
             <option value="none" data-i18n="fogNone">Ingen</option>
             <option value="light" data-i18n="fogLight">Let tåge</option>
             <option value="thick" data-i18n="fogThick">Tæt tåge</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="rain">Regn</span>
+          <select id="set-rain">
+            <option value="none" data-i18n="rainNone">Ingen</option>
+            <option value="light" data-i18n="rainLight">Let regn</option>
+            <option value="heavy" data-i18n="rainHeavy">Kraftig regn</option>
           </select>
         </label>
         <label class="check"><input id="set-sound" type="checkbox"> <span data-i18n="soundOn">Lyd (motor og tågesignaler)</span></label>
