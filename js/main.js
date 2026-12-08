@@ -48,6 +48,7 @@ const settings = {
   minimap: 'north',
   variation: 4, // degrees, East +
   timeFlows: true,
+  nightLevel: 'normal', // 'normal', 'darker' or 'darkest'
   bestik: false,
   schemaShow: true,
   schemaDir: 'chartToCompass', // or 'compassToChart'
@@ -394,6 +395,7 @@ function openSettings() {
   varInput.value = Math.abs(settings.variation);
   varDir.value = settings.variation < 0 ? 'W' : 'E';
   timeFlowsInput.checked = settings.timeFlows;
+  document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-schema').checked = settings.schemaShow;
   document.getElementById('set-schema-dir').value = settings.schemaDir;
   document.getElementById('set-bestik').checked = settings.bestik;
@@ -406,6 +408,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   const v = Math.min(30, Math.max(0, Number(varInput.value) || 0));
   settings.variation = varDir.value === 'W' ? -v : v;
   settings.timeFlows = timeFlowsInput.checked;
+  settings.nightLevel = document.getElementById('set-night').value;
   settings.schemaShow = document.getElementById('set-schema').checked;
   settings.schemaDir = document.getElementById('set-schema-dir').value;
   renderSchemaShown();
@@ -578,7 +581,7 @@ function frame() {
   });
   minimap.render(now);
   if (chartView.isOpen) chartView.render();
-  night.update(hours, elapsed, boat, boatModel, camera);
+  night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
   clockEl.textContent = gameClock();
   plotting.update();
   if (!chartView.isOpen) renderer.render(scene, camera);

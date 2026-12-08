@@ -6,7 +6,13 @@ import { parseLight, isOn, lightColour, lightsFor, sectorColour } from './lights
 
 const SKY_DAY = new THREE.Color(0xbcd8ea);
 const SKY_DUSK = new THREE.Color(0xd99a7a);
-const SKY_NIGHT = new THREE.Color(0x060c18);
+// How dark the night is: 'normal', 'darker' or 'darkest' (a dark night without a moon).
+// Each level has its own night sky and the light that is left on land and water.
+const NIGHT_LEVELS = {
+  normal: { sky: new THREE.Color(0x060c18), ambient: 0.12 },
+  darker: { sky: new THREE.Color(0x03060d), ambient: 0.05 },
+  darkest: { sky: new THREE.Color(0x010205), ambient: 0.012 },
+};
 
 function smoothstep(a, b, x) {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -107,15 +113,16 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   const toCamera = new THREE.Vector3();
   return {
     /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
-    update(hours, seconds, boat, boatModel, camera) {
+    update(hours, seconds, boat, boatModel, camera, level = 'normal') {
+      const nightLevel = NIGHT_LEVELS[level] || NIGHT_LEVELS.normal;
       const dark = darkness(hours);
       const h = sunHeight(hours);
       // Sky: day, then a warm dusk near sunset and sunrise, then night.
       const duskAmount = Math.max(0, 1 - Math.abs(h) / 0.18);
-      sky.copy(SKY_DAY).lerp(SKY_NIGHT, dark).lerp(SKY_DUSK, duskAmount * 0.45 * (1 - dark));
+      sky.copy(SKY_DAY).lerp(nightLevel.sky, dark).lerp(SKY_DUSK, duskAmount * 0.45 * (1 - dark));
       scene.background.copy(sky);
       scene.fog.color.copy(sky);
-      hemi.intensity = 1.4 * (1 - dark) + 0.12;
+      hemi.intensity = 1.4 * (1 - dark) + nightLevel.ambient;
       // Unlit båker fade into the dark; lit ones keep their colour.
       const f = Math.max(0.004, 1 - dark); // colours are linear: at night only a faint silhouette is left
       for (const m of unlitDaymarks) m.color.copy(m.userData.base).multiplyScalar(f);

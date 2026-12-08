@@ -185,6 +185,7 @@ Bygget i version 4:
 
 - **Ur** ved instrumenterne og knappen **Dag/Nat** (eller N), som skifter direkte til kl. 12 eller kl. 22. **Tiden går** kan slås fra under Indstillinger. 1 time i spillet tager 1 minut. `?time=22` starter kl. 22.
 - **Himmel og lys** følger solens højde: dag, varm skumring omkring kl. 6 og 18, og nat.
+- **Nattens mørke** vælges under Indstillinger: Normal, Mørkere eller Meget mørkt (ingen måne). Ved Meget mørkt kan land og vand næsten ikke ses, kun lysene.
 - **Fyrkarakterer** skrives som på søkortet og regnes ud i `js/lights.js` (testet): Q, VQ, Fl, LFl, Iso, Oc, F, grupper som Q(3) og sammensatte som Q(6)+LFl.
 - **Lys efter IALA A:** kardinalmærker N Q, Ø Q(3)10s, S Q(6)+LFl.15s, V Q(9)15s (hvide). Bagbordsmærker Fl.R.4s, styrbordsmærker Fl.G.4s. Sydhoved Fyr Fl(3)W.15s.
 - **Båker har ingen lanterner.** En båke er enten **oplyst**, hvor dagmærket kan ses om natten, eller **uoplyst**, hvor den kun anes som en svag silhuet i mørke. Det står pr. sted i `js/world-data.js`: `beaconsLit` på sejlrender og områder, `lit` på kabler. Nu er sejladsbåkerne i Nordløbet oplyst, mens kabelbåkerne og skydeområdets båker er uoplyste. Mærkeinfo viser, om en båke er oplyst.
