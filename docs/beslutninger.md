@@ -348,6 +348,14 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 12. **Omgivelser** (bygget 2026-12-08): by og skov (mange ens simple former tegnet på én gang); tåge; lyd lavet i browseren (motor, tågehorn).
 13. **Undervisningsforløb** (bygget 2026-12-08): tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
 14. **PWA og afslutning** (bygget 2026-12-08): installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
+15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
+16. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
+    - **Havne** med bølgebrydere (moler) og fartbegrænsning i havnen, med besked hvis man sejler for stærkt.
+    - Evt. en **kanal** med fartbegrænsning (fx gravet gennem land, med afmærkning og skilte).
+    - Rigtig **store skibe**: store coastere og tankskibe.
+    - **Fiskefartøjer** med deres lanterner (trawler: grøn over hvid; anden fiskeri: rød over hvid) og deres plads i vigereglerne (regel 18).
+    - **Skyer**: først en test af, om de kan se fornuftige ud; derefter cumulus, cumulonimbus, cirrus og stratus og lokale byger, man kan se komme.
+    - Bedre vandshader (kan vente).
 
 ## Åbne spørgsmål
 
