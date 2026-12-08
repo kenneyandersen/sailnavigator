@@ -252,7 +252,7 @@ Bygget i version 5 (del 1):
         - Instrumentpanelet viser lufttrykket (hPa) og en kort beskrivelse af vejret, fx "Varm sektor: lave skyer, støvregn".
     - Regn ses som faldende streger, der driver med vinden. Den gør sigten kortere og himlen grå; overskyet vejr gør også himlen grå.
     - Adressen kan sætte `?weather=dynamic` og `?rain=light`/`heavy`; opgaver kan have `weather` og `rain`.
-    - **Vejrkort** (knappen "Vejrkort" under Nat/Dag, kun ved skiftende vejr). Det viser et område på 3200 × 3200 km med:
+    - **Vejrkort** (ikonet i topbjælken, kun ved skiftende vejr). Det viser et område på 2400 × 2400 km med sejlområdet (rød ring, "Her") i midten i det sydlige Kattegat, en grov kystlinje (Danmark, Skandinavien, Storbritannien, kontinentet) og en blå vindpil, der blæser ind i sejlområdet fra vindens retning. Desuden:
         - isobarer for hver 4 hPa
         - lavtryk som L med trykket i midten og en stiplet linje for, hvor de går hen
         - varmfronter (rød med halvcirkler) og koldfronter (blå med trekanter), med symbolerne på den side, fronten bevæger sig mod
