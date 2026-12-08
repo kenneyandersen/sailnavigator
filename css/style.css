@@ -500,3 +500,4 @@ body.sighting .task { display: none; }
 #instruments .row.stopwatch { grid-template-columns: 1fr auto auto; }
 .sw-buttons { display: flex; gap: 4px; }
 #instruments .mini-btn { position: static; padding: 1px 7px; font-size: 12px; }
+.sym.sym-flow { border: none; width: auto; height: auto; color: #8fb3ff; font-size: 13px; line-height: 1; }

@@ -401,6 +401,11 @@ let pejling = null;
 document.getElementById('btn-chart').addEventListener('click', () => chartView.toggle());
 document.getElementById('btn-chart-close').addEventListener('click', () => chartView.close());
 document.getElementById('btn-chart-centre').addEventListener('click', () => chartView.centreOnBoat());
+// Current and wind arrows on/off, straight from the chart.
+const flowBtn = document.getElementById('btn-flow');
+const renderFlowBtn = () => { flowBtn.classList.toggle('active', settings.showFlow); flowBtn.setAttribute('aria-pressed', String(settings.showFlow)); };
+flowBtn.addEventListener('click', () => { settings.showFlow = !settings.showFlow; saveSettings(); renderFlowBtn(); chartView.render(); });
+renderFlowBtn();
 document.getElementById('btn-print').addEventListener('click', () => printChart(chartData, terrain, geoFns, chartDrawOpts()));
 
 const minimap = createMinimap({
@@ -853,7 +858,7 @@ function frame() {
 
   // A little motion on the water: bow lifts with speed, the boat leans into turns.
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
-  const swell = Math.min(0.55, 0.07 + 0.035 * settings.windMs);
+  const swell = Math.min(0.6, 0.08 + 0.04 * settings.windMs);
   boatModel.position.set(boat.x, Math.sin(elapsed * 1.4) * swell * 0.6, boat.z);
   boatModel.rotation.y = (-boat.heading * Math.PI) / 180;
   boatModel.rotation.x = speedFrac * 0.06 + Math.sin(elapsed * 1.1) * 0.012;
@@ -981,9 +986,14 @@ function frame() {
     chartView.render();
     renderChartPos();
   }
+  const windNow = { from: settings.windFrom, ms: settings.windMs };
   const waves = water.userData.waves.uniforms;
   waves.uTime.value = elapsed;
-  waves.uAmp.value = Math.min(0.55, 0.07 + 0.035 * settings.windMs);
+  waves.uAmp.value = Math.min(0.6, 0.08 + 0.04 * windNow.ms);
+  // Waves travel with the wind; with no wind a gentle swell from the south-west.
+  const windTo = (((windNow.ms > 0.5 ? windNow.from : 225) + 180) * Math.PI) / 180;
+  waves.uDir.value.set(Math.sin(windTo), -Math.cos(windTo));
+  waves.uFoam.value = Math.min(1, Math.max(0, (windNow.ms - 7) / 6)); // white caps from about 7 m/s
   const surface = water.userData.surface;
   surface.position.set(Math.round(camera.position.x / 5) * 5, 0, Math.round(camera.position.z / 5) * 5);
   surface.material.opacity = settings.seeBottom ? 0.55 : 0.94;

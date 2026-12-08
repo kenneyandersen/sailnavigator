@@ -108,33 +108,72 @@ function radialPlane(radius, rings, segments) {
  */
 export function buildWater(size) {
   const group = new THREE.Group();
-  const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.12 } };
+  const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.12 }, uDir: { value: new THREE.Vector2(1, 0) }, uFoam: { value: 0 } };
   const material = new THREE.MeshPhongMaterial({
     color: 0x1b6286,
     transparent: true,
     opacity: 0.55,
-    shininess: 110,
-    specular: 0x5f7a8a,
+    shininess: 160,
+    specular: 0x8aa6b6,
     depthWrite: false,
   });
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
     shader.uniforms.uAmp = uniforms.uAmp;
+    shader.uniforms.uDir = uniforms.uDir;
+    shader.uniforms.uFoam = uniforms.uFoam;
+    // Six Gerstner waves travelling with the wind (uDir, in x/z), long and short, spread around the
+    // wind direction. Gerstner waves have sharp crests and broad troughs, like real waves.
     const waves = `
       vec3 wp = (modelMatrix * vec4(position, 1.0)).xyz;
       float fade = 1.0 - smoothstep(350.0, 1100.0, length(position.xz));
-      vec2 d1 = normalize(vec2(1.0, 0.35)), d2 = normalize(vec2(-0.45, 1.0)), d3 = normalize(vec2(0.75, -0.7));
-      float k1 = 0.105, k2 = 0.19, k3 = 0.31;
-      float p1 = dot(d1, wp.xz) * k1 + uTime * 1.0;
-      float p2 = dot(d2, wp.xz) * k2 + uTime * 1.45;
-      float p3 = dot(d3, wp.xz) * k3 + uTime * 1.9;
-      float a1 = uAmp * fade, a2 = uAmp * 0.45 * fade, a3 = uAmp * 0.2 * fade;
-      float dhx = a1 * k1 * d1.x * cos(p1) + a2 * k2 * d2.x * cos(p2) + a3 * k3 * d3.x * cos(p3);
-      float dhz = a1 * k1 * d1.y * cos(p1) + a2 * k2 * d2.y * cos(p2) + a3 * k3 * d3.y * cos(p3);
+      float ang[6] = float[](0.0, 0.38, -0.42, 0.8, -0.85, 1.35);
+      float len[6] = float[](44.0, 28.0, 19.0, 12.0, 7.5, 4.6);
+      float amp[6] = float[](1.0, 0.62, 0.4, 0.24, 0.13, 0.07);
+      vec3 disp = vec3(0.0);
+      vec3 nrm = vec3(0.0, 1.0, 0.0);
+      for (int i = 0; i < 6; i++) {
+        float c = cos(ang[i]);
+        float s = sin(ang[i]);
+        vec2 d = normalize(vec2(uDir.x * c - uDir.y * s, uDir.x * s + uDir.y * c));
+        float k = 6.2831853 / len[i];
+        float w = sqrt(9.81 * k);
+        float A = uAmp * amp[i] * fade;
+        float ph = k * dot(d, wp.xz) - w * uTime + float(i) * 1.7;
+        float Q = 0.6;
+        disp.x += Q * A * d.x * cos(ph);
+        disp.z += Q * A * d.y * cos(ph);
+        disp.y += A * sin(ph);
+        nrm.x -= d.x * k * A * cos(ph);
+        nrm.z -= d.y * k * A * cos(ph);
+        nrm.y -= Q * k * A * sin(ph);
+      }
+      vWaveH = disp.y / max(uAmp, 0.001);
+      vWorld = wp + disp;
+      vFade = fade;
     `;
-    shader.vertexShader = 'uniform float uTime;\nuniform float uAmp;\n' + shader.vertexShader
-      .replace('#include <beginnormal_vertex>', waves + 'vec3 objectNormal = normalize(vec3(-dhx * 1.6, 1.0, -dhz * 1.6));')
-      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position); transformed.y += a1 * sin(p1) + a2 * sin(p2) + a3 * sin(p3);');
+    const head = 'uniform float uTime;\nuniform float uAmp;\nuniform vec2 uDir;\nuniform float uFoam;\nvarying float vWaveH;\nvarying vec3 vWorld;\nvarying float vFade;\n';
+    shader.vertexShader = head + shader.vertexShader
+      .replace('#include <beginnormal_vertex>', waves + 'vec3 objectNormal = normalize(nrm);')
+      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position) + disp;');
+    shader.fragmentShader = head + shader.fragmentShader
+      // Colour: darker troughs, lighter crests, white caps in a fresh breeze.
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float crest = smoothstep(0.4, 1.8, vWaveH);
+        diffuseColor.rgb = mix(diffuseColor.rgb * 0.78, diffuseColor.rgb * 1.35 + vec3(0.02, 0.06, 0.06), crest);
+        float foam = uFoam * smoothstep(1.35, 1.9, vWaveH + 0.25 * sin(vWorld.x * 0.9 + vWorld.z * 0.7));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 0.97), foam * vFade);
+        diffuseColor.a = mix(diffuseColor.a, 0.95, foam * vFade);`)
+      // Small ripples on top of the waves, so the light glitters.
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec2 rp = vWorld.xz;
+        float rs = (0.05 + uAmp * 0.12) * vFade;
+        vec3 rip = vec3(
+          cos(rp.x * 1.3 + uTime * 2.1) * 0.5 + cos((rp.x + rp.y) * 2.3 - uTime * 2.9) * 0.4 + cos(rp.x * 3.7 - rp.y * 1.9 + uTime * 3.6) * 0.25,
+          0.0,
+          sin(rp.y * 1.1 - uTime * 1.7) * 0.5 + cos((rp.x + rp.y) * 2.3 - uTime * 2.9) * 0.4 + cos(rp.y * 3.3 + rp.x * 1.4 - uTime * 3.1) * 0.25
+        ) * rs;
+        normal = normalize(normal + (viewMatrix * vec4(rip, 0.0)).xyz);`);
   };
   const surface = new THREE.Mesh(radialPlane(size * 3, 70, 96), material);
   surface.frustumCulled = false;

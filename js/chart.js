@@ -912,18 +912,30 @@ function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
     return;
   }
   if (flow.currentKn > 0) {
+    // Current arrows stand on a grid fixed to the chart (they move with it when panning), about
+    // 180 px apart, every other row shifted.
     const ang = (flow.currentTo * Math.PI) / 180 + view.rot;
-    const len = Math.min(60, 18 + flow.currentKn * 14) * k;
-    const step = Math.max(110, len * 2.4);
+    const len = Math.min(46, 16 + flow.currentKn * 10) * k;
+    const nice = [50, 100, 200, 250, 500, 1000, 2000];
+    const grid = nice.find((g) => g * view.scale >= 180) || 2000;
+    const corners = [[0, 0], [view.w, 0], [0, view.h], [view.w, view.h]].map(([x, y]) => unproject(view, x, y));
+    const minX = Math.min(...corners.map((c) => c[0])) - grid;
+    const maxX = Math.max(...corners.map((c) => c[0])) + grid;
+    const minZ = Math.min(...corners.map((c) => c[1])) - grid;
+    const maxZ = Math.max(...corners.map((c) => c[1])) + grid;
     ctx.save();
-    ctx.globalAlpha = 0.55;
-    for (let y = step / 2; y < view.h; y += step) {
-      for (let x = step / 2 + ((y / step) % 2) * (step / 2); x < view.w; x += step) arrow(ctx, x, y, ang, len, '#1d4ed8', 2.2);
+    ctx.globalAlpha = 0.45;
+    for (let z = Math.floor(minZ / grid) * grid; z <= maxZ; z += grid) {
+      const shift = (Math.round(z / grid) % 2) * (grid / 2);
+      for (let x = Math.floor(minX / grid) * grid + shift; x <= maxX; x += grid) {
+        const p = project(view, x, z);
+        if (p[0] > -40 && p[1] > -40 && p[0] < view.w + 40 && p[1] < view.h + 40) arrow(ctx, p[0], p[1], ang, len, '#1d4ed8', 2);
+      }
     }
     ctx.restore();
   }
   // Corner box with wind and current
-  const box = { x: 10 * k, y: view.h - 64 * k, w: 132 * k, h: 54 * k };
+  const box = { x: 10 * k, y: view.h - 64 * k, w: 210 * k, h: 54 * k };
   if (!(flow.windMs > 0) && !(flow.currentKn > 0)) return;
   ctx.save();
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
