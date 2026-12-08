@@ -140,11 +140,27 @@ export const WORLD_FEATURES = {
     },
     { id: 'maagen', name: 'Mågen', type: 'motorboat', speedKn: 9, points: [[-100, 160], [30, 250], [0, 400], [-150, 440], [-170, 330], [-100, 285], [-100, 200]] },
     { id: 'svanen', name: 'Svanen', type: 'sailboat', speedKn: 4, points: [[0, 0], [120, 20], [130, 90], [10, 95]] },
-    // Atlas follows the traffic separation scheme: east in the southern lane, west in the northern.
+    // Through traffic in the traffic separation scheme: east in the southern lane, west in the northern.
+    // They turn round outside the map, so they come and go. Skagen uses the south-east branch.
     {
-      id: 'atlas', name: 'Atlas', type: 'coaster', speedKn: 9,
-      points: [[-1150, 1275], [-450, 1445], [1150, 1445], [1225, 1460], [1285, 1430], [1280, 1370], [1225, 1350],
-        [1150, 1355], [-450, 1355], [-1150, 1185], [-1245, 1180], [-1300, 1230], [-1245, 1280]],
+      id: 'atlas', name: 'Atlas', type: 'coaster', speedKn: 9, tss: true,
+      points: [[-1150, 1275], [-450, 1445], [1150, 1445], [1420, 1480], [1600, 1400], [1420, 1330],
+        [1150, 1355], [-450, 1355], [-1150, 1185], [-1420, 1120], [-1620, 1200], [-1560, 1310], [-1360, 1325]],
+    },
+    {
+      id: 'vega', name: 'Vega', type: 'coaster', speedKn: 9, tss: true,
+      points: [[1150, 1355], [-450, 1355], [-1150, 1185], [-1420, 1120], [-1620, 1200], [-1560, 1310], [-1360, 1325],
+        [-1150, 1275], [-450, 1445], [1150, 1445], [1420, 1480], [1600, 1400], [1420, 1330]],
+    },
+    {
+      id: 'nordkap', name: 'Nordkap', type: 'cargo', speedKn: 9, tss: true,
+      points: [[-450, 1445], [1150, 1445], [1420, 1480], [1600, 1400], [1420, 1330], [1150, 1355], [-450, 1355],
+        [-1150, 1185], [-1420, 1120], [-1620, 1200], [-1560, 1310], [-1360, 1325], [-1150, 1275]],
+    },
+    {
+      id: 'skagen', name: 'Skagen', type: 'cargo', speedKn: 9, tss: true,
+      points: [[300, 1355], [-450, 1355], [-1150, 1185], [-1420, 1120], [-1620, 1200], [-1560, 1310], [-1360, 1325],
+        [-1150, 1275], [-450, 1445], [250, 1445], [1150, 1610], [1450, 1680], [1700, 1500], [1650, 1340], [1420, 1320], [1150, 1355]],
     },
   ],
 

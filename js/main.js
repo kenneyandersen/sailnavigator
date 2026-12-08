@@ -295,7 +295,7 @@ const night = createNight({
 });
 night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => !boat.isSailing });
 if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => boat.isSailing });
-traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, getHeading: () => s.heading }));
+traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, airDraft: s.airDraft, getHeading: () => s.heading }));
 
 // Time of day in hours. ?time=22 starts at 22:00. Time runs at real speed unless Settings says otherwise.
 const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
@@ -1073,6 +1073,13 @@ function frame() {
   rain.userData.update(dt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
   // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).
   sound.engine(Math.abs(boat.throttle), !boat.isSailing);
+  // A big ship with the boat close ahead sounds five short blasts (at most every 20 s).
+  for (const s of traffic.ships) {
+    if (!s.warnPlayer || now < (s.nextDoubt || 0)) continue;
+    s.nextDoubt = now + 20000;
+    if (settings.sound) sound.doubt(Math.hypot(s.x - boat.x, s.z - boat.z));
+    showRemark(t('shipDoubt', { name: s.name }), now, 5000);
+  }
   if (fogLevel !== 'none' && settings.sound) {
     for (const s of traffic.ships) {
       if (s.type === 'sailboat') continue;

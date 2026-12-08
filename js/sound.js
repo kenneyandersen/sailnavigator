@@ -54,6 +54,35 @@ export function createSound() {
       engine.o2.frequency.setTargetAtTime(f * 1.018, t, 0.3);
       engine.filter.frequency.setTargetAtTime(220 + load * 500, t, 0.3);
     },
+    /** Five short blasts (regel 34 d: "I doubt you are taking enough action to avoid me"). */
+    doubt(distance) {
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const vol = Math.max(0, 0.3 * (1 - distance / 1500));
+      if (vol <= 0.01) return;
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 900;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t0);
+      for (let i = 0; i < 5; i++) {
+        const a = t0 + i * 0.6;
+        g.gain.setValueAtTime(0, a);
+        g.gain.linearRampToValueAtTime(vol, a + 0.04);
+        g.gain.setValueAtTime(vol, a + 0.3);
+        g.gain.linearRampToValueAtTime(0, a + 0.36);
+      }
+      for (const hz of [130, 196]) {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.value = hz;
+        o.connect(f);
+        o.start(t0);
+        o.stop(t0 + 3.2);
+      }
+      f.connect(g);
+      g.connect(ctx.destination);
+    },
     /** A ship's fog signal: one prolonged blast (4–6 s), quieter the further away (m). */
     horn(distance) {
       if (!ctx) return;

@@ -101,18 +101,19 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   // Lanterns of vessels (own boat and traffic), each seen only inside its sector:
   // masthead 225° ahead, sidelights 112.5° each side (red port, green starboard), stern 135° aft.
   const vessels = [];
-  function addVessel({ model, lights, length, beam, getHeading, active = () => true }) {
+  function addVessel({ model, lights, length, beam, airDraft = 16, getHeading, active = () => true }) {
     const L = length;
     const B = beam;
     const W = 0xfff6d8;
     let set;
     if (lights === 'ship') {
       set = [
-        { colour: W, arc: 'masthead', offset: [0, 12.2, -L * 0.3], size: 0.03 },
-        { colour: W, arc: 'masthead', offset: [0, 16.1, L * 0.3], size: 0.03 },
-        { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.48, 8.6, L * 0.28], size: 0.026 },
-        { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.48, 8.6, L * 0.28], size: 0.026 },
-        { colour: W, arc: 'stern', offset: [0, 4.0, L / 2], size: 0.026 },
+        // Heights in proportion to the ship (airDraft 16 m for a coaster).
+        { colour: W, arc: 'masthead', offset: [0, airDraft * 0.76, -L * 0.3], size: 0.03 },
+        { colour: W, arc: 'masthead', offset: [0, airDraft * 1.0, L * 0.3], size: 0.03 },
+        { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.48, airDraft * 0.54, L * 0.28], size: 0.026 },
+        { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.48, airDraft * 0.54, L * 0.28], size: 0.026 },
+        { colour: W, arc: 'stern', offset: [0, airDraft * 0.25, L / 2], size: 0.026 },
       ];
     } else if (lights === 'sail') {
       set = [

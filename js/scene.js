@@ -701,7 +701,31 @@ export function buildShipModel(ship) {
   const B = ship.beam;
   if (ship.type === 'motorboat') return buildBoatModel({ length: L, beam: B });
   const g = new THREE.Group();
-  if (ship.type === 'coaster') {
+  if (ship.type === 'cargo') {
+    g.add(hull(L, B, 11, -7, 0x1c2633));
+    g.add(hull(L * 0.98, B * 0.96, 0.4, 4, 0x8a2b20));
+    const colors = [0xb03a2e, 0x2e6da4, 0x3f8f4f, 0xd4a017, 0x7d7d7d, 0x8e44ad];
+    let c = 0;
+    for (let z = -L * 0.38; z < L * 0.22; z += 13) {
+      for (let tier = 0; tier < 2 + (c % 2); tier++) {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(B * 0.88, 2.6, 12), mat(colors[(c + tier * 3) % colors.length]));
+        box.position.set(0, 5.5 + tier * 2.6, z + 6);
+        g.add(box);
+      }
+      c++;
+    }
+    const house = new THREE.Mesh(new THREE.BoxGeometry(B * 0.9, 12, 12), mat(WHITE));
+    house.position.set(0, 10, L * 0.36);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(B * 1.05, 1.6, 4), mat(0x22313f));
+    bridge.position.set(0, 16.5, L * 0.33);
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 6, 10), mat(0x1d3557));
+    funnel.position.set(0, 19, L * 0.42);
+    const foremast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 12, 6), mat(0x333333));
+    foremast.position.set(0, 10, -L * 0.42);
+    const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 6, 6), mat(0x333333));
+    mainmast.position.set(0, 23, L * 0.36);
+    g.add(house, bridge, funnel, foremast, mainmast);
+  } else if (ship.type === 'coaster') {
     g.add(hull(L, B, 6, -3.5, 0x7a1f1f));
     const deck = hull(L * 0.98, B * 0.96, 0.3, 2.5, 0x4a4a46);
     g.add(deck);

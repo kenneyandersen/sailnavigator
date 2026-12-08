@@ -3,7 +3,7 @@
 // copy is used. So students never get stuck on an old version.
 // Bump CACHE when the list of files changes.
 
-const CACHE = 'sailnavigator-v5';
+const CACHE = 'sailnavigator-v6';
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
