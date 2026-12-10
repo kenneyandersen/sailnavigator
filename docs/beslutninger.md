@@ -273,6 +273,19 @@ Bygget i version 5 (del 1):
 
 - **Både og bøjer følger bølgerne** (2026-12-10): bølgerne er beskrevet ét sted (`js/waves.js`), og både vandets shader og alt, der flyder, bruger de samme tal. Båden måler vandhøjden ved stævn, hæk, begge sider og midt på og ligger derefter: den løftes og sænkes (hiv), duver (stamper) og ruller med en lille forsinkelse, fordi skroget har masse. Dertil kommer, at stævnen løfter sig med farten, krængning (sejlbåd) og at båden lægger sig ind i et sving. Tidligere gyngede båden i sin egen rytme, så bølgerne kunne gå hen over den. Nu ligger vandet højst ca. 0,15 m over vandlinjen langs kølen, selv i hård vind. Kameraet følger halvt med op og ned. Store skibe ligger næsten stille, fordi deres lange skrog udjævner bølgerne. Bøjer nær kameraet hælder med vandets hældning.
 
+## Lyd og lydsignaler
+
+- **Lyd** (2026-12-10): al lyd laves i browseren (`js/sound.js`) og er slået fra, indtil man tænder den.
+    - **Motoren** er nu en blød, lav brummen, der pulserer med cylindrene. Før var det to skarpe savtakkede toner, der svævede mod hinanden og var anstrengende at høre på.
+    - **Vind og vand**: en svag susen i vinden, der vokser med vindstyrken og kommer i stød, og en bovbølge, der vokser med farten.
+    - **Fejlrettelse**: når lyden var slået fra, vækkede et klik et vilkårligt sted den igen. Nu forbliver den slukket.
+- **Skibenes lydsignaler** (2026-12-10): skibene giver rigtige signaler med kort tone-stød (ca. 1 s) og langt tone-stød (ca. 4,5 s). Tonen følger skibets længde (bilag III): skibe på 75 m eller mere har en dyb tone, skibe fra 20 m en mellemtone og små både en høj tone. Lyden når frem med lydens hastighed (343 m/s), og på afstand bliver den svagere og mørkere.
+    - Fem korte (regel 34 d), når et stort skib har dig tæt foran sig.
+    - Ét kort (regel 34 a), når et skib i sigte drejer til styrbord for at vige, inden for 1000 m og ikke i tæt tåge.
+    - I tåge hvert 2. minut: ét langt fra maskindrevne skibe (regel 35 a), og ét langt og to korte fra sejlbåde (regel 35 c).
+    - Første gang man hører en bestemt slags signal, forklarer en besked, hvad det betyder, med regelnummer. Derefter kommer forklaringen højst hvert 1½ minut. Beskederne vises også, når lyden er slået fra.
+    - Senere kan båden få sit eget horn, så eleven selv kan give signaler.
+
 ## Opgaver og links
 
 - Opgaverne står i `js/tasks.js` med tekst på dansk og engelsk. Det er en bevidst undtagelse fra reglen om, at al tekst står i `js/i18n.js`, så underviseren kan tilføje og rette opgaver ét sted.
@@ -365,7 +378,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - **Fiskefartøjer** med deres lanterner (trawler: grøn over hvid; anden fiskeri: rød over hvid) og deres plads i vigereglerne (regel 18).
     - **Skyer**: først en test af, om de kan se fornuftige ud; derefter cumulus, cumulonimbus, cirrus og stratus og lokale byger, man kan se komme.
     - Bedre vandshader (kan vente).
-    - **Lyd**: motorlyden er anstrengende at høre på i længden og skal gøres blødere. Skibene skal give rigtige lydsignaler (fx fem korte toner fra en coaster), så det ikke kun står som tekst. (Fejlen, hvor lyden kom igen kort efter Lyd fra, er rettet 2026-12-10: et klik et vilkårligt sted vækkede lyden igen.)
+    - ~~**Lyd**~~ bygget 2026-12-10, se "Lyd og lydsignaler".
     - ~~**Båden i bølgerne**~~ bygget 2026-12-10, se "Vand og bølger".
     - ~~**Båkernes synlighed**~~ rettet 2026-12-10: båkernes tavler var lavet uden tåge, så de lyste gennem tågen, også hvor øen foran var forsvundet i den. Nu falmer de i tåge og dis som land og træer, men holder deres klare farve i dagslys.
 

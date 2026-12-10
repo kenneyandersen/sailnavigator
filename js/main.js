@@ -976,6 +976,38 @@ function updateHarbour(now) {
   }
 }
 
+// Sound signals from the other vessels (regel 34 and 35). The remark explains the first one heard
+// from each kind, and then again after a while, so the student learns what they mean.
+const signalRemarkAt = {};
+function signalRemark(key, name, now) {
+  if (now < (signalRemarkAt[key] || 0)) return;
+  signalRemarkAt[key] = now + 90000;
+  showRemark(t(key, { name }), now, 6000);
+}
+function shipSignals(now, fogLevel) {
+  for (const s of traffic.ships) {
+    const dist = Math.hypot(s.x - boat.x, s.z - boat.z);
+    // In sight of each other (not in thick fog), a ship turning to starboard to keep clear gives one
+    // short blast (regel 34 a).
+    const turning = (s.avoid || 0) > 0;
+    if (turning && !s.wasAvoiding && fogLevel !== 'thick' && dist < 1000) {
+      sound.signal('s', dist, s.length);
+      if (dist < 700) signalRemark('shipStarboard', s.name, now);
+    }
+    s.wasAvoiding = turning;
+    // In fog (nedsat sigtbarhed), at most every 2 minutes: one prolonged blast from a power-driven
+    // vessel making way, one prolonged and two short from a sailing vessel (regel 35 a and c).
+    if (fogLevel === 'none') { s.nextFogSignal = undefined; continue; }
+    s.nextFogSignal ??= now + 3000 + s.phase * 9000;
+    if (now > s.nextFogSignal) {
+      s.nextFogSignal = now + 120000;
+      const pattern = s.sailing ? 'lss' : 'l';
+      sound.signal(pattern, dist, s.length);
+      if (dist < 1500) signalRemark(s.sailing ? 'shipFogSail' : 'shipFogPower', s.name, now);
+    }
+  }
+}
+
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   const now = performance.now();
@@ -1221,23 +1253,15 @@ function frame() {
   rain.userData.update(dt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
   // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).
   sound.engine(Math.abs(boat.throttle), !boat.isSailing);
+  sound.ambient(windNow.ms, boat.speedKn);
   // A big ship with the boat close ahead sounds five short blasts (at most every 20 s).
   for (const s of traffic.ships) {
     if (!s.warnPlayer || now < (s.nextDoubt || 0)) continue;
     s.nextDoubt = now + 20000;
-    if (settings.sound) sound.doubt(Math.hypot(s.x - boat.x, s.z - boat.z));
+    sound.signal('sssss', Math.hypot(s.x - boat.x, s.z - boat.z), s.length);
     showRemark(t('shipDoubt', { name: s.name }), now, 5000);
   }
-  if (fogLevel !== 'none' && settings.sound) {
-    for (const s of traffic.ships) {
-      if (s.type === 'sailboat') continue;
-      s.nextHorn ??= now + 5000 + s.phase * 7000;
-      if (now > s.nextHorn) {
-        sound.horn(Math.hypot(s.x - boat.x, s.z - boat.z));
-        s.nextHorn = now + 120000;
-      }
-    }
-  }
+  shipSignals(now, fogLevel);
   clockEl.textContent = gameClock();
   // Stopwatch (for bestiksejlads): counts game time while running.
   if (stopwatch.running && settings.timeFlows) stopwatch.seconds += dt * settings.timeSpeed;
