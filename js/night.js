@@ -2,7 +2,7 @@
 // Every light is a small glowing sprite of fixed screen size, switched on and off by its fyrkarakter.
 
 import * as THREE from 'three';
-import { parseLight, isOn, lightColour, lightsFor, sectorColour, colourAt } from './lights.js';
+import { parseLight, isOn, lightColour, lightsFor, sectorColour, colourAt, lightRange, lanternRange, lightLook } from './lights.js';
 
 const SKY_DAY = new THREE.Color(0xaccde8); // at the horizon (the sky dome is bluer higher up)
 const SKY_DUSK = new THREE.Color(0xd99a7a);
@@ -83,13 +83,16 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     const texts = lightsFor(item);
     texts.forEach((text, i) => {
       const light = parseLight(text);
-      const sprite = makeSprite(item.kind === 'landmark' && !item.lightHeight ? 0.06 : 0.035);
+      const size = item.kind === 'landmark' && !item.lightHeight ? 0.045 : 0.035;
+      const sprite = makeSprite(size);
       sprite.material.color.setHex(lightColour(light.colours[0]));
       scene.add(sprite);
       lights.push({
         item,
         light,
         sprite,
+        size,
+        range: lightRange(item),
         getPos,
         dy: lightHeight(item) - i * 1.6, // a second light hangs below the first
         // Neighbouring marks do not blink in step.
@@ -101,7 +104,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   // Lanterns of vessels (own boat and traffic), each seen only inside its sector:
   // masthead 225° ahead, sidelights 112.5° each side (red port, green starboard), stern 135° aft.
   const vessels = [];
-  function addVessel({ model, lights, length, beam, airDraft = 16, getHeading, active = () => true }) {
+  function addVessel({ model, lights, length, beam, airDraft = 16, getHeading, active = () => true, own = false }) {
     const L = length;
     const B = beam;
     const W = 0xfff6d8;
@@ -145,9 +148,9 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
       const s = makeSprite(l.size);
       s.material.color.setHex(l.colour);
       scene.add(s);
-      return { ...l, sprite: s };
+      return { ...l, sprite: s, range: lanternRange(length, l.arc) };
     });
-    vessels.push({ model, getHeading, lanterns, active });
+    vessels.push({ model, getHeading, lanterns, active, own });
   }
   const inArc = (arc, rel) => {
     const a = Math.abs(rel);
@@ -164,7 +167,8 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     lastDark: 0,
     /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
     addVessel,
-    update(hours, seconds, boat, boatModel, camera, level = 'normal') {
+    /** visibility: how far one can see (m) in fog and rain; lights reach a little further. */
+    update(hours, seconds, boat, boatModel, camera, level = 'normal', visibility = Infinity) {
       const nightLevel = NIGHT_LEVELS[level] || NIGHT_LEVELS.normal;
       const dark = darkness(hours);
       const h = sunHeight(hours);
@@ -182,11 +186,14 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
       for (const l of lights) {
         const p = l.getPos();
         l.sprite.position.set(p.x, p.y + l.dy, p.z);
+        let look = { brightness: 1, size: 1 };
         if (camera) {
           toCamera.copy(camera.position).sub(l.sprite.position);
           const d = toCamera.length();
           if (d > 3) l.sprite.position.addScaledVector(toCamera, 2.2 / d);
+          look = lightLook(d, l.range, visibility);
         }
+        l.sprite.scale.setScalar(l.size * look.size);
         let on = isOn(l.light, seconds, l.phase);
         if (l.light.intervalColours) {
           const c = colourAt(l.light, seconds, l.phase);
@@ -197,8 +204,8 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
           on = on && c !== null;
           if (c) l.sprite.material.color.setHex(lightColour(c));
         }
-        l.sprite.visible = dark > 0.05 && on;
-        l.sprite.material.opacity = dark;
+        l.sprite.visible = dark > 0.05 && on && look.brightness > 0.01;
+        l.sprite.material.opacity = dark * look.brightness;
       }
 
       for (const v of vessels) {
@@ -211,8 +218,11 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         for (const l of v.lanterns) {
           l.sprite.position.set(...l.offset);
           v.model.localToWorld(l.sprite.position);
-          l.sprite.visible = dark > 0.05 && v.model.visible && v.active() && inArc(l.arc, rel);
-          l.sprite.material.opacity = dark;
+          // The own boat's lanterns are seen from close by; others fade with distance and fog.
+          const look = v.own || !camera ? { brightness: 1, size: 1 } : lightLook(cam.distanceTo(l.sprite.position), l.range, visibility);
+          l.sprite.scale.setScalar(l.size * look.size);
+          l.sprite.visible = dark > 0.05 && v.model.visible && v.active() && inArc(l.arc, rel) && look.brightness > 0.01;
+          l.sprite.material.opacity = dark * look.brightness;
         }
       }
       this.lastDark = dark;

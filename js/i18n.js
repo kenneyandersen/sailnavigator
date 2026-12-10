@@ -326,6 +326,7 @@ const STRINGS = {
     swStop: 'Stop stopuret',
     swReset: 'Nulstil stopuret',
     lightLine: 'Fyrkarakter: {light}',
+    lightRangeLine: 'Lysvidde: {nm} sm (så langt ses lyset i klart vejr; i tåge og regn kortere).',
     'sector.title': 'Vinkelfyr',
     'sector.lines': [
       'Hvid sektor over sejlrenden. Rød sektor til bagbord og grøn til styrbord, set fra søen.',
@@ -708,6 +709,7 @@ const STRINGS = {
     swStop: 'Stop the stopwatch',
     swReset: 'Reset the stopwatch',
     lightLine: 'Light: {light}',
+    lightRangeLine: 'Range: {nm} M (how far the light is seen in clear weather; less in fog and rain).',
     'sector.title': 'Sector light',
     'sector.lines': [
       'White sector over the channel. Red sector to port and green to starboard, seen from the sea.',

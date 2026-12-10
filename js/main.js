@@ -340,8 +340,8 @@ const night = createNight({
     ...[...beacons, ...sectorLights, ...landmarks].map((item) => ({ item, getPos: () => lightPositions.get(item.id) })),
   ],
 });
-night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => !boat.isSailing });
-if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => boat.isSailing });
+night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => !boat.isSailing, own: true });
+if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => boat.isSailing, own: true });
 traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, airDraft: s.airDraft, getHeading: () => s.heading }));
 
 // Time of day in hours. ?time=22 starts at 22:00. Time runs at real speed unless Settings says otherwise.
@@ -1330,7 +1330,10 @@ function frame() {
   const [fogNear, fogFar] = FOG[fogLevel] || FOG.none;
   scene.fog.near = Math.min(fogNear, 400 - 330 * rainNow);
   scene.fog.far = Math.min(fogFar, 2200 - 1650 * rainNow);
-  night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel);
+  // Visibility (sigt) for the lights: fog and rain shorten how far they reach.
+  const fogVis = { none: Infinity, light: 700, thick: 200 }[fogLevel] ?? Infinity;
+  const rainVis = rainNow > 0.02 ? 9000 - 7000 * Math.min(1, rainNow) : Infinity;
+  night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel, Math.min(fogVis, rainVis));
   // An overcast sky is grey; in fog, a fog grey sky blends in.
   if (cloudNow > 0.3) scene.background.lerp(OVERCAST_GREY, (cloudNow - 0.3) * 0.75 * (1 - night.lastDark));
   if (fogLevel !== 'none') scene.background.lerp(FOG_GREY, fogLevel === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));

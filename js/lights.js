@@ -108,6 +108,47 @@ export function lightColour(letter) {
 const CARDINAL_LIGHTS = { N: 'Q', E: 'Q(3)10s', S: 'Q(6)+LFl.15s', W: 'Q(9)15s' };
 
 /**
+ * Nominal range (lysvidde) in nautical miles: how far the light is seen on a clear night. A lighthouse is
+ * seen far, a buoy only a few miles. Data can give its own (range: 12). Typical Danish values.
+ */
+const RANGE_NM = {
+  lighthouse: 12, molelightR: 4, molelightG: 4, sector: 7,
+  cardinal: 4, lateral: 3, preferred: 3, isolated: 4, safewater: 5, special: 3, wreck: 4,
+};
+export const NM = 1852;
+export function lightRange(item) {
+  if (item.range) return item.range;
+  return RANGE_NM[item.kind === 'landmark' ? item.type : item.kind] ?? 3;
+}
+
+/**
+ * Lanterns' ranges after the size of the vessel (søvejsreglerne regel 22), nautical miles.
+ * arc: 'masthead', 'port', 'starboard', 'stern' or 'all'.
+ */
+export function lanternRange(length, arc) {
+  const side = arc === 'port' || arc === 'starboard';
+  if (length >= 50) return arc === 'masthead' ? 6 : 3;
+  if (length >= 12) return arc === 'masthead' ? (length >= 20 ? 5 : 3) : side ? 2 : 2;
+  return arc === 'masthead' ? 2 : side ? 1 : 2;
+}
+
+/**
+ * How a light looks from distance d (m), with nominal range rangeNm and the visibility (sigt, m) in fog
+ * and rain. Returns { brightness 0..1, size factor }. A light is at full strength out to about a seventh of its
+ * range and fades towards the edge of it; fog shortens the range (a strong light reaches a little
+ * further through fog than a weak one). Close lights look larger (glare), far ones are small points.
+ */
+export function lightLook(d, rangeNm, visibility = Infinity) {
+  const nominal = rangeNm * NM;
+  const reach = Math.min(nominal, visibility * (1.2 + rangeNm * 0.08));
+  const q = d / reach;
+  const fade = q >= 1.1 ? 0 : q <= 0.85 ? 1 : 1 - (q - 0.85) / 0.25;
+  const brightness = Math.min(1, Math.pow((reach * 0.15) / Math.max(d, 1), 0.75)) * fade;
+  const size = Math.min(1.6, Math.max(0.45, Math.sqrt(300 / Math.max(d, 1)))) * Math.pow(rangeNm / 3, 0.25);
+  return { brightness, size };
+}
+
+/**
  * The lights a mark or landmark carries, top light first, or [] if it has none.
  */
 export function lightsFor(item) {

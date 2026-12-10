@@ -3,7 +3,7 @@
 // on top at a fixed screen size every time the chart is shown.
 
 import { mulberry32 } from './noise.js';
-import { lightsFor } from './lights.js';
+import { lightsFor, lightRange } from './lights.js';
 import { laneEdges } from './marks.js';
 
 // Chart colours: land, then water from shallow to deep (deep water is white, as on paper charts).
@@ -740,7 +740,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       // The text only when zoomed in, so it does not crowd the chart.
       if (view.scale > 1.3) {
         ctx.fillStyle = 'rgb(150, 20, 115)';
-        ctx.fillText(lights.join(' / '), p[0] + 10 * k, p[1] + 9 * k);
+        ctx.fillText(`${lights.join(' / ')} ${lightRange(it)}M`, p[0] + 10 * k, p[1] + 9 * k);
       }
     }
     ctx.restore();

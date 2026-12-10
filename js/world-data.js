@@ -242,12 +242,12 @@ export const WORLD_FEATURES = {
 
   // Landmarks (kendetegn). Moved to the nearest dry land if the point is in the water.
   landmarks: [
-    { id: 'sydhoved-fyr', type: 'lighthouse', name: 'Sydhoved Fyr', x: 170, z: 740, light: 'Fl(3)W.15s' },
+    { id: 'sydhoved-fyr', type: 'lighthouse', name: 'Sydhoved Fyr', x: 170, z: 740, light: 'Fl(3)W.15s', range: 10 },
     { id: 'orby-kirke', type: 'church', name: 'Ørby Kirke', x: -150, z: -150 },
     { id: 'vestmolle', type: 'mill', name: 'Vestmølle', x: -700, z: -300 },
     { id: 'teglvaerket', type: 'chimney', name: 'Teglværkets skorsten', x: -90, z: -40 },
     // On the coast across the traffic separation scheme
-    { id: 'sydkyst-fyr', type: 'lighthouse', name: 'Sydkyst Fyr', x: 0, z: 1770, light: 'Oc(2)W.8s' },
+    { id: 'sydkyst-fyr', type: 'lighthouse', name: 'Sydkyst Fyr', x: 0, z: 1770, light: 'Oc(2)W.8s', range: 14 },
     { id: 'havnby-kirke', type: 'church', name: 'Havnby Kirke', x: -420, z: 1900 },
   ],
 };

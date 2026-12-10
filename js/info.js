@@ -1,7 +1,7 @@
 // Information about marks, beacons and landmarks (mærkeinfo), shown in a small panel.
 
 import { t, formatNumber } from './i18n.js';
-import { lightsFor } from './lights.js';
+import { lightsFor, lightRange } from './lights.js';
 
 const ON_LINE = 3; // m from a båkelinje that counts as "over et"
 const bearingText = (deg) => `${formatNumber(deg, 1).padStart(5, '0')}°`;
@@ -16,7 +16,7 @@ function compassDir(x, z) {
 export function describe(item) {
   const d = describeBase(item);
   const lights = item.kind === 'leading' || item.kind === 'encounter' || item.kind === 'ship' ? [] : lightsFor(item);
-  if (lights.length) d.lines = [...d.lines, t('lightLine', { light: lights.join(' / ') })];
+  if (lights.length) d.lines = [...d.lines, t('lightLine', { light: `${lights.join(' / ')} ${lightRange(item)}M` }), t('lightRangeLine', { nm: lightRange(item) })];
   return d;
 }
 
