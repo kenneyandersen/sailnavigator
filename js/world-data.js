@@ -29,6 +29,7 @@ export const WORLD_FEATURES = {
     { id: 'orbyhavn', label: 'goto.orbyhavn', x: -130, z: 23, heading: 90 },
     { id: 'kanalen', label: 'goto.kanalen', x: 310, z: 190, heading: 0 },
     { id: 'havnbyhavn', label: 'goto.havnbyhavn', x: -451, z: 1680, heading: 180 },
+    { id: 'afgrening', label: 'goto.afgrening', x: 95, z: 960, heading: 0 },
   ],
 
   // Channels: points listed in the direction of buoyage (from the sea and in).
@@ -43,6 +44,17 @@ export const WORLD_FEATURES = {
       // Vinkelfyr ahead of the first leg: white over the channel, red to port and green to starboard.
       sectorLight: { leg: 0, name: 'Sydrenden Vinkelfyr', text: 'Iso.WRG.4s', white: 2.5, outer: 15 },
       points: [[90, 870], [65, 730], [100, 650], [115, 560], [90, 490], [75, 440], [70, 380], [10, 300], [0, 200], [10, 110]],
+    },
+    {
+      // A branch off Sydrenden just inside the landfall: east round the south end of the island and north
+      // through the sound east of it. Sydrenden is the main channel; the afgreningsmærke (below in marks)
+      // stands on the tip between them.
+      id: 'ostlobet',
+      name: 'Østløbet',
+      width: 40,
+      depth: 5,
+      markSpacing: 150,
+      points: [[120, 858], [320, 845], [420, 760], [440, 620], [520, 550], [640, 520]],
     },
     {
       // A narrow dug channel with a bend, marked only by sejladsbåker: one pair ahead for each leg.
@@ -74,6 +86,10 @@ export const WORLD_FEATURES = {
   marks: [
     { id: 'ansejling', type: 'safewater', name: 'Sydrenden ansejling', x: 70, z: 1060 },
     { id: 'udlob', type: 'special', name: 'Kloakudløb', x: -30, z: -20 },
+    // Afgreningsmærke (preferred channel mark) where Østløbet leaves Sydrenden. Sydrenden is the main
+    // channel and goes on to port of the mark (direction of buoyage 350°), so it is a modified starboard
+    // mark: green with a red band ('preferredPort': the preferred channel is to port).
+    { id: 'afgrening', type: 'preferredPort', name: 'Afgreningen Sydrenden/Østløbet', x: 125, z: 812, buoyage: 350 },
     // Traffic separation scheme: safe water marks at the entrances, and a west cardinal at the tip of
     // the zone where the east-going lane splits (the bend's marks are a gate in tss below).
     { id: 'tss-vest', type: 'safewater', name: 'TSS Vest ansejling', x: -1215, z: 1230 },

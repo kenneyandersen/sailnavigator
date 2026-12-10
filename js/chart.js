@@ -156,11 +156,15 @@ function drawCardinalSymbol(ctx, x, y, q, k) {
   ctx.fill();
 }
 
-function drawLateralSymbol(ctx, x, y, port, k) {
-  ctx.fillStyle = port ? '#d1122f' : '#0b8a3a';
+/** Lateral mark: red can or green cone. band: for an afgreningsmærke, one broad band of the other colour. */
+function drawLateralSymbol(ctx, x, y, port, k, band = false) {
+  const red = '#d1122f';
+  const green = '#0b8a3a';
+  ctx.fillStyle = port ? red : green;
   ctx.strokeStyle = '#111';
   ctx.lineWidth = 1;
   ctx.beginPath();
+  const h = port ? 12 * k : 13 * k;
   if (port) {
     ctx.rect(x - 4.5 * k, y - 12 * k, 9 * k, 12 * k);
   } else {
@@ -170,6 +174,13 @@ function drawLateralSymbol(ctx, x, y, port, k) {
     ctx.closePath();
   }
   ctx.fill();
+  if (band) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = port ? green : red;
+    ctx.fillRect(x - 6 * k, y - h * 0.68, 12 * k, h * 0.32);
+    ctx.restore();
+  }
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(x, y, 2 * k, 0, Math.PI * 2);
@@ -638,6 +649,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     if (!visible(p)) continue;
     if (m.kind === 'cardinal') drawCardinalSymbol(ctx, p[0], p[1], m.quadrant, k);
     else if (m.kind === 'lateral') drawLateralSymbol(ctx, p[0], p[1], m.type === 'port', k);
+    else if (m.kind === 'preferred') drawLateralSymbol(ctx, p[0], p[1], m.type === 'preferredStarboard', k, true);
     else drawOtherMarkSymbol(ctx, p[0], p[1], m.kind, k);
   }
 

@@ -443,7 +443,7 @@ function topmark(mark, h) {
         g.add(bar);
       }
     }
-  } else if (mark.type === 'port') {
+  } else if (mark.type === 'port' || mark.type === 'preferredStarboard') {
     const can = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.7, 12), mat(RED));
     can.position.y = h + 1.4;
     g.add(can);
@@ -511,6 +511,25 @@ export function buildMarkModel(mark) {
     float.position.y = -0.2;
     g.add(body, float);
     top = 2.6;
+  } else if (mark.kind === 'preferred') {
+    // Afgreningsmærke: the shape and colour of a lateral mark with one broad band of the other colour.
+    const can = mark.type === 'preferredStarboard'; // red can with a green band; else green cone, red band
+    const [base, band] = can ? [RED, GREEN] : [GREEN, RED];
+    const H = can ? 2.4 : 2.8;
+    const r0 = can ? 0.8 : 0.95; // radius at the bottom and the top
+    const r1 = can ? 0.8 : 0.3;
+    const cuts = [0, 0.36, 0.68, 1];
+    for (let i = 0; i < 3; i++) {
+      const a = cuts[i];
+      const b = cuts[i + 1];
+      const piece = new THREE.Mesh(new THREE.CylinderGeometry(r0 + (r1 - r0) * b, r0 + (r1 - r0) * a, H * (b - a), 16), mat(i === 1 ? band : base));
+      piece.position.y = H * (a + b) / 2;
+      g.add(piece);
+    }
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.8, 16), mat(base));
+    float.position.y = -0.2;
+    g.add(float);
+    top = H;
   } else if (mark.type === 'port') {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.4, 16), mat(RED));
     body.position.y = 1.2;

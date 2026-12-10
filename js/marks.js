@@ -14,7 +14,7 @@ const UNSAFE_HALF_ANGLE = { cardinal: 45, lateral: 60 };
 
 /**
  * Returns all marks: cardinals around shoals and lateral pairs along channels.
- * Each mark: { id, kind: 'cardinal' | 'lateral', type, quadrant?, x, z, name, number?, unsafe: {x, z}, buoyage? }
+ * Each mark: { id, kind: 'cardinal' | 'lateral' | 'preferred' | ..., type, quadrant?, x, z, name, number?, unsafe: {x, z}, buoyage? }
  * `unsafe` is a unit vector pointing to the side one should not pass on.
  */
 export function placeMarks(terrain, features) {
@@ -59,6 +59,12 @@ export function placeMarks(terrain, features) {
     if (m.type === 'cardinal') {
       const [ux, uz] = CARDINAL_UNSAFE[m.quadrant];
       marks.push({ id: m.id, kind: 'cardinal', type: 'cardinal', quadrant: m.quadrant, x: m.x, z: m.z, name: m.name, unsafe: { x: ux, z: uz } });
+      continue;
+    }
+    if (m.type === 'preferredPort' || m.type === 'preferredStarboard') {
+      // Afgreningsmærke: passable on both sides, so no unsafe side; the direction of buoyage is shown.
+      const b = (m.buoyage * Math.PI) / 180;
+      marks.push({ id: m.id, kind: 'preferred', type: m.type, x: m.x, z: m.z, name: m.name, buoyage: { x: Math.sin(b), z: -Math.cos(b) } });
       continue;
     }
     marks.push({ id: m.id, kind: m.type, type: m.type, x: m.x, z: m.z, name: m.name });
@@ -187,7 +193,10 @@ export function placeMarks(terrain, features) {
     }
   }
 
-  return marks;
+  // An afgreningsmærke takes the place of the lateral mark of its own side at the fork.
+  const preferred = marks.filter((m) => m.kind === 'preferred');
+  return marks.filter((m) => !(m.kind === 'lateral' && preferred.some((p) =>
+    m.type === (p.type === 'preferredPort' ? 'starboard' : 'port') && Math.hypot(m.x - p.x, m.z - p.z) < 40)));
 }
 
 /** Puts each landmark on dry land: if its point is in the water, the nearest land within 200 m is used. */

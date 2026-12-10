@@ -1,5 +1,6 @@
 // Fyrkarakterer (light characteristics) written as on the chart, e.g. "Q(3)10s", "Fl.R.4s",
-// "Q(6)+LFl.15s", "Iso.WRG.4s", "F.R". The text is turned into on/off times. Pure logic.
+// "Q(6)+LFl.15s", "Fl(2+1)G.10s" (composite group: two flashes, a longer pause, one flash),
+// "Iso.WRG.4s", "F.R". The text is turned into on/off times. Pure logic.
 
 const COLOURS = { W: 0xfff6d8, R: 0xff2a2a, G: 0x22ff66, Y: 0xffd21a };
 
@@ -19,11 +20,12 @@ export function parseLight(text) {
   const s = text.replace(/\s+/g, '');
   const periodMatch = /(\d+(?:\.\d+)?)s$/.exec(s);
   const period = periodMatch ? Number(periodMatch[1]) : null;
-  const colourMatch = /\.?([WRGY]+)\.?(?:\d|$)/.exec(s.replace(/^[A-Za-z]+(\(\d+\))?(\+[A-Za-z]+)?/, ''));
+  const colourMatch = /\.?([WRGY]+)\.?(?:\d|$)/.exec(s.replace(/^[A-Za-z]+(\(\d+(\+\d+)?\))?(\+[A-Za-z]+)?/, ''));
   const colours = colourMatch ? colourMatch[1].split('') : ['W'];
-  const head = /^(VQ|LFl|Fl|Q|Iso|Oc|F)(?:\((\d+)\))?(?:\+(LFl))?/.exec(s);
+  const head = /^(VQ|LFl|Fl|Q|Iso|Oc|F)(?:\((\d+)(?:\+(\d+))?\))?(?:\+(LFl))?/.exec(s);
   if (!head) return { text, colours, period: 1, intervals: 'fixed' };
-  const [, kind, groupText, plus] = head;
+  const [, kind, groupText, secondText, plus] = head;
+  const second = secondText ? Number(secondText) : 0; // the "1" in Fl(2+1)
   const group = groupText ? Number(groupText) : 1;
 
   if (kind === 'F') return { text, colours, period: 1, intervals: 'fixed' };
@@ -49,7 +51,7 @@ export function parseLight(text) {
   }
 
   const r = RHYTHM[kind];
-  if (!period && !plus && group === 1) {
+  if (!period && !plus && !second && group === 1) {
     // Continuous quick flashes, or a single flash every period.
     return { text, colours, period: r.cycle, intervals: [[0, r.on]] };
   }
@@ -58,6 +60,13 @@ export function parseLight(text) {
   for (let i = 0; i < group; i++) {
     intervals.push([t, t + r.on]);
     t += r.cycle;
+  }
+  if (second) {
+    t += r.cycle; // a longer eclipse between the two groups
+    for (let i = 0; i < second; i++) {
+      intervals.push([t, t + r.on]);
+      t += r.cycle;
+    }
   }
   if (plus) {
     const l = RHYTHM[plus];
@@ -90,6 +99,7 @@ export function lightsFor(item) {
   if (item.light) return [item.light];
   if (item.kind === 'cardinal') return [CARDINAL_LIGHTS[item.quadrant]];
   if (item.kind === 'lateral') return [item.type === 'port' ? 'Fl.R.4s' : 'Fl.G.4s'];
+  if (item.kind === 'preferred') return [item.type === 'preferredStarboard' ? 'Fl(2+1)R.10s' : 'Fl(2+1)G.10s'];
   if (item.kind === 'isolated') return ['Fl(2)W.5s'];
   if (item.kind === 'safewater') return ['LFl.W.10s'];
   if (item.kind === 'special') return ['Fl.Y.4s'];
