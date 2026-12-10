@@ -401,6 +401,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
+    - **Bølger i læ af land** (ønsket 2026-12-10): undersøg, om bølgerne kan blive mindre, hvor man ligger i læ af land, fx ud fra hvor langt vinden har blæst over åbent vand (stryg) i vindretningen. Bølgehøjden skal stadig være den samme i vandets shader og for båden, så båden ikke flyder forkert.
     - ~~**Skyer**~~ bygget 2026-12-10, se "Skyer og himmel" under Vejr. Himlen er samtidig blevet blå oven over.
     - ~~**Bedre vandshader**~~ bygget 2026-12-10, se "Vand og bølger".
     - ~~**Lyd**~~ bygget 2026-12-10, se "Lyd og lydsignaler".
