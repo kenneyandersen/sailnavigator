@@ -25,7 +25,7 @@ import { assess } from './colregs.js';
 import { distToPolyline } from './terrain.js';
 import { findTask, TASKS } from './tasks.js';
 import { getLang } from './i18n.js';
-import { createWeather, PACE, cloudMix } from './weather.js';
+import { createWeather, PACE, cloudMix, SKIES } from './weather.js';
 import { buildClouds } from './clouds.js';
 import { drawWeatherMap } from './weathermap.js';
 import { createToolbar, icon } from './toolbar.js';
@@ -82,6 +82,7 @@ const settings = {
   currentMode: 'water', // 'water': follows the water (narrow sounds, bays); 'uniform': the same everywhere
   fog: 'none', // 'none', 'light' or 'thick'
   rain: 'none', // 'none', 'light' or 'heavy' (fixed weather)
+  sky: 'cloudy', // fixed weather: 'sun', 'cloudy', 'overcast' or 'storm' (see SKIES in weather.js)
   weather: 'static', // 'static': wind, fog and rain as set; 'dynamic': lows with fronts pass over
   sound: false,
 };
@@ -102,6 +103,7 @@ if (task) {
   if (task.weather) settings.weather = task.weather;
   if (task.current) settings.currentMode = task.currentMode || 'uniform';
   if (task.rain) settings.rain = task.rain;
+  if (task.sky) settings.sky = task.sky;
 }
 // Wind and current from a task or the address: ?wind=270/8 (from, m/s) and ?current=90/1.5 (towards, knots).
 function readPair(text) {
@@ -158,6 +160,15 @@ if (['none', 'light', 'thick'].includes(params.get('fog'))) settings.fog = param
 // ?weather=dynamic (lows passing) or ?weather=static; ?rain=light or ?rain=heavy
 if (['static', 'dynamic'].includes(params.get('weather'))) settings.weather = params.get('weather');
 if (['none', 'light', 'heavy'].includes(params.get('rain'))) settings.rain = params.get('rain');
+// ?sky=sun, cloudy, overcast or storm
+if (SKIES[params.get('sky')]) {
+  settings.sky = params.get('sky');
+  if (!params.get('weather')) settings.weather = 'static';
+  // A storm brings rain and a strong wind, unless the address says otherwise.
+  if (settings.sky === 'storm' && !params.get('rain')) settings.rain = 'light';
+  if (settings.sky === 'storm' && !params.get('wind') && settings.windMs < 13) settings.windMs = 14;
+}
+if (!SKIES[settings.sky]) settings.sky = 'cloudy';
 // ?bestik=1 starts in bestiksejlads (no GPS); ?bestik=0 turns it off.
 if (params.get('bestik') !== null) settings.bestik = params.get('bestik') === '1';
 
@@ -692,6 +703,8 @@ document.getElementById('btn-copy-link').addEventListener('click', async () => {
   if (settings.bestik) q.set('bestik', '1');
   if (isSailboat) q.set('boat', 'sail');
   if (settings.windMs > 0) q.set('wind', `${settings.windFrom}/${settings.windMs}`);
+  if (settings.weather === 'dynamic') q.set('weather', 'dynamic');
+  else if (settings.sky !== 'cloudy') q.set('sky', settings.sky);
   if (settings.currentKn > 0) q.set('current', `${settings.currentTo}/${settings.currentKn}`);
   q.set('lang', getLang());
   const url = `${location.origin}${location.pathname}?${q}`;
@@ -744,6 +757,7 @@ function openSettings(tabId) {
   document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-fog').value = settings.fog;
   document.getElementById('set-rain').value = settings.rain;
+  document.getElementById('set-sky').value = settings.sky;
   document.getElementById('set-weather').value = settings.weather;
   renderWeatherFields();
   document.getElementById('set-timespeed').value = String(settings.timeSpeed);
@@ -771,6 +785,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.nightLevel = document.getElementById('set-night').value;
   settings.fog = document.getElementById('set-fog').value;
   settings.rain = document.getElementById('set-rain').value;
+  settings.sky = document.getElementById('set-sky').value;
   settings.weather = document.getElementById('set-weather').value;
   settings.timeSpeed = Number(document.getElementById('set-timespeed').value) || 1;
   settings.bearingSelfCalc = document.getElementById('set-selfcalc').checked;
@@ -821,9 +836,55 @@ gotoEl.addEventListener('change', () => {
 renderGoto();
 onLangChange(renderGoto);
 
+// Weather picker: one click for a simple kind of weather (fixed), or the changing weather.
+// Each choice sets the sky, rain and fog; a storm also brings a strong wind, and the fair choices
+// calm a storm's wind again. The details are still in Settings → Weather.
+const WEATHER_CHOICES = [
+  { id: 'sun', icon: 'sun' },
+  { id: 'cloudy', icon: 'cloud' },
+  { id: 'overcast', icon: 'overcast' },
+  { id: 'storm', icon: 'storm' },
+  { id: 'dynamic', icon: 'weatherMap' },
+];
+const wxPickEl = document.getElementById('wxpick');
+const wxPickButtons = document.getElementById('wxpick-buttons');
+function renderWeatherPicker() {
+  const current = settings.weather === 'dynamic' ? 'dynamic' : settings.sky;
+  wxPickButtons.replaceChildren(...WEATHER_CHOICES.map((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `btn tool wxpick-btn${c.id === current ? ' active' : ''}`;
+    b.innerHTML = `${icon(c.icon)}<span></span>`;
+    b.querySelector('span').textContent = t(`wx.${c.id}`);
+    b.addEventListener('click', () => chooseWeather(c.id));
+    return b;
+  }));
+}
+function chooseWeather(id) {
+  if (id === 'dynamic') {
+    settings.weather = 'dynamic';
+  } else {
+    settings.weather = 'static';
+    settings.sky = id;
+    settings.fog = 'none';
+    settings.rain = id === 'storm' ? 'light' : 'none';
+    if (id === 'storm' && settings.windMs < 13) settings.windMs = 14;
+    if (id !== 'storm' && settings.windMs >= 13) settings.windMs = 6;
+  }
+  saveSettings();
+  renderWeatherPicker();
+  refreshToolbar();
+}
+function openWeatherPicker() { renderWeatherPicker(); wxPickEl.classList.remove('hidden'); }
+document.getElementById('btn-wxpick-close').addEventListener('click', () => wxPickEl.classList.add('hidden'));
+document.getElementById('btn-wxpick-more').addEventListener('click', () => { wxPickEl.classList.add('hidden'); openSettings('weather'); });
+wxPickEl.addEventListener('click', (e) => { if (e.target === wxPickEl) wxPickEl.classList.add('hidden'); });
+onLangChange(renderWeatherPicker);
+
 // Toolbar: quick switches in the top bar (the most used also on a phone) and in the menu.
 toolbar = createToolbar(document.getElementById('toolbar'), document.getElementById('menu-toggles'), [
   { id: 'chart', icon: 'chart', phone: true, label: () => t('tb.chart'), onClick: () => { closeMenu(); chartView.toggle(); } },
+  { id: 'weather', icon: 'weather', phone: true, label: () => t('tb.weather'), onClick: () => { closeMenu(); openWeatherPicker(); } },
   { id: 'weatherMap', icon: 'weatherMap', phone: true, label: () => t('tb.weatherMap'), visible: () => settings.weather === 'dynamic', onClick: () => { closeMenu(); openWeatherMap(); } },
   { id: 'markInfo', icon: 'markInfo', phone: true, label: () => t('tb.markInfo'), isOn: () => settings.markInfo, onClick: toggleMarkInfo },
   { id: 'night', icon: 'night', phone: true, label: () => t('tb.night'), isOn: isNight, onClick: toggleDayNight },
@@ -839,6 +900,7 @@ document.addEventListener('fullscreenchange', refreshToolbar);
 onLangChange(refreshToolbar);
 if (params.get('view') === 'chart') chartView.open();
 if (params.get('view') === 'weather') wxMapEl.classList.remove('hidden'); // drawn once the weather is known
+if (params.get('view') === 'wxpick') openWeatherPicker();
 if (params.get('view') === 'menu') menuEl.classList.remove('hidden');
 if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 
@@ -1250,7 +1312,7 @@ function frame() {
   const baseRain = wx ? wx.rain : { none: 0, light: 0.35, heavy: 0.9 }[settings.rain] || 0;
   // Clouds, and the showers falling from cumulonimbus: behind a cold front the rain comes as local
   // showers that can be seen coming and sailed out of, not as rain everywhere at once.
-  const mix = cloudTest ? { cu: 0, cb: 0, st: 0, ci: 0, [cloudTest]: 1 } : cloudMix(wx, baseRain);
+  const mix = cloudTest ? { cu: 0, cb: 0, st: 0, ci: 0, [cloudTest]: 1 } : cloudMix(wx, baseRain, settings.sky);
   const windToRad = ((windNow.from + 180) * Math.PI) / 180;
   const cloudVis = { none: 1, light: 0.35, thick: 0 }[wx ? ['none', 'light', 'thick'][wx.fog] : settings.fog] ?? 1;
   clouds.userData.update(dt, camera, mix, windToRad, windNow.ms, night.lastDark, cloudVis * (1 - baseRain * 0.5));

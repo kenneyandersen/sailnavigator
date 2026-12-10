@@ -159,16 +159,28 @@ export function createWeather(seed = 1) {
   return { at, pressure, fronts, lowsAround };
 }
 
+/** The skies to choose from with fixed weather: how much of each kind of cloud. */
+export const SKIES = {
+  sun: { cu: 0.06, cb: 0, st: 0, ci: 0.12 }, // sol: nearly clear
+  cloudy: { cu: 0.4, cb: 0, st: 0, ci: 0.25 }, // let skyet: fair-weather cumulus
+  overcast: { cu: 0.2, cb: 0, st: 1, ci: 0 }, // overskyet: a grey layer
+  storm: { cu: 0.5, cb: 1, st: 0.7, ci: 0 }, // uvejr: shower towers under a greyish sky
+};
+
 /**
  * Which clouds the sky has, from the weather at the area: amounts 0..1 of
  * cu (cumulus), cb (cumulonimbus with showers), st (a low grey layer: stratus / nimbostratus) and
  * ci (cirrus, high and thin). wx: the result of weather.at(), or null for fixed weather (rain: 0..1).
  */
-export function cloudMix(wx, rain = 0) {
+export function cloudMix(wx, rain = 0, sky = 'cloudy') {
   if (!wx) {
-    if (rain > 0.6) return { cu: 0, cb: 0, st: 1, ci: 0 };
-    if (rain > 0) return { cu: 0.2, cb: 0, st: 0.65, ci: 0 };
-    return { cu: 0.35, cb: 0, st: 0, ci: 0.25 };
+    // Fixed weather: the chosen sky; rain needs a grey layer (except showers from a storm's towers).
+    const mix = { ...(SKIES[sky] || SKIES.cloudy) };
+    if (sky !== 'storm') {
+      if (rain > 0.6) return { cu: 0, cb: 0, st: 1, ci: 0 };
+      if (rain > 0) mix.st = Math.max(mix.st, 0.65);
+    }
+    return mix;
   }
   const c = wx.cloud;
   switch (wx.zone) {

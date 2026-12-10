@@ -199,6 +199,14 @@
         <div class="dialog-buttons"><button class="btn" type="button" id="btn-wxmap-close" data-i18n="close">Luk</button></div>
       </div>
     </div>
+    <div id="wxpick" class="overlay hidden">
+      <div class="dialog panel wxpick-dialog">
+        <h2 data-i18n="wxPick">Vejr</h2>
+        <div id="wxpick-buttons" class="wxpick-grid"></div>
+        <p class="note" data-i18n="wxPickHelp"></p>
+        <div class="dialog-buttons"><button class="btn" type="button" id="btn-wxpick-more" data-i18n="wxPickMore">Flere indstillinger</button><button class="btn" type="button" id="btn-wxpick-close" data-i18n="close">Luk</button></div>
+      </div>
+    </div>
     <div id="settings" class="overlay hidden">
       <form class="dialog panel settings-dialog" id="settings-form">
         <h2 data-i18n="settings">Indstillinger</h2>
@@ -259,6 +267,14 @@
           </select>
         </label>
         <p class="note" data-i18n="windHelp"></p>
+        <label class="field static-only"><span data-i18n="sky">Himmel</span>
+          <select id="set-sky">
+            <option value="sun" data-i18n="wx.sun">Sol</option>
+            <option value="cloudy" data-i18n="wx.cloudy">Let skyet</option>
+            <option value="overcast" data-i18n="wx.overcast">Overskyet</option>
+            <option value="storm" data-i18n="wx.storm">Uvejr med byger</option>
+          </select>
+        </label>
         <label class="field static-only"><span data-i18n="fog">Tåge</span>
           <select id="set-fog">
             <option value="none" data-i18n="fogNone">Ingen</option>

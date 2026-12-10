@@ -266,6 +266,13 @@ Bygget i version 5 (del 1):
         - Instrumentpanelet viser lufttrykket (hPa) og en kort beskrivelse af vejret, fx "Varm sektor: lave skyer, støvregn".
     - Regn ses som faldende streger, der driver med vinden. Den gør sigten kortere og himlen grå; overskyet vejr gør også himlen grå.
     - Adressen kan sætte `?weather=dynamic` og `?rain=light`/`heavy`; opgaver kan have `weather` og `rain`.
+    - **Vejrvælger** (2026-12-10): knappen **Vejr** i topbjælken (også på telefon) åbner et lille vindue med fem knapper: **Sol**, **Let skyet** (standard), **Overskyet**, **Uvejr med byger** og **Skiftende** (lavtryk og fronter). Med de fire første er vejret fast:
+        - Hvert valg sætter himlen og slår tåge og regn fra.
+        - Uvejr giver let regn, bygeskyer med kraftig regn under dem og mindst 14 m/s vind.
+        - Sol, Let skyet og Overskyet sætter vinden ned til 6 m/s, hvis den var 13 m/s eller mere (så man kommer ud af uvejret igen). Ellers beholder vinden sin retning og styrke.
+        - "Flere indstillinger" åbner fanen Vejr, hvor himlen også kan vælges, og hvor vind, strøm, tåge og regn kan sættes præcist.
+        - Adressen: `?sky=sun`, `cloudy`, `overcast` eller `storm` (uvejr giver også regn og vind, hvis adressen ikke selv sætter dem). Opgaver kan have `sky`. "Kopiér link" tager himlen med.
+        - Det er en enkel løsning for nu. Hvordan vejr, opgaver og indstillinger skal hænge sammen, afgøres, når featurekataloget er på plads.
     - **Vejrkort** (ikonet i topbjælken, kun ved skiftende vejr). Det viser et område på 2400 × 2400 km med sejlområdet (rød ring, "Her") i midten i det sydlige Kattegat, en grov kystlinje (Danmark, Skandinavien, Storbritannien, kontinentet) og en blå vindpil, der blæser ind i sejlområdet fra vindens retning. Desuden:
         - isobarer for hver 4 hPa
         - lavtryk som L med trykket i midten og en stiplet linje for, hvor de går hen
@@ -281,7 +288,7 @@ Bygget i version 5 (del 1):
             - **Cumulonimbus** (byger): høje tårne med en ambolt, der strækker sig med vinden, og en grå regnsøjle ned til havet. Man kan se bygen komme, og under den regner det på båden.
             - **Stratus**: et lavt, gråt lag, der skjuler skyerne oven over.
             - **Cirrus**: tynde, hvide striber højt oppe (lagt lavere end i virkeligheden, så de kan ses inden for tegneafstanden).
-        - Fast vejr: klart vejr giver lidt cumulus og cirrus; regn giver stratus. Skiftende vejr: cirrus og tættere stratus foran varmfronten, stratus i varmfronten og den varme sektor, cumulonimbus ved koldfronten og byger med cumulus og cumulonimbus bag den.
+        - Fast vejr: himlen fra vejrvælgeren (sol: næsten skyfri; let skyet: cumulus og lidt cirrus; overskyet: stratus; uvejr: cumulonimbus under en grålig himmel); regn giver mindst et tyndt gråt lag. Skiftende vejr: cirrus og tættere stratus foran varmfronten, stratus i varmfronten og den varme sektor, cumulonimbus ved koldfronten og byger med cumulus og cumulonimbus bag den.
         - Skyerne vokser og svinder langsomt, når vejret skifter. Om natten er de kun svage, mørke former.
         - `?clouds=cu`, `cb`, `st` eller `ci` viser kun den ene slags (til test).
 - **Strøm, der følger farvandet** (2026-12-08): strømmen i Indstillinger er strømmen i åbent vand. Med "Strømmen: Følger farvandet" (standard) beregnes den lokale strøm som potentialstrømning over kortets vand (gitter på 45 m, vægtet med dybden op til 12 m, beregnes én gang ved start på ca. 0,1 s; `js/current.js`). Strømmen løber uden om øer og mest i de dybe render, bliver stærkere i snævre sunde (op til 3 gange) og er næsten stille i lukkede bugter. Båden mærker strømmen, hvor den er. Med "Ens overalt" er den ens på hele kortet. Opgaver med strøm bruger altid "Ens overalt", så opgaven kan regnes.
@@ -409,4 +416,5 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
 - `?view=chart`: åbner søkortet med det samme.
 - `?clouds=cu|cb|st|ci`: viser kun én slags skyer (test).
+- `?sky=sun|cloudy|overcast|storm`: himlen ved fast vejr. `?view=wxpick` åbner vejrvælgeren.
 - `?mv=3W` eller `?mv=4E`: misvisning for besøget (Ø eller V kan også bruges).

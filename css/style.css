@@ -506,6 +506,12 @@ body.sighting .task { display: none; }
 #row-weather b { max-width: 190px; white-space: normal; text-align: right; line-height: 1.15; font-size: 13px; }
 #row-weather span { font-size: 12px; opacity: 0.85; }
 
+/* Weather picker */
+.wxpick-dialog { max-width: 360px; }
+.wxpick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.wxpick-btn { padding: 10px 12px; }
+.wxpick-btn:last-child { grid-column: 1 / -1; }
+
 /* Weather map dialog */
 .wxmap-dialog { max-width: 460px; }
 #wxmap-canvas { display: block; width: min(420px, calc(100vw - 72px)); aspect-ratio: 1; border-radius: 8px; margin: 0 auto 10px; }
