@@ -49,6 +49,13 @@ export function placeMarks(terrain, features) {
     }
   }
 
+  // A new wreck (a shoal with wreck: { buoy: [x, z] }) has an emergency wreck marking buoy beside it.
+  // Like an isolated danger it has no safe side to keep: keep well clear of the wreck itself.
+  for (const s of features.shoals || []) {
+    if (!s.wreck) continue;
+    const [bx, bz] = s.wreck.buoy;
+    marks.push({ id: `${s.id}-wreck`, kind: 'wreck', type: 'wreck', x: bx, z: bz, name: s.name, danger: { x: s.x, z: s.z }, dangerRadius: s.radius + 10 });
+  }
   // An isolated danger mark stands on the danger itself; pass clear of it on any side.
   for (const s of features.shoals || []) {
     if (!s.isolated) continue;
@@ -228,11 +235,12 @@ export function updateWrongSide(marks, x, z, inside) {
     const dx = x - m.x;
     const dz = z - m.z;
     const dist = Math.hypot(dx, dz);
-    if (m.kind === 'isolated') {
-      // Too close to an isolated danger, on any side.
-      if (dist < m.dangerRadius) {
+    if (m.kind === 'isolated' || m.kind === 'wreck') {
+      // Too close to an isolated danger or a new wreck, on any side.
+      const dd = m.danger ? Math.hypot(x - m.danger.x, z - m.danger.z) : dist;
+      if (dd < m.dangerRadius) {
         if (!inside.has(m.id)) { inside.add(m.id); entered.push(m); }
-      } else if (dist > m.dangerRadius + 10) inside.delete(m.id);
+      } else if (dd > m.dangerRadius + 10) inside.delete(m.id);
       continue;
     }
     if (!m.unsafe) continue; // safe water and special marks have no unsafe side

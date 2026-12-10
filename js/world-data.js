@@ -30,6 +30,7 @@ export const WORLD_FEATURES = {
     { id: 'kanalen', label: 'goto.kanalen', x: 310, z: 190, heading: 0 },
     { id: 'havnbyhavn', label: 'goto.havnbyhavn', x: -451, z: 1680, heading: 180 },
     { id: 'afgrening', label: 'goto.afgrening', x: 95, z: 960, heading: 0 },
+    { id: 'vraget', label: 'goto.vraget', x: 330, z: 880, heading: 320 },
   ],
 
   // Channels: points listed in the direction of buoyage (from the sea and in).
@@ -80,6 +81,9 @@ export const WORLD_FEATURES = {
     { id: 'nordflak-syd', name: 'Nordflak', x: 80, z: -95, radius: 70, core: 0.7, depth: 0.6, cardinals: [] },
     // A single rock with an isolated danger mark (isoleret faremærke) on top.
     { id: 'stenen', name: 'Stenen', x: 220, z: 960, radius: 22, depth: 0.3, cardinals: [], isolated: true },
+    // A new wreck (nyt vrag) just under the surface between the island and Østløbet, marked with an
+    // emergency wreck marking buoy (vragmærke, blue and yellow) on the side towards the channel.
+    { id: 'vraget', name: 'Vraget', x: 285, z: 778, radius: 22, core: 0.4, depth: 0.8, cardinals: [], wreck: { buoy: [272, 800], heading: 60 } },
   ],
 
   // Single marks placed by hand: safe water (midtfarvandsmærke / anduvningsbøje) and special (specialmærke).

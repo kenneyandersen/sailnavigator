@@ -400,6 +400,7 @@ const BLACK = 0x171717;
 const RED = 0xc8102e;
 const GREEN = 0x0b8a3a;
 const WHITE = 0xf2f2ee;
+const BLUE = 0x1f4fbf;
 
 function cone(colour, tipUp, y) {
   const m = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.6, 12), mat(colour));
@@ -433,6 +434,16 @@ function topmark(mark, h) {
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), mat(RED));
     ball.position.y = h + 1.35;
     g.add(ball);
+  } else if (mark.kind === 'wreck') {
+    // A yellow upright cross (+), seen from all sides
+    for (const ry of [0, Math.PI / 2]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), mat(YELLOW));
+      bar.position.y = h + 1.4;
+      const cross = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.12, 0.12), mat(YELLOW));
+      cross.rotation.y = ry;
+      cross.position.y = h + 1.45;
+      g.add(bar, cross);
+    }
   } else if (mark.kind === 'special') {
     // A yellow X, seen from all sides (two crossed X's)
     for (const ry of [0, Math.PI / 2]) {
@@ -504,6 +515,22 @@ export function buildMarkModel(mark) {
     float.position.y = -0.2;
     g.add(float);
     top = H;
+  } else if (mark.kind === 'wreck') {
+    // Blue and yellow vertical stripes, as many of each
+    const H = 3.6;
+    const segs = 8;
+    for (let i = 0; i < segs; i++) {
+      const piece = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.6, 0.75, H, 4, 1, false, (i / segs) * Math.PI * 2, (Math.PI * 2) / segs),
+        mat(i % 2 ? YELLOW : BLUE),
+      );
+      piece.position.y = H / 2;
+      g.add(piece);
+    }
+    const float = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.9, 16), mat(BLUE));
+    float.position.y = -0.2;
+    g.add(float);
+    top = H;
   } else if (mark.kind === 'special') {
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 2.6, 16), mat(YELLOW));
     body.position.y = 1.3;
@@ -547,6 +574,27 @@ export function buildMarkModel(mark) {
   }
   g.add(topmark(mark, top));
   g.scale.setScalar(S);
+  return g;
+}
+
+/**
+ * A sunken ship on the bottom, listing, with its mast sticking up out of the water. Origin at the
+ * water surface above the wreck; heading in degrees.
+ */
+export function buildWreckModel(heading = 0) {
+  const g = new THREE.Group();
+  const rust = new THREE.MeshLambertMaterial({ color: 0x4a3b30 });
+  const hullShape = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 18), rust);
+  hullShape.position.y = -2.3;
+  hullShape.rotation.z = 0.45; // listing
+  const house = new THREE.Mesh(new THREE.BoxGeometry(3, 1.6, 4), rust);
+  house.position.set(-0.7, -1.4, 3);
+  house.rotation.z = 0.45;
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 6.5, 6), new THREE.MeshLambertMaterial({ color: 0x2b2b2b }));
+  mast.position.set(-1.6, -0.2, -2);
+  mast.rotation.z = 0.45;
+  g.add(hullShape, house, mast);
+  g.rotation.y = (-heading * Math.PI) / 180;
   return g;
 }
 

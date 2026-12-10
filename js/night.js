@@ -2,7 +2,7 @@
 // Every light is a small glowing sprite of fixed screen size, switched on and off by its fyrkarakter.
 
 import * as THREE from 'three';
-import { parseLight, isOn, lightColour, lightsFor, sectorColour } from './lights.js';
+import { parseLight, isOn, lightColour, lightsFor, sectorColour, colourAt } from './lights.js';
 
 const SKY_DAY = new THREE.Color(0xaccde8); // at the horizon (the sky dome is bluer higher up)
 const SKY_DUSK = new THREE.Color(0xd99a7a);
@@ -67,7 +67,7 @@ function lightHeight(item) {
   if (item.kind === 'cardinal') return 6.9;
   if (item.kind === 'lateral' || item.kind === 'preferred' || item.kind === 'special') return 4.6;
   if (item.kind === 'isolated') return 6.9;
-  if (item.kind === 'safewater') return 6.2;
+  if (item.kind === 'safewater' || item.kind === 'wreck') return 6.2;
   if (item.kind === 'sector') return 7.5;
   if (item.kind === 'landmark') return item.lightHeight ?? 15.1;
   return 0; // beacons: set from their pole
@@ -188,6 +188,10 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
           if (d > 3) l.sprite.position.addScaledVector(toCamera, 2.2 / d);
         }
         let on = isOn(l.light, seconds, l.phase);
+        if (l.light.intervalColours) {
+          const c = colourAt(l.light, seconds, l.phase);
+          if (c) l.sprite.material.color.setHex(lightColour(c));
+        }
         if (l.item.kind === 'sector') {
           const c = sectorColour(l.item, boat.x, boat.z);
           on = on && c !== null;

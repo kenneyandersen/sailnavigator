@@ -1,8 +1,8 @@
 // Fyrkarakterer (light characteristics) written as on the chart, e.g. "Q(3)10s", "Fl.R.4s",
 // "Q(6)+LFl.15s", "Fl(2+1)G.10s" (composite group: two flashes, a longer pause, one flash),
-// "Iso.WRG.4s", "F.R". The text is turned into on/off times. Pure logic.
+// "Iso.WRG.4s", "F.R", "Al.Bu.Y.3s" (alternating colours, as on an emergency wreck mark). The text is turned into on/off times. Pure logic.
 
-const COLOURS = { W: 0xfff6d8, R: 0xff2a2a, G: 0x22ff66, Y: 0xffd21a };
+const COLOURS = { W: 0xfff6d8, R: 0xff2a2a, G: 0x22ff66, Y: 0xffd21a, Bu: 0x3d6dff };
 
 // Durations in seconds, roughly as in IALA: Q about 60 and VQ about 120 flashes a minute.
 const RHYTHM = {
@@ -20,6 +20,12 @@ export function parseLight(text) {
   const s = text.replace(/\s+/g, '');
   const periodMatch = /(\d+(?:\.\d+)?)s$/.exec(s);
   const period = periodMatch ? Number(periodMatch[1]) : null;
+  if (s.startsWith('Al.')) {
+    // Alternating: each colour 1 s on, then 0.5 s dark (the emergency wreck mark: Bu 1 s, Y 1 s).
+    const colours = s.slice(3).split('.').filter((p) => /^(Bu|W|R|G|Y)$/.test(p));
+    const intervals = colours.map((_, i) => [i * 1.5, i * 1.5 + 1]);
+    return { text, colours, period: Math.max(period || 0, colours.length * 1.5), intervals, intervalColours: colours };
+  }
   const colourMatch = /\.?([WRGY]+)\.?(?:\d|$)/.exec(s.replace(/^[A-Za-z]+(\(\d+(\+\d+)?\))?(\+[A-Za-z]+)?/, ''));
   const colours = colourMatch ? colourMatch[1].split('') : ['W'];
   const head = /^(VQ|LFl|Fl|Q|Iso|Oc|F)(?:\((\d+)(?:\+(\d+))?\))?(?:\+(LFl))?/.exec(s);
@@ -83,6 +89,15 @@ export function isOn(light, time, phase = 0) {
   return light.intervals.some(([a, b]) => t >= a && t < b);
 }
 
+/** The colour letter showing now for an alternating light (or its only colour), null when dark. */
+export function colourAt(light, time, phase = 0) {
+  if (light.intervals === 'fixed') return light.colours[0];
+  const t = (((time + phase) % light.period) + light.period) % light.period;
+  const i = light.intervals.findIndex(([a, b]) => t >= a && t < b);
+  if (i < 0) return null;
+  return light.intervalColours ? light.intervalColours[i] : light.colours[0];
+}
+
 /** Display colour (hex) for a colour letter. */
 export function lightColour(letter) {
   return COLOURS[letter] ?? COLOURS.W;
@@ -101,6 +116,7 @@ export function lightsFor(item) {
   if (item.kind === 'lateral') return [item.type === 'port' ? 'Fl.R.4s' : 'Fl.G.4s'];
   if (item.kind === 'preferred') return [item.type === 'preferredStarboard' ? 'Fl(2+1)R.10s' : 'Fl(2+1)G.10s'];
   if (item.kind === 'isolated') return ['Fl(2)W.5s'];
+  if (item.kind === 'wreck') return ['Al.Bu.Y.3s'];
   if (item.kind === 'safewater') return ['LFl.W.10s'];
   if (item.kind === 'special') return ['Fl.Y.4s'];
   if (item.kind === 'sector') return [item.text];

@@ -188,13 +188,36 @@ function drawLateralSymbol(ctx, x, y, port, k, band = false) {
   ctx.fill();
 }
 
-/** Isolated danger, safe water and special marks: a pillar with the right colours and topmark. */
+/** A dangerous wreck: a hull line with three masts inside a dotted circle. */
+function drawWreckSymbol(ctx, x, y, k) {
+  ctx.save();
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 1.3;
+  ctx.setLineDash([1.5 * k, 1.5 * k]);
+  ctx.beginPath();
+  ctx.ellipse(x, y, 11 * k, 6 * k, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(x - 7 * k, y);
+  ctx.lineTo(x + 7 * k, y);
+  for (const dx of [-3.5, 0, 3.5]) {
+    ctx.moveTo(x + dx * k, y - 3 * k);
+    ctx.lineTo(x + dx * k, y + 3 * k);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Isolated danger, safe water, special and wreck marks: a pillar with the right colours and topmark. */
 function drawOtherMarkSymbol(ctx, x, y, kind, k) {
   const w = 6 * k;
   const h = 14 * k;
   ctx.save();
   if (kind === 'isolated') {
     ['#111', '#d1122f', '#111'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x - w / 2, y - h + (i * h) / 3, w, h / 3); });
+  } else if (kind === 'wreck') {
+    ['#1f4fbf', '#f2c200', '#1f4fbf', '#f2c200'].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(x - w / 2 + (i * w) / 4, y - h, w / 4, h); });
   } else if (kind === 'safewater') {
     ctx.fillStyle = '#fff';
     ctx.fillRect(x - w / 2, y - h, w, h);
@@ -215,6 +238,13 @@ function drawOtherMarkSymbol(ctx, x, y, kind, k) {
   } else if (kind === 'safewater') {
     ctx.fillStyle = '#d1122f';
     ctx.beginPath(); ctx.arc(x, ty, 3 * k, 0, Math.PI * 2); ctx.fill();
+  } else if (kind === 'wreck') {
+    ctx.strokeStyle = '#c99a00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, ty - 4 * k); ctx.lineTo(x, ty + 4 * k);
+    ctx.moveTo(x - 4 * k, ty); ctx.lineTo(x + 4 * k, ty);
+    ctx.stroke();
   } else {
     ctx.strokeStyle = '#c99a00';
     ctx.lineWidth = 2;
@@ -650,6 +680,11 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     if (m.kind === 'cardinal') drawCardinalSymbol(ctx, p[0], p[1], m.quadrant, k);
     else if (m.kind === 'lateral') drawLateralSymbol(ctx, p[0], p[1], m.type === 'port', k);
     else if (m.kind === 'preferred') drawLateralSymbol(ctx, p[0], p[1], m.type === 'preferredStarboard', k, true);
+    else if (m.kind === 'wreck') {
+      const w = project(view, m.danger.x, m.danger.z);
+      drawWreckSymbol(ctx, w[0], w[1], k);
+      drawOtherMarkSymbol(ctx, p[0], p[1], m.kind, k);
+    }
     else drawOtherMarkSymbol(ctx, p[0], p[1], m.kind, k);
   }
 

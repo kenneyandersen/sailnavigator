@@ -8,7 +8,7 @@ import { Boat, rescuePosition } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, buildHarbourModel, buildSkyDome, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, buildHarbourModel, buildSkyDome, buildWreckModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
@@ -227,6 +227,13 @@ const markModels = marks.map((m, i) => {
   pickables.push(model);
   return model;
 });
+// Wrecks on the bottom (seen through the water, the mast above it).
+for (const s of features?.shoals || []) {
+  if (!s.wreck) continue;
+  const wreck = buildWreckModel(s.wreck.heading || 0);
+  wreck.position.set(s.x, 0, s.z);
+  scene.add(wreck);
+}
 const spinners = [];
 for (const lm of landmarks) {
   const { group, spin } = buildLandmarkModel(lm);
@@ -1200,7 +1207,7 @@ function frame() {
 
   // Remarks when passing on the unsafe side of a mark. The water depth alone decides grounding.
   for (const m of updateWrongSide(marks, boat.x, boat.z, wrongSide)) {
-    showRemark(t(m.kind === 'isolated' ? 'tooClose' : 'wrongSide', { mark: shortName(m) }), now);
+    showRemark(t(m.kind === 'isolated' || m.kind === 'wreck' ? 'tooClose' : 'wrongSide', { mark: shortName(m) }), now);
   }
   if (task?.goal && !taskDone && Math.hypot(boat.x - task.goal.x, boat.z - task.goal.z) < task.goal.radius) {
     taskDone = true;
