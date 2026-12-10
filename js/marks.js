@@ -13,6 +13,16 @@ const WRONG_SIDE_MARGIN = 10; // m from the mark before it counts
 const UNSAFE_HALF_ANGLE = { cardinal: 45, lateral: 60 };
 
 /**
+ * Size and light of the marks of a channel or shoal: markSize 'large' (default; the big buoys of main
+ * channels, with lights) or 'small' (small buoys for small channels and shallow water), lit: false for
+ * marks without lights (default: large marks are lit, small ones are not).
+ */
+function sizeAndLight(f) {
+  const size = f.markSize === 'small' ? 'small' : 'large';
+  return { size, lit: f.lit ?? size === 'large' };
+}
+
+/**
  * Returns all marks: cardinals around shoals and lateral pairs along channels.
  * Each mark: { id, kind: 'cardinal' | 'lateral' | 'preferred' | ..., type, quadrant?, x, z, name, number?, unsafe: {x, z}, buoyage? }
  * `unsafe` is a unit vector pointing to the side one should not pass on.
@@ -45,6 +55,7 @@ export function placeMarks(terrain, features) {
         z: s.z + dz * at,
         name: s.name,
         unsafe: { x: ux, z: uz },
+        ...sizeAndLight(s),
       });
     }
   }
@@ -160,6 +171,7 @@ export function placeMarks(terrain, features) {
     if (ch.lateralMarks === false) continue;
     const pts = ch.points;
     const spacing = ch.markSpacing || 150;
+    const look = sizeAndLight(ch);
     const offset = ch.width / 2 + 4;
     let next = spacing / 2; // first pair half a spacing in from the sea
     let walked = 0;
@@ -191,6 +203,9 @@ export function placeMarks(terrain, features) {
             number,
             unsafe: { x: lx * sign, z: lz * sign },
             buoyage: { x: tx, z: tz },
+            ...look,
+            // litEvery: only every n-th pair has a light (the rest are unlit), as in some channels.
+            lit: look.lit && (!ch.litEvery || number % ch.litEvery === 0),
           });
         }
         number++;

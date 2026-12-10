@@ -401,6 +401,8 @@ const RED = 0xc8102e;
 const GREEN = 0x0b8a3a;
 const WHITE = 0xf2f2ee;
 const BLUE = 0x1f4fbf;
+export const MARK_SCALE = 1.3;
+export const MARK_SCALE_SMALL = 0.75;
 
 function cone(colour, tipUp, y) {
   const m = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.6, 12), mat(colour));
@@ -467,7 +469,8 @@ function topmark(mark, h) {
 /** A buoy built from a few shapes. Origin at the waterline. */
 export function buildMarkModel(mark) {
   const g = new THREE.Group();
-  const S = 1.3; // a bit larger than life so marks can be seen at a distance
+  // A bit larger than life so marks can be seen at a distance; small buoys (small channels) are smaller.
+  const S = mark.size === 'small' ? MARK_SCALE_SMALL : MARK_SCALE;
   let top;
   if (mark.kind === 'cardinal') {
     const bands = {

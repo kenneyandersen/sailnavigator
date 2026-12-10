@@ -118,6 +118,7 @@ const RANGE_NM = {
 export const NM = 1852;
 export function lightRange(item) {
   if (item.range) return item.range;
+  if (item.size === 'small') return 2;
   return RANGE_NM[item.kind === 'landmark' ? item.type : item.kind] ?? 3;
 }
 
@@ -152,6 +153,7 @@ export function lightLook(d, rangeNm, visibility = Infinity) {
  * The lights a mark or landmark carries, top light first, or [] if it has none.
  */
 export function lightsFor(item) {
+  if (item.lit === false) return []; // an unlit mark (often the small ones)
   if (item.light) return [item.light];
   if (item.kind === 'cardinal') return [CARDINAL_LIGHTS[item.quadrant]];
   if (item.kind === 'lateral') return [item.type === 'port' ? 'Fl.R.4s' : 'Fl.G.4s'];

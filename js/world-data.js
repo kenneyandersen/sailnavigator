@@ -34,6 +34,8 @@ export const WORLD_FEATURES = {
   ],
 
   // Channels: points listed in the direction of buoyage (from the sea and in).
+  // Marks: markSize 'large' (default, lit) or 'small' (unlit unless lit: true); litEvery: n lights only
+  // every n-th pair (e.g. 5).
   // IALA A: red port marks on the left, green starboard marks on the right of that direction.
   channels: [
     {
@@ -55,6 +57,7 @@ export const WORLD_FEATURES = {
       width: 40,
       depth: 5,
       markSpacing: 150,
+      markSize: 'small', // a smaller channel: small buoys without lights (lit: false is the default for small)
       points: [[120, 858], [320, 845], [420, 760], [440, 620], [520, 550], [640, 520]],
     },
     {

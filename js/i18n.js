@@ -326,6 +326,8 @@ const STRINGS = {
     swStop: 'Stop stopuret',
     swReset: 'Nulstil stopuret',
     lightLine: 'Fyrkarakter: {light}',
+    markSmall: 'Lille mærke (til mindre løb og lavt vand).',
+    markUnlit: 'Uoplyst: mærket har intet lys og kan ikke ses om natten. Søkortet viser, hvilke mærker der har lys (magenta lysblus).',
     lightRangeLine: 'Lysvidde: {nm} sm (så langt ses lyset i klart vejr; i tåge og regn kortere).',
     'sector.title': 'Vinkelfyr',
     'sector.lines': [
@@ -709,6 +711,8 @@ const STRINGS = {
     swStop: 'Stop the stopwatch',
     swReset: 'Reset the stopwatch',
     lightLine: 'Light: {light}',
+    markSmall: 'Small mark (for smaller channels and shallow water).',
+    markUnlit: 'Unlit: the mark has no light and cannot be seen at night. The chart shows which marks are lit (magenta light flare).',
     lightRangeLine: 'Range: {nm} M (how far the light is seen in clear weather; less in fog and rain).',
     'sector.title': 'Sector light',
     'sector.lines': [

@@ -94,7 +94,8 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         size,
         range: lightRange(item),
         getPos,
-        dy: lightHeight(item) - i * 1.6, // a second light hangs below the first
+        // A small buoy carries its light lower (its model is drawn at 0.75 / 1.3 of the large one).
+        dy: lightHeight(item) * (item.size === 'small' ? 0.75 / 1.3 : 1) - i * 1.6, // a second light hangs below the first
         // Neighbouring marks do not blink in step.
         phase: (Math.abs(Math.sin((item.x * 12.9898 + item.z * 78.233) * 0.01)) * 1000) % light.period,
       });

@@ -92,6 +92,8 @@ function describeBase(item) {
   }
   const key = item.kind === 'cardinal' ? `mark.${item.quadrant}` : `mark.${item.type}`;
   const lines = [...t(`${key}.lines`)];
+  if (item.size === 'small') lines.push(t('markSmall'));
+  if (item.lit === false) lines.push(t('markUnlit'));
   if (item.buoyage) lines.push(t('buoyageDir', { dir: compassDir(item.buoyage.x, item.buoyage.z) }));
   const name = item.number ? `${item.name} ${item.number}` : item.name;
   return { title: t(`${key}.title`), subtitle: name, lines };
