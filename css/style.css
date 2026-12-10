@@ -393,6 +393,9 @@ body.sighting #minimap, body.sighting #info { display: none; }
   max-width: calc(100vw - 2 * var(--gutter)); text-align: center;
 }
 .chart-overlay.picking #chart-canvas { cursor: crosshair; }
+/* Right click / long press on the chart: a small menu with "Teleportér hertil". */
+.chart-ctx { position: absolute; z-index: 8; padding: 4px; }
+.chart-ctx .btn { white-space: nowrap; }
 .chart-bar { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 2 * var(--gutter)); }
 .plot-overlay { z-index: 7; }
 .plot-overlay input { width: 7em; }

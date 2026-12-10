@@ -47,7 +47,11 @@ export function printChart(data, bounds, geoFns, extraOpts = {}) {
 }
 
 /** Full-screen chart: drag to pan, wheel or pinch to zoom, tap a mark for info. */
-export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer }) {
+/**
+ * onContext(x, z, sx, sy): right click, or a long press on a touch screen, at world (x, z) and screen
+ * point (sx, sy) within the canvas; used for "Teleportér hertil".
+ */
+export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer, onContext }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
   let open = false;
   let pickHandler = null; // set while the student picks the object for a pejlelinje
@@ -55,6 +59,8 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
   const pointers = new Map();
   let pinchStart = null;
   let downAt = null;
+  let pressTimer = null; // long press (touch) opens the context menu
+  const cancelPress = () => { clearTimeout(pressTimer); pressTimer = null; };
 
   function clampScale(s) {
     return Math.min(8, Math.max(0.15, s));
@@ -87,6 +93,15 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic or already released pointer */ }
     pointers.set(e.pointerId, local(e));
     downAt = pointers.size === 1 ? local(e) : null;
+    cancelPress();
+    if (onContext && e.pointerType !== 'mouse' && pointers.size === 1) {
+      const at = local(e);
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        downAt = null; // the press is not also a tap
+        onContext(...unproject(view, at[0], at[1]), at[0], at[1]);
+      }, 600);
+    }
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       pinchStart = { dist: Math.hypot(a[0] - b[0], a[1] - b[1]), scale: view.scale };
@@ -101,7 +116,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     if (pointers.size === 1) {
       view.cx -= (cur[0] - prev[0]) / view.scale;
       view.cz -= (cur[1] - prev[1]) / view.scale;
-      if (downAt && Math.hypot(cur[0] - downAt[0], cur[1] - downAt[1]) > 6) downAt = null;
+      if (downAt && Math.hypot(cur[0] - downAt[0], cur[1] - downAt[1]) > 6) { downAt = null; cancelPress(); }
     } else if (pointers.size === 2 && pinchStart) {
       const [a, b] = [...pointers.values()];
       const dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -113,6 +128,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinchStart = null;
+    cancelPress();
     if (downAt && pointers.size === 0) {
       const item = pickAt(view, data, downAt[0], downAt[1]);
       if (placeHandler) placeHandler(...unproject(view, downAt[0], downAt[1]));
@@ -120,6 +136,12 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     }
     downAt = null;
   };
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (!onContext) return;
+    const at = local(e);
+    onContext(...unproject(view, at[0], at[1]), at[0], at[1]);
+  });
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', (e) => {

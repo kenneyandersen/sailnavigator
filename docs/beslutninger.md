@@ -359,6 +359,8 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 
 En menu, "Gå til …", flytter båden til et udsigtspunkt, så man hurtigt kan se fx kardinalmærker, lateralmærker eller sejladsbåker uden at lede. Udsigtspunkterne står i `viewpoints` i `js/world-data.js` (position, kurs og tekstnøgle).
 
+**Teleportér hertil** (2026-12-10): højreklik på søkortet (langt tryk på telefon og tablet) viser knappen "Teleportér hertil". Den flytter båden til stedet med samme kurs og farten 0, lukker søkortet og starter sporet forfra, ligesom "Gå til". Er vandet for lavt til båden (under dybgangen plus 0,5 m), kommer en besked i søkortet, og båden bliver, hvor den er. Mest til test og til underviseren.
+
 ## Senere versioner
 
 - **Strøm og vind** (bygget i version 6): vind giver afdrift for alle både, strøm giver sæt og fart. Strøm og vind er indtil videre **ens over hele kortet**; strøm, der varierer (fx stærkere i de smalle sund), kan komme senere.

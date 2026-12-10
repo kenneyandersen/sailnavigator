@@ -485,6 +485,7 @@ const chartView = createChartView({
   geoFns,
   onPointer: (x, z) => { cursorPos = [x, z]; },
   onPick: pick,
+  onContext: (x, z, sx, sy) => openChartMenu(x, z, sx, sy),
   onOpenChange: (open) => {
     if (open) infoPanel.clear(); // nearby-mark info is not shown over the chart
     if (pejling) pejling.chartOpened(open);
@@ -1015,6 +1016,34 @@ updateWrongSide(marks, boat.x, boat.z, wrongSide); // no remark for where the bo
 updateAreas(areas, boat.x, boat.z, inAreas);
 updateCamera(0, true);
 
+// Right click (or a long press) on the chart: "Teleportér hertil" moves the boat there, keeping its
+// heading, if the water is deep enough (handy for testing and for the teacher).
+const chartCtxEl = document.getElementById('chart-ctx');
+let chartCtxAt = null;
+function openChartMenu(x, z, sx, sy) {
+  chartCtxAt = [x, z];
+  chartCtxEl.style.left = `${Math.min(sx, window.innerWidth - 180)}px`;
+  chartCtxEl.style.top = `${Math.min(sy, window.innerHeight - 60)}px`;
+  chartCtxEl.classList.remove('hidden');
+}
+const closeChartMenu = () => chartCtxEl.classList.add('hidden');
+document.getElementById('chart-canvas').addEventListener('pointerdown', closeChartMenu);
+document.getElementById('btn-teleport').addEventListener('click', () => {
+  closeChartMenu();
+  if (!chartCtxAt) return;
+  const [x, z] = chartCtxAt;
+  if (terrain.depthAt(x, z) < boat.spec.draft + 0.5) {
+    // Shown in the chart's banner (the chart stays open to pick another place).
+    const banner = document.getElementById('chart-banner');
+    const text = t('teleportShallow');
+    banner.textContent = text;
+    banner.classList.remove('hidden');
+    setTimeout(() => { if (banner.textContent === text) banner.classList.add('hidden'); }, 3000);
+    return;
+  }
+  teleport({ x, z, heading: boat.heading });
+});
+
 function teleport({ x, z, heading }) {
   boat.x = x;
   boat.z = z;
@@ -1030,6 +1059,7 @@ function teleport({ x, z, heading }) {
   remarkEl.classList.add('hidden');
   infoPanel.clear();
   if (chartView.isOpen) chartView.close();
+  chartCtxEl.classList.add('hidden');
   if (plotting) plotting.resetTrack();
   updateCamera(0, true);
 }
