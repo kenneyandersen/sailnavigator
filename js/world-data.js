@@ -193,6 +193,13 @@ export const WORLD_FEATURES = {
       points: [[300, 1355], [-450, 1355], [-1150, 1185], [-1420, 1120], [-1620, 1200], [-1560, 1310], [-1360, 1325],
         [-1150, 1275], [-450, 1445], [250, 1445], [1150, 1610], [1450, 1680], [1700, 1500], [1650, 1340], [1420, 1320], [1150, 1355]],
     },
+    // Fishing vessels (regel 18 and 26): a trawler trawling slowly to and fro south of the archipelago,
+    // north of the traffic separation scheme, and a garnbåd working its nets among the islands west of Kalvegrund.
+    {
+      id: 'karen', name: 'Karen Marie', type: 'trawler', speedKn: 3,
+      points: [[-950, 1135], [-350, 1135], [-300, 1150], [-350, 1165], [-950, 1165], [-1000, 1150]],
+    },
+    { id: 'lise', name: 'Lise', type: 'netter', speedKn: 2, points: [[-490, 180], [-360, 165], [-340, 250], [-410, 285]] },
     // Tankers (180 m) in the scheme. Their loops outside the map are wide, as they turn slowly.
     {
       id: 'freja', name: 'Freja', type: 'tanker', speedKn: 9, tss: true,

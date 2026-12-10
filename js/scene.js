@@ -763,6 +763,57 @@ export function buildShipModel(ship) {
     const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 10, 6), mat(0x333333));
     mainmast.position.set(0, 27.5, L * 0.36);
     g.add(forecastle, house, bridge, funnel, foremast, mainmast);
+  } else if (ship.type === 'trawler' || ship.type === 'netter') {
+    // Fishing vessel: wheelhouse forward, working deck aft (a gantry on the trawler), a mast with the
+    // day shape for fishing: two black cones with their points together (regel 26).
+    const trawler = ship.type === 'trawler';
+    g.add(hull(L, B, trawler ? 4.2 : 2.4, trawler ? -3 : -1.5, trawler ? 0x1f4e79 : 0x2e7d5b));
+    g.add(hull(L * 0.98, B * 0.96, 0.25, trawler ? 1.1 : 0.85, 0x8a8f8a));
+    const house = new THREE.Mesh(new THREE.BoxGeometry(B * 0.7, trawler ? 3.2 : 2, L * 0.22), mat(WHITE));
+    house.position.set(0, (trawler ? 1.2 : 0.9) + (trawler ? 1.6 : 1), -L * 0.18);
+    const windows = new THREE.Mesh(new THREE.BoxGeometry(B * 0.72, 0.6, L * 0.05), mat(0x22313f));
+    windows.position.set(0, house.position.y + (trawler ? 1 : 0.5), -L * 0.18 - L * 0.09);
+    g.add(house, windows);
+    const mastH = ship.airDraft;
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, mastH, 6), mat(0x333333));
+    mast.position.set(0, mastH / 2, -L * 0.1);
+    g.add(mast);
+    // The lower cone points up and the upper one down, so their points meet at y = meet.
+    const meet = mastH - 3.5;
+    for (const upper of [false, true]) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 10), mat(BLACK));
+      if (upper) cone.rotation.x = Math.PI;
+      cone.position.set(0, meet + (upper ? 0.55 : -0.55), -L * 0.1 + B * 0.1);
+      g.add(cone);
+    }
+    if (trawler) {
+      // Gantry over the stern and the warps running aft to the trawl.
+      for (const x of [-B * 0.4, B * 0.4]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5, 0.3), mat(0xd4a017));
+        leg.position.set(x, 3.5, L * 0.42);
+        g.add(leg);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(B * 0.85, 0.35, 0.35), mat(0xd4a017));
+      beam.position.set(0, 6, L * 0.42);
+      g.add(beam);
+      for (const x of [-B * 0.3, B * 0.3]) {
+        const warp = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 40, 4), mat(0x333333));
+        warp.rotation.x = Math.PI / 2 + 0.12; // sloping down into the water astern
+        warp.position.set(x, 3.5, L / 2 + 19.5);
+        g.add(warp);
+      }
+    } else {
+      // Net buoys (flag buoys) trailing from the netter.
+      for (let i = 1; i <= 3; i++) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2, 4), mat(0x333333));
+        pole.position.set(-3, 1, L / 2 + i * 18);
+        const flag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.7), mat(0xff6a00));
+        flag.position.set(-3, 1.8, L / 2 + i * 18 + 0.35);
+        const float = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), mat(0xff6a00));
+        float.position.set(-3, 0.1, L / 2 + i * 18);
+        g.add(pole, flag, float);
+      }
+    }
   } else if (ship.type === 'coaster') {
     g.add(hull(L, B, 6, -3.5, 0x7a1f1f));
     const deck = hull(L * 0.98, B * 0.96, 0.3, 2.5, 0x4a4a46);

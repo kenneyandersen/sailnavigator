@@ -13,6 +13,10 @@ export const VESSEL_TYPES = {
   cargo: { length: 110, beam: 18, draft: 7, airDraft: 32, turnRate: 2.5, rotAccel: 0.35, accel: 0.025, decel: 0.04, lights: 'ship' },
   // A loaded tanker: very long and deep, it needs kilometres to stop and turns very slowly.
   tanker: { length: 180, beam: 30, draft: 10.5, airDraft: 38, turnRate: 1.5, rotAccel: 0.15, accel: 0.012, decel: 0.02, lights: 'ship' },
+  // Fishing vessels (regel 18 and 26): a trawler drags its trawl and cannot turn or stop quickly; a
+  // garnbåd (other fishing) works its nets slowly. Other vessels keep out of their way.
+  trawler: { length: 22, beam: 6.5, draft: 3, airDraft: 12, turnRate: 5, rotAccel: 2, accel: 0.08, decel: 0.1, lights: 'trawler', fishing: true },
+  netter: { length: 12, beam: 4, draft: 1.5, airDraft: 7, turnRate: 8, rotAccel: 5, accel: 0.2, decel: 0.3, lights: 'fishing', fishing: true },
   motorboat: { length: 8, beam: 2.8, draft: 1, airDraft: 3.5, turnRate: 20, rotAccel: 30, accel: 0.5, decel: 0.8, lights: 'power' },
   sailboat: { length: 10, beam: 3.2, draft: 1.6, airDraft: 14.5, turnRate: 12, rotAccel: 10, accel: 0.2, decel: 0.3, lights: 'sail', sailing: true },
 };
@@ -200,7 +204,9 @@ export function createTraffic(routes = []) {
         if (s.tss !== o.tss) continue;
         // Ships in opposite lanes are kept apart by the separation zone: no need to turn away.
         if (s.tss && Math.abs(signedDiff(s.heading, o.heading)) > 140) continue;
-        const giveWay = sOvertakes || sSmall || (!oSmall && !oOvertakes && otherRel > -15 && otherRel < 112.5);
+        // Regel 18: a vessel engaged in fishing keeps its course; others keep out of its way.
+        if (s.fishing && !o.fishing && !sOvertakes) continue;
+        const giveWay = (o.fishing && !s.fishing) || sOvertakes || sSmall || (!oSmall && !oOvertakes && otherRel > -15 && otherRel < 112.5);
         if (!giveWay) continue;
         // Already in the other's path? Then get clear of it at full speed instead of stopping there.
         const ofx = Math.sin(ho);

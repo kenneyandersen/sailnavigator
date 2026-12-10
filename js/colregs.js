@@ -11,7 +11,8 @@
 //   15 crossing: the vessel that has the other on her own starboard side keeps out of the way
 //   16 give-way vessel: act early and substantially
 //   17 stand-on vessel: keep course and speed
-//   18 responsibilities: a power-driven vessel keeps out of the way of a sailing vessel
+//   18 responsibilities: a power-driven vessel keeps out of the way of a sailing vessel; power-driven
+//      and sailing vessels keep out of the way of a vessel engaged in fishing
 
 const KNOT = 1852 / 3600;
 
@@ -77,7 +78,10 @@ export function assess(own, ships, inNarrowChannel = () => false, windFrom = 0) 
       situation = 'crossingPort'; role = 'standon'; rule = 17;
     }
     const overtakingCase = situation === 'overtaking' || situation === 'overtaken';
-    if (!overtakingCase && own.sailing && s.sailing) {
+    if (!overtakingCase && s.fishing) {
+      // A vessel engaged in fishing: power-driven and sailing vessels keep out of its way (regel 18).
+      situation = s.lights === 'trawler' ? 'fishingTrawl' : 'fishing'; role = 'giveway'; rule = 18;
+    } else if (!overtakingCase && own.sailing && s.sailing) {
       // Two sailing vessels (regel 12).
       const otherSide = signedDiff(s.heading, windFrom) >= 0 ? 1 : -1;
       if (otherSide !== own.windSide) {

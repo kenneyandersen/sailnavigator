@@ -115,6 +115,18 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.48, airDraft * 0.54, L * 0.28], size: 0.026 },
         { colour: W, arc: 'stern', offset: [0, airDraft * 0.25, L / 2], size: 0.026 },
       ];
+    } else if (lights === 'trawler' || lights === 'fishing') {
+      // Engaged in fishing (regel 26): all-round green over white (trawling) or red over white (other
+      // fishing), and sidelights and a sternlight when making way through the water.
+      const top = lights === 'trawler' ? 0x22ff66 : 0xff2a2a;
+      const h = airDraft;
+      set = [
+        { colour: top, arc: 'all', offset: [0, h, -L * 0.1], size: 0.022 },
+        { colour: W, arc: 'all', offset: [0, h - 1.6, -L * 0.1], size: 0.022 },
+        { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.48, h * 0.4, -L * 0.15], size: 0.018 },
+        { colour: 0x22ff66, arc: 'starboard', offset: [B * 0.48, h * 0.4, -L * 0.15], size: 0.018 },
+        { colour: W, arc: 'stern', offset: [0, h * 0.25, L / 2], size: 0.018 },
+      ];
     } else if (lights === 'sail') {
       set = [
         { colour: 0xff2a2a, arc: 'port', offset: [-B * 0.45, 1.2, -L * 0.35], size: 0.018 },
@@ -139,6 +151,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   }
   const inArc = (arc, rel) => {
     const a = Math.abs(rel);
+    if (arc === 'all') return true;
     if (arc === 'masthead') return a <= 112.5;
     if (arc === 'stern') return a >= 112.5;
     if (arc === 'starboard') return rel >= 0 && rel <= 112.5;
