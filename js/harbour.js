@@ -83,6 +83,7 @@ export function prepareHarbour(h) {
         type: red ? 'molelightR' : 'molelightG',
         name: h.name,
         speedKn: h.speedKn,
+        canal: h.kind === 'canal',
         x: p[0] + wall.out.x * (WALL / 2) + wall.u.x * back * 4,
         z: p[1] + wall.out.z * (WALL / 2) + wall.u.z * back * 4,
         light: red ? 'Fl.R.3s' : 'Fl.G.3s',

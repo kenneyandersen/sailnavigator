@@ -54,7 +54,7 @@ function describeBase(item) {
     return { title: t('sector.title'), subtitle: item.name, lines: [...t('sector.lines'), t('leading.bearing', { bearing: bearingText(item.bearing) })] };
   }
   if (item.kind === 'landmark' && item.type.startsWith('molelight')) {
-    return { title: item.name, subtitle: `${t(`landmark.${item.type}`)} · ${item.light}`, lines: [t(item.type), t('harbourSpeed', { kn: item.speedKn })] };
+    return { title: item.name, subtitle: `${t(`landmark.${item.type}`)} · ${item.light}`, lines: [t(item.type), t(item.canal ? 'canalSpeed' : 'harbourSpeed', { kn: item.speedKn })] };
   }
   if (item.kind === 'landmark') {
     return { title: item.name, subtitle: t(`landmark.${item.type}`), lines: [t('landmarkLine')] };

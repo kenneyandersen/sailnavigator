@@ -964,7 +964,7 @@ let fastQuietUntil = 0;
 function updateHarbour(now) {
   const hb = harbourAt(terrain.harbours, boat.x, boat.z);
   if (hb !== inHarbour) {
-    if (hb) showRemark(t('harbourEnter', { name: hb.name, kn: formatNumber(hb.speedKn, 0) }), now, 6000);
+    if (hb) showRemark(t(hb.kind === 'canal' ? 'canalEnter' : 'harbourEnter', { name: hb.name, kn: formatNumber(hb.speedKn, 0) }), now, 6000);
     inHarbour = hb;
     fastSince = null;
   }

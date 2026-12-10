@@ -113,6 +113,8 @@ const STRINGS = {
     molelightR: 'Rødt fyr på molehovedet. Når du sejler ind, holder du det om bagbord (IALA A).',
     molelightG: 'Grønt fyr på molehovedet. Når du sejler ind, holder du det om styrbord (IALA A).',
     harbourSpeed: 'Fartbegrænsning i havnen: {kn} knob.',
+    canalSpeed: 'Fartbegrænsning i kanalen: {kn} knob.',
+    canalEnter: '{name}: fartbegrænsning {kn} knob i kanalen. Hold til styrbord, og pas på modgående både (regel 9).',
     harbourChart: '{kn} kn',
 
     'beacon.front': 'Forbåke',
@@ -337,6 +339,7 @@ const STRINGS = {
     'goto.udlob': 'Kloakudløbet (specialmærke)',
     'goto.orbyhavn': 'Ørby Havn (ved kajen)',
     'goto.havnbyhavn': 'Havnby Havn (anduvning)',
+    'goto.kanalen': 'Tværkanalen (sydindløbet)',
     'cable.title': 'Kabelbåke',
     'cable.lines': [
       'Viser et kabel på bunden. Kablet ligger i linjen gennem båkerne.',
@@ -467,6 +470,8 @@ const STRINGS = {
     molelightR: 'Red light on the mole head. Going in, keep it to port (IALA A).',
     molelightG: 'Green light on the mole head. Going in, keep it to starboard (IALA A).',
     harbourSpeed: 'Speed limit in the harbour: {kn} knots.',
+    canalSpeed: 'Speed limit in the canal: {kn} knots.',
+    canalEnter: '{name}: speed limit {kn} knots in the canal. Keep to starboard and watch out for boats coming the other way (rule 9).',
     harbourChart: '{kn} kn',
 
     'beacon.front': 'Front beacon',
@@ -691,6 +696,7 @@ const STRINGS = {
     'goto.udlob': 'Outfall (special mark)',
     'goto.orbyhavn': 'Ørby harbour (at the quay)',
     'goto.havnbyhavn': 'Havnby harbour (approach)',
+    'goto.kanalen': 'Tværkanalen canal (south entrance)',
     'cable.title': 'Cable beacon',
     'cable.lines': [
       'Shows a cable on the bottom. The cable lies on the line through the beacons.',

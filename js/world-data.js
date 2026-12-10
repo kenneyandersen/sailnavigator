@@ -27,6 +27,7 @@ export const WORLD_FEATURES = {
     { id: 'sydkysten', label: 'goto.sydkysten', x: 60, z: 1600, heading: 180 },
     { id: 'udlob', label: 'goto.udlob', x: 40, z: 40, heading: 290 },
     { id: 'orbyhavn', label: 'goto.orbyhavn', x: -130, z: 23, heading: 90 },
+    { id: 'kanalen', label: 'goto.kanalen', x: 310, z: 190, heading: 0 },
     { id: 'havnbyhavn', label: 'goto.havnbyhavn', x: -451, z: 1680, heading: 180 },
   ],
 
@@ -110,7 +111,7 @@ export const WORLD_FEATURES = {
     },
   ],
 
-  // Harbours (js/harbour.js): outline = the harbour's water as a ring of points; edges = one letter per
+  // Harbours and canals (js/harbour.js; kind 'canal' only changes the texts): outline = the harbour's water as a ring of points; edges = one letter per
   // edge from point i to i+1: q = kaj (quay, on land), m = mole (breakwater, in the water), o = the
   // entrance. Walls are 13 m wide outside the ring. The basin is dug to `depth`; speedKn is the limit.
   harbours: [
@@ -125,6 +126,13 @@ export const WORLD_FEATURES = {
       id: 'havnby-havn', name: 'Havnby Havn', depth: 3.5, speedKn: 3,
       outline: [[-500, 1815], [-500, 1758], [-462, 1758], [-440, 1758], [-440, 1785], [-440, 1815]],
       edges: 'qmomqq',
+    },
+    {
+      // A canal dug north–south through the island north-east of the start basin: a short cut from
+      // the start area out to the north. Quays along both banks, moles out into the water at each end.
+      id: 'tvaerkanalen', name: 'Tværkanalen', kind: 'canal', depth: 4, speedKn: 5,
+      outline: [[295, -150], [325, -150], [325, -125], [325, 105], [325, 125], [295, 125], [295, 105], [295, -125]],
+      edges: 'omqmomqm',
     },
   ],
 

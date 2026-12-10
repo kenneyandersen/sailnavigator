@@ -237,7 +237,8 @@ Bygget i version 5 (del 1):
     - Molehovederne har molefyr efter IALA A: rødt (Fl.R.3s) om bagbord og grønt (Fl.G.3s) om styrbord, når man sejler ind. Fyrene lyser om natten, kan klikkes på for mærkeinfo og er tegnet på søkortet med farvet lysblink.
     - Begge havne har fartbegrænsning på 3 knob. Den står på et rundt skilt på molefyrene og med rødt på søkortet. Når man sejler ind, får man en besked om grænsen. Sejler man mere end 3,4 knob over grunden i mere end 3 sekunder, kommer en påmindelse (højst hver 20. sekund).
     - "Gå til" har fået Ørby Havn (ved kajen) og Havnby Havn (anduvning).
-    - Senere kan der komme fortøjede både, en kanal og havnelods-opgaver.
+    - Senere kan der komme fortøjede både og havneopgaver.
+- **Tværkanalen** (2026-12-10): en kanal på ca. 275 m, gravet nord–syd gennem øen nordøst for startbassinet (x 295–325). Den er en genvej fra startområdet ud mod nord. Den er bygget med samme system som havnene (`kind: 'canal'`): 30 m bred, 4 m dyb, med kaj langs begge bredder og moler ud i vandet i begge ender. Der er molefyr i begge ender, rødt om bagbord, når man sejler ind fra den ende. Fartbegrænsningen er 5 knob og står på skilte ved fyrene og på søkortet. Når man sejler ind, får man en besked om fartgrænsen og om at holde til styrbord (regel 9). "Gå til" har fået "Tværkanalen (sydindløbet)". Senere kan der komme en bro over kanalen.
 - **Brugerflade** (omlagt 2026-12-08, fordi Indstillinger var blevet for lang):
     - **Topbjælke**: menuknap (☰), titel og en række **ikonknapper** til det, man slår til og fra ofte: søkort, vejrkort (kun ved skiftende vejr), mærkeinfo, nat, se bunden, strøm- og vindpile, kursretteskema, lyd og fuld skærm. En knap, der er slået til, lyser blåt. På telefon vises kun ☰, søkort, vejrkort, mærkeinfo og nat; resten er i menuen.
     - **Menu (☰)**: et panel fra venstre med "Gå til eller start en opgave", de samme til/fra-knapper med tekst og kontakt, samt Indstillinger, Hjælp, sprog og "Kopiér link".
@@ -371,9 +372,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 13. **Undervisningsforløb** (bygget 2026-12-08): tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
 14. **PWA og afslutning** (bygget 2026-12-08): installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
-16. **Havne** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; "Red mig" efter grundstødning.
+16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - Evt. en **kanal** med fartbegrænsning (fx gravet gennem land, med afmærkning og skilte).
     - Rigtig **store skibe**: store coastere og tankskibe.
     - **Fiskefartøjer** med deres lanterner (trawler: grøn over hvid; anden fiskeri: rød over hvid) og deres plads i vigereglerne (regel 18).
     - **Skyer**: først en test af, om de kan se fornuftige ud; derefter cumulus, cumulonimbus, cirrus og stratus og lokale byger, man kan se komme.
