@@ -84,12 +84,47 @@ export function buildTerrainMesh(terrain) {
  * Near the camera a fine grid (2.5 m) carries the long waves up and down; farther out the water is
  * flat. The light and colour of every pixel come from all six waves at that point, so the waves look
  * the same however coarse the grid is, and short waves fade out with distance so they do not glitter.
+ *
+ * The sky mirrors in the water (Fresnel): looking down you see into the water, at a low angle the water
+ * reflects the sky (uHorizon, uZenith: the sky dome's colours). A depth map of the chart, made in the
+ * browser from terrain.heightAt, gives lighter water over shallows and surf along the shore.
  */
+/**
+ * The depth of the water as a texture over the map (DEPTH_CELL metres per pixel), stored as
+ * sqrt(depth / DEPTH_MAX) so the shallows, where the surf is, get the finest steps. Land is 0.
+ */
+const DEPTH_CELL = 4;
+const DEPTH_MAX = 12;
+function buildDepthMap(terrain) {
+  const w = Math.ceil(terrain.width / DEPTH_CELL) + 1;
+  const h = Math.ceil(terrain.height / DEPTH_CELL) + 1;
+  const data = new Uint8Array(w * h * 4);
+  for (let iz = 0; iz < h; iz++) {
+    for (let ix = 0; ix < w; ix++) {
+      const d = -terrain.heightAt(terrain.minX + ix * DEPTH_CELL, terrain.minZ + iz * DEPTH_CELL);
+      const i = (iz * w + ix) * 4;
+      data[i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, d) / DEPTH_MAX)) * 255);
+      data[i + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  // Texel centres sit on the sample points.
+  const box = new THREE.Vector4(terrain.minX - DEPTH_CELL / 2, terrain.minZ - DEPTH_CELL / 2, 1 / (w * DEPTH_CELL), 1 / (h * DEPTH_CELL));
+  return { tex, box };
+}
+
 const WAVE_GLSL = `
   uniform float uTime;
   uniform float uAmp;
   uniform vec2 uDir;
   uniform float uFoam;
+  uniform vec3 uHorizon;
+  uniform vec3 uZenith;
+  uniform sampler2D uDepthMap;
+  uniform vec4 uDepthBox; // minX, minZ, 1/width, 1/height of the depth map
   varying vec2 vPlane;
   // Wave i: direction spread a little around the wind, length in metres, relative height.
   // From js/waves.js, so the boats ride on exactly the waves that are drawn.
@@ -108,9 +143,14 @@ const WAVE_GLSL = `
   }
 `;
 
-export function buildWater(size) {
+export function buildWater(size, terrain = null) {
   const group = new THREE.Group();
-  const uniforms = { uTime: { value: 0 }, uAmp: { value: 0.12 }, uDir: { value: new THREE.Vector2(1, 0) }, uFoam: { value: 0 } };
+  const depth = terrain ? buildDepthMap(terrain) : null;
+  const uniforms = {
+    uTime: { value: 0 }, uAmp: { value: 0.12 }, uDir: { value: new THREE.Vector2(1, 0) }, uFoam: { value: 0 },
+    uHorizon: { value: new THREE.Color(0xaccde8) }, uZenith: { value: new THREE.Color(0x3f7fc6) },
+    uDepthMap: { value: depth?.tex || null }, uDepthBox: { value: depth?.box || new THREE.Vector4(0, 0, 0, 0) },
+  };
   const NEAR = 240; // half side of the fine grid, m
   const CELL = 2.5;
   const makeMaterial = (moving) => {
@@ -162,7 +202,25 @@ export function buildWater(size) {
           // Darker troughs, lighter crests, white caps in a fresh breeze.
           float crest = smoothstep(-0.2, 1.6, H);
           diffuseColor.rgb = mix(diffuseColor.rgb * 0.8, diffuseColor.rgb * 1.3 + vec3(0.02, 0.05, 0.05), crest);
-          float foam = uFoam * far * smoothstep(1.3, 1.9, H + 0.2 * sin(vPlane.x * 0.7 + vPlane.y * 0.5));
+          // Depth from the chart (deep where there is no map). Lighter, greener water over shallows.
+          float wd = ${DEPTH_MAX.toFixed(1)};
+          if (uDepthBox.z > 0.0) {
+            vec2 duv = (vPlane - uDepthBox.xy) * uDepthBox.zw;
+            if (duv.x > 0.0 && duv.x < 1.0 && duv.y > 0.0 && duv.y < 1.0) {
+              float ds = texture2D(uDepthMap, duv).r;
+              wd = ds * ds * ${DEPTH_MAX.toFixed(1)};
+            }
+          }
+          float shallow = 1.0 - smoothstep(0.5, 5.0, wd);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.52, 0.52), shallow * 0.45);
+          // Surf: foam bands that roll in towards the shore, wider and whiter in more wind.
+          float reach = 0.9 + uAmp * 4.0;
+          float shore = 1.0 - smoothstep(0.0, reach, wd);
+          float wob = sin(vPlane.x * 0.13 + uTime * 0.2) * 1.6 + sin(vPlane.y * 0.11 - uTime * 0.17) * 1.6;
+          float bands = 0.5 + 0.5 * sin(wd / reach * 12.0 + uTime * 1.4 + wob);
+          bands = mix(smoothstep(0.55, 0.9, bands), 0.45, smoothstep(150.0, 600.0, dist));
+          float surf = shore * (0.45 + 0.55 * bands) * smoothstep(0.0, 0.04, wd) * min(1.0, 0.45 + uAmp * 2.0);
+          float foam = max(surf, uFoam * far * smoothstep(1.3, 1.9, H + 0.2 * sin(vPlane.x * 0.7 + vPlane.y * 0.5)));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 0.97), foam);
           diffuseColor.a = mix(diffuseColor.a, 0.95, foam);`)
         // The surface normal from the waves, with faint slow ripples close by.
@@ -171,7 +229,18 @@ export function buildWater(size) {
           vec2 rp = vPlane;
           nW.x += rs * (sin(rp.x * 0.9 + rp.y * 0.4 - uTime * 1.6) + 0.6 * sin(rp.x * 1.7 - rp.y * 1.1 - uTime * 2.3));
           nW.z += rs * (sin(rp.y * 0.8 - rp.x * 0.5 - uTime * 1.4) + 0.6 * sin(rp.y * 1.9 + rp.x * 0.9 - uTime * 2.1));
-          normal = normalize((viewMatrix * vec4(normalize(nW), 0.0)).xyz);`);
+          normal = normalize((viewMatrix * vec4(normalize(nW), 0.0)).xyz);`)
+        // The sky mirrored in the water, more the lower the angle (Schlick's Fresnel term). Foam does
+        // not mirror. Where it mirrors, the water is not see-through either.
+        .replace('#include <opaque_fragment>', `
+          vec3 V = normalize(vViewPosition);
+          vec3 Rw = (vec4(reflect(-V, normal), 0.0) * viewMatrix).xyz;
+          vec3 skyCol = mix(uHorizon, uZenith, smoothstep(0.02, 0.55, Rw.y));
+          float F = 0.02 + 0.98 * pow(1.0 - max(dot(normal, V), 0.0), 5.0);
+          F *= 1.0 - foam;
+          outgoingLight = mix(outgoingLight, skyCol, F * 0.85);
+          diffuseColor.a = mix(diffuseColor.a, 1.0, F);
+          #include <opaque_fragment>`);
     };
     return material;
   };

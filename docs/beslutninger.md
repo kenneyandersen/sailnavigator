@@ -231,6 +231,10 @@ Bygget i version 5 (del 1):
 ## Vand og bølger
 
 - Vandet består af et fint gitter (2,5 m mellem punkterne) inden for 240 m af kameraet og en flad flade ud til horisonten. Gitteret flytter sig med kameraet i hele gittertrin, så punkterne står de samme steder i verden og bølgerne ikke flimrer. Bølgerne er seks Gerstner-bølger (skarpe toppe, brede dale), 4,5–40 m lange, der løber med vinden og kun er spredt lidt om vindretningen, så de ruller i rækker. De fire længste løfter gitteret op og ned. Lys og farve beregnes i hver pixel ud fra alle seks bølger, så det er det samme, uanset hvor groft gitteret er, og korte bølger fades ud med afstanden, så de ikke glimter. Toppene er lysere og dalene mørkere, og der er hvide skumtoppe fra ca. 7 m/s. Bølgehøjden følger vinden: ca. 0,08 m i stille vejr, ca. 0,55 m ved 12 m/s. Båden gynger med bølgehøjden.
+- **Bedre vandshader** (2026-12-10):
+    - **Himlen spejler sig i vandet** (Fresnel): ser man lige ned, ser man ned i vandet (og bunden på lavt vand); jo lavere vinklen er, jo mere spejler vandet himlen, og så kan man ikke se ned i det. Langt ude er havet derfor lyst som himlen ved horisonten og glider over i den, og i vind giver bølgernes skrå sider lyse glimt af himlen. Spejlingen følger himlen: blå i sol, grå når det er overskyet, mørk om natten.
+    - **Brænding langs kysten**: et dybdekort over hele kortet (4 m pr. punkt) beregnes i browseren ved start ud fra kortets dybder. Hvor vandet bliver lavt ind mod land, ruller hvide skumbånd ind mod kysten. De er bredere og hvidere, jo mere det blæser, og langt væk bliver de til en jævn lys linje, så de ikke flimrer. Ved kajer og moler ses en smal stribe.
+    - Over lavt vand (under ca. 5 m) bliver vandet lysere og mere grønligt.
 - **"Red mig"** (2026-12-08): har båden stået på grund i 8 sekunder, kommer der en knap "Red mig (bugsering)" under grundstødningsbeskeden. Den bugserer båden ud til det nærmeste sted, hvor hele båden ligger i vand mindst 1,5 m dybere end dens dybgang, med stævnen væk fra grunden og farten 0. Sporet og loggen bevares, så man på søkortet kan se, hvor det gik galt.
 - **Havne** (2026-12-10): to havne med kajer og moler. **Ørby Havn** ligger ved startbassinets vestkyst med indsejling mod øst. **Havnby Havn** ligger på kysten syd for trafiksepareringen med indsejling mod nord. Havnen tegnes som en omrids-ring, hvor hver side er kaj, mole eller indsejling (`harbours` i `js/world-data.js`, logikken i `js/harbour.js`).
     - Bassinet er gravet jævnt ud til havnens dybde (3 og 3,5 m). Kajer og moler er 13 m brede, faste vægge. Rammer man en af dem, får man beskeden "Du har ramt kajen eller molen", og Red mig virker som ved grundstødning.
@@ -398,7 +402,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
     - ~~**Skyer**~~ bygget 2026-12-10, se "Skyer og himmel" under Vejr. Himlen er samtidig blevet blå oven over.
-    - Bedre vandshader (kan vente).
+    - ~~**Bedre vandshader**~~ bygget 2026-12-10, se "Vand og bølger".
     - ~~**Lyd**~~ bygget 2026-12-10, se "Lyd og lydsignaler".
     - ~~**Båden i bølgerne**~~ bygget 2026-12-10, se "Vand og bølger".
     - ~~**Båkernes synlighed**~~ rettet 2026-12-10: båkernes tavler var lavet uden tåge, så de lyste gennem tågen, også hvor øen foran var forsvundet i den. Nu falmer de i tåge og dis som land og træer, men holder deres klare farve i dagslys.

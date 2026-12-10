@@ -209,7 +209,7 @@ sun.position.set(-600, 900, -300);
 scene.add(sun);
 
 scene.add(buildTerrainMesh(terrain));
-const water = buildWater(3500);
+const water = buildWater(3500, terrain);
 const rain = buildRain();
 scene.add(rain);
 scene.add(water);
@@ -1334,6 +1334,9 @@ function frame() {
   su.zenith.value.copy(ZENITH_DAY).lerp(scene.background, Math.min(1, Math.max(0, cloudNow - 0.2) * 1.2 + (fogLevel !== 'none' ? 0.8 : 0)));
   su.zenith.value.lerp(scene.background, night.lastDark);
   skyDome.position.copy(camera.position);
+  // The water mirrors the same sky.
+  water.userData.waves.uniforms.uHorizon.value.copy(su.horizon.value);
+  water.userData.waves.uniforms.uZenith.value.copy(su.zenith.value);
   const rainTo = ((windNow.from + 180) * Math.PI) / 180;
   rain.userData.update(dt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
   // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).
