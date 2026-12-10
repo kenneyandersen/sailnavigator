@@ -365,7 +365,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - Bedre vandshader (kan vente).
     - **Lyd**: motorlyden er anstrengende at høre på i længden og skal gøres blødere. Skibene skal give rigtige lydsignaler (fx fem korte toner fra en coaster), så det ikke kun står som tekst. (Fejlen, hvor lyden kom igen kort efter Lyd fra, er rettet 2026-12-10: et klik et vilkårligt sted vækkede lyden igen.)
     - **Båden i bølgerne**: båden skal ligge mere naturligt i søen. I dag ligner den nogle gange en ubåd, fordi bølgerne går hen over den. Den skal følge bølgerne (løftes, krænge og duve) og holdes fri af vandet.
-    - **Båkernes synlighed**: skydeområdebåker kan ses på lang afstand gennem tåge og bag øer. Det skal rettes, så de forsvinder i tågen og skjules af land.
+    - ~~**Båkernes synlighed**~~ rettet 2026-12-10: båkernes tavler var lavet uden tåge, så de lyste gennem tågen, også hvor øen foran var forsvundet i den. Nu falmer de i tåge og dis som land og træer, men holder deres klare farve i dagslys.
 
 ## Åbne spørgsmål
 

@@ -525,7 +525,8 @@ export function buildLandmarkModel(lm) {
  * A beacon on a pole. Sejladsbåke: front has a triangle pointing up, rear a triangle pointing down.
  * poleHeight in metres; the daymark faces along the line (dir) so it is seen from the channel.
  */
-// Daymarks keep their full colour whatever the light and haze, like real high-visibility boards.
+// Daymarks keep their full colour whatever the light (like real high-visibility boards), but fade in fog and
+// haze like everything else, so they are not seen through fog or over land hidden in it.
 // A båke is either lit (oplyst: the daymark can be seen at night) or unlit (uoplyst: it fades into the
 // dark). Unlit daymark materials are collected so the night can dim them.
 const DAY = {};
@@ -534,7 +535,7 @@ let buildingLit = true;
 function dayMat(hex) {
   const key = `${hex}${buildingLit ? 'L' : 'U'}`;
   if (!DAY[key]) {
-    const m = new THREE.MeshBasicMaterial({ color: hex, fog: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicMaterial({ color: hex, side: THREE.DoubleSide });
     m.userData.base = new THREE.Color(hex);
     if (!buildingLit) UNLIT_DAYMARKS.push(m);
     DAY[key] = m;
