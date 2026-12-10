@@ -30,6 +30,7 @@ import { drawWeatherMap } from './weathermap.js';
 import { createToolbar, icon } from './toolbar.js';
 import { createCurrentField } from './current.js';
 import { harbourAt, harbourCell, WALL } from './harbour.js';
+import { waveAmp, waveField, floatPose } from './waves.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -850,6 +851,7 @@ canvas.addEventListener('pointerup', (e) => {
 });
 
 // ---------- Loop ----------
+const heaveNow = () => boatModel.userData.ride?.heave ?? 0;
 // Camera follows behind the boat and turns with it.
 function updateCamera(dt, snap) {
   // lookYaw turns the view around the boat (kig til siden); it is 0 when looking ahead.
@@ -861,10 +863,10 @@ function updateCamera(dt, snap) {
   const lift = isSailboat ? 3 : 0;
   const wantPos = new THREE.Vector3(
     boat.x - fx * camDistance + fz * side,
-    camDistance * 0.38 + 2 + lift,
+    camDistance * 0.38 + 2 + lift + heaveNow() * 0.5, // follow the boat half way up and down the waves
     boat.z - fz * camDistance - fx * side,
   );
-  const wantTarget = new THREE.Vector3(boat.x + fx * 12, 1 + lift * 0.5, boat.z + fz * 12);
+  const wantTarget = new THREE.Vector3(boat.x + fx * 12, 1 + lift * 0.5 + heaveNow() * 0.7, boat.z + fz * 12);
   const k = snap ? 1 : 1 - Math.exp(-dt * 4);
   camPos.lerp(wantPos, k);
   camTarget.lerp(wantTarget, k);
@@ -1032,11 +1034,20 @@ function frame() {
     && Math.abs(boat.z - b.z) < 500 && boat.x > b.x1 - 100 && boat.x < b.x2 + 100);
   bridgeBtn.classList.toggle('hidden', !nearBridge);
   nearestBridge = nearBridge || null;
+  // Waves: everything afloat rides on the same waves the water surface is drawn with (js/waves.js).
+  // Waves travel with the wind; with no wind a gentle swell from the south-west.
+  const waveAmpNow = waveAmp(windNow.ms);
+  const windTo = (((windNow.ms > 0.5 ? windNow.from : 225) + 180) * Math.PI) / 180;
+  const waveDir = { x: Math.sin(windTo), z: -Math.cos(windTo) };
+  const sea = waveField(elapsed, waveAmpNow, waveDir);
   traffic.ships.forEach((s, i) => {
     const model = shipModels[i];
-    model.position.set(s.x, Math.sin(elapsed * 0.9 + s.phase) * (s.length > 30 ? 0.05 : 0.08), s.z);
+    // Long hulls average out the waves: they hardly pitch.
+    const pose = floatPose(sea, s.x, s.z, s.heading, s.length, s.beam);
+    model.position.set(s.x, pose.heave, s.z);
     model.rotation.y = (-s.heading * Math.PI) / 180;
-    model.rotation.z = s.sailing ? -0.12 : Math.sin(elapsed * 0.7 + s.phase) * 0.01;
+    model.rotation.x = pose.pitch;
+    model.rotation.z = (s.sailing ? -0.12 : 0) + pose.roll * 0.6;
   });
   const hit = traffic.collision(boat, boat.spec.length);
   if (hit && now > collisionQuietUntil) {
@@ -1045,15 +1056,21 @@ function frame() {
   }
   if (hit) boat.speed = Math.min(boat.speed, 0);
 
-  // A little motion on the water: bow lifts with speed, the boat leans into turns.
+  // The boat rides the waves (heave, pitch and roll from the surface under it), the bow lifts with
+  // speed and the boat leans into turns. The hull answers with a little lag, as a real hull has mass.
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
-  const swell = Math.min(0.6, 0.08 + 0.04 * windNow.ms);
-  boatModel.position.set(boat.x, Math.sin(elapsed * 1.4) * swell * 0.6, boat.z);
+  const pose = floatPose(sea, boat.x, boat.z, boat.heading, boat.spec.length, boat.spec.beam);
+  const ride = boatModel.userData.ride ??= { heave: pose.heave, pitch: pose.pitch, roll: pose.roll };
+  const follow = Math.min(1, dt * 6);
+  ride.heave += (pose.heave - ride.heave) * follow;
+  ride.pitch += (pose.pitch - ride.pitch) * follow;
+  ride.roll += (pose.roll - ride.roll) * follow;
+  boatModel.position.set(boat.x, ride.heave, boat.z);
   boatModel.rotation.y = (-boat.heading * Math.PI) / 180;
-  boatModel.rotation.x = speedFrac * 0.06 + Math.sin(elapsed * 1.1) * 0.012;
-  boatModel.rotation.z = isSailboat
-    ? (-boat.heel * Math.PI) / 180 + Math.sin(elapsed * 0.9) * 0.01
-    : -boat.rudder * Math.max(0, speedFrac) * 0.09 + Math.sin(elapsed * 0.9) * 0.015;
+  boatModel.rotation.x = ride.pitch + speedFrac * 0.06;
+  boatModel.rotation.z = ride.roll + (isSailboat
+    ? (-boat.heel * Math.PI) / 180
+    : -boat.rudder * Math.max(0, speedFrac) * 0.09);
   if (isSailboat) {
     // Sails out to leeward, about half the wind angle; down under motor.
     const sails = boatModel.userData.sails;
@@ -1067,11 +1084,14 @@ function frame() {
     sails.jib.rotation.y += (angle * 0.8 - sails.jib.rotation.y) * Math.min(1, dt * 2);
   }
 
+  // Buoys rise with the waves and tilt with the slope of the water (only near the camera matters).
   for (const m of markModels) {
     const p = m.userData.phase;
-    m.position.y = Math.sin(elapsed * 1.3 + p) * 0.12;
-    m.rotation.x = Math.sin(elapsed * 1.1 + p) * 0.05;
-    m.rotation.z = Math.cos(elapsed * 0.9 + p) * 0.05;
+    const near = Math.abs(m.position.x - camera.position.x) < 400 && Math.abs(m.position.z - camera.position.z) < 400;
+    const pose = near ? floatPose(sea, m.position.x, m.position.z, 0, 2.4, 2.4) : { heave: 0, pitch: 0, roll: 0 };
+    m.position.y = pose.heave;
+    m.rotation.x = pose.pitch * 1.2 + Math.sin(elapsed * 1.1 + p) * 0.02;
+    m.rotation.z = pose.roll * 1.2 + Math.cos(elapsed * 0.9 + p) * 0.02;
   }
   for (const s of spinners) s.rotation.z -= dt * 0.6;
 
@@ -1144,8 +1164,8 @@ function frame() {
   if (pejling.state.active) {
     // On board, looking along the sight line of the hand compass.
     const yaw = (pejling.state.yaw * Math.PI) / 180;
-    camera.position.set(boat.x, 2.6, boat.z);
-    camera.lookAt(boat.x + Math.sin(yaw) * 100, 2.2, boat.z - Math.cos(yaw) * 100);
+    camera.position.set(boat.x, 2.6 + heaveNow(), boat.z);
+    camera.lookAt(boat.x + Math.sin(yaw) * 100, 2.2 + heaveNow(), boat.z - Math.cos(yaw) * 100);
     if (camera.fov !== pejling.state.fov) { camera.fov = pejling.state.fov; camera.updateProjectionMatrix(); }
     boatModel.visible = false;
   } else {
@@ -1177,10 +1197,8 @@ function frame() {
   }
   const waves = water.userData.waves.uniforms;
   waves.uTime.value = elapsed;
-  waves.uAmp.value = Math.min(0.6, 0.08 + 0.04 * windNow.ms);
-  // Waves travel with the wind; with no wind a gentle swell from the south-west.
-  const windTo = (((windNow.ms > 0.5 ? windNow.from : 225) + 180) * Math.PI) / 180;
-  waves.uDir.value.set(Math.sin(windTo), -Math.cos(windTo));
+  waves.uAmp.value = waveAmpNow;
+  waves.uDir.value.set(waveDir.x, waveDir.z);
   waves.uFoam.value = Math.min(1, Math.max(0, (windNow.ms - 7) / 6)); // white caps from about 7 m/s
   const surface = water.userData.surface;
   const snap = surface.userData.snap || 5;

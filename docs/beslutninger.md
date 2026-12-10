@@ -271,6 +271,8 @@ Bygget i version 5 (del 1):
 - **Pile på søkortet**: strøm og vind har hver sin slags pile og hver sin knap (søkortets værktøjer, ikonbjælken og menuen). Strøm: blå pile på et gitter (ca. 150 px), længere jo stærkere, med farten i knob ved siden af; ingen pil hvor vandet står stille, og kun hvor hele pilen ligger i vand (aldrig på land eller hen over en kyst). På land er strømmen altid 0. Vind: grå pile med to fjer på et dobbelt så groft gitter, forskudt fra strømpilene. Pilene står fast på kortet, når man panorerer. Minikortet viser vinden og strømmen, hvor båden er.
 - "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
 
+- **Både og bøjer følger bølgerne** (2026-12-10): bølgerne er beskrevet ét sted (`js/waves.js`), og både vandets shader og alt, der flyder, bruger de samme tal. Båden måler vandhøjden ved stævn, hæk, begge sider og midt på og ligger derefter: den løftes og sænkes (hiv), duver (stamper) og ruller med en lille forsinkelse, fordi skroget har masse. Dertil kommer, at stævnen løfter sig med farten, krængning (sejlbåd) og at båden lægger sig ind i et sving. Tidligere gyngede båden i sin egen rytme, så bølgerne kunne gå hen over den. Nu ligger vandet højst ca. 0,15 m over vandlinjen langs kølen, selv i hård vind. Kameraet følger halvt med op og ned. Store skibe ligger næsten stille, fordi deres lange skrog udjævner bølgerne. Bøjer nær kameraet hælder med vandets hældning.
+
 ## Opgaver og links
 
 - Opgaverne står i `js/tasks.js` med tekst på dansk og engelsk. Det er en bevidst undtagelse fra reglen om, at al tekst står i `js/i18n.js`, så underviseren kan tilføje og rette opgaver ét sted.
@@ -364,7 +366,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - **Skyer**: først en test af, om de kan se fornuftige ud; derefter cumulus, cumulonimbus, cirrus og stratus og lokale byger, man kan se komme.
     - Bedre vandshader (kan vente).
     - **Lyd**: motorlyden er anstrengende at høre på i længden og skal gøres blødere. Skibene skal give rigtige lydsignaler (fx fem korte toner fra en coaster), så det ikke kun står som tekst. (Fejlen, hvor lyden kom igen kort efter Lyd fra, er rettet 2026-12-10: et klik et vilkårligt sted vækkede lyden igen.)
-    - **Båden i bølgerne**: båden skal ligge mere naturligt i søen. I dag ligner den nogle gange en ubåd, fordi bølgerne går hen over den. Den skal følge bølgerne (løftes, krænge og duve) og holdes fri af vandet.
+    - ~~**Båden i bølgerne**~~ bygget 2026-12-10, se "Vand og bølger".
     - ~~**Båkernes synlighed**~~ rettet 2026-12-10: båkernes tavler var lavet uden tåge, så de lyste gennem tågen, også hvor øen foran var forsvundet i den. Nu falmer de i tåge og dis som land og træer, men holder deres klare farve i dagslys.
 
 ## Åbne spørgsmål

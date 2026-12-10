@@ -1,6 +1,9 @@
 // 3D objects built in code: terrain, water and the boat. No model files.
 
 import * as THREE from 'three';
+import { WAVES, VERTEX_WAVES } from './waves.js';
+
+const glslFloats = (a) => `float[](${a.map((v) => v.toFixed(3)).join(', ')})`;
 
 const C = (hex) => new THREE.Color(hex);
 
@@ -89,10 +92,11 @@ const WAVE_GLSL = `
   uniform float uFoam;
   varying vec2 vPlane;
   // Wave i: direction spread a little around the wind, length in metres, relative height.
-  const float W_ANG[6] = float[](0.0, 0.3, -0.35, 0.55, -0.6, 0.85);
-  const float W_LEN[6] = float[](40.0, 26.0, 17.0, 11.0, 7.0, 4.5);
-  const float W_AMP[6] = float[](1.0, 0.6, 0.4, 0.26, 0.15, 0.08);
-  const float W_Q = 0.55; // Gerstner steepness: sharper crests, broader troughs
+  // From js/waves.js, so the boats ride on exactly the waves that are drawn.
+  const float W_ANG[6] = ${glslFloats(WAVES.ang)};
+  const float W_LEN[6] = ${glslFloats(WAVES.len)};
+  const float W_AMP[6] = ${glslFloats(WAVES.amp)};
+  const float W_Q = ${WAVES.q.toFixed(3)};
   vec2 waveDir(int i) {
     float c = cos(W_ANG[i]);
     float s = sin(W_ANG[i]);
@@ -126,7 +130,7 @@ export function buildWater(size) {
         vPlane = wp.xz;
         float edge = 1.0 - smoothstep(170.0, 235.0, max(abs(position.x), abs(position.z)));
         vec3 disp = vec3(0.0);
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < ${VERTEX_WAVES}; i++) {
           vec2 d = waveDir(i);
           float ph = wavePhase(i, wp.xz);
           float A = uAmp * W_AMP[i] * edge;
