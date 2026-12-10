@@ -273,7 +273,17 @@ Bygget i version 5 (del 1):
         - sejlområdet ("Her") med en vindpil
 
       Kortet tegnes om hvert sekund, mens det er åbent. `?view=weather` åbner det ved start.
-    - Endnu ikke bygget: skyer (skytest først), lokale byger man kan se komme.
+    - **Skyer og himmel** (bygget 2026-12-10, `js/clouds.js`):
+        - Himlen er en kuppel med en farveovergang: ved horisonten har den tågens farve (så tågen stadig skjuler, hvor kortet slutter), og den er blå oven over. Når det er overskyet, regner eller er tåget, bliver den grå helt op; om natten mørk.
+        - Skyerne er bygget af kantede klumper (som land og træer) i et felt på 9 × 9 km, der følger kameraet og driver med vinden (hurtigere end vinden ved havet). De falmer med deres egen afstand, ikke med havets tåge, og forsvinder i tåge og tæt regn.
+        - Fire slags, som vejret blander:
+            - **Cumulus** (godtvejrsskyer): hvide bunker med flad, grålig bund i ca. 320 m.
+            - **Cumulonimbus** (byger): høje tårne med en ambolt, der strækker sig med vinden, og en grå regnsøjle ned til havet. Man kan se bygen komme, og under den regner det på båden.
+            - **Stratus**: et lavt, gråt lag, der skjuler skyerne oven over.
+            - **Cirrus**: tynde, hvide striber højt oppe (lagt lavere end i virkeligheden, så de kan ses inden for tegneafstanden).
+        - Fast vejr: klart vejr giver lidt cumulus og cirrus; regn giver stratus. Skiftende vejr: cirrus og tættere stratus foran varmfronten, stratus i varmfronten og den varme sektor, cumulonimbus ved koldfronten og byger med cumulus og cumulonimbus bag den.
+        - Skyerne vokser og svinder langsomt, når vejret skifter. Om natten er de kun svage, mørke former.
+        - `?clouds=cu`, `cb`, `st` eller `ci` viser kun den ene slags (til test).
 - **Strøm, der følger farvandet** (2026-12-08): strømmen i Indstillinger er strømmen i åbent vand. Med "Strømmen: Følger farvandet" (standard) beregnes den lokale strøm som potentialstrømning over kortets vand (gitter på 45 m, vægtet med dybden op til 12 m, beregnes én gang ved start på ca. 0,1 s; `js/current.js`). Strømmen løber uden om øer og mest i de dybe render, bliver stærkere i snævre sunde (op til 3 gange) og er næsten stille i lukkede bugter. Båden mærker strømmen, hvor den er. Med "Ens overalt" er den ens på hele kortet. Opgaver med strøm bruger altid "Ens overalt", så opgaven kan regnes.
 - **Pile på søkortet**: strøm og vind har hver sin slags pile og hver sin knap (søkortets værktøjer, ikonbjælken og menuen). Strøm: blå pile på et gitter (ca. 150 px), længere jo stærkere, med farten i knob ved siden af; ingen pil hvor vandet står stille, og kun hvor hele pilen ligger i vand (aldrig på land eller hen over en kyst). På land er strømmen altid 0. Vind: grå pile med to fjer på et dobbelt så groft gitter, forskudt fra strømpilene. Pilene står fast på kortet, når man panorerer. Minikortet viser vinden og strømmen, hvor båden er.
 - "Se bunden gennem vandet" (Indstillinger, standard til): slået fra er vandet næsten uigennemsigtigt.
@@ -380,7 +390,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - **Skyer**: først en test af, om de kan se fornuftige ud; derefter cumulus, cumulonimbus, cirrus og stratus og lokale byger, man kan se komme.
+    - ~~**Skyer**~~ bygget 2026-12-10, se "Skyer og himmel" under Vejr. Himlen er samtidig blevet blå oven over.
     - Bedre vandshader (kan vente).
     - ~~**Lyd**~~ bygget 2026-12-10, se "Lyd og lydsignaler".
     - ~~**Båden i bølgerne**~~ bygget 2026-12-10, se "Vand og bølger".
@@ -398,4 +408,5 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?seed=123`: et andet genereret kort (uden de håndplacerede ting).
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
 - `?view=chart`: åbner søkortet med det samme.
+- `?clouds=cu|cb|st|ci`: viser kun én slags skyer (test).
 - `?mv=3W` eller `?mv=4E`: misvisning for besøget (Ø eller V kan også bruges).

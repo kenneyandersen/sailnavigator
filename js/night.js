@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { parseLight, isOn, lightColour, lightsFor, sectorColour } from './lights.js';
 
-const SKY_DAY = new THREE.Color(0xbcd8ea);
+const SKY_DAY = new THREE.Color(0xaccde8); // at the horizon (the sky dome is bluer higher up)
 const SKY_DUSK = new THREE.Color(0xd99a7a);
 // How dark the night is: 'normal', 'darker' or 'darkest' (a dark night without a moon).
 // Each level has its own night sky and the light that is left on land and water.

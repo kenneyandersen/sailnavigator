@@ -158,3 +158,32 @@ export function createWeather(seed = 1) {
   }
   return { at, pressure, fronts, lowsAround };
 }
+
+/**
+ * Which clouds the sky has, from the weather at the area: amounts 0..1 of
+ * cu (cumulus), cb (cumulonimbus with showers), st (a low grey layer: stratus / nimbostratus) and
+ * ci (cirrus, high and thin). wx: the result of weather.at(), or null for fixed weather (rain: 0..1).
+ */
+export function cloudMix(wx, rain = 0) {
+  if (!wx) {
+    if (rain > 0.6) return { cu: 0, cb: 0, st: 1, ci: 0 };
+    if (rain > 0) return { cu: 0.2, cb: 0, st: 0.65, ci: 0 };
+    return { cu: 0.35, cb: 0, st: 0, ci: 0.25 };
+  }
+  const c = wx.cloud;
+  switch (wx.zone) {
+    case 'warmAhead': // cirrus first, then a thickening grey layer (altostratus)
+      return { cu: 0, cb: 0, st: Math.max(0, (c - 0.35) * 1.4), ci: 1 - Math.max(0, c - 0.5) };
+    case 'warmFront':
+      return { cu: 0, cb: 0, st: 1, ci: 0 };
+    case 'warmSector':
+      return { cu: 0.15, cb: 0, st: 0.85, ci: 0 };
+    case 'coldFront':
+      return { cu: 0.3, cb: 1, st: 0.6, ci: 0 };
+    case 'shower':
+    case 'behindCold':
+      return { cu: 0.4 + c * 0.6, cb: Math.min(1, c * 1.6), st: 0, ci: 0.15 };
+    default: // fair weather: a few small cumulus, some cirrus
+      return { cu: 0.3, cb: 0, st: 0, ci: 0.3 };
+  }
+}

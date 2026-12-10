@@ -8,7 +8,7 @@ import { Boat, rescuePosition } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, buildHarbourModel, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, buildHarbourModel, buildSkyDome, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
@@ -25,7 +25,8 @@ import { assess } from './colregs.js';
 import { distToPolyline } from './terrain.js';
 import { findTask, TASKS } from './tasks.js';
 import { getLang } from './i18n.js';
-import { createWeather, PACE } from './weather.js';
+import { createWeather, PACE, cloudMix } from './weather.js';
+import { buildClouds } from './clouds.js';
 import { drawWeatherMap } from './weathermap.js';
 import { createToolbar, icon } from './toolbar.js';
 import { createCurrentField } from './current.js';
@@ -182,6 +183,14 @@ const SKY = 0xbcd8ea;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 400, 2200);
+// Sky dome: blue overhead, the haze colour at the horizon.
+const skyDome = buildSkyDome();
+scene.add(skyDome);
+const ZENITH_DAY = new THREE.Color(0x3f7fc6);
+// Clouds; ?clouds=cu, cb, st or ci shows only that kind (for testing).
+const clouds = buildClouds(seed);
+scene.add(clouds);
+const cloudTest = params.get('clouds');
 const hemi = new THREE.HemisphereLight(0xe8f4ff, 0x3a5a40, 1.4);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4dd, 1.8);
@@ -1238,8 +1247,16 @@ function frame() {
   for (const m of surface.children) m.material.opacity = settings.seeBottom ? 0.55 : 0.94;
   // Fog (tåge) and rain: the visible distance shrinks; lights still shine through a little further.
   const fogLevel = wx ? ['none', 'light', 'thick'][wx.fog] : settings.fog;
-  const rainNow = wx ? wx.rain : { none: 0, light: 0.35, heavy: 0.9 }[settings.rain] || 0;
-  const cloudNow = wx ? wx.cloud : Math.min(1, rainNow * 1.4);
+  const baseRain = wx ? wx.rain : { none: 0, light: 0.35, heavy: 0.9 }[settings.rain] || 0;
+  // Clouds, and the showers falling from cumulonimbus: behind a cold front the rain comes as local
+  // showers that can be seen coming and sailed out of, not as rain everywhere at once.
+  const mix = cloudTest ? { cu: 0, cb: 0, st: 0, ci: 0, [cloudTest]: 1 } : cloudMix(wx, baseRain);
+  const windToRad = ((windNow.from + 180) * Math.PI) / 180;
+  const cloudVis = { none: 1, light: 0.35, thick: 0 }[wx ? ['none', 'light', 'thick'][wx.fog] : settings.fog] ?? 1;
+  clouds.userData.update(dt, camera, mix, windToRad, windNow.ms, night.lastDark, cloudVis * (1 - baseRain * 0.5));
+  const showery = wx && (wx.zone === 'shower' || wx.zone === 'behindCold');
+  const rainNow = Math.max(showery ? 0 : baseRain, clouds.userData.showerAt(boat.x, boat.z) * 0.85);
+  const cloudNow = wx ? wx.cloud : Math.max(mix.st, Math.min(1, rainNow * 1.4));
   const FOG = { none: [400, 2200], light: [120, 700], thick: [30, 220] };
   const [fogNear, fogFar] = FOG[fogLevel] || FOG.none;
   scene.fog.near = Math.min(fogNear, 400 - 330 * rainNow);
@@ -1249,6 +1266,12 @@ function frame() {
   if (cloudNow > 0.3) scene.background.lerp(OVERCAST_GREY, (cloudNow - 0.3) * 0.75 * (1 - night.lastDark));
   if (fogLevel !== 'none') scene.background.lerp(FOG_GREY, fogLevel === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));
   scene.fog.color.copy(scene.background);
+  // The sky overhead: deep blue by day, greyer with cloud and fog, as dark as the rest at night.
+  const su = skyDome.material.uniforms;
+  su.horizon.value.copy(scene.background);
+  su.zenith.value.copy(ZENITH_DAY).lerp(scene.background, Math.min(1, Math.max(0, cloudNow - 0.2) * 1.2 + (fogLevel !== 'none' ? 0.8 : 0)));
+  su.zenith.value.lerp(scene.background, night.lastDark);
+  skyDome.position.copy(camera.position);
   const rainTo = ((windNow.from + 180) * Math.PI) / 180;
   rain.userData.update(dt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
   // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).

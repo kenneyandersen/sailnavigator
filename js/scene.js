@@ -1081,3 +1081,38 @@ export function buildMoleLightModel(lm) {
   }
   return g;
 }
+
+// ---------- Sky ----------
+
+/**
+ * The sky: a dome round the camera, deeper blue overhead and the colour of the haze (the scene
+ * background and fog colour) at the horizon. uniforms.horizon and uniforms.zenith are set each frame.
+ */
+export function buildSkyDome() {
+  const material = new THREE.ShaderMaterial({
+    uniforms: { horizon: { value: new THREE.Color() }, zenith: { value: new THREE.Color() } },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 horizon;
+      uniform vec3 zenith;
+      varying vec3 vDir;
+      void main() {
+        float t = smoothstep(0.02, 0.55, vDir.y);
+        gl_FragColor = vec4(mix(horizon, zenith, t), 1.0);
+        #include <colorspace_fragment>
+      }`,
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: false,
+    fog: false,
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), material);
+  dome.renderOrder = -10;
+  dome.frustumCulled = false;
+  return dome;
+}
