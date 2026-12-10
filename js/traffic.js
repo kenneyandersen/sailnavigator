@@ -11,6 +11,8 @@ const KNOT = 1852 / 3600;
 export const VESSEL_TYPES = {
   coaster: { length: 60, beam: 11, draft: 3.5, airDraft: 16, turnRate: 3.5, rotAccel: 0.6, accel: 0.04, decel: 0.06, lights: 'ship' },
   cargo: { length: 110, beam: 18, draft: 7, airDraft: 32, turnRate: 2.5, rotAccel: 0.35, accel: 0.025, decel: 0.04, lights: 'ship' },
+  // A loaded tanker: very long and deep, it needs kilometres to stop and turns very slowly.
+  tanker: { length: 180, beam: 30, draft: 10.5, airDraft: 38, turnRate: 1.5, rotAccel: 0.15, accel: 0.012, decel: 0.02, lights: 'ship' },
   motorboat: { length: 8, beam: 2.8, draft: 1, airDraft: 3.5, turnRate: 20, rotAccel: 30, accel: 0.5, decel: 0.8, lights: 'power' },
   sailboat: { length: 10, beam: 3.2, draft: 1.6, airDraft: 14.5, turnRate: 12, rotAccel: 10, accel: 0.2, decel: 0.3, lights: 'sail', sailing: true },
 };
@@ -38,13 +40,50 @@ function routeCrossesBridge(s, b, ahead = 650) {
   return false;
 }
 
+/**
+ * Is the crossing from route point c.from to c.to clear of lane traffic for the time ship s needs to
+ * cross it, starting dFrom metres before the waiting point? Every lane ship's track is crossed at
+ * some point; the two must not be near that point at the same time.
+ */
+function crossingClear(s, c, dFrom, ships) {
+  const [ax, az] = s.route[c.from];
+  const [bx, bz] = s.route[c.to];
+  const L = Math.hypot(bx - ax, bz - az);
+  const ux = (bx - ax) / L;
+  const uz = (bz - az) / L;
+  // From standing still the ship needs a while to get up to speed: plan with a lower average speed.
+  const v = s.speed > s.cruise * 0.6 ? s.cruise : s.cruise * 0.6;
+  for (const o of ships) {
+    if (!o.tss) continue;
+    const ho = (o.heading * Math.PI) / 180;
+    const ofx = Math.sin(ho);
+    const ofz = -Math.cos(ho);
+    const den = ux * ofz - uz * ofx;
+    if (Math.abs(den) < 0.2) continue; // along the crossing, not across it
+    const dx = o.x - ax;
+    const dz = o.z - az;
+    const a = (dx * ofz - dz * ofx) / den; // along the crossing
+    const b = (dx * uz - dz * ux) / den;   // along the lane ship's track (negative: passed)
+    if (a < -60 || a > L + 60) continue;
+    const oMargin = o.length / 2 + s.beam / 2 + 100;
+    if (b < -oMargin) continue; // already past
+    const ov = Math.max(1, o.speed, o.cruise * 0.5);
+    const oWin = [(b - oMargin) / ov, (b + oMargin) / ov];
+    const sMargin = s.length / 2 + o.beam / 2 + 60;
+    const sWin = [(dFrom + a - sMargin) / v, (dFrom + a + sMargin) / v];
+    if (sWin[1] > oWin[0] && sWin[0] < oWin[1]) return false;
+  }
+  return true;
+}
+
 function signedDiff(a, b) {
   return ((b - a + 540) % 360) - 180;
 }
 
 export function createTraffic(routes = []) {
   const ships = routes.map((r, i) => {
-    const type = VESSEL_TYPES[r.type];
+    // A route can give its own size (e.g. a bigger coaster) over the type's.
+    const type = { ...VESSEL_TYPES[r.type], ...(r.size || {}) };
     const [x, z] = r.points[0];
     const [nx, nz] = r.points[1];
     return {
@@ -54,6 +93,9 @@ export function createTraffic(routes = []) {
       type: r.type,
       ...type,
       route: r.points,
+      // Crossings of the traffic separation scheme: [from, to] indexes of route points.
+      crossings: (r.crossings || []).map(([from, to]) => ({ from, to })),
+      cleared: null,
       next: 1,
       x,
       z,
@@ -106,6 +148,25 @@ export function createTraffic(routes = []) {
         if (dist < gap + 40) target = 0;
         else if (dist < gap + 250) target = Math.min(target, o.speed * 0.95);
       }
+      // Regel 10: a ship crossing the traffic separation scheme must not impede the ships following the
+      // lanes. Its route marks each crossing (from a waiting point before the scheme to a point beyond
+      // it). Before the waiting point it checks that the whole crossing is clear of lane traffic for
+      // the time it needs; if not, it stops at the waiting point and waits. Once started, it crosses
+      // in one go at full speed.
+      for (const c of s.crossings) {
+        const [fx, fz] = s.route[c.from];
+        if (s.next === c.from) {
+          if (s.cleared === c) continue;
+          const dFrom = Math.hypot(fx - s.x, fz - s.z);
+          if (dFrom > 1500) continue;
+          if (crossingClear(s, c, dFrom, ships)) s.cleared = c;
+          else target = Math.min(target, Math.sqrt(2 * s.decel * Math.max(0, dFrom - 20)));
+        } else if (s.next === c.to && s.cleared === c) {
+          target = Math.max(target, s.cruise);
+        } else if (s.cleared === c) {
+          s.cleared = null;
+        }
+      }
       // Avoid collisions: if another ship will pass too close within 2.5 minutes, the give-way vessel
       // acts: the one with the other on its starboard side (regel 15), the one overtaking (regel 13),
       // and a small boat for a big ship (regel 9). A big ship slows down or stops; a small boat and
@@ -135,9 +196,11 @@ export function createTraffic(routes = []) {
         const oSmall = o.length * 3 < s.length;
         const headOn = Math.abs(otherRel) < 15 && Math.abs(selfRel) < 15;
         // Regel 10: a vessel crossing the traffic separation scheme must not impede one following a lane.
-        if (s.tss && !o.tss) continue;
-        const crossesLane = o.tss && !s.tss;
-        const giveWay = crossesLane || sOvertakes || sSmall || (!oSmall && !oOvertakes && otherRel > -15 && otherRel < 112.5);
+        // (crossing the lanes is handled above)
+        if (s.tss !== o.tss) continue;
+        // Ships in opposite lanes are kept apart by the separation zone: no need to turn away.
+        if (s.tss && Math.abs(signedDiff(s.heading, o.heading)) > 140) continue;
+        const giveWay = sOvertakes || sSmall || (!oSmall && !oOvertakes && otherRel > -15 && otherRel < 112.5);
         if (!giveWay) continue;
         // Already in the other's path? Then get clear of it at full speed instead of stopping there.
         const ofx = Math.sin(ho);
@@ -182,7 +245,8 @@ export function createTraffic(routes = []) {
       // the ship goes and the slower it turns).
       const radius = s.speed / ((s.turnRate * Math.PI) / 180);
       const lead = radius * Math.tan((Math.min(120, turnAngle) * Math.PI) / 360) + s.length * 0.1;
-      if (distT < Math.max(15, Math.min(250, lead))) {
+      const waiting = s.crossings.some((c) => c.from === s.next && s.cleared !== c);
+      if (!waiting && distT < Math.max(15, Math.min(250, lead))) {
         s.next = (s.next + 1) % s.route.length;
       }
     }

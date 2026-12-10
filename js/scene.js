@@ -732,6 +732,37 @@ export function buildShipModel(ship) {
     const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 6, 6), mat(0x333333));
     mainmast.position.set(0, 23, L * 0.36);
     g.add(house, bridge, funnel, foremast, mainmast);
+  } else if (ship.type === 'tanker') {
+    // Black hull with a red bottom showing a little, a long flat deck with pipes and a catwalk,
+    // and the accommodation, bridge and funnel aft.
+    g.add(hull(L, B, 16, -10.5, 0x1b1b1b));
+    g.add(hull(L * 1.005, B * 1.005, 1.2, -1.4, 0x8a2b20)); // boot top at the waterline
+    g.add(hull(L * 0.98, B * 0.96, 0.3, 5.5, 0x7a3b2a)); // deck
+    const pipe = mat(0x9a9a8a);
+    for (const x of [-B * 0.18, 0, B * 0.18]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, L * 0.62, 6).rotateX(Math.PI / 2), pipe);
+      p.position.set(x, 6.3, -L * 0.08);
+      g.add(p);
+    }
+    const walk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.2, L * 0.62), mat(0xc9c2b0));
+    walk.position.set(0, 7.6, -L * 0.08);
+    g.add(walk);
+    const manifold = new THREE.Mesh(new THREE.BoxGeometry(B * 0.7, 2, 3), mat(0x2e6da4));
+    manifold.position.set(0, 6.8, 0);
+    g.add(manifold);
+    const forecastle = new THREE.Mesh(new THREE.BoxGeometry(B * 0.7, 2.4, 14), mat(0x7a3b2a));
+    forecastle.position.set(0, 6.9, -L * 0.43);
+    const house = new THREE.Mesh(new THREE.BoxGeometry(B * 0.8, 16, 16), mat(WHITE));
+    house.position.set(0, 13.5, L * 0.36);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(B * 1.05, 2, 5), mat(0x22313f));
+    bridge.position.set(0, 21.5, L * 0.32);
+    const funnel = new THREE.Mesh(new THREE.BoxGeometry(5, 9, 6), mat(0xc0392b));
+    funnel.position.set(0, 26, L * 0.44);
+    const foremast = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.4, 16, 6), mat(0xd4a017));
+    foremast.position.set(0, 14, -L * 0.42);
+    const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 10, 6), mat(0x333333));
+    mainmast.position.set(0, 27.5, L * 0.36);
+    g.add(forecastle, house, bridge, funnel, foremast, mainmast);
   } else if (ship.type === 'coaster') {
     g.add(hull(L, B, 6, -3.5, 0x7a1f1f));
     const deck = hull(L * 0.98, B * 0.96, 0.3, 2.5, 0x4a4a46);
