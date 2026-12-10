@@ -36,7 +36,7 @@ export function printChart(data, bounds, geoFns, extraOpts = {}) {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   const view = { cx: (bounds.minX + bounds.maxX) / 2, cz: (bounds.minZ + bounds.maxZ) / 2, scale, rot: 0, w: W, h: H };
-  drawChart(ctx, view, data, null, { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }) }, ...extraOpts });
+  drawChart(ctx, view, data, null, { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }), harbourSpeed: (h) => t('harbourChart', { kn: h.speedKn }) }, ...extraOpts });
   if (geoFns) drawGraticule(ctx, { ...view, geo: geoFns.geo }, geoFns);
   drawChartFurniture(ctx, view, furnitureLabels);
   const url = canvas.toDataURL('image/png');
@@ -65,7 +65,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     const { ctx, w, h } = fitCanvas(canvas);
     view.w = w;
     view.h = h;
-    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }) }, ...(drawOpts ? drawOpts() : {}) });
+    drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }), harbourSpeed: (h) => t('harbourChart', { kn: h.speedKn }) }, ...(drawOpts ? drawOpts() : {}) });
     if (geoFns) drawGraticule(ctx, { ...view, geo: geoFns.geo }, geoFns);
     drawChartFurniture(ctx, view, furnitureLabels);
   }

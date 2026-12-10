@@ -232,6 +232,12 @@ Bygget i version 5 (del 1):
 
 - Vandet består af et fint gitter (2,5 m mellem punkterne) inden for 240 m af kameraet og en flad flade ud til horisonten. Gitteret flytter sig med kameraet i hele gittertrin, så punkterne står de samme steder i verden og bølgerne ikke flimrer. Bølgerne er seks Gerstner-bølger (skarpe toppe, brede dale), 4,5–40 m lange, der løber med vinden og kun er spredt lidt om vindretningen, så de ruller i rækker. De fire længste løfter gitteret op og ned. Lys og farve beregnes i hver pixel ud fra alle seks bølger, så det er det samme, uanset hvor groft gitteret er, og korte bølger fades ud med afstanden, så de ikke glimter. Toppene er lysere og dalene mørkere, og der er hvide skumtoppe fra ca. 7 m/s. Bølgehøjden følger vinden: ca. 0,08 m i stille vejr, ca. 0,55 m ved 12 m/s. Båden gynger med bølgehøjden.
 - **"Red mig"** (2026-12-08): har båden stået på grund i 8 sekunder, kommer der en knap "Red mig (bugsering)" under grundstødningsbeskeden. Den bugserer båden ud til det nærmeste sted, hvor hele båden ligger i vand mindst 1,5 m dybere end dens dybgang, med stævnen væk fra grunden og farten 0. Sporet og loggen bevares, så man på søkortet kan se, hvor det gik galt.
+- **Havne** (2026-12-10): to havne med kajer og moler. **Ørby Havn** ligger ved startbassinets vestkyst med indsejling mod øst. **Havnby Havn** ligger på kysten syd for trafiksepareringen med indsejling mod nord. Havnen tegnes som en omrids-ring, hvor hver side er kaj, mole eller indsejling (`harbours` i `js/world-data.js`, logikken i `js/harbour.js`).
+    - Bassinet er gravet jævnt ud til havnens dybde (3 og 3,5 m). Kajer og moler er 13 m brede, faste vægge. Rammer man en af dem, får man beskeden "Du har ramt kajen eller molen", og Red mig virker som ved grundstødning.
+    - Molehovederne har molefyr efter IALA A: rødt (Fl.R.3s) om bagbord og grønt (Fl.G.3s) om styrbord, når man sejler ind. Fyrene lyser om natten, kan klikkes på for mærkeinfo og er tegnet på søkortet med farvet lysblink.
+    - Begge havne har fartbegrænsning på 3 knob. Den står på et rundt skilt på molefyrene og med rødt på søkortet. Når man sejler ind, får man en besked om grænsen. Sejler man mere end 3,4 knob over grunden i mere end 3 sekunder, kommer en påmindelse (højst hver 20. sekund).
+    - "Gå til" har fået Ørby Havn (ved kajen) og Havnby Havn (anduvning).
+    - Senere kan der komme fortøjede både, en kanal og havnelods-opgaver.
 - **Brugerflade** (omlagt 2026-12-08, fordi Indstillinger var blevet for lang):
     - **Topbjælke**: menuknap (☰), titel og en række **ikonknapper** til det, man slår til og fra ofte: søkort, vejrkort (kun ved skiftende vejr), mærkeinfo, nat, se bunden, strøm- og vindpile, kursretteskema, lyd og fuld skærm. En knap, der er slået til, lyser blåt. På telefon vises kun ☰, søkort, vejrkort, mærkeinfo og nat; resten er i menuen.
     - **Menu (☰)**: et panel fra venstre med "Gå til eller start en opgave", de samme til/fra-knapper med tekst og kontakt, samt Indstillinger, Hjælp, sprog og "Kopiér link".
@@ -350,20 +356,22 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 13. **Undervisningsforløb** (bygget 2026-12-08): tutorials med en waypoint-rute forbi mærketyperne; flere opgaver; gem fremskridt i browseren; udskrift af søkort.
 14. **PWA og afslutning** (bygget 2026-12-08): installerbar webapp (fuld skærm, virker uden net, opdaterer sig selv); gennemgang af tekster og dokumentation.
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
-16. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - **Havne** med bølgebrydere (moler) og fartbegrænsning i havnen, med besked hvis man sejler for stærkt.
+16. **Havne** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; "Red mig" efter grundstødning.
+17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
     - Evt. en **kanal** med fartbegrænsning (fx gravet gennem land, med afmærkning og skilte).
     - Rigtig **store skibe**: store coastere og tankskibe.
     - **Fiskefartøjer** med deres lanterner (trawler: grøn over hvid; anden fiskeri: rød over hvid) og deres plads i vigereglerne (regel 18).
     - **Skyer**: først en test af, om de kan se fornuftige ud; derefter cumulus, cumulonimbus, cirrus og stratus og lokale byger, man kan se komme.
     - Bedre vandshader (kan vente).
+    - **Lyd**: motorlyden er anstrengende at høre på i længden og skal gøres blødere. Skibene skal give rigtige lydsignaler (fx fem korte toner fra en coaster), så det ikke kun står som tekst. (Fejlen, hvor lyden kom igen kort efter Lyd fra, er rettet 2026-12-10: et klik et vilkårligt sted vækkede lyden igen.)
+    - **Båden i bølgerne**: båden skal ligge mere naturligt i søen. I dag ligner den nogle gange en ubåd, fordi bølgerne går hen over den. Den skal følge bølgerne (løftes, krænge og duve) og holdes fri af vandet.
+    - **Båkernes synlighed**: skydeområdebåker kan ses på lang afstand gennem tåge og bag øer. Det skal rettes, så de forsvinder i tågen og skjules af land.
 
 ## Åbne spørgsmål
 
 - Bro med signaler: hvordan ser signalerne ud, og hvor skal broen ligge? (Opslag i "Afmærkning af danske farvande".)
 - Hvilke mærketyper skal tutorialen dække, og i hvilken rækkefølge?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
-- Skal strømmen variere over kortet, fx stærkere i de smalle sund? (Indtil videre ens over hele kortet.)
 
 ## Adresseparametre
 

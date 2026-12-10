@@ -33,7 +33,12 @@ export function createSound() {
   }
 
   // Start on the first click or key press after sound has been switched on.
-  const unlock = () => { start(); if (ctx && ctx.state === 'suspended') ctx.resume(); };
+  // Only while sound is on: otherwise the next click anywhere would wake the sound again.
+  const unlock = () => {
+    if (!enabled) return;
+    start();
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  };
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
 

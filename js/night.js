@@ -69,7 +69,7 @@ function lightHeight(item) {
   if (item.kind === 'isolated') return 6.9;
   if (item.kind === 'safewater') return 6.2;
   if (item.kind === 'sector') return 7.5;
-  if (item.kind === 'landmark') return 15.1;
+  if (item.kind === 'landmark') return item.lightHeight ?? 15.1;
   return 0; // beacons: set from their pole
 }
 
@@ -83,7 +83,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     const texts = lightsFor(item);
     texts.forEach((text, i) => {
       const light = parseLight(text);
-      const sprite = makeSprite(item.kind === 'landmark' ? 0.06 : 0.035);
+      const sprite = makeSprite(item.kind === 'landmark' && !item.lightHeight ? 0.06 : 0.035);
       sprite.material.color.setHex(lightColour(light.colours[0]));
       scene.add(sprite);
       lights.push({

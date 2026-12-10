@@ -43,7 +43,8 @@ export function buildTerrainMesh(terrain) {
       positions[i * 3] = minX + ix * cell;
       positions[i * 3 + 1] = h;
       positions[i * 3 + 2] = minZ + iz * cell;
-      colourForHeight(h, c);
+      // Harbour basins: the grid is pushed deep near the walls; colour them by the real depth.
+      colourForHeight(terrain.harbours?.length ? terrain.heightAt(minX + ix * cell, minZ + iz * cell) : h, c);
       colours[i * 3] = c.r;
       colours[i * 3 + 1] = c.g;
       colours[i * 3 + 2] = c.b;
@@ -461,6 +462,7 @@ export function buildMarkModel(mark) {
 
 /** Origin at ground level. Returns { group, spin? } where spin is a part that turns (mill sails). */
 export function buildLandmarkModel(lm) {
+  if (lm.type.startsWith('molelight')) return { group: buildMoleLightModel(lm), spin: null };
   const g = new THREE.Group();
   let spin = null;
   if (lm.type === 'lighthouse') {
@@ -883,5 +885,112 @@ export function buildBridgeModel(b, groundAt) {
     passage[side] = lamp;
   }
   g.userData = { item: b, leaf, signal: lamps, passage };
+  return g;
+}
+
+// ---------- Harbours (havne) ----------
+
+const QUAY_TOP = 1.5;
+const MOLE_TOP = 2.0;
+
+/** A round speed-limit sign: red ring, white middle, the limit in knots. Faces +z. */
+function speedSign(kn) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.beginPath(); g.arc(64, 64, 60, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#d0021b';
+  g.lineWidth = 16;
+  g.beginPath(); g.arc(64, 64, 52, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#111111';
+  g.font = 'bold 62px Arial, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(String(kn), 64, 54);
+  g.font = 'bold 22px Arial, sans-serif';
+  g.fillText('kn', 64, 92);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }));
+  return m;
+}
+
+/**
+ * Quays and moles of a harbour prepared by js/harbour.js, as one group in world coordinates.
+ * wall: the width of a wall outside the outline. Quays are concrete with a flat top; moles are piled
+ * stone, a little higher.
+ */
+export function buildHarbourModel(hb, wall) {
+  const g = new THREE.Group();
+  const quayMat = mat(0xa9a59b);
+  const moleMat = new THREE.MeshLambertMaterial({ color: 0x7c776d, flatShading: true });
+  const edgeMat = mat(0x5b4a3a); // wooden fender along the quay edge
+  for (const e of hb.edges) {
+    if (e.kind === 'o') continue;
+    const mole = e.kind === 'm';
+    const top = mole ? MOLE_TOP : QUAY_TOP;
+    const bottom = -hb.depth - 2;
+    // Reach past convex corners so neighbouring walls meet without a gap.
+    const ext0 = e.convexStart ? wall : 0;
+    const ext1 = e.convexEnd ? wall : 0;
+    const len = e.len + ext0 + ext1;
+    const inset = 1; // reach a little into the water, over the slope of the coarse ground grid
+    const width = wall + inset;
+    const geo = new THREE.BoxGeometry(len, top - bottom, width, Math.max(1, Math.round(len / 6)), 1, 2);
+    if (mole) {
+      // Rough stones: nudge the vertices on top and on the sides a little.
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const n = Math.sin(x * 1.7 + z * 2.3) * Math.cos(x * 0.9 - z * 1.3 + y);
+        p.setY(i, y + (y > 0 ? n * 0.35 : 0));
+        p.setZ(i, z + (Math.abs(z) > width / 2 - 0.01 && y > 0 ? n * 0.4 : 0));
+      }
+      geo.computeVertexNormals();
+    }
+    const m = new THREE.Mesh(geo, mole ? moleMat : quayMat);
+    const along = (len / 2 - ext0);
+    const off = (wall - inset) / 2; // centre of the box, outwards from the outline
+    m.position.set(e.a[0] + e.u.x * along + e.out.x * off, (top + bottom) / 2, e.a[1] + e.u.z * along + e.out.z * off);
+    m.rotation.y = -Math.atan2(e.u.z, e.u.x);
+    g.add(m);
+    if (!mole) {
+      // Fender beam along the edge of the quay.
+      const f = new THREE.Mesh(new THREE.BoxGeometry(e.len, 0.5, 0.35), edgeMat);
+      f.position.set(e.a[0] + e.u.x * (e.len / 2) - e.out.x * (inset + 0.15), QUAY_TOP - 0.45, e.a[1] + e.u.z * (e.len / 2) - e.out.z * (inset + 0.15));
+      f.rotation.y = m.rotation.y;
+      g.add(f);
+      // Bollards (pullerter) every 12 m.
+      for (let d = 6; d < e.len - 3; d += 12) {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.6, 8), mat(0x2c2c2c));
+        b.position.set(e.a[0] + e.u.x * d + e.out.x * 0.8, QUAY_TOP + 0.3, e.a[1] + e.u.z * d + e.out.z * 0.8);
+        g.add(b);
+      }
+    }
+  }
+  return g;
+}
+
+/** A mole light: a small white tower with a red or green top and a speed-limit sign. Origin at its base. */
+export function buildMoleLightModel(lm) {
+  const g = new THREE.Group();
+  const colour = lm.type === 'molelightR' ? RED : GREEN;
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 3.6, 12), mat(WHITE));
+  tower.position.y = 1.8;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.57, 0.6, 1.2, 12), mat(colour));
+  band.position.y = 3.0;
+  const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.9, 10), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333 }));
+  lantern.position.y = 4.1;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.5, 10), mat(colour));
+  cap.position.y = 4.8;
+  g.add(tower, band, lantern, cap);
+  if (lm.speedKn) {
+    const sign = speedSign(lm.speedKn);
+    // Facing out of the harbour, so it is read on the way in.
+    sign.position.set(lm.facing.x * 0.75, 2.2, lm.facing.z * 0.75);
+    sign.rotation.y = Math.atan2(lm.facing.x, lm.facing.z);
+    g.add(sign);
+  }
   return g;
 }

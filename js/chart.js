@@ -223,7 +223,20 @@ function drawLandmarkSymbol(ctx, x, y, type, k) {
   ctx.strokeStyle = '#2a2a2a';
   ctx.fillStyle = '#2a2a2a';
   ctx.lineWidth = 1.5;
-  if (type === 'lighthouse') {
+  if (type === 'molelightR' || type === 'molelightG') {
+    // Light on a mole head: a dot with a flare in the light's colour.
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = type === 'molelightR' ? 'rgba(210, 20, 40, 0.8)' : 'rgba(20, 150, 60, 0.8)';
+    ctx.beginPath();
+    ctx.ellipse(6 * k, -6 * k, 2.6 * k, 7 * k, Math.PI / 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2a2a2a';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.2 * k, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else if (type === 'lighthouse') {
     // Star with a magenta light flare
     ctx.save();
     ctx.translate(x, y);
@@ -569,12 +582,48 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   // Current and wind as arrows (they are the same all over the map).
   if (opts.flow) drawFlow(ctx, view, opts.flow, k, opts.flowLabels, opts.flowCompact);
 
+  // Harbours: quays and moles drawn dark over the land colour, the name and the speed limit.
+  for (const hb of data.harbours || []) {
+    ctx.save();
+    ctx.strokeStyle = '#3a3a3a';
+    ctx.lineCap = 'round';
+    for (const e of hb.edges) {
+      if (e.kind === 'o') continue;
+      // The wall lies outside the outline; draw it along its middle, as wide as it is.
+      const off = hb.wall / 2;
+      const a = project(view, e.a[0] + e.out.x * off, e.a[1] + e.out.z * off);
+      const b = project(view, e.b[0] + e.out.x * off, e.b[1] + e.out.z * off);
+      ctx.lineWidth = Math.max(1.5, hb.wall * view.scale * (e.kind === 'm' ? 0.75 : 0.35));
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    ctx.restore();
+    if (opts.names !== false && view.scale > 0.35) {
+      const cx = hb.ring.reduce((s, p) => s + p[0], 0) / hb.ring.length;
+      const cz = hb.ring.reduce((s, p) => s + p[1], 0) / hb.ring.length;
+      const p = project(view, cx, cz);
+      if (visible(p)) {
+        ctx.save();
+        ctx.font = 'italic 12px Georgia, serif';
+        ctx.fillStyle = '#1b1b1b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(hb.name, p[0], p[1] - 8);
+        if (opts.labels?.harbourSpeed) {
+          ctx.fillStyle = '#a3001b';
+          ctx.font = 'bold 11px Arial, sans-serif';
+          ctx.fillText(opts.labels.harbourSpeed(hb), p[0], p[1] + 7);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
   // Landmarks
   for (const lm of data.landmarks) {
     const p = project(view, lm.x, lm.z);
     if (!visible(p)) continue;
     drawLandmarkSymbol(ctx, p[0], p[1], lm.type, k);
-    if (opts.names !== false) {
+    if (opts.names !== false && !lm.type.startsWith('molelight')) {
       ctx.font = 'italic 12px Georgia, serif';
       ctx.fillStyle = '#2a2a2a';
       ctx.textAlign = 'left';

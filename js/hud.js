@@ -152,7 +152,7 @@ export function createHud() {
         : pct === 0 ? 'N' : `${pct > 0 ? t('ahead') : t('astern')} ${Math.abs(pct)}%`;
     }
 
-    setMessage(boat.grounded ? 'aground' : boat.atEdge ? 'edge' : null);
+    setMessage(boat.grounded ? (boat.hitWall ? 'hitWall' : 'aground') : boat.atEdge ? 'edge' : null);
   }
 
   return { update };

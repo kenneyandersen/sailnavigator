@@ -26,6 +26,8 @@ export const WORLD_FEATURES = {
     { id: 'tss', label: 'goto.tss', x: -200, z: 1290, heading: 180 },
     { id: 'sydkysten', label: 'goto.sydkysten', x: 60, z: 1600, heading: 180 },
     { id: 'udlob', label: 'goto.udlob', x: 40, z: 40, heading: 290 },
+    { id: 'orbyhavn', label: 'goto.orbyhavn', x: -130, z: 23, heading: 90 },
+    { id: 'havnbyhavn', label: 'goto.havnbyhavn', x: -451, z: 1680, heading: 180 },
   ],
 
   // Channels: points listed in the direction of buoyage (from the sea and in).
@@ -105,6 +107,24 @@ export const WORLD_FEATURES = {
         [[-1150, 1210], [-450, 1380], [1150, 1380], [1150, 1420], [-450, 1420], [-1150, 1250]],
         [[540, 1470], [1150, 1470], [1150, 1585]],
       ],
+    },
+  ],
+
+  // Harbours (js/harbour.js): outline = the harbour's water as a ring of points; edges = one letter per
+  // edge from point i to i+1: q = kaj (quay, on land), m = mole (breakwater, in the water), o = the
+  // entrance. Walls are 13 m wide outside the ring. The basin is dug to `depth`; speedKn is the limit.
+  harbours: [
+    {
+      // On the west shore of the start basin, entrance facing east.
+      id: 'orby-havn', name: 'Ørby Havn', depth: 3, speedKn: 3,
+      outline: [[-165, -2], [-90, -2], [-90, -12], [-55, -12], [-55, 12], [-55, 30], [-55, 58], [-90, 58], [-90, 48], [-165, 48]],
+      edges: 'qqmmommqqq',
+    },
+    {
+      // On the north coast at Havnby, across the traffic separation scheme; entrance facing north.
+      id: 'havnby-havn', name: 'Havnby Havn', depth: 3.5, speedKn: 3,
+      outline: [[-500, 1815], [-500, 1758], [-462, 1758], [-440, 1758], [-440, 1785], [-440, 1815]],
+      edges: 'qmomqq',
     },
   ],
 

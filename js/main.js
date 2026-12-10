@@ -8,7 +8,7 @@ import { Boat, rescuePosition } from './boat.js';
 import { createInput } from './input.js';
 import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
-import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, UNLIT_DAYMARKS } from './scene.js';
+import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, buildHarbourModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
@@ -29,6 +29,7 @@ import { createWeather, PACE } from './weather.js';
 import { drawWeatherMap } from './weathermap.js';
 import { createToolbar, icon } from './toolbar.js';
 import { createCurrentField } from './current.js';
+import { harbourAt, harbourCell, WALL } from './harbour.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
@@ -39,7 +40,8 @@ initI18n(params.get('lang'));
 const features = seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ ...WORLD, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
-const landmarks = features ? placeLandmarks(terrain, features.landmarks) : [];
+// Mole lights stand where js/harbour.js puts them (on the head of each mole), so they are not moved.
+const landmarks = features ? [...placeLandmarks(terrain, features.landmarks), ...terrain.harbours.flatMap((h) => h.lights)] : [];
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
@@ -211,8 +213,8 @@ for (const lm of landmarks) {
   for (let a = 0; a < 6; a++) {
     ground = Math.min(ground, terrain.heightAt(lm.x + Math.cos(a) * 5, lm.z + Math.sin(a) * 5));
   }
-  group.position.set(lm.x, Math.max(0.2, ground) - 0.3, lm.z);
-  group.rotation.y = (lm.x * 0.013 + lm.z * 0.007) % Math.PI;
+  group.position.set(lm.x, lm.base ?? Math.max(0.2, ground) - 0.3, lm.z);
+  if (lm.base === undefined) group.rotation.y = (lm.x * 0.013 + lm.z * 0.007) % Math.PI;
   group.userData = { item: lm };
   scene.add(group);
   pickables.push(group);
@@ -264,8 +266,11 @@ for (const sl of sectorLights) {
   lightPositions.set(sl.id, { x: sl.x, y: ground - 0.3, z: sl.z });
 }
 for (const lm of landmarks) {
-  lightPositions.set(lm.id, { x: lm.x, y: Math.max(0.2, terrain.heightAt(lm.x, lm.z)) - 0.3, z: lm.z });
+  lightPositions.set(lm.id, { x: lm.x, y: lm.base ?? Math.max(0.2, terrain.heightAt(lm.x, lm.z)) - 0.3, z: lm.z });
 }
+
+// Harbours: quays and moles
+for (const hb of terrain.harbours) scene.add(buildHarbourModel(hb, WALL));
 
 // Tutorial: a green column marks the next waypoint.
 let routeBeam = null;
@@ -382,6 +387,7 @@ const chartData = {
   soundings: buildSoundings(terrain, marks, seed),
   marks,
   landmarks,
+  harbours: terrain.harbours,
   beacons,
   lines: leadingLines,
   cables: features?.cables || [],
@@ -948,6 +954,26 @@ function teleport({ x, z, heading }) {
   updateCamera(0, true);
 }
 
+// Harbours: a remark on the way in, and one if the boat goes faster than the limit (over ground) for a
+// few seconds. The same harbour does not repeat the speed remark for 20 s.
+let inHarbour = null;
+let fastSince = null;
+let fastQuietUntil = 0;
+function updateHarbour(now) {
+  const hb = harbourAt(terrain.harbours, boat.x, boat.z);
+  if (hb !== inHarbour) {
+    if (hb) showRemark(t('harbourEnter', { name: hb.name, kn: formatNumber(hb.speedKn, 0) }), now, 6000);
+    inHarbour = hb;
+    fastSince = null;
+  }
+  if (!hb || boat.speedOverGroundKn <= hb.speedKn + 0.4) { fastSince = null; return; }
+  fastSince ??= now;
+  if (now - fastSince > 3000 && now > fastQuietUntil) {
+    showRemark(t('harbourTooFast', { name: hb.name, kn: formatNumber(hb.speedKn, 0), speed: formatNumber(boat.speedOverGroundKn, 1) }), now, 6000);
+    fastQuietUntil = now + 20000;
+  }
+}
+
 function frame() {
   const dt = Math.min(0.05, clock.getDelta());
   const now = performance.now();
@@ -965,6 +991,13 @@ function frame() {
   boat.throttle = input.state.throttle;
   boat.rudder = input.state.rudder;
   boat.update(dt, terrain, environment());
+  // Ran into a quay or mole rather than the bottom: say so.
+  if (boat.grounded && boat.hitWall === undefined) {
+    const r = (boat.heading * Math.PI) / 180;
+    const half = boat.spec.length / 2 + 1;
+    boat.hitWall = terrain.harbours.some((hb) => [1, -1].some((s) => harbourCell(hb, boat.x + Math.sin(r) * half * s, boat.z - Math.cos(r) * half * s) === 'wall'));
+  } else if (!boat.grounded) boat.hitWall = undefined;
+  updateHarbour(now);
   // Aground for 8 s: offer "Red mig".
   if (boat.grounded) groundedSince ??= now;
   else groundedSince = null;

@@ -2,6 +2,7 @@
 // Coordinates are metres. x = east, z = south (so north is -z). Height 0 = sea level.
 
 import { mulberry32, createNoise2D } from './noise.js';
+import { prepareHarbour, harbourHeight, harbourGridHeight } from './harbour.js';
 
 const MAX_DEPTH = 30;   // m, deepest water
 const MAX_HEIGHT = 40;  // m, highest land
@@ -119,9 +120,25 @@ export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds
     }
   }
   if (features) applyFeatures(heights, grid, features);
+  // Harbours: dug basins with quays and moles (js/harbour.js). heightAt sees their exact outline;
+  // the coarse grid of the 3D mesh is shaped so the walls drawn on top hide the slopes.
+  const harbours = (features?.harbours || []).map(prepareHarbour);
+  if (harbours.length) {
+    for (let iz = 0; iz < nz; iz++) {
+      for (let ix = 0; ix < nx; ix++) {
+        const i = iz * nx + ix;
+        heights[i] = harbourGridHeight(harbours, b.minX + ix * cell, b.minZ + iz * cell, heights[i], cell);
+      }
+    }
+  }
 
   /** Height above sea level at (x, z); negative under water. Bilinear between grid points. */
   function heightAt(x, z) {
+    const h = gridHeightAt(x, z);
+    return harbours.length ? harbourHeight(harbours, x, z, h) : h;
+  }
+
+  function gridHeightAt(x, z) {
     const fx = (x - b.minX) / cell;
     const fz = (z - b.minZ) / cell;
     if (fx < 0 || fz < 0 || fx > nx - 1 || fz > nz - 1) return -MAX_DEPTH;
@@ -140,7 +157,7 @@ export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds
     return -heightAt(x, z);
   }
 
-  return { seed, ...b, half, nx, nz, cell, heights, heightAt, depthAt, maxDepth: MAX_DEPTH, width: b.maxX - b.minX, height: b.maxZ - b.minZ };
+  return { seed, ...b, half, harbours, nx, nz, cell, heights, heightAt, depthAt, maxDepth: MAX_DEPTH, width: b.maxX - b.minX, height: b.maxZ - b.minZ };
 }
 
 /** Distance (m) one can go from (x, z) along a heading before the water gets shallower than minDepth. */
