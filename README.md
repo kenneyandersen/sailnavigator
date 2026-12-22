@@ -22,7 +22,9 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 - `?lang=en`: engelsk (standard er dansk).
 - `?seed=123`: et andet kort (uden de håndplacerede ting). Uden parameter bruges det faste seed fra `js/config.js`.
 - `?start=x,z,kurs`: startposition, fx `?start=-60,260,180`.
-- `?view=chart`: åbner søkortet med det samme.
+- `?place=broen`: sejl frit fra et af stederne i `viewpoints` i `js/world-data.js`.
+- `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
+- Uden parametre (eller kun med `?lang=`) starter spillet i hovedmenuen. Alle andre parametre springer den over.
 - `?mv=3W` / `?mv=4E`: misvisning.
 - `?time=22`: start kl. 22.
 - `?bestik=1`: bestiksejlads (ingen GPS).
@@ -40,6 +42,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/marks.js` | Regler for placering af mærker, bemærkning ved usikker side |
 | `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |
 | `js/chart-ui.js` | Fuldt søkort og minikort (zoom, flyt, nord op / kurs op) |
+| `js/mainmenu.js` | Hovedmenuen: lektioner, opgaver og sejl frit |
 | `js/info.js` | Mærkeinfo |
 | `js/nav.js` | Misvisning, deviationstabel og kursretteskema (ingen grafik) |
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |

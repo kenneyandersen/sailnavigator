@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-08 (version 2 med båker og "Gå til").
+Sidst opdateret: 2026-12-22 (hovedmenu).
 
 ## Formål
 
@@ -320,11 +320,22 @@ Bygget i version 5 (del 1):
     - Første gang man hører en bestemt slags signal, forklarer en besked, hvad det betyder, med regelnummer. Derefter kommer forklaringen højst hvert 1½ minut. Beskederne vises også, når lyden er slået fra.
     - Senere kan båden få sit eget horn, så eleven selv kan give signaler.
 
+## Hovedmenu
+
+Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-12-22, første udgave på grenen `hovedmenu`). Koden er i `js/mainmenu.js`.
+
+- **Lektioner:** på sigt lektioner, der gennemgår et emne trin for trin. Indtil videre ligger kun Tutorial: afmærkning her. En opgave i `js/tasks.js` kommer under Lektioner med `kind: 'lesson'`.
+- **Opgaver:** alle andre opgaver fra `js/tasks.js`. Løste er mærket med ✓.
+- **Sejl frit:** vælg motorbåd eller sejlbåd og et startsted, på et lille søkort eller i en liste. Stederne er de samme som i "Gå til" (`viewpoints` i `js/world-data.js`).
+- Nederst: Indstillinger, Hjælp og sprog.
+- Menuen åbnes igen med ☰ → Hovedmenu. Spillet står på pause, mens den er åben, og **Fortsæt** (eller Esc) går tilbage.
+- Links med adresseparametre (opgave, position, vejr osv.) springer menuen over, så links til eleverne virker som før.
+
 ## Opgaver og links
 
 - Opgaverne står i `js/tasks.js` med tekst på dansk og engelsk. Det er en bevidst undtagelse fra reglen om, at al tekst står i `js/i18n.js`, så underviseren kan tilføje og rette opgaver ét sted.
 - En opgave kan sætte startposition, misvisning, klokkeslæt, om tiden går, bestiksejlads og et mål. Når båden når målet, vises "Opgaven er løst!".
-- Opgaverne findes i "Gå til"-menuen under Opgaver og kan åbnes direkte med `?task=<id>`, fx `?task=nordlobet`.
+- Opgaverne findes i hovedmenuen og i "Gå til"-menuen under Opgaver og kan åbnes direkte med `?task=<id>`, fx `?task=nordlobet`.
 - Første opgaver: kardinal (Kalvegrund), sydrenden (ind gennem renden), nordlobet (sejladsbåker), krydspejling, bestik og nat (ind gennem Sydrenden om natten med vinkelfyr).
 - **Kopiér link til denne position** (under Indstillinger) laver et link med position, kurs, misvisning, klokkeslæt, bestiksejlads og sprog, som kan sendes til eleverne.
 - Opgavepanelet står øverst i midten. På små skærme starter det foldet sammen.
@@ -460,7 +471,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?lang=en`: engelsk.
 - `?seed=123`: et andet genereret kort (uden de håndplacerede ting).
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
-- `?view=chart`: åbner søkortet med det samme.
+- `?place=broen`: sejl frit fra et sted i `viewpoints`.
+- `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
 - `?clouds=cu|cb|st|ci`: viser kun én slags skyer (test).
 - `?sky=sun|cloudy|overcast|storm`: himlen ved fast vejr. `?view=wxpick` åbner vejrvælgeren.
 - `?mv=3W` eller `?mv=4E`: misvisning for besøget (Ø eller V kan også bruges).

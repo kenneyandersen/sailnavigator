@@ -31,6 +31,7 @@
           <b data-i18n="title">Sail Navigator</b>
           <button id="btn-menu-close" class="icon-btn" type="button" data-i18n-title="close" aria-label="Luk"></button>
         </div>
+        <button id="btn-mainmenu" class="menu-row" type="button"><span class="menu-icon" data-icon="home"></span><span class="menu-label" data-i18n="mainMenu">Hovedmenu</span></button>
         <label class="field menu-goto"><span data-i18n="gotoTitle">Gå til eller start en opgave</span>
           <select id="goto" class="btn goto" aria-label="Gå til"></select>
         </label>
@@ -44,6 +45,46 @@
         <input id="link-out" class="link-out hidden" type="text" readonly>
         <span id="link-status" class="note"></span>
       </nav>
+    </div>
+
+    <div id="mainmenu" class="overlay mainmenu hidden">
+      <div class="mm-panel panel" tabindex="-1">
+        <div class="mm-page" data-page="home">
+          <h1 data-i18n="title">Sail Navigator</h1>
+          <p class="mm-tagline" data-i18n="mm.tagline">Øv sejlads og navigation</p>
+          <button id="mm-continue" class="mm-row mm-primary hidden" type="button"><span class="mm-icon" data-icon="play"></span><span class="mm-text"><b data-i18n="mm.continue">Fortsæt</b><small data-i18n="mm.continueHelp"></small></span></button>
+          <button class="mm-row" type="button" data-goto="lessons"><span class="mm-icon" data-icon="lessons"></span><span class="mm-text"><b data-i18n="mm.lessons">Lektioner</b><small data-i18n="mm.lessonsHelp"></small></span></button>
+          <button class="mm-row" type="button" data-goto="tasks"><span class="mm-icon" data-icon="tasks"></span><span class="mm-text"><b data-i18n="mm.tasks">Opgaver</b><small data-i18n="mm.tasksHelp"></small></span></button>
+          <button class="mm-row" type="button" data-goto="free"><span class="mm-icon" data-icon="sail"></span><span class="mm-text"><b data-i18n="mm.free">Sejl frit</b><small data-i18n="mm.freeHelp"></small></span></button>
+          <div class="mm-foot">
+            <button id="mm-settings" class="btn" type="button" data-i18n="settings">Indstillinger</button>
+            <button id="mm-help" class="btn" type="button" data-i18n="help">Hjælp</button>
+            <button id="mm-lang" class="btn" type="button" data-i18n="switchLang">English</button>
+          </div>
+        </div>
+        <div class="mm-page hidden" data-page="lessons">
+          <div class="mm-head"><button class="icon-btn" type="button" data-goto="home" data-icon="back" data-i18n-title="mm.back"></button><h2 data-i18n="mm.lessons">Lektioner</h2></div>
+          <div id="mm-lessons"></div>
+          <p class="note" data-i18n="mm.lessonsSoon"></p>
+        </div>
+        <div class="mm-page hidden" data-page="tasks">
+          <div class="mm-head"><button class="icon-btn" type="button" data-goto="home" data-icon="back" data-i18n-title="mm.back"></button><h2 data-i18n="mm.tasks">Opgaver</h2></div>
+          <div id="mm-tasks"></div>
+        </div>
+        <div class="mm-page mm-free hidden" data-page="free">
+          <div class="mm-head"><button class="icon-btn" type="button" data-goto="home" data-icon="back" data-i18n-title="mm.back"></button><h2 data-i18n="mm.free">Sejl frit</h2></div>
+          <canvas id="mm-map"></canvas>
+          <div class="mm-choices">
+            <div class="mm-boats" role="group" data-i18n-title="boatChoice">
+              <button class="btn" type="button" data-boat="motorboat" data-i18n="boatMotor">Motorbåd</button>
+              <button class="btn" type="button" data-boat="sailboat" data-i18n="boatSail">Sejlbåd</button>
+            </div>
+            <div class="mm-label" data-i18n="mm.where">Hvor vil du starte?</div>
+            <div id="mm-places"></div>
+          </div>
+          <button id="mm-sail" class="btn primary mm-sail" type="button" data-i18n="mm.sail">Sejl</button>
+        </div>
+      </div>
     </div>
 
     <section id="task" class="panel task hidden">

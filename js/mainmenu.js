@@ -1,0 +1,175 @@
+// Hovedmenu: the first thing you see. From here you open a lesson, an exercise or free sailing
+// (Sejl frit), where you pick a boat and a place. DOM only; the actions come from main.js.
+// The game is paused while the menu is open, with the sea still moving behind it.
+
+import { drawChart, projectPoint as project, unproject } from './chart.js';
+import { icon } from './toolbar.js';
+import { t, getLang, onLangChange } from './i18n.js';
+
+const MAP_MARGIN = 170; // m around the outermost places on the small chart
+
+/**
+ * places: [{ id, label, x, z }] (viewpoints from js/world-data.js), tasks: TASKS from js/tasks.js
+ * (kind: 'lesson' puts one under Lektioner, the rest are under Opgaver).
+ * isSolved(id), getBoatKind() => 'motorboat' | 'sailboat', canContinue() => a game is under way.
+ */
+export function createMainMenu({ root, places, tasks, chartData, isSolved, getBoatKind, canContinue, onTask, onSail, onOpen, onClose }) {
+  const $ = (sel) => root.querySelector(sel);
+  const pages = [...root.querySelectorAll('.mm-page')];
+  const canvas = $('#mm-map');
+  let page = 'home';
+  let placeId = places[0]?.id;
+  let boatKind = 'motorboat';
+  let view = null;
+
+  for (const el of root.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
+
+  function show(next) {
+    page = next;
+    for (const p of pages) p.classList.toggle('hidden', p.dataset.page !== page);
+    $('.mm-panel').classList.toggle('wide', page === 'free');
+    $('.mm-panel').scrollTop = 0;
+    if (page === 'free') renderFree();
+    $('.mm-panel').focus({ preventScroll: true }); // Tab goes on from here
+  }
+
+  // ---------- Lektioner and Opgaver ----------
+  function taskRow(task) {
+    const text = task[getLang()] || task.da;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mm-row';
+    b.innerHTML = '<span class="mm-text"><b></b><small></small></span><span class="mm-done"></span>';
+    b.querySelector('b').textContent = text.title;
+    b.querySelector('small').textContent = text.text[0];
+    b.querySelector('.mm-done').textContent = isSolved(task.id) ? `✓ ${t('mm.solved')}` : '';
+    b.addEventListener('click', () => onTask(task.id));
+    return b;
+  }
+  function renderTasks() {
+    $('#mm-lessons').replaceChildren(...tasks.filter((k) => k.kind === 'lesson').map(taskRow));
+    $('#mm-tasks').replaceChildren(...tasks.filter((k) => k.kind !== 'lesson').map(taskRow));
+  }
+
+  // ---------- Sejl frit ----------
+  function renderPlaces() {
+    $('#mm-places').replaceChildren(...places.map((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mm-place';
+      b.dataset.id = p.id;
+      b.textContent = t(p.label);
+      b.addEventListener('click', () => select(p.id));
+      return b;
+    }));
+    renderSelected();
+  }
+  function renderSelected() {
+    for (const b of root.querySelectorAll('.mm-place')) {
+      b.classList.toggle('active', b.dataset.id === placeId);
+      b.setAttribute('aria-pressed', String(b.dataset.id === placeId));
+    }
+    for (const b of root.querySelectorAll('[data-boat]')) {
+      b.classList.toggle('active', b.dataset.boat === boatKind);
+      b.setAttribute('aria-pressed', String(b.dataset.boat === boatKind));
+    }
+  }
+  function select(id) {
+    placeId = id;
+    renderSelected();
+    drawMap();
+  }
+  function renderFree() {
+    renderSelected();
+    drawMap();
+  }
+
+  // A small søkort with a dot for each place; tapping it picks the nearest place.
+  function drawMap() {
+    if (page !== 'free' || root.classList.contains('hidden') || !places.length) return;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const xs = places.map((p) => p.x);
+    const zs = places.map((p) => p.z);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    view = {
+      cx: (x0 + x1) / 2,
+      cz: (z0 + z1) / 2,
+      scale: Math.min(w / (x1 - x0 + 2 * MAP_MARGIN), h / (z1 - z0 + 2 * MAP_MARGIN)),
+      rot: 0,
+      w,
+      h,
+    };
+    drawChart(ctx, view, { ...chartData, marks: [], sectorLights: [], ships: [], route: null, plots: [], track: null }, null, { names: false, soundings: false, symbolScale: 0.45 });
+    const dot = (p, r, fill) => {
+      const [sx, sy] = project(view, p.x, p.z);
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+    };
+    for (const p of places) if (p.id !== placeId) dot(p, 5, '#2a6f97');
+    const chosen = places.find((p) => p.id === placeId);
+    if (chosen) dot(chosen, 9, '#e63946');
+  }
+  canvas.addEventListener('click', (e) => {
+    if (!view) return;
+    const r = canvas.getBoundingClientRect();
+    const [x, z] = unproject(view, e.clientX - r.left, e.clientY - r.top);
+    let best = null;
+    for (const p of places) {
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (!best || d < best.d) best = { d, id: p.id };
+    }
+    select(best.id);
+    root.querySelector('.mm-place.active')?.scrollIntoView({ block: 'nearest' });
+  });
+  window.addEventListener('resize', drawMap);
+
+  for (const b of root.querySelectorAll('[data-goto]')) b.addEventListener('click', () => show(b.dataset.goto));
+  for (const b of root.querySelectorAll('[data-boat]')) b.addEventListener('click', () => { boatKind = b.dataset.boat; renderSelected(); });
+  $('#mm-sail').addEventListener('click', () => onSail(places.find((p) => p.id === placeId), boatKind));
+  $('#mm-continue').addEventListener('click', close);
+
+  function open() {
+    boatKind = getBoatKind();
+    $('#mm-continue').classList.toggle('hidden', !canContinue());
+    renderTasks();
+    root.classList.remove('hidden');
+    document.body.classList.add('in-mainmenu');
+    show('home');
+    onOpen();
+  }
+  function close() {
+    root.classList.add('hidden');
+    document.body.classList.remove('in-mainmenu');
+    document.activeElement?.blur();
+    onClose();
+  }
+
+  // Keys belong to the menu while it is open: the boat must not react, and Space and the arrows must
+  // work on buttons and lists. Escape goes one step back.
+  window.addEventListener('keydown', (e) => {
+    if (root.classList.contains('hidden')) return;
+    e.stopPropagation();
+    if (e.code !== 'Escape') return;
+    const dialog = [...document.querySelectorAll('.overlay:not(.hidden)')].find((d) => d !== root);
+    if (dialog) dialog.classList.add('hidden');
+    else if (page !== 'home') show('home');
+    else if (canContinue()) close();
+  }, true);
+
+  renderPlaces();
+  onLangChange(() => { renderTasks(); renderPlaces(); });
+
+  return { open, close, get isOpen() { return !root.classList.contains('hidden'); } };
+}

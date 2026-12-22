@@ -29,6 +29,7 @@ import { createWeather, PACE, cloudMix, SKIES } from './weather.js';
 import { buildClouds } from './clouds.js';
 import { drawWeatherMap } from './weathermap.js';
 import { createToolbar, icon } from './toolbar.js';
+import { createMainMenu } from './mainmenu.js';
 import { createCurrentField } from './current.js';
 import { harbourAt, harbourCell, WALL } from './harbour.js';
 import { waveAmp, waveField, floatPose } from './waves.js';
@@ -39,6 +40,8 @@ initI18n(params.get('lang'));
 
 // ---------- World ----------
 // The hand-placed features belong to the default seed; another seed gives a map without them.
+// Anything but the language in the address asks for something particular: then the main menu is skipped.
+const hasStartParams = [...params.keys()].some((k) => k !== 'lang');
 const features = seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ ...WORLD, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
@@ -52,11 +55,13 @@ const tss = features?.tss || [];
 const bridges = (features?.bridges || []).map(createBridge);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
 const task = features ? findTask(params.get('task')) : null;
+// ?place=<id> starts free sailing at one of the viewpoints in js/world-data.js.
+const place = features?.viewpoints.find((v) => v.id === params.get('place')) || null;
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
 const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
   ? { x: startParam[0], z: startParam[1], heading: startParam[2] }
-  : task?.start || features?.start || findStart(terrain);
+  : task?.start || place || features?.start || findStart(terrain);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
@@ -804,6 +809,8 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
     saveSettings();
     const q = new URLSearchParams(location.search);
     q.delete('boat');
+    // Free sailing starts again at the same place; from the main menu, the menu comes back.
+    if (!mainMenu?.isOpen && !task && !q.has('start')) q.set('place', lastPlace);
     location.search = q.toString();
     return;
   }
@@ -839,7 +846,7 @@ gotoEl.addEventListener('change', () => {
   gotoEl.value = '';
   gotoEl.blur();
   closeMenu();
-  if (vp) teleport(vp);
+  if (vp) { lastPlace = vp.id; teleport(vp); }
 });
 renderGoto();
 onLangChange(renderGoto);
@@ -911,6 +918,54 @@ if (params.get('view') === 'weather') wxMapEl.classList.remove('hidden'); // dra
 if (params.get('view') === 'wxpick') openWeatherPicker();
 if (params.get('view') === 'menu') menuEl.classList.remove('hidden');
 if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
+
+// ---------- Main menu ----------
+// Opens at the start, unless the address asks for something particular (a task, a place, a view ...).
+// The game is paused while it is open.
+let lastPlace = place?.id || 'start';
+let underWay = false; // a game has been started, so the menu offers "Fortsæt"
+const mainMenu = features ? createMainMenu({
+  root: document.getElementById('mainmenu'),
+  places: features.viewpoints,
+  tasks: TASKS,
+  chartData,
+  isSolved: (id) => !!progress[id],
+  getBoatKind: () => settings.boat,
+  canContinue: () => underWay,
+  onTask: (id) => { location.search = new URLSearchParams({ task: id, lang: getLang() }).toString(); },
+  onSail: (vp, boatKind) => {
+    // Same boat and no task or special address: just move the boat. Otherwise load the page again.
+    if (!hasStartParams && boatKind === settings.boat) {
+      lastPlace = vp.id;
+      teleport(vp);
+      mainMenu.close();
+      return;
+    }
+    // Save only the boat: the other settings may belong to the task that is open.
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...saved, boat: boatKind }));
+    } catch { /* storage unavailable */ }
+    location.search = new URLSearchParams({ place: vp.id, boat: boatKind === 'sailboat' ? 'sail' : 'motor', lang: getLang() }).toString();
+  },
+  onOpen: () => {
+    closeMenu();
+    if (chartView.isOpen) chartView.close();
+    if (pejling.state.active) pejling.toggle();
+    sound.setEnabled(false);
+  },
+  onClose: () => {
+    underWay = true;
+    lookYaw = 0;
+    updateCamera(0, true);
+    sound.setEnabled(settings.sound);
+  },
+}) : null;
+document.getElementById('btn-mainmenu').classList.toggle('hidden', !mainMenu);
+document.getElementById('btn-mainmenu').addEventListener('click', () => mainMenu.open());
+document.getElementById('mm-settings').addEventListener('click', () => openSettings());
+document.getElementById('mm-help').addEventListener('click', toggleHelp);
+document.getElementById('mm-lang').addEventListener('click', toggleLang);
 
 // Click or tap on a mark or landmark in 3D.
 const raycaster = new THREE.Raycaster();
@@ -1117,9 +1172,12 @@ function shipSignals(now, fogLevel) {
 }
 
 function frame() {
-  const dt = Math.min(0.05, clock.getDelta());
+  const realDt = Math.min(0.05, clock.getDelta());
+  // Paused behind the main menu: the sea still moves, but boats and clock stand still.
+  const paused = !!mainMenu?.isOpen;
+  const dt = paused ? 0 : realDt;
   const now = performance.now();
-  elapsed += dt;
+  elapsed += realDt;
 
   if (settings.timeFlows) {
     const before = hours;
@@ -1201,7 +1259,7 @@ function frame() {
   const speedFrac = boat.speed / (boat.spec.maxSpeedKn * 0.5144);
   const pose = floatPose(sea, boat.x, boat.z, boat.heading, boat.spec.length, boat.spec.beam);
   const ride = boatModel.userData.ride ??= { heave: pose.heave, pitch: pose.pitch, roll: pose.roll };
-  const follow = Math.min(1, dt * 6);
+  const follow = Math.min(1, realDt * 6);
   ride.heave += (pose.heave - ride.heave) * follow;
   ride.pitch += (pose.pitch - ride.pitch) * follow;
   ride.roll += (pose.roll - ride.roll) * follow;
@@ -1311,8 +1369,9 @@ function frame() {
   } else {
     if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
     boatModel.visible = true;
-    if (!lookDrag && now - lookIdleSince > 2500) lookYaw *= Math.exp(-dt * 2.5);
-    updateCamera(dt, false);
+    if (!paused && !lookDrag && now - lookIdleSince > 2500) lookYaw *= Math.exp(-dt * 2.5);
+    if (paused) lookYaw = ((lookYaw + realDt * 3 + 540) % 360) - 180; // a slow look around the boat
+    updateCamera(dt, paused);
   }
   // Afdrift and strøm from the boat's courses (BB −, SB +). Only meaningful when moving through the water.
   const signedDiff = (a, b) => Math.round(((b - a + 540) % 360) - 180);
@@ -1352,7 +1411,7 @@ function frame() {
   const mix = cloudTest ? { cu: 0, cb: 0, st: 0, ci: 0, [cloudTest]: 1 } : cloudMix(wx, baseRain, settings.sky);
   const windToRad = ((windNow.from + 180) * Math.PI) / 180;
   const cloudVis = { none: 1, light: 0.35, thick: 0 }[wx ? ['none', 'light', 'thick'][wx.fog] : settings.fog] ?? 1;
-  clouds.userData.update(dt, camera, mix, windToRad, windNow.ms, night.lastDark, cloudVis * (1 - baseRain * 0.5));
+  clouds.userData.update(realDt, camera, mix, windToRad, windNow.ms, night.lastDark, cloudVis * (1 - baseRain * 0.5));
   const showery = wx && (wx.zone === 'shower' || wx.zone === 'behindCold');
   const rainNow = Math.max(showery ? 0 : baseRain, clouds.userData.showerAt(boat.x, boat.z) * 0.85);
   const cloudNow = wx ? wx.cloud : Math.max(mix.st, Math.min(1, rainNow * 1.4));
@@ -1378,7 +1437,7 @@ function frame() {
   water.userData.waves.uniforms.uHorizon.value.copy(su.horizon.value);
   water.userData.waves.uniforms.uZenith.value.copy(su.zenith.value);
   const rainTo = ((windNow.from + 180) * Math.PI) / 180;
-  rain.userData.update(dt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
+  rain.userData.update(realDt, camera.position, rainNow, Math.sin(rainTo) * windNow.ms, -Math.cos(rainTo) * windNow.ms);
   // Sound: the engine follows the throttle; in fog, ships sound one prolonged blast every 2 minutes (regel 35).
   sound.engine(Math.abs(boat.throttle), !boat.isSailing);
   sound.ambient(windNow.ms, boat.speedKn);
@@ -1425,4 +1484,6 @@ function frame() {
   if (!chartView.isOpen) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+if (mainMenu && (!hasStartParams || params.get('view') === 'main')) mainMenu.open();
+else underWay = true;
 requestAnimationFrame(frame);

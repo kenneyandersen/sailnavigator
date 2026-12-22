@@ -1,5 +1,5 @@
 // Opgaver (exercises). Each task sets up the game and shows a short text. Open one with ?task=<id>,
-// or pick it in the "Gå til" menu. Task texts live here, in Danish and English, so a teacher can add
+// or pick it in the main menu or the "Gå til" menu. Task texts live here, in Danish and English, so a teacher can add
 // or change tasks in one place.
 //
 // Fields:
@@ -15,6 +15,7 @@
 //   fog: 'light' | 'thick'     fog for this task (optional)
 //   rain: 'light' | 'heavy'    rain for this task (optional)
 //   weather: 'dynamic'         changing weather: lows with fronts pass over (optional)
+//   kind: 'lesson'             listed under Lektioner in the main menu, not Opgaver (optional)
 //   steps: [{ x, z, r, da, en }]  a tutorial: waypoints with an explanation at each (optional)
 
 export const TASKS = [
@@ -241,6 +242,7 @@ TASKS.push({
 
 TASKS.unshift({
   id: 'tutorial',
+  kind: 'lesson',
   boat: 'motor',
   start: { x: 20, z: 40, heading: 180 },
   wind: '0/0',

@@ -584,3 +584,72 @@ body.sighting .task { display: none; }
 /* "Red mig": under the grounding message */
 .rescue-btn { position: absolute; top: calc(30% + 56px); left: 50%; transform: translateX(-50%); z-index: 6;
   background: #e9a23b; border-color: #e9a23b; color: #1a1205; font-weight: 700; font-size: 15px; padding: 8px 16px; }
+
+/* Hovedmenu: over the 3D view, under the settings and help dialogs. */
+#mainmenu {
+  z-index: 90; justify-content: flex-start;
+  padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(clamp(24px, 7vw, 110px) + env(safe-area-inset-left));
+  background: linear-gradient(90deg, rgba(8, 16, 26, 0.6), rgba(8, 16, 26, 0.12) 75%);
+}
+body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
+.mm-panel { width: min(420px, 100%); max-height: 100%; overflow-y: auto; padding: 24px; background: rgba(12, 18, 26, 0.86); }
+.mm-panel.wide { width: min(860px, 100%); }
+.mm-panel h1 { margin: 0; font-size: 32px; line-height: 1.1; }
+.mm-panel h2 { margin: 0; font-size: 22px; }
+.mm-panel .note { color: var(--muted); font-size: 14px; margin: 12px 0 0; }
+.mm-tagline { margin: 6px 0 20px; color: var(--muted); font-size: 16px; }
+.mm-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.mm-head .icon-btn { width: 44px; height: 44px; flex: none; }
+.mm-row {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; margin-bottom: 8px; padding: 10px 14px;
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid transparent; border-radius: 10px;
+}
+.mm-row:hover { background: rgba(255, 255, 255, 0.13); }
+.mm-row.mm-primary { background: #2a6f97; }
+.mm-panel button:focus-visible { outline: 2px solid #8fc7e8; outline-offset: 2px; }
+.mm-icon { flex: none; display: flex; }
+.mm-icon .icon { width: 26px; height: 26px; }
+.mm-text { flex: 1; min-width: 0; }
+.mm-text b { display: block; font-size: 17px; }
+.mm-text small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.35; color: #b9c6d2; }
+.mm-done { flex: none; font-size: 13px; font-weight: 600; color: #7ddc9a; }
+.mm-done:empty { display: none; }
+.mm-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.mm-foot .btn { min-height: 40px; }
+
+/* Sejl frit: chart to the left, boat and places to the right (stacked on a phone). */
+.mm-free { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+.mm-free .mm-head { grid-column: 1 / -1; }
+#mm-map { width: 100%; height: min(460px, calc(100dvh - 190px)); min-height: 200px; border-radius: 10px; cursor: pointer; background: #fff; grid-row: 2 / 4; }
+.mm-choices { display: flex; flex-direction: column; height: min(400px, calc(100dvh - 250px)); min-height: 140px; }
+.mm-boats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mm-boats .btn { min-height: 44px; }
+.mm-boats .btn.active { background: #2a6f97; border-color: #4f9bc6; }
+.mm-label { margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
+#mm-places { flex: 1; min-height: 0; overflow-y: auto; }
+.mm-place {
+  display: block; width: 100%; min-height: 40px; padding: 8px 10px; font: inherit; font-size: 14px; text-align: left;
+  color: var(--text); background: none; border: 0; border-radius: 8px; cursor: pointer;
+}
+.mm-place:hover { background: rgba(255, 255, 255, 0.08); }
+.mm-place.active { background: #2a6f97; font-weight: 600; }
+.mm-place:focus-visible { outline-offset: -2px !important; }
+.mm-sail { align-self: end; min-height: 48px; margin-top: 12px; font-size: 17px; font-weight: 700; }
+@media (max-width: 600px) {
+  #mainmenu { padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); align-items: flex-end; }
+  .mm-panel { padding: 18px 16px; }
+  .mm-free { grid-template-columns: minmax(0, 1fr); }
+  #mm-map { height: 32dvh; min-height: 160px; grid-row: auto; margin-bottom: 12px; }
+  .mm-choices { height: calc(100dvh - 32dvh - 230px); min-height: 190px; }
+}
+.mm-panel:focus { outline: none; }
+@media (max-height: 500px) {
+  #mainmenu { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .mm-panel { padding: 12px 16px; }
+  .mm-head { margin-bottom: 10px; }
+  #mm-map { height: calc(100dvh - 100px); }
+  .mm-choices { height: calc(100dvh - 158px); min-height: 130px; }
+  .mm-label { margin: 6px 0 2px; }
+  .mm-sail { margin-top: 8px; }
+}
