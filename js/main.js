@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
+import { LESSON_WORLD, LESSON_FEATURES } from './lesson-world.js';
+import { LESSONS, LESSON_TITLES, findLesson } from './lessons.js';
+import { createLesson } from './lesson.js';
+import { createMarkPictures } from './mark-picture.js';
 import { generateTerrain, findStart } from './terrain.js';
 import { tssAt, tssRemark } from './marks.js';
 import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
@@ -35,7 +39,12 @@ import { harbourAt, harbourCell, WALL } from './harbour.js';
 import { waveAmp, waveField, floatPose } from './waves.js';
 
 const params = new URLSearchParams(location.search);
-const seed = Number.parseInt(params.get('seed'), 10) || WORLD.seed;
+// ?lesson=<id> opens a lesson (js/lessons.js) on the lesson map, a small world of its own.
+const lessonData = findLesson(params.get('lesson'));
+const world = lessonData ? LESSON_WORLD : WORLD;
+const seed = (!lessonData && Number.parseInt(params.get('seed'), 10)) || world.seed;
+// What a lesson shows on the screen ('compass', 'minimap' ...); everything outside a lesson.
+const shows = (id) => !lessonData || lessonData.show.includes(id);
 initI18n(params.get('lang'));
 
 // ---------- World ----------
@@ -52,8 +61,8 @@ function loadPage(q) {
 // The clock for remarks, signals etc. (ms): real time, plus what the diagnostics have skipped.
 let skippedMs = 0;
 const gameNow = () => performance.now() + skippedMs;
-const features = seed === WORLD.seed ? WORLD_FEATURES : null;
-const terrain = generateTerrain({ ...WORLD, seed, features });
+const features = lessonData ? LESSON_FEATURES : seed === WORLD.seed ? WORLD_FEATURES : null;
+const terrain = generateTerrain({ ...world, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 // Mole lights stand where js/harbour.js puts them (on the head of each mole), so they are not moved.
 const landmarks = features ? [...placeLandmarks(terrain, features.landmarks), ...terrain.harbours.flatMap((h) => h.lights)] : [];
@@ -64,14 +73,14 @@ const traffic = createTraffic(features?.traffic || []);
 const tss = features?.tss || [];
 const bridges = (features?.bridges || []).map(createBridge);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
-const task = features ? findTask(params.get('task')) : null;
+const task = features && !lessonData ? findTask(params.get('task')) : null;
 // ?place=<id> starts free sailing at one of the viewpoints in js/world-data.js.
 const place = features?.viewpoints.find((v) => v.id === params.get('place')) || null;
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
 const startParam = (params.get('start') || '').split(',').map(Number);
 const start = startParam.length === 3 && startParam.every(Number.isFinite)
   ? { x: startParam[0], z: startParam[1], heading: startParam[2] }
-  : task?.start || place || features?.start || findStart(terrain);
+  : lessonData?.start || task?.start || place || features?.start || findStart(terrain);
 
 // ---------- Settings kept between visits ----------
 const SETTINGS_KEY = 'sailnavigator.settings';
@@ -105,6 +114,14 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '
 // Older saved settings had one switch for both arrows.
 if (settings.showFlow === false) { settings.showCurrent = false; settings.showWind = false; }
 delete settings.showFlow;
+// A lesson starts from calm, clear weather by day, whatever the student has set for free sailing
+// (saveSettings does nothing in a lesson, so those settings are still there afterwards).
+if (lessonData) {
+  Object.assign(settings, {
+    timeFlows: false, timeSpeed: 1, windMs: 0, currentKn: 0, bestik: false, seeBottom: true, minimap: 'north',
+    fog: 'none', rain: 'none', sky: 'sun', weather: 'static',
+  });
+}
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
 if (mvParam) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
@@ -150,7 +167,7 @@ function updateWeather(elapsedS) {
   }
 }
 // Current: the setting is the current in open water; with currentMode 'water' it follows the water.
-const currentField = features ? createCurrentField(terrain, WORLD.bounds) : null;
+const currentField = features ? createCurrentField(terrain, world.bounds) : null;
 const isWater = (x, z) => terrain.depthAt(x, z) > 0.3;
 function currentAt(x, z) {
   if (!isWater(x, z)) return { to: settings.currentTo, kn: 0 }; // no current on land
@@ -162,7 +179,7 @@ const environment = () => {
   return { windFrom: windNow.from, windMs: windNow.ms, currentTo: c.to, currentKn: c.kn };
 };
 // Which boat: Settings, a task (boat: 'sail') or the address (?boat=sail / ?boat=motor).
-const boatWish = params.get('boat') || task?.boat;
+const boatWish = lessonData ? lessonData.boat || 'motor' : params.get('boat') || task?.boat;
 if (boatWish) settings.boat = /^sail/.test(boatWish) ? 'sailboat' : 'motorboat';
 if (!BOATS[settings.boat]) settings.boat = 'motorboat';
 // A sailboat needs wind: without any, it gets a moderate breeze for this visit.
@@ -197,6 +214,7 @@ function markSolved(id) {
 }
 
 function saveSettings() {
+  if (lessonData) return;
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
 }
 
@@ -315,9 +333,9 @@ for (const lm of landmarks) {
 // Harbours: quays and moles
 for (const hb of terrain.harbours) scene.add(buildHarbourModel(hb, WALL));
 
-// Tutorial: a green column marks the next waypoint.
+// Tutorial and lessons: a green column marks the next waypoint.
 let routeBeam = null;
-if (task?.steps) {
+if (task?.steps || lessonData) {
   routeBeam = new THREE.Mesh(
     new THREE.CylinderGeometry(3, 3, 40, 16, 1, true),
     new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, fog: false }),
@@ -422,7 +440,7 @@ function toggleMarkInfo() {
 }
 
 function pick(item) {
-  if (settings.markInfo) infoPanel.pin(item, gameNow());
+  if (settings.markInfo && shows('markInfo')) infoPanel.pin(item, gameNow());
 }
 
 // Charts
@@ -561,6 +579,11 @@ onLangChange(() => {
   chartView.render();
 });
 
+// In a lesson, keys for things it does not show do nothing (mark info, night, bridge, course table, bearings).
+if (lessonData) {
+  const off = ['KeyN', 'KeyB', ...(shows('markInfo') ? [] : ['KeyI']), ...(shows('schema') ? [] : ['KeyK']), ...(shows('sight') ? [] : ['KeyP'])];
+  window.addEventListener('keydown', (e) => { if (off.includes(e.code)) e.stopPropagation(); }, true);
+}
 const input = createInput({
   throttleEl: document.getElementById('throttle'),
   rudderEl: document.getElementById('rudder'),
@@ -722,7 +745,7 @@ onLangChange(renderTask);
 
 // "Kopiér link": a link to this position and set-up, to send to students.
 document.getElementById('btn-copy-link').addEventListener('click', async () => {
-  const q = new URLSearchParams();
+  let q = new URLSearchParams();
   q.set('start', [Math.round(boat.x), Math.round(boat.z), Math.round(boat.heading)].join(','));
   const v = settings.variation;
   q.set('mv', `${Math.abs(v)}${v < 0 ? 'W' : 'E'}`);
@@ -734,6 +757,7 @@ document.getElementById('btn-copy-link').addEventListener('click', async () => {
   else if (settings.sky !== 'cloudy') q.set('sky', settings.sky);
   if (settings.currentKn > 0) q.set('current', `${settings.currentTo}/${settings.currentKn}`);
   q.set('lang', getLang());
+  if (lessonData) q = new URLSearchParams({ lesson: lessonData.id, lang: getLang() });
   const url = `${location.origin}${location.pathname}?${q}`;
   const out = document.getElementById('link-out');
   out.value = url;
@@ -824,7 +848,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
     const q = new URLSearchParams(location.search);
     q.delete('boat');
     // Free sailing starts again at the same place; from the main menu, the menu comes back.
-    if (!mainMenu?.isOpen && !task && !q.has('start')) q.set('place', lastPlace);
+    if (!mainMenu?.isOpen && !task && !lessonData && !q.has('start')) q.set('place', lastPlace);
     loadPage(q);
     return;
   }
@@ -924,7 +948,7 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'sound', icon: 'sound', label: () => t('tb.sound'), isOn: () => settings.sound, onClick: () => { settings.sound = !settings.sound; saveSettings(); sound.setEnabled(settings.sound); } },
   { id: 'fullscreen', icon: 'fullscreen', label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
     onClick: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); } },
-]);
+].filter((b) => !lessonData || ['sound', 'fullscreen'].includes(b.id)));
 document.addEventListener('fullscreenchange', refreshToolbar);
 onLangChange(refreshToolbar);
 if (params.get('view') === 'chart') chartView.open();
@@ -933,20 +957,46 @@ if (params.get('view') === 'wxpick') openWeatherPicker();
 if (params.get('view') === 'menu') menuEl.classList.remove('hidden');
 if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 
+// ---------- Lesson ----------
+if (lessonData) {
+  document.body.classList.add('in-lesson');
+  for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['compass', '#compass-wrap'], ['minimap', '#minimap']]) {
+    document.querySelector(el).classList.toggle('lesson-off', !shows(id));
+  }
+  const link = document.querySelector('#btn-copy-link .menu-label');
+  link.dataset.i18n = 'lesson.copyLink'; // follows the language from here on
+  link.textContent = t('lesson.copyLink');
+}
+const lesson = lessonData ? createLesson({
+  lesson: lessonData,
+  picture: createMarkPictures(renderer),
+  onDone: () => markSolved(lessonData.id),
+  onMenu: () => mainMenu.open('lessons'),
+  blocked: () => !!document.querySelector('.overlay:not(.hidden)'),
+}) : null;
+
 // ---------- Main menu ----------
 // Opens at the start, unless the address asks for something particular (a task, a place, a view ...).
 // The game is paused while it is open.
 let lastPlace = place?.id || 'start';
 let underWay = false; // a game has been started, so the menu offers "Fortsæt"
+// Its small chart shows the main map. In a lesson that map is not loaded, so it is made when needed.
+function mainMapChart() {
+  const main = generateTerrain({ ...WORLD, features: WORLD_FEATURES });
+  return { raster: buildChartRaster(main, 1.75), soundings: [], marks: [], landmarks: [], harbours: main.harbours, bridges: WORLD_FEATURES.bridges.map(createBridge), tss: WORLD_FEATURES.tss, areas: WORLD_FEATURES.areas };
+}
 const mainMenu = features ? createMainMenu({
   root: document.getElementById('mainmenu'),
-  places: features.viewpoints,
+  places: WORLD_FEATURES.viewpoints,
   tasks: TASKS,
-  chartData,
+  lessons: LESSONS,
+  lessonTitles: LESSON_TITLES,
+  getChartData: lessonData ? mainMapChart : () => chartData,
   isSolved: (id) => !!progress[id],
   getBoatKind: () => settings.boat,
   canContinue: () => underWay,
   onTask: (id) => loadPage(new URLSearchParams({ task: id, lang: getLang() })),
+  onLesson: (id) => loadPage(new URLSearchParams({ lesson: id, lang: getLang() })),
   onSail: (vp, boatKind) => {
     // Same boat and no task or special address: just move the boat. Otherwise load the page again.
     if (!hasStartParams && boatKind === settings.boat) {
@@ -1195,7 +1245,8 @@ function frame() {
 // One step of the game. draw is false when the diagnostics run it ahead without showing it.
 function step(realDt, draw) {
   // Paused behind the main menu: the sea still moves, but boats and clock stand still.
-  const paused = !!mainMenu?.isOpen;
+  const inMenu = !!mainMenu?.isOpen;
+  const paused = inMenu || !!lesson?.paused; // or while a lesson explains something
   const dt = paused ? 0 : realDt;
   const now = gameNow();
   elapsed += realDt;
@@ -1341,7 +1392,13 @@ function step(realDt, draw) {
       showRemark(taskDone ? t('tutorialDone') : t('stepNext', { n: stepIndex + 1 }), now, 3500);
     }
   }
-  if (routeBeam) {
+  if (lesson) {
+    if (!paused) lesson.update(boat);
+    const at = lesson.target;
+    routeBeam.visible = !!at;
+    if (at) routeBeam.position.set(at.x, 0, at.z);
+    chartData.route = at ? { points: [at], current: 0 } : null;
+  } else if (routeBeam) {
     const st = task.steps[stepIndex];
     routeBeam.visible = !taskDone;
     routeBeam.position.set(st.x, 0, st.z);
@@ -1357,7 +1414,7 @@ function step(realDt, draw) {
   }
   if (now > remarkUntil) remarkEl.classList.add('hidden');
 
-  if (settings.markInfo && !chartView.isOpen && !pejling.state.active) {
+  if (settings.markInfo && shows('markInfo') && !chartView.isOpen && !pejling.state.active) {
     // Vigeregler first: an encounter with risk of collision matters more than the nearest mark.
     const encounter = assess(
       {
@@ -1391,8 +1448,8 @@ function step(realDt, draw) {
     if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
     boatModel.visible = true;
     if (!paused && !lookDrag && now - lookIdleSince > 2500) lookYaw *= Math.exp(-dt * 2.5);
-    if (paused) lookYaw = ((lookYaw + realDt * 3 + 540) % 360) - 180; // a slow look around the boat
-    updateCamera(dt, paused);
+    if (inMenu) lookYaw = ((lookYaw + realDt * 3 + 540) % 360) - 180; // a slow look around the boat
+    updateCamera(realDt, inMenu);
   }
   // Afdrift and strøm from the boat's courses (BB −, SB +). Only meaningful when moving through the water.
   const signedDiff = (a, b) => Math.round(((b - a + 540) % 360) - 180);
@@ -1519,6 +1576,7 @@ if (debugOn) {
     get frozen() { return frozen; },
     set frozen(on) { frozen = on; },
     paused: () => !!mainMenu?.isOpen,
+    lesson,
     closeMainMenu: () => { if (mainMenu?.isOpen) mainMenu.close(); },
     step: (dt) => { skippedMs += dt * 1000; step(dt, false); },
     look: (yaw) => { lookYaw = yaw; lookIdleSince = yaw ? Infinity : gameNow(); },

@@ -126,6 +126,7 @@ export function createDebug(game) {
       near: near(boat.x, boat.z),
       ships: ships().slice(0, 5),
       task: game.task?.id || null,
+      lesson: game.lesson?.state,
       performance: { fps: round(fps), calls: info.render.calls, triangles: info.render.triangles, geometries: info.memory.geometries, textures: info.memory.textures, pixelRatio: game.renderer.getPixelRatio() },
       notes: notes.length,
       errors: errors.slice(-5),
@@ -134,7 +135,9 @@ export function createDebug(game) {
 
   // ---------- Comments on the chart ----------
   // { id, shape: 'point' | 'circle' | 'line', x, z, r (circle), x2, z2 (line), text, at }
+  // Each belongs to a map: map: 'lesson' on the lesson map, none on the main map.
   let notes = [];
+  const here = (n) => (n.map === 'lesson') === !!game.lesson;
   try { notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch { /* ignore */ }
   function saveNotes() {
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch { /* storage unavailable */ }
@@ -142,14 +145,14 @@ export function createDebug(game) {
   }
   const fullNotes = () => notes.map((n) => {
     const [x, z] = n.shape === 'line' ? [(n.x + n.x2) / 2, (n.z + n.z2) / 2] : [n.x, n.z];
-    return { ...n, depth: round(terrain.depthAt(x, z)), near: near(x, z, 200 + (n.r || 0)) };
+    return here(n) ? { ...n, depth: round(terrain.depthAt(x, z)), near: near(x, z, 200 + (n.r || 0)) } : { ...n, near: [] };
   });
   const notesText = () => fullNotes().map((n) => {
     const where = n.shape === 'circle' ? `cirkel x=${n.x} z=${n.z} r=${n.r} m`
       : n.shape === 'line' ? `linje x=${n.x} z=${n.z} → x=${n.x2} z=${n.z2} (${Math.round(Math.hypot(n.x2 - n.x, n.z2 - n.z))} m)`
         : `x=${n.x} z=${n.z}`;
     const by = n.near.map((f) => `${f.name || ''} (${f.id}) ${f.distance} m`).join(', ');
-    return `${n.id}. ${n.text} [${where}${by ? `; nær: ${by}` : ''}]`;
+    return `${n.id}. ${n.text} [${n.map === 'lesson' ? 'lektionskort, ' : ''}${where}${by ? `; nær: ${by}` : ''}]`;
   }).join('\n');
 
   const chartEl = document.getElementById('chart');
@@ -214,7 +217,7 @@ export function createDebug(game) {
     const text = area.value.trim();
     if (!text) { area.focus(); return; }
     if (editing.id) notes.find((n) => n.id === editing.id).text = text;
-    else notes.push({ id: Math.max(0, ...notes.map((n) => n.id)) + 1, ...editing, text, at: new Date().toISOString() });
+    else notes.push({ id: Math.max(0, ...notes.map((n) => n.id)) + 1, ...editing, ...(game.lesson && { map: 'lesson' }), text, at: new Date().toISOString() });
     closeForm();
     saveNotes();
   });
@@ -337,6 +340,7 @@ export function createDebug(game) {
     /** Runs the game this many seconds ahead without drawing (at most an hour at a time). */
     skip(seconds) {
       if (game.paused()) return 'the main menu is open: sn.play() first';
+      if (game.lesson?.paused) return 'a lesson card is open: sn.card() first';
       const n = Math.round(Math.min(3600, seconds) / 0.05);
       skipping = true;
       try { for (let i = 0; i < n; i++) game.step(0.05); } finally { skipping = false; }
@@ -345,9 +349,18 @@ export function createDebug(game) {
     /** Closes the main menu. */
     play: () => game.closeMainMenu(),
     chart: (open = true) => game.openChart(open),
+    /** Lessons: presses the main button of the card, or option n (from 0) of a question. */
+    card(n) {
+      const sel = n === undefined ? '#lesson-card .lesson-buttons .primary' : `#lesson-card .lesson-options button:nth-child(${n + 1})`;
+      const b = document.querySelector(sel);
+      if (!b) return 'no such button';
+      b.click();
+      return game.lesson.state;
+    },
     // These load the page again:
     boat: (kind) => reload({ ...Object.fromEntries(new URLSearchParams(location.search)), boat: /^sail/.test(kind) ? 'sail' : 'motor' }),
     task: (id) => reload({ task: id }),
+    lesson: (id) => reload({ lesson: id }),
     place: (id) => reload({ place: id }),
     notes: fullNotes,
     notesText,
@@ -362,14 +375,14 @@ export function createDebug(game) {
     chartClosed() { stopDrawing(); closeForm(); },
     drawChart(ctx, view) {
       ctx.save();
-      for (const n of notes) drawNote(ctx, view, n, String(n.id));
+      for (const n of notes.filter(here)) drawNote(ctx, view, n, String(n.id));
       const draft = editing && !editing.id ? editing : drawing?.note;
       if (draft) drawNote(ctx, view, draft, '…');
       ctx.restore();
     },
     /** A tap on a pin opens the comment. Returns true when the tap was used. */
     chartTap(view, sx, sy) {
-      const hit = notes.find((n) => { const [px, py] = projectPoint(view, n.x, n.z); return Math.abs(sx - px) < 14 && sy < py + 4 && sy > py - 36; });
+      const hit = notes.filter(here).find((n) => { const [px, py] = projectPoint(view, n.x, n.z); return Math.abs(sx - px) < 14 && sy < py + 4 && sy > py - 36; });
       if (hit) edit({ ...hit });
       return !!hit;
     },

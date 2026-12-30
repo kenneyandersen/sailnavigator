@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-30 (diagnose).
+Sidst opdateret: 2026-12-30 (lektioner).
 
 ## Formål
 
@@ -324,12 +324,37 @@ Bygget i version 5 (del 1):
 
 Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-12-22, første udgave på grenen `hovedmenu`). Koden er i `js/mainmenu.js`.
 
-- **Lektioner:** på sigt lektioner, der gennemgår et emne trin for trin. Indtil videre ligger kun Tutorial: afmærkning her. En opgave i `js/tasks.js` kommer under Lektioner med `kind: 'lesson'`.
+- **Lektioner:** lektionerne fra `js/lessons.js`, samlet under en overskrift pr. lektion (se "Lektioner"). Den gamle Tutorial: afmærkning ligger nederst som repetition på det store kort (`kind: 'lesson'` i `js/tasks.js`).
 - **Opgaver:** alle andre opgaver fra `js/tasks.js`. Løste er mærket med ✓.
 - **Sejl frit:** vælg motorbåd eller sejlbåd og et startsted, på et lille søkort eller i en liste. Stederne er de samme som i "Gå til" (`viewpoints` i `js/world-data.js`).
 - Nederst: Indstillinger, Hjælp og sprog.
 - Menuen åbnes igen med ☰ → Hovedmenu. Spillet står på pause, mens den er åben, og **Fortsæt** (eller Esc) går tilbage.
 - Links med adresseparametre (opgave, position, vejr osv.) springer menuen over, så links til eleverne virker som før.
+
+## Lektioner
+
+Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæk Sejlklubs navigationsundervisning (VSK), så lektion 1 i spillet svarer til lektion 1 i undervisningen. Eleven bliver guidet stille og roligt igennem, ét emne ad gangen.
+
+- **Eget lektionskort** (`js/lesson-world.js`): et lille kort med stort set åbent vand og en kyst med havnen Solhavn mod nord. Her kan mærkerne ligge i den rækkefølge, de undervises, og det store kort kan ændres uden at ødelægge lektionerne. Samme format og samme motor som det store kort. Se det oppefra med `node tools/mapimage.mjs kort.png --lesson`.
+- **Kun det nødvendige på skærmen:** båd, gas og ror, kompas og minikort. Hver lektion bestemmer selv, hvad der vises (`show`), så instrumenter, kursretteskema, pejling og mærkeinfo kan komme til, når de er gennemgået. Ingen andre skibe.
+- **Kort (dialoger):** når båden når den grønne søjle, stopper spillet, og et kort forklarer med få sætninger og et billede af mærket (taget af spillets egen 3D-model, så der ikke er billedfiler). Derefter evt. et spørgsmål: et forkert svar giver en forklaring og et nyt forsøg. Øverst står, hvad man skal, med pil og afstand.
+- **Eget vejr:** en lektion starter altid i dagslys, sol og stille vejr med motorbåd. Elevens egne indstillinger røres ikke.
+- **Teksterne** står i `js/lessons.js` på dansk og engelsk, så underviseren kan rette dem ét sted. `js/lesson.js` viser dem.
+- **Link til eleverne:** `?lesson=roed-groen`. Gennemførte lektioner får ✓ i menuen.
+
+**Lektion 1: Afmærkning og fyr** (rækkefølgen følger slides i VSK lektion 1):
+
+| Del | Indhold | Eleven gør | Status |
+| --- | --- | --- | --- |
+| 1 | Rød og grøn, og hvad indgående er | Sejler ind gennem Solrenden, vender og sejler ud igen | bygget 2026-12-30 |
+| 2 | Skillemærker rød/grøn | Vælger hovedløbet, hvor løbet deler sig | |
+| 3 | Kardinalmærker, ét ad gangen | Runder en grund på den sikre side | |
+| 4 | Midtfarvand, isoleret fare, special, vrag | Møder dem enkeltvis | |
+| 5 | Båker | Holder for- og bagbåke overet | |
+| 6 | Fyr og fyrkarakterer, om natten | Tæller blink og genkender fyr og bøjer | |
+
+- Søkortdelen af VSK lektion 1 (Mercator, sømil, positioner) kan blive en selvstændig lektion senere.
+- **Oplæsning** (idé, venter): browserens indbyggede oplæsning kræver ingen lydfiler, men kvaliteten svinger, og ikke alle enheder har en dansk stemme. Evt. en højttalerknap på kortene, der kun vises, når der er en dansk stemme.
 
 ## Diagnose (kun til udvikling)
 
@@ -430,6 +455,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
+    - **Lektion 1, del 2–6** (i gang 2026-12-30): se "Lektioner". Del 1 er bygget; læreren prøver formen, før resten laves.
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".
     - **Fejl: fem korte toner uden grund** (meldt 2026-12-10): store skibe giver nogle gange fem korte tone-stød, selvom man ikke er på kollisionskurs, men ligger ved siden af deres rute. Årsag (`js/traffic.js`): et skib på 40 m eller mere advarer, når båden er inden for ±30° af skibets kurs og nærmere end 2 × skibets længde + 250 m. Ved et tankskib er det op til ca. 610 m frem, og 30° til siden er der ca. 300 m ved siden af kurslinjen. Det ser heller ikke på, hvor båden sejler hen. Rettelse: advar kun, når båden ligger i (eller er på vej ind i) skibets kurslinje, fx når nærmeste passage (CPA) ud fra begge fartøjers kurs og fart er under ca. skibets bredde + 50 m inden for 2–3 minutter, eller båden ligger stille tæt på kurslinjen foran skibet.
     - **Fejl: spøjse artefakter i vejret** (meldt 2026-12-10): vejret har nogle gange mærkelige artefakter. Mangler et skærmbillede og en beskrivelse af, hvornår det sker (vejrtype, tid på døgnet, hvor man kigger hen). Mulige kilder: det store stratuslag og cirruslaget (flade planer med kanter, der kan skæres af kameraets tegneafstand), skyer, der dukker op eller forsvinder i kanten af skyfeltet, regnens streger, himmelkuplen og tågens farve, der ikke passer sammen, eller vandets spejling af himlen.
@@ -474,7 +500,6 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 ## Åbne spørgsmål
 
 - Bro med signaler: hvordan ser signalerne ud, og hvor skal broen ligge? (Opslag i "Afmærkning af danske farvande".)
-- Hvilke mærketyper skal tutorialen dække, og i hvilken rækkefølge?
 - Hvilke konkrete situationer skal fantasiområdet indeholde? Afklares, når der er en version at se på.
 
 ## Adresseparametre
@@ -483,6 +508,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?seed=123`: et andet genereret kort (uden de håndplacerede ting).
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
 - `?place=broen`: sejl frit fra et sted i `viewpoints`.
+- `?lesson=roed-groen`: åbner en lektion fra `js/lessons.js` på lektionskortet.
 - `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
 - `?debug=1`: diagnose til udvikling (se "Diagnose").
 - `?clouds=cu|cb|st|ci`: viser kun én slags skyer (test).

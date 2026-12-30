@@ -11,16 +11,17 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 
 - Static site only: no backend, no build step, must run from any plain web host. Plain JavaScript ES modules + HTML/CSS. Three.js comes from jsDelivr via the importmap in `index.html`.
 - Keep it small: no model, texture or audio files. Build geometry from primitives in code and compute as much as possible in the browser.
-- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files. Exception: exercise texts live in `js/tasks.js` (both languages) so the teacher edits tasks in one place.
+- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files. Exception: exercise texts live in `js/tasks.js` and lesson texts in `js/lessons.js` (both languages) so the teacher edits them in one place.
 - Must work on desktop, phone and tablet (touch controls, responsive HUD).
 - Use the teaching terms and conventions from `docs/beslutninger.md` exactly (e.g. beh.K.rv, sejl.K.rv, st.K.rv, st.K.mv, st.K.dv; signs v+ ø−, BB− SB+; IALA region A).
 
 ## Conventions
 
 - World units are metres. x = east, z = south (north is −z), y up, sea level 0. Headings are degrees true, clockwise from north.
-- Pure logic (`terrain.js`, `boat.js`, `marks.js`, `nav.js`, `lights.js`, `traffic.js`, `colregs.js`, `bridge.js`, `noise.js`, `config.js`, `world-data.js`) has no Three.js or DOM imports, so it can be tested with Node.
+- Pure logic (`terrain.js`, `boat.js`, `marks.js`, `nav.js`, `lights.js`, `traffic.js`, `colregs.js`, `bridge.js`, `noise.js`, `config.js`, `world-data.js`, `lesson-world.js`, `lessons.js`) has no Three.js or DOM imports, so it can be tested with Node.
 - Boats are data in `js/config.js`.
 - Hand-placed map features for the default seed live in `js/world-data.js`; marks are placed from them by rules in `js/marks.js`. Use `node tools/mapimage.mjs out.png` (or `--raw`) to see the map from above with a 100 m grid before placing things.
+- Lessons (`?lesson=<id>`) run on their own small map, `js/lesson-world.js` (`node tools/mapimage.mjs out.png --lesson`). In tests, `sn.card()` presses the card's main button and `sn.card(n)` picks an answer.
 - `?start=x,z,heading` and `?view=chart` help with testing specific spots in headless screenshots.
 - Code and comments in English; user-facing text and project docs in Danish.
 

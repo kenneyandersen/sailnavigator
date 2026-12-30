@@ -65,7 +65,7 @@ function applyFeatures(heights, grid, { shoals = [], channels = [] }) {
   }
 }
 
-export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds, features = null, coreHalf = null, southCoast = null }) {
+export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds, features = null, coreHalf = null, southCoast = null, openSea = null }) {
   const rand = mulberry32(seed);
   const base = createNoise2D(rand);
   const warpX = createNoise2D(rand);
@@ -92,6 +92,15 @@ export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds
     const wx = warpX(x / 900, z / 900) * 120;
     const wz = warpZ(x / 900 + 31.7, z / 900 - 12.3) * 120;
     let e = fbm((x + wx) / 480, (z + wz) / 480);
+    if (openSea) {
+      // The lesson map: open sea of an even depth, with land only where it is asked for.
+      let sea = LAND_LEVEL - 0.15 + e * 0.08;
+      for (const l of openSea.lands) {
+        const d = Math.hypot(x + wx * 0.6 - l.x, z + wz * 0.6 - l.z);
+        sea += (LAND_LEVEL + 0.12 + e * 0.12 - sea) * (1 - smoothstep(l.radius * 0.75, l.radius, d));
+      }
+      return sea;
+    }
     // Open, deep sea towards the edge of the map.
     // Open, deep sea towards the edge of the archipelago (coreHalf; the whole map if not given).
     const r = Math.max(Math.abs(x), Math.abs(z)) / (coreHalf || half);

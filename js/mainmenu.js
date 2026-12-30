@@ -11,9 +11,11 @@ const MAP_MARGIN = 170; // m around the outermost places on the small chart
 /**
  * places: [{ id, label, x, z }] (viewpoints from js/world-data.js), tasks: TASKS from js/tasks.js
  * (kind: 'lesson' puts one under Lektioner, the rest are under Opgaver).
+ * lessons: LESSONS and lessonTitles: LESSON_TITLES from js/lessons.js.
+ * getChartData() => chart data of the main map, asked for the first time the small chart is drawn.
  * isSolved(id), getBoatKind() => 'motorboat' | 'sailboat', canContinue() => a game is under way.
  */
-export function createMainMenu({ root, places, tasks, chartData, isSolved, getBoatKind, canContinue, onTask, onSail, onOpen, onClose }) {
+export function createMainMenu({ root, places, tasks, lessons, lessonTitles, getChartData, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
   const $ = (sel) => root.querySelector(sel);
   const pages = [...root.querySelectorAll('.mm-page')];
   const canvas = $('#mm-map');
@@ -21,6 +23,7 @@ export function createMainMenu({ root, places, tasks, chartData, isSolved, getBo
   let placeId = places[0]?.id;
   let boatKind = 'motorboat';
   let view = null;
+  let chartData = null;
 
   for (const el of root.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
 
@@ -34,20 +37,33 @@ export function createMainMenu({ root, places, tasks, chartData, isSolved, getBo
   }
 
   // ---------- Lektioner and Opgaver ----------
-  function taskRow(task) {
-    const text = task[getLang()] || task.da;
+  const words = (o) => o[getLang()] || o.da;
+  function row(id, title, help, onClick) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mm-row';
     b.innerHTML = '<span class="mm-text"><b></b><small></small></span><span class="mm-done"></span>';
-    b.querySelector('b').textContent = text.title;
-    b.querySelector('small').textContent = text.text[0];
-    b.querySelector('.mm-done').textContent = isSolved(task.id) ? `✓ ${t('mm.solved')}` : '';
-    b.addEventListener('click', () => onTask(task.id));
+    b.querySelector('b').textContent = title;
+    b.querySelector('small').textContent = help;
+    b.querySelector('.mm-done').textContent = isSolved(id) ? `✓ ${t('mm.solved')}` : '';
+    b.addEventListener('click', () => onClick(id));
     return b;
   }
+  const taskRow = (task) => row(task.id, words(task).title, words(task).text[0], onTask);
+  // A heading for each lesson, with its parts under it.
+  function lessonRows() {
+    return Object.entries(lessonTitles).flatMap(([n, title]) => {
+      const h = document.createElement('div');
+      h.className = 'mm-label';
+      h.textContent = words(title);
+      return [h, ...lessons.filter((l) => l.lesson === Number(n)).map((l) => row(l.id, `${l.part}. ${words(l).title}`, words(l).text, onLesson))];
+    });
+  }
   function renderTasks() {
-    $('#mm-lessons').replaceChildren(...tasks.filter((k) => k.kind === 'lesson').map(taskRow));
+    const review = document.createElement('div');
+    review.className = 'mm-label';
+    review.textContent = t('mm.review');
+    $('#mm-lessons').replaceChildren(...lessonRows(), review, ...tasks.filter((k) => k.kind === 'lesson').map(taskRow));
     $('#mm-tasks').replaceChildren(...tasks.filter((k) => k.kind !== 'lesson').map(taskRow));
   }
 
@@ -90,6 +106,7 @@ export function createMainMenu({ root, places, tasks, chartData, isSolved, getBo
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
+    chartData ??= getChartData();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -140,13 +157,13 @@ export function createMainMenu({ root, places, tasks, chartData, isSolved, getBo
   $('#mm-sail').addEventListener('click', () => onSail(places.find((p) => p.id === placeId), boatKind));
   $('#mm-continue').addEventListener('click', close);
 
-  function open() {
+  function open(at = 'home') {
     boatKind = getBoatKind();
     $('#mm-continue').classList.toggle('hidden', !canContinue());
     renderTasks();
     root.classList.remove('hidden');
     document.body.classList.add('in-mainmenu');
-    show('home');
+    show(at);
     onOpen();
   }
   function close() {

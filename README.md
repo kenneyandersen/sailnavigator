@@ -34,6 +34,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 - `?boat=sail`: sejlbåd.
 - `?wind=260/9`: vind fra 260° med 9 m/s. `?current=80/1.2`: strøm mod 080° med 1,2 knob.
 - `?task=nordlobet`: åbner en opgave fra `js/tasks.js`.
+- `?lesson=roed-groen`: åbner en lektion fra `js/lessons.js`.
 
 ## Struktur
 
@@ -41,6 +42,10 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | --- | --- |
 | `js/config.js` | Kortets seed og størrelse, bådenes data (dybgang, fart, drejeevne) |
 | `js/world-data.js` | Håndplacerede ting til det faste seed: sejlrende, grund, kendetegn, start |
+| `js/lessons.js` | Lektionerne: trin, tekster og spørgsmål på dansk og engelsk |
+| `js/lesson-world.js` | Lektionskortet: et lille kort med åbent vand (ingen grafik) |
+| `js/lesson.js` | Viser lektionens kort, spørgsmål og mål |
+| `js/mark-picture.js` | Små billeder af mærkerne til lektionerne, taget af 3D-modellerne |
 | `js/marks.js` | Regler for placering af mærker, bemærkning ved usikker side |
 | `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |
 | `js/chart-ui.js` | Fuldt søkort og minikort (zoom, flyt, nord op / kurs op) |
