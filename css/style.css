@@ -421,8 +421,10 @@ body.sighting #minimap, body.sighting #info { display: none; }
 /* Diagnostics (?debug=1): comments on the chart. */
 .dbg-bar { position: absolute; z-index: 6; right: calc(var(--gutter) + env(safe-area-inset-right)); top: calc(var(--gutter) + env(safe-area-inset-top) + 60px); display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: calc(13px * var(--ts)); }
 .dbg-bar .btn { font-size: calc(13px * var(--ts)); padding: 4px 8px; }
-.dbg-fast { font-size: calc(12px * var(--ts)); padding: 4px 8px; white-space: nowrap; }
-.dbg-fast.active { background: #b45309; border-color: #b45309; }
+.turbo-btn { font-size: calc(12px * var(--ts)); padding: 4px 8px; white-space: nowrap; }
+.turbo-btn.active { background: #b45309; border-color: #b45309; }
+/* Low screens (a phone on its side): beside the throttle, for there is no room above it. */
+@media (max-height: 500px) { #btn-turbo { position: absolute; right: calc(100% + 10px); bottom: 0; } }
 .dbg-form { position: absolute; z-index: 9; left: 50%; bottom: 60px; transform: translateX(-50%); width: min(420px, calc(100vw - 2 * var(--gutter))); padding: 12px; }
 .dbg-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: calc(16px * var(--ts)); resize: vertical; }
 .dbg-buttons { display: flex; gap: 8px; margin-top: 8px; }

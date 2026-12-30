@@ -34,7 +34,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let held = 0; // seconds the boat has done what the step's `until` asks for
   let chartSeen = false; // the chart has been opened (`until: { chart: true }`)
   let found = false; // the boat has been on the step's båkelinje (no remark before that)
-  let study = null; // sailing round a ship before going on: { id, card (to go on from), night }
+  let study = null; // sailing round a ship before going on: { id, card (to go on from) }
+  let sky = null; // the student's own choice of night (true) or day (false), until the next card
+  let skyFree = false; // the lesson has shown the ships both by day and by night, so the student may choose
   let turned = false; // the bow has pointed along the step's båkelinje (no big arrow after that)
 
   const cards = () => steps[step]?.cards || [];
@@ -65,7 +67,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     goalEl.querySelector('.lesson-study').classList.toggle('hidden', !study);
     if (study) {
       goalEl.querySelector('.lesson-goal-text').textContent = t('lesson.studyGoal', { name: shipName(study.id) });
-      document.getElementById('btn-study-light').textContent = t(study.night ? 'lesson.studyDay' : 'lesson.studyNight');
+      document.getElementById('btn-study-light').textContent = t(isNight() ? 'lesson.studyDay' : 'lesson.studyNight');
       return;
     }
     if (card >= 0) document.getElementById('lesson-turn').classList.add('hidden');
@@ -135,6 +137,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
 
   function show(i) {
     card = i;
+    sky = null;
+    if (steps.slice(0, step + 1).some((s, j) => (s.cards || []).some((c, k) => (j < step || k <= i) && c.night !== undefined && c.night !== !!lesson.night))) skyFree = true;
     // Going back to a question that has been answered shows the answer.
     chosen = null;
     if (isLast() && !finished) onDone(lesson);
@@ -150,7 +154,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   }
   // The card is put away, and the boat can sail freely with the ship in view until the student goes on.
   function startStudy(id) {
-    study = { id, card, night: nightAt(card) };
+    sky = isNight();
+    study = { id, card };
     card = -1;
     document.activeElement?.blur();
     render();
@@ -163,7 +168,12 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     next();
   }
   document.getElementById('btn-study-done').addEventListener('click', endStudy);
-  document.getElementById('btn-study-light').addEventListener('click', (e) => { study.night = !study.night; e.currentTarget.blur(); render(); });
+  document.getElementById('btn-study-light').addEventListener('click', (e) => { turnSky(); e.currentTarget.blur(); });
+  const isNight = () => sky ?? nightAt(card);
+  function turnSky() {
+    sky = !isNight();
+    if (study) render();
+  }
   /** Is it night when card number `at` of this step is shown (−1: before the first)? */
   function nightAt(at) {
     let dark = !!lesson.night;
@@ -195,6 +205,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   function begin(part) {
     lesson = part;
     ({ steps } = part);
+    sky = null;
     step = 0;
     card = -1;
     finished = false;
@@ -280,6 +291,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
 
   return {
     toEnd,
+    /** Day or night as the student likes, once `skyFree`; the next card sets it back to what it tells about. */
+    turnSky,
+    get skyFree() { return skyFree; },
     get paused() { return card >= 0; },
     get state() { return { id: lesson.id, step, steps: steps.length, card, finished }; },
     /**
@@ -313,7 +327,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
      * Worked out from the card shown, so it is also right after "Tilbage" and after a jump.
      */
     get night() {
-      return study ? study.night : nightAt(card);
+      return isNight();
     },
     /** The ids of the parts to be seen: this one, and the next one too when the boat is on its way to it. */
     get partsInSight() {

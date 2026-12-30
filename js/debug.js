@@ -303,44 +303,20 @@ export function createDebug(game) {
   renderBar();
   onLangChange(renderBar);
 
-  // ---------- Speedboat: the same boat, but very fast, to get around the map while testing ----------
-  const normalSpec = boat.spec;
-  const fastSpec = { ...normalSpec, maxSpeedKn: 80, reverseMaxKn: 25, accelKn: 40, turnRate: 50 };
-  const fastBtn = document.createElement('button');
-  fastBtn.type = 'button';
-  fastBtn.className = 'btn dbg-fast';
-  document.getElementById('throttle').prepend(fastBtn);
-  function setFast(on) {
-    boat.spec = on ? fastSpec : normalSpec;
-    if (on && boat.isSailing) game.toggleMotor();
-    const max = boat.spec.maxSpeedKn * 0.5144;
-    boat.speed = Math.max(-max, Math.min(max, boat.speed)); // back to normal at once, not a long glide
-    fastBtn.classList.toggle('active', on);
-    fastBtn.setAttribute('aria-pressed', String(on));
-    return on;
-  }
-  const toggleFast = () => setFast(boat.spec !== fastSpec);
-  fastBtn.addEventListener('click', () => { toggleFast(); fastBtn.blur(); });
-  window.addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea, form')) return;
-    toggleFast();
-  });
   // In a lesson: to the end of the part, to see how it leads on to the next one.
   const endBtn = document.createElement('button');
   endBtn.type = 'button';
-  endBtn.className = 'btn dbg-fast';
+  endBtn.className = 'btn turbo-btn';
   const toEnd = () => { game.teleport(game.lesson.toEnd()); return game.lesson.state; };
   endBtn.addEventListener('click', () => toEnd());
   if (game.lesson) document.getElementById('throttle').prepend(endBtn);
 
-  const renderFast = () => {
-    fastBtn.textContent = t('dbg.fast');
-    fastBtn.title = t('dbg.fastHelp');
+  const renderEnd = () => {
     endBtn.textContent = t('dbg.toEnd');
     endBtn.title = t('dbg.toEndHelp');
   };
-  renderFast();
-  onLangChange(renderFast);
+  renderEnd();
+  onLangChange(renderEnd);
 
   // ---------- window.sn ----------
   const reload = (params) => { location.search = new URLSearchParams({ ...params, debug: '1' }).toString(); return 'reloading'; };
@@ -369,7 +345,7 @@ export function createDebug(game) {
     /** To the last card of the part of the lesson; the same as the "Til slut" button. */
     toEnd: () => (game.lesson ? toEnd() : 'not in a lesson'),
     /** The speedboat (80 knots) on or off; the same as the Turbo button and the T key. */
-    fast: (on = true) => setFast(on),
+    fast: (on = true) => game.setTurbo(on),
     /** 'sun' | 'cloudy' | 'overcast' | 'storm' | 'dynamic' */
     weather: (id) => game.chooseWeather(id),
     wind(from, ms) { settings.weather = 'static'; settings.windFrom = from; settings.windMs = ms; },

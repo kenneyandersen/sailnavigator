@@ -108,6 +108,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   // Lanterns of vessels (own boat and traffic), each seen only inside its sector:
   // masthead 225° ahead, sidelights 112.5° each side (red port, green starboard), stern 135° aft.
   const vessels = [];
+  let nowDark = 0;
   function addVessel({ model, lights, lanterns: given = null, length, beam, airDraft = 16, getHeading, active = () => true, own = false }) {
     const L = length;
     const B = beam;
@@ -158,17 +159,26 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
       scene.add(s);
       return { ...l, sprite: s, range: lanternRange(length, l.arc) };
     });
-    vessels.push({ model, getHeading, lanterns, active, own });
+    vessels.push({ model, getHeading, lanterns, active, own, studied: !!given });
   }
   /**
    * From here on the lanterns of this vessel (its model) are drawn `factor` times as large, and all other
-   * lights are too small to see: for the binoculars. back: true undoes it.
+   * lights are too small to see: for the binoculars. They also gather the light, so a weak lantern far off is
+   * as clear as a strong one. back: true undoes it.
    */
   function scaleLanterns(model, factor, back = false) {
     for (const l of lights) l.sprite.scale.multiplyScalar(back ? 1e6 : 1e-6);
     for (const v of vessels) {
-      const f = v.model === model ? factor : 1e-6;
-      for (const l of v.lanterns) l.sprite.scale.multiplyScalar(back ? 1 / f : f);
+      for (const l of v.lanterns) {
+        if (back) {
+          l.sprite.scale.setScalar(l.seen.scale);
+          l.sprite.material.opacity = l.seen.opacity;
+          continue;
+        }
+        l.seen = { scale: l.sprite.scale.x, opacity: l.sprite.material.opacity };
+        l.sprite.scale.setScalar(v.model === model ? l.size * factor : 1e-6);
+        l.sprite.material.opacity = Math.max(l.seen.opacity, 0.95 * nowDark);
+      }
     }
   }
   const inArc = (arc, rel) => {
@@ -252,11 +262,14 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
           if (!v.own && camera) l.sprite.position.addScaledVector(toCamera.copy(cam).sub(l.sprite.position).normalize(), 0.8);
           // The own boat's lanterns are seen from close by; others fade with distance and fog.
           const look = v.own || !camera ? { brightness: 1, size: 1 } : lightLook(cam.distanceTo(l.sprite.position), l.range, visibility);
-          l.sprite.scale.setScalar(l.size * look.size);
+          // A strong masthead light must not drown the coloured ones beside it.
+          l.sprite.scale.setScalar(l.size * (v.studied ? Math.min(look.size, lightLook(cam.distanceTo(l.sprite.position), 2).size) : look.size));
           l.sprite.visible = dark > 0.05 && v.model.visible && v.active() && inArc(l.arc, rel) && look.brightness > 0.01;
-          l.sprite.material.opacity = dark * look.brightness;
+          // The ships of the lessons are there to be read, so their lanterns weaken less with distance.
+          l.sprite.material.opacity = dark * (v.studied ? look.brightness ** 0.4 : look.brightness);
         }
       }
+      nowDark = dark;
       this.lastDark = dark;
       return dark;
     },

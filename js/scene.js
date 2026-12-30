@@ -1137,7 +1137,7 @@ const WORK_BOATS = {
   minesweeper(g, { length: L, beam: B }) {
     const grey = 0x7d8890;
     g.add(hull(L, B, 6, -2.5, grey), box(B * 0.7, 4, 14, grey, 0, 5.4, 0), box(B * 0.72, 1, 6, 0x22313f, 0, 6.6, -4.3));
-    g.add(pole(0, 19, -4, 0.16), box(11.4, 0.2, 0.2, 0x55606a, 0, 15.6, -4), pole(0, 11, -10, 0.1));
+    g.add(pole(0, 25, -4, 0.18), box(15.4, 0.2, 0.2, 0x55606a, 0, 19.6, -4), pole(0, 11, -10, 0.1));
   },
 };
 function box(w, h, d, colour, x, y, z) {

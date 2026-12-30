@@ -88,10 +88,11 @@ export const LESSON_SHIPS = {
     { id: 'graeveren', name: 'Kolding', type: 'dredger', x: -570, z: 2200, heading: 90, aim: { y: 10.5, h: 26 },
       shapes: [{ at: [0, 18.8, 6], list: ['ball', 'diamond', 'ball'], r: 1, gap: 2.8 }, { at: [-8, 9.6, 6], list: ['ball', 'ball'], r: 1, gap: 2.8 }, { at: [8, 9.6, 6], list: ['diamond', 'diamond'], r: 1, gap: 2.8 }],
       lanterns: [...allRound(['red', 'white', 'red'], [0, 18.8, 6], 2.8), ...allRound(['red', 'red'], [-8, 9.6, 6], 2.8), ...allRound(['green', 'green'], [8, 9.6, 6], 2.8)] },
-    // A minesweeper at work must be given 1000 m, so she lies that far away.
-    { id: 'soeloeven', name: 'Søløven', type: 'minesweeper', x: 600, z: 2230, heading: 270, aim: { y: 9, h: 24 },
-      shapes: [{ at: [0, 18, -4], list: ['ball'], r: 1.1 }, { at: [-5.5, 14, -4], list: ['ball'], r: 1.1 }, { at: [5.5, 14, -4], list: ['ball'], r: 1.1 }],
-      lanterns: [masthead(11, -10), ...allRound(['green'], [0, 18, -4], 0), ...allRound(['green'], [-5.5, 14, -4], 0), ...allRound(['green'], [5.5, 14, -4], 0), ...sides(4.2, 6.5, -6), stern(4, 21)] },
+    // A minesweeper at work must be given 1000 m, so she lies that far away. Her mast is tall and the yard wide,
+    // so the three green lights can be told apart from the white one at that distance.
+    { id: 'soeloeven', name: 'Søløven', type: 'minesweeper', x: 600, z: 2230, heading: 270, aim: { y: 13.5, h: 32 },
+      shapes: [{ at: [0, 24, -4], list: ['ball'], r: 1.2 }, { at: [-7.5, 18, -4], list: ['ball'], r: 1.2, line: [[-7.5, 19.6, -4], [-7.5, 16.5, -4]] }, { at: [7.5, 18, -4], list: ['ball'], r: 1.2, line: [[7.5, 19.6, -4], [7.5, 16.5, -4]] }],
+      lanterns: [masthead(11, -10), ...allRound(['green'], [0, 24, -4], 0), ...allRound(['green'], [-7.5, 18, -4], 0), ...allRound(['green'], [7.5, 18, -4], 0), ...sides(4.2, 6.5, -6), stern(4, 21)] },
   ],
 };
 
@@ -101,7 +102,7 @@ const SIZES = {
   barge: { length: 45, beam: 12, draft: 2.5, airDraft: 9 },
   pilot: { length: 12, beam: 4, draft: 1.2, airDraft: 7.5 },
   dredger: { length: 40, beam: 14, draft: 2.5, airDraft: 20 },
-  minesweeper: { length: 43, beam: 9, draft: 2.5, airDraft: 19 },
+  minesweeper: { length: 43, beam: 9, draft: 2.5, airDraft: 25 },
 };
 const AWAY = 1e6; // where the ships of the other parts wait
 

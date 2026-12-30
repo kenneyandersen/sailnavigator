@@ -640,11 +640,12 @@ onLangChange(() => {
   chartView.render();
 });
 
+let skyFree = false; // in a lesson: may the student choose day or night?
 // In a lesson, keys for things it does not show do nothing (mark info, night, bridge, course table, bearings).
 if (lessonData) {
   const needs = { KeyI: 'markInfo', KeyK: 'schema', KeyP: 'sight' };
   window.addEventListener('keydown', (e) => {
-    if (['KeyN', 'KeyB'].includes(e.code) || (needs[e.code] && !shows(needs[e.code]))) e.stopPropagation();
+    if (e.code === 'KeyB' || (e.code === 'KeyN' && !skyFree) || (needs[e.code] && !shows(needs[e.code]))) e.stopPropagation();
   }, true);
 }
 const input = createInput({
@@ -659,6 +660,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyN') toggleDayNight();
   if (e.code === 'KeyB') callBridge();
   if (e.code === 'KeyE') toggleMotor();
+  if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleTurbo();
   if (e.code === 'KeyV' && !e.repeat) toggleWatch();
   if (boat.isSailing && !e.repeat && (e.code === 'KeyW' || e.code === 'ArrowUp')) stepSail(1);
   if (boat.isSailing && !e.repeat && (e.code === 'KeyS' || e.code === 'ArrowDown')) stepSail(-1);
@@ -741,15 +743,32 @@ function toggleMotor() {
   boat.motor = !boat.motor;
   input.state.throttle = 0;
   if (boat.motor) boat.sail = 0; // sails down under engine
+  else setTurbo(false);
   renderBoatControls();
 }
 motorBtn.addEventListener('click', toggleMotor);
+// Turbo: the same boat, but very fast, to get around the map.
+const normalSpec = boat.spec;
+const turboSpec = { ...normalSpec, maxSpeedKn: 80, reverseMaxKn: 25, accelKn: 40, turnRate: 50 };
+const turboBtn = document.getElementById('btn-turbo');
+function setTurbo(on) {
+  if (on && boat.isSailing) toggleMotor();
+  boat.spec = on ? turboSpec : normalSpec;
+  const max = boat.spec.maxSpeedKn * 0.5144;
+  boat.speed = Math.max(-max, Math.min(max, boat.speed)); // back to normal at once, not a long glide
+  turboBtn.classList.toggle('active', on);
+  turboBtn.setAttribute('aria-pressed', String(on));
+  return on;
+}
+const toggleTurbo = () => setTurbo(boat.spec !== turboSpec);
+turboBtn.addEventListener('click', () => { toggleTurbo(); turboBtn.blur(); }); // the keys steer again
 onLangChange(renderBoatControls);
 const isNight = () => !(hours >= 6 && hours < 18);
 function renderDayNight() {
   refreshToolbar();
 }
 function toggleDayNight() {
+  if (lessonData) { lesson.turnSky(); return; } // the lesson turns the sky
   hours = hours >= 6 && hours < 18 ? 22 : 12;
   renderDayNight();
 }
@@ -1011,7 +1030,7 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'weatherMap', icon: 'weatherMap', phone: true, label: () => t('tb.weatherMap'), visible: () => settings.weather === 'dynamic', onClick: () => { closeMenu(); openWeatherMap(); } },
   { id: 'markInfo', icon: 'markInfo', phone: true, label: () => t('tb.markInfo'), isOn: () => settings.markInfo, onClick: toggleMarkInfo },
   { id: 'nightLight', icon: 'sun', phone: !!lessonData, label: () => t('tb.nightLight'), visible: isNight, onClick: () => { closeMenu(); nightPanel.classList.toggle('hidden'); } },
-  { id: 'night', icon: 'night', phone: false, label: () => t('tb.night'), isOn: isNight, onClick: toggleDayNight },
+  { id: 'night', icon: 'night', phone: !!lessonData, label: () => t('tb.night'), isOn: isNight, visible: () => !lessonData || skyFree, onClick: toggleDayNight },
   { id: 'seeBottom', icon: 'seeBottom', label: () => t('tb.seeBottom'), isOn: () => settings.seeBottom, onClick: () => { settings.seeBottom = !settings.seeBottom; saveSettings(); } },
   { id: 'current', icon: 'current', label: () => t('tb.current'), isOn: () => settings.showCurrent, onClick: toggleCurrentArrows },
   { id: 'wind', icon: 'wind', label: () => t('tb.wind'), isOn: () => settings.showWind, onClick: toggleWindArrows },
@@ -1019,7 +1038,7 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'sound', icon: 'sound', iconOff: 'soundOff', phone: !!lessonData, label: () => t('tb.sound'), isOn: () => settings.sound, onClick: toggleSound },
   { id: 'fullscreen', icon: 'fullscreen', menuOnly: !!lessonData, label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
     onClick: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); } },
-].filter((b) => !lessonData || ['nightLight', 'sound', 'fullscreen'].includes(b.id)));
+].filter((b) => !lessonData || ['nightLight', 'night', 'sound', 'fullscreen'].includes(b.id)));
 document.addEventListener('fullscreenchange', refreshToolbar);
 onLangChange(refreshToolbar);
 if (params.get('view') === 'chart') chartView.open();
@@ -1412,6 +1431,7 @@ function step(realDt, draw) {
     traffic.show(lesson.partsInSight);
     if (lesson.told) traffic.wake(lesson.told);
     traffic.update(lesson.paused && !inMenu && menuEl.classList.contains('hidden') ? realDt : dt);
+    if (lesson.skyFree !== skyFree) { skyFree = lesson.skyFree; refreshToolbar(); }
     // Night falls, or day comes, in a couple of seconds.
     if (lesson.night !== lessonNight) { lessonNight = lesson.night; skyTurning = true; }
     if (skyTurning) {
@@ -1752,7 +1772,7 @@ if (debugOn) {
     step: (dt) => { skippedMs += dt * 1000; step(dt, false); },
     look: (yaw) => { lookYaw = yaw; lookIdleSince = yaw ? Infinity : gameNow(); },
     teleport,
-    toggleMotor,
+    setTurbo,
     chooseWeather,
     closeChartMenu,
     openChart: (open) => { if (open !== chartView.isOpen) chartView.toggle(); },
