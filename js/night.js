@@ -6,13 +6,16 @@ import { parseLight, isOn, lightColour, lightsFor, sectorColour, colourAt, light
 
 const SKY_DAY = new THREE.Color(0xaccde8); // at the horizon (the sky dome is bluer higher up)
 const SKY_DUSK = new THREE.Color(0xd99a7a);
-// How dark the night is: 'normal', 'darker' or 'darkest' (a dark night without a moon).
-// Each level has its own night sky and the light that is left on land and water.
-const NIGHT_LEVELS = {
-  normal: { sky: new THREE.Color(0x060c18), ambient: 0.12 },
-  darker: { sky: new THREE.Color(0x03060d), ambient: 0.05 },
-  darkest: { sky: new THREE.Color(0x010205), ambient: 0.012 },
-};
+// How light the night is, 0–4, since screens differ a lot: 0 is a dark night without a moon, 2 is normal.
+// Each step has its own night sky and the light that is left on land and water; in between they are mixed.
+const NIGHT_LEVELS = [
+  { sky: new THREE.Color(0x010205), ambient: 0.012 },
+  { sky: new THREE.Color(0x03060d), ambient: 0.05 },
+  { sky: new THREE.Color(0x060c18), ambient: 0.12 },
+  { sky: new THREE.Color(0x12213a), ambient: 0.32 },
+  { sky: new THREE.Color(0x243c5c), ambient: 0.7 },
+];
+const nightSky = new THREE.Color();
 
 function smoothstep(a, b, x) {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -171,16 +174,19 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     /** The time a light's pattern is counted in: `seconds` moved by its own phase. */
     clockOf: (id, seconds) => seconds + (lights.find((l) => l.item.id === id)?.phase ?? 0),
     /** visibility: how far one can see (m) in fog and rain; lights reach a little further. */
-    update(hours, seconds, boat, boatModel, camera, level = 'normal', visibility = Infinity) {
-      const nightLevel = NIGHT_LEVELS[level] || NIGHT_LEVELS.normal;
+    update(hours, seconds, boat, boatModel, camera, level = 2, visibility = Infinity) {
+      const lo = NIGHT_LEVELS[Math.floor(level)];
+      const hi = NIGHT_LEVELS[Math.ceil(level)];
+      const between = level - Math.floor(level);
+      nightSky.copy(lo.sky).lerp(hi.sky, between);
       const dark = darkness(hours);
       const h = sunHeight(hours);
       // Sky: day, then a warm dusk near sunset and sunrise, then night.
       const duskAmount = Math.max(0, 1 - Math.abs(h) / 0.18);
-      sky.copy(SKY_DAY).lerp(nightLevel.sky, dark).lerp(SKY_DUSK, duskAmount * 0.45 * (1 - dark));
+      sky.copy(SKY_DAY).lerp(nightSky, dark).lerp(SKY_DUSK, duskAmount * 0.45 * (1 - dark));
       scene.background.copy(sky);
       scene.fog.color.copy(sky);
-      hemi.intensity = 1.4 * (1 - dark) + nightLevel.ambient;
+      hemi.intensity = 1.4 * (1 - dark) + lo.ambient + (hi.ambient - lo.ambient) * between;
       // Unlit båker fade into the dark; lit ones keep their colour.
       const f = Math.max(0.004, 1 - dark); // colours are linear: at night only a faint silhouette is left
       for (const m of unlitDaymarks) m.color.copy(m.userData.base).multiplyScalar(f);

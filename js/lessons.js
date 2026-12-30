@@ -62,6 +62,7 @@ export const LESSONS = [
     lesson: 'intro',
     part: 1,
     show: [],
+    cardAbove: true, // the cards tell about the throttle and the rudder, so they must not cover them
     start: { x: -150, z: 1050, heading: 0 },
     da: { title: 'Gas og ror', text: 'Sejl frem, stop, bak og drej' },
     en: { title: 'Throttle and rudder', text: 'Go ahead, stop, go astern and turn' },
@@ -201,12 +202,12 @@ export const LESSONS = [
         cards: [
           {
             da: { title: 'Kompasset', text: [
-              'Nu er kompasset kommet frem nederst til venstre. Den røde streg foroven viser, hvor stævnen peger. Det er din kurs.',
+              'Nu er kompasset kommet frem i venstre side. Den røde streg foroven viser, hvor stævnen peger. Det er din kurs.',
               'N er nord, Ø er øst, S er syd, og V er vest.',
               'Når båden drejer, ser det ud, som om skiven drejer rundt. I virkeligheden bliver den ved med at pege mod nord.',
             ] },
             en: { title: 'The compass', text: [
-              'The compass has now appeared at the bottom left. The red line at the top shows where the bow points. That is your heading.',
+              'The compass has now appeared on the left. The red line at the top shows where the bow points. That is your heading.',
               'N is north, E is east, S is south and W is west.',
               'When the boat turns, the card seems to turn round. In fact it keeps pointing north.',
             ] },
@@ -339,12 +340,12 @@ export const LESSONS = [
           },
           {
             da: { title: 'Sejl efter kortet', text: [
-              'Der er nu et grønt mærke på minikortet øverst til højre. Det findes kun på kortet, så der er ingen søjle på vandet.',
+              'Der er nu et grønt mærke på minikortet. Det findes kun på kortet, så der er ingen søjle på vandet.',
               'Når du sejler videre, kan du også åbne det store søkort. Se, hvilken retning mærket ligger i, og styr den vej efter kompasset.',
               'Den røde pil på kortet viser, om du er på vej.',
             ] },
             en: { title: 'Sail by the chart', text: [
-              'There is now a green mark on the small chart at the top right. It is only on the chart, so there is no column on the water.',
+              'There is now a green mark on the small chart. It is only on the chart, so there is no column on the water.',
               'Once you sail on, you can also open the full chart. See which direction the mark lies in, and steer that way by the compass.',
               'The red arrow on the chart shows whether you are on your way.',
             ] },
@@ -1467,10 +1468,12 @@ export const LESSONS = [
             da: { title: 'Det er blevet mørkt', text: [
               'Om natten kan du hverken se fyrtårnene eller bøjernes form. Du ser kun lys.',
               'Hvert fyr lyser på sin egen måde. Det kaldes fyrets karakter, og den står i søkortet.',
+              'Er natten for mørk eller for lys på din skærm, så tryk på solen øverst.',
             ] },
             en: { title: 'Night has fallen', text: [
               'At night you can see neither the lighthouses nor the shape of the buoys. You only see lights.',
               'Each light shines in its own way. This is called its characteristic, and it is given on the chart.',
+              'If the night is too dark or too light on your screen, press the sun at the top.',
             ] },
           },
           {

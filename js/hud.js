@@ -1,6 +1,6 @@
 // Instruments on screen: steering compass, log, echo sounder, throttle and rudder.
 
-import { t, onLangChange } from './i18n.js';
+import { t, onLangChange, formatNumber } from './i18n.js';
 
 /** Draws a steering compass seen from the helm: the card turns, the lubber line stays at the top. */
 function drawCompass(ctx, w, heading, cardinals) {
@@ -101,6 +101,9 @@ export function createHud() {
     rudderKnob: document.querySelector('#rudder .knob'),
     message: $('message'),
     compass: $('compass'),
+    speedo: $('speedo'),
+    speedoKn: document.querySelector('.speedo-kn'),
+    speedoNow: document.querySelector('.speedo-now'),
   };
   const ctx = el.compass.getContext('2d');
   let compassSize = 0;
@@ -149,6 +152,13 @@ export function createHud() {
     if (now - lastText > 100) {
       lastText = now;
       el.stw.textContent = boat.speedKn.toFixed(1);
+      const kn = Math.abs(boat.speedKn);
+      const part = Math.min(100, (kn / compass.topKn) * 100);
+      el.speedoKn.textContent = formatNumber(kn, 1);
+      // The round end of a line of no length would still show as a dot.
+      el.speedoNow.style.strokeDasharray = `${part} 200`;
+      el.speedoNow.style.visibility = part < 1 ? 'hidden' : '';
+      el.speedo.classList.toggle('astern', boat.speedKn < -0.05);
       // Speed over ground comes from GPS, so it is hidden in bestiksejlads.
       el.sog.textContent = compass.hideSog ? '–' : boat.speedOverGroundKn.toFixed(1);
       el.log.textContent = boat.logNm.toFixed(2);

@@ -26,22 +26,29 @@
     </header>
 
     <div id="menu" class="overlay menu-overlay hidden">
-      <nav class="menu panel" aria-label="Menu">
+      <nav class="menu mm-panel panel" aria-label="Menu" tabindex="-1">
         <div class="menu-head">
-          <b data-i18n="title">Sail Navigator</b>
+          <h2 data-i18n="menu">Menu</h2>
           <button id="btn-menu-close" class="icon-btn" type="button" data-i18n-title="close" aria-label="Luk"></button>
         </div>
-        <button id="btn-mainmenu" class="menu-row" type="button"><span class="menu-icon" data-icon="home"></span><span class="menu-label" data-i18n="mainMenu">Hovedmenu</span></button>
+        <div class="menu-main">
+          <button id="btn-resume" class="mm-row mm-primary" type="button"><span class="mm-icon menu-icon" data-icon="play"></span><span class="mm-text"><b data-i18n="menuResume"></b><small data-i18n="menuResumeHelp"></small></span></button>
+          <button id="btn-restart-part" class="mm-row lesson-only" type="button"><span class="mm-icon menu-icon" data-icon="restart"></span><span class="mm-text"><b data-i18n="menuRestart"></b><small data-i18n="menuRestartHelp"></small></span></button>
+          <button id="btn-parts" class="mm-row lesson-only" type="button"><span class="mm-icon menu-icon" data-icon="lessons"></span><span class="mm-text"><b data-i18n="menuParts"></b><small data-i18n="menuPartsHelp"></small></span></button>
+          <button id="btn-mainmenu" class="mm-row" type="button"><span class="mm-icon menu-icon" data-icon="home"></span><span class="mm-text"><b data-i18n="mainMenu"></b><small data-i18n="menuMainHelp"></small></span></button>
+        </div>
         <label class="field menu-goto"><span data-i18n="gotoTitle">Gå til eller start en opgave</span>
           <select id="goto" class="btn goto" aria-label="Gå til"></select>
         </label>
         <div class="menu-section" data-i18n="menuShow">Vis og slå til/fra</div>
         <div id="menu-toggles"></div>
-        <div class="menu-section" data-i18n="menuMore">Mere</div>
-        <button id="btn-settings" class="menu-row" type="button"><span class="menu-icon" data-icon="settings"></span><span class="menu-label" data-i18n="settings">Indstillinger</span></button>
-        <button id="btn-help" class="menu-row" type="button"><span class="menu-icon" data-icon="help"></span><span class="menu-label" data-i18n="help">Hjælp</span></button>
-        <button id="btn-lang" class="menu-row" type="button"><span class="menu-icon" data-icon="lang"></span><span class="menu-label" data-i18n="switchLang">English</span></button>
-        <button id="btn-copy-link" class="menu-row" type="button"><span class="menu-icon" data-icon="link"></span><span class="menu-label" data-i18n="copyLink">Kopiér link til denne position</span></button>
+        <div class="text-size"><span data-i18n="textSize">Tekststørrelse</span><span role="group" data-i18n-title="textSize"><button class="btn" type="button" data-ts="1" style="font-size:15px" data-i18n-title="textSize1">A</button><button class="btn" type="button" data-ts="1.2" style="font-size:20px" data-i18n-title="textSize2">A</button><button class="btn" type="button" data-ts="1.4" style="font-size:26px" data-i18n-title="textSize3">A</button></span></div>
+        <div class="mm-foot">
+          <button id="btn-settings" class="btn" type="button" data-i18n="settings">Indstillinger</button>
+          <button id="btn-help" class="btn" type="button" data-i18n="help">Hjælp</button>
+          <button id="btn-lang" class="btn" type="button" data-i18n="switchLang">English</button>
+          <button id="btn-copy-link" class="btn" type="button"><span class="menu-label" data-i18n="copyLink">Kopiér link til denne position</span></button>
+        </div>
         <input id="link-out" class="link-out hidden" type="text" readonly>
         <span id="link-status" class="note"></span>
       </nav>
@@ -61,6 +68,7 @@
             <button id="mm-help" class="btn" type="button" data-i18n="help">Hjælp</button>
             <button id="mm-lang" class="btn" type="button" data-i18n="switchLang">English</button>
           </div>
+          <div class="text-size"><span data-i18n="textSize">Tekststørrelse</span><span role="group" data-i18n-title="textSize"><button class="btn" type="button" data-ts="1" style="font-size:15px" data-i18n-title="textSize1">A</button><button class="btn" type="button" data-ts="1.2" style="font-size:20px" data-i18n-title="textSize2">A</button><button class="btn" type="button" data-ts="1.4" style="font-size:26px" data-i18n-title="textSize3">A</button></span></div>
         </div>
         <div class="mm-page hidden" data-page="lessons">
           <div class="mm-head"><button class="icon-btn" type="button" data-goto="home" data-icon="back" data-i18n-title="mm.back"></button><h2 data-i18n="mm.lessons">Lektioner</h2></div>
@@ -91,6 +99,13 @@
         </div>
       </div>
     </div>
+
+    <section id="night-panel" class="panel night-panel hidden">
+      <label for="night-light" data-i18n="nightLight">Lys om natten</label>
+      <div class="night-row"><span class="menu-icon" data-icon="night"></span><input id="night-light" type="range" min="0" max="4" step="0.1"><span class="menu-icon" data-icon="sun"></span></div>
+      <p class="note" data-i18n="nightLightHelp"></p>
+      <button id="btn-night-done" class="btn primary" type="button" data-i18n="done">Færdig</button>
+    </section>
 
     <section id="lesson-goal" class="panel lesson-goal hidden" aria-live="polite">
       <span class="lesson-goal-text"></span>
@@ -150,6 +165,7 @@
     </section>
 
     <div id="throttle" class="slider vertical">
+      <div id="speedo" class="speedo panel" data-i18n-title="speedo"><svg viewBox="0 0 64 48"><path d="M6 34A26 26 0 0 1 58 34"/><path class="speedo-now" d="M6 34A26 26 0 0 1 58 34" pathLength="100"/><text class="speedo-kn" x="32" y="33">0,0</text><text class="speedo-unit" x="32" y="46" data-i18n="unitKn">kn</text></svg></div>
       <span class="label" data-i18n="throttle">Gas</span>
       <div class="track"><div class="zero"></div><div class="knob"></div></div>
       <div id="sail-buttons" class="sail-buttons hidden" role="group">
@@ -207,7 +223,7 @@
       <div class="chart-bar">
         <button id="btn-print" class="btn" type="button" data-i18n="print">Udskriv</button>
         <button id="btn-chart-centre" class="btn" type="button" data-i18n="centreBoat">Båden i midten</button>
-        <button id="btn-chart-close" class="btn" type="button" data-i18n="close">Luk</button>
+        <button id="btn-chart-close" class="btn" type="button"><span aria-hidden="true">✕</span><span data-i18n="closeChart">Luk kortet</span></button>
       </div>
     </div>
 
@@ -375,13 +391,6 @@
           </select>
         </label>
         <p class="note" data-i18n="timeFlowsHelp"></p>
-        <label class="field"><span data-i18n="nightLevel">Nattens mørke</span>
-          <select id="set-night">
-            <option value="normal" data-i18n="nightNormal">Normal</option>
-            <option value="darker" data-i18n="nightDarker">Mørkere</option>
-            <option value="darkest" data-i18n="nightDarkest">Meget mørkt (ingen måne)</option>
-          </select>
-        </label>
         </div>
         </div>
         <div class="dialog-buttons">

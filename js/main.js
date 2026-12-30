@@ -17,7 +17,7 @@ import { createNight } from './night.js';
 import { sectorColour } from './lights.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
-import { buildChartRaster, buildSoundings } from './chart.js';
+import { buildChartRaster, buildSoundings, setChartTextScale } from './chart.js';
 import { createChartView, createMinimap, printChart } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem, encounterItem } from './info.js';
 import { courseSchema, compassFromTrue, toLatLon, fromLatLon, degMin } from './nav.js';
@@ -92,7 +92,7 @@ const settings = {
   variation: 4, // degrees, East +
   timeFlows: true,
   timeSpeed: 1, // 1 = real time; 10 or 60 = faster
-  nightLevel: 'normal', // 'normal', 'darker' or 'darkest'
+  nightLight: 2, // how light the night is on this screen, 0–4 (NIGHT_LEVELS in js/night.js)
   windFrom: 270, // degrees the wind comes from
   windMs: 0, // m/s
   currentTo: 90, // degrees the current sets towards
@@ -111,11 +111,15 @@ const settings = {
   sky: 'cloudy', // fixed weather: 'sun', 'cloudy', 'overcast' or 'storm' (see SKIES in weather.js)
   weather: 'static', // 'static': wind, fog and rain as set; 'dynamic': lows with fronts pass over
   sound: false,
+  textSize: 1, // 1, 1.2 or 1.4
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch { /* ignore */ }
 // Older saved settings had one switch for both arrows.
 if (settings.showFlow === false) { settings.showCurrent = false; settings.showWind = false; }
 delete settings.showFlow;
+// The night used to have three fixed levels.
+if (settings.nightLevel) { settings.nightLight = { darkest: 0, darker: 1 }[settings.nightLevel] ?? 2; delete settings.nightLevel; }
+settings.nightLight = Math.min(4, Math.max(0, Number(settings.nightLight) || 0));
 // A lesson starts from calm, clear weather (at noon, or in the dark with `night`), whatever the student has set for free sailing
 // (saveSettings does nothing in a lesson, so those settings are still there afterwards).
 if (lessonData) {
@@ -224,11 +228,28 @@ function toggleSound() {
   settings.sound = !settings.sound;
   sound.setEnabled(settings.sound);
   if (!lessonData) { saveSettings(); return; }
-  // The one choice a lesson remembers; the student's other settings stay as they were.
+  keepSetting('sound');
+}
+// Sound and text size are remembered from a lesson too; the student's other settings stay as they were.
+function keepSetting(key) {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'), sound: settings.sound }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'), [key]: settings[key] }));
   } catch { /* storage unavailable */ }
 }
+
+// Text size: chosen in the main menu or the menu (☰).
+function applyTextSize() {
+  if (![1, 1.2, 1.4].includes(settings.textSize)) settings.textSize = 1;
+  document.documentElement.style.setProperty('--user-ts', settings.textSize);
+  setChartTextScale(settings.textSize);
+  for (const b of document.querySelectorAll('[data-ts]')) {
+    const on = Number(b.dataset.ts) === settings.textSize;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+}
+for (const b of document.querySelectorAll('[data-ts]')) b.addEventListener('click', () => { settings.textSize = Number(b.dataset.ts); keepSetting('textSize'); applyTextSize(); });
+applyTextSize();
 
 // ---------- 3D scene ----------
 const canvas = document.getElementById('scene');
@@ -445,7 +466,19 @@ function closeMenu() { menuEl.classList.add('hidden'); }
 document.getElementById('btn-menu').innerHTML = icon('menu');
 document.getElementById('btn-menu-close').innerHTML = icon('close');
 for (const el of document.querySelectorAll('.menu-icon[data-icon]')) el.innerHTML = icon(el.dataset.icon);
-document.getElementById('btn-menu').addEventListener('click', () => menuEl.classList.remove('hidden'));
+const openMenu = () => { menuEl.classList.remove('hidden'); menuEl.querySelector('.menu').scrollTop = 0; document.getElementById('btn-resume').focus({ preventScroll: true }); };
+document.getElementById('btn-menu').addEventListener('click', openMenu);
+document.getElementById('btn-resume').addEventListener('click', closeMenu);
+document.getElementById('btn-restart-part').addEventListener('click', () => window.location.reload()); // the address holds the part under way
+document.getElementById('btn-parts').addEventListener('click', () => { closeMenu(); mainMenu.open('lesson', lessonData.lesson); });
+// The keys belong to the menu while it is open; Escape closes it (or first a dialog on top of it).
+window.addEventListener('keydown', (e) => {
+  if (menuEl.classList.contains('hidden') || mainMenu?.isOpen) return;
+  e.stopPropagation();
+  if (e.code !== 'Escape') return;
+  const dialog = [...document.querySelectorAll('.overlay:not(.hidden)')].find((d) => d !== menuEl);
+  (dialog || menuEl).classList.add('hidden');
+}, true);
 document.getElementById('btn-menu-close').addEventListener('click', closeMenu);
 menuEl.addEventListener('click', (e) => { if (e.target === menuEl) closeMenu(); });
 let toolbar = null;
@@ -832,7 +865,6 @@ function openSettings(tabId) {
   document.getElementById('set-current-to').value = settings.currentTo;
   document.getElementById('set-current-kn').value = settings.currentKn;
   document.getElementById('set-current-mode').value = settings.currentMode;
-  document.getElementById('set-night').value = settings.nightLevel;
   document.getElementById('set-fog').value = settings.fog;
   document.getElementById('set-rain').value = settings.rain;
   document.getElementById('set-sky').value = settings.sky;
@@ -860,7 +892,6 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
   settings.currentTo = num('set-current-to', 0, 359);
   settings.currentKn = num('set-current-kn', 0, 6);
   settings.currentMode = document.getElementById('set-current-mode').value;
-  settings.nightLevel = document.getElementById('set-night').value;
   settings.fog = document.getElementById('set-fog').value;
   settings.rain = document.getElementById('set-rain').value;
   settings.sky = document.getElementById('set-sky').value;
@@ -961,13 +992,22 @@ document.getElementById('btn-wxpick-more').addEventListener('click', () => { wxP
 wxPickEl.addEventListener('click', (e) => { if (e.target === wxPickEl) wxPickEl.classList.add('hidden'); });
 onLangChange(renderWeatherPicker);
 
+// Light at night: a small panel with a slider, so the scene can be seen while it is set.
+const nightPanel = document.getElementById('night-panel');
+const nightSlider = document.getElementById('night-light');
+nightSlider.value = settings.nightLight;
+nightSlider.addEventListener('input', () => { settings.nightLight = Number(nightSlider.value); });
+nightSlider.addEventListener('change', () => { keepSetting('nightLight'); nightSlider.blur(); }); // the arrow keys steer again
+document.getElementById('btn-night-done').addEventListener('click', () => nightPanel.classList.add('hidden'));
+
 // Toolbar: quick switches in the top bar (the most used also on a phone) and in the menu.
 toolbar = createToolbar(document.getElementById('toolbar'), document.getElementById('menu-toggles'), [
   { id: 'chart', icon: 'chart', phone: true, label: () => t('tb.chart'), onClick: () => { closeMenu(); chartView.toggle(); } },
   { id: 'weather', icon: 'weather', phone: true, label: () => t('tb.weather'), onClick: () => { closeMenu(); openWeatherPicker(); } },
   { id: 'weatherMap', icon: 'weatherMap', phone: true, label: () => t('tb.weatherMap'), visible: () => settings.weather === 'dynamic', onClick: () => { closeMenu(); openWeatherMap(); } },
   { id: 'markInfo', icon: 'markInfo', phone: true, label: () => t('tb.markInfo'), isOn: () => settings.markInfo, onClick: toggleMarkInfo },
-  { id: 'night', icon: 'night', phone: true, label: () => t('tb.night'), isOn: isNight, onClick: toggleDayNight },
+  { id: 'nightLight', icon: 'sun', phone: !!lessonData, label: () => t('tb.nightLight'), visible: isNight, onClick: () => { closeMenu(); nightPanel.classList.toggle('hidden'); } },
+  { id: 'night', icon: 'night', phone: false, label: () => t('tb.night'), isOn: isNight, onClick: toggleDayNight },
   { id: 'seeBottom', icon: 'seeBottom', label: () => t('tb.seeBottom'), isOn: () => settings.seeBottom, onClick: () => { settings.seeBottom = !settings.seeBottom; saveSettings(); } },
   { id: 'current', icon: 'current', label: () => t('tb.current'), isOn: () => settings.showCurrent, onClick: toggleCurrentArrows },
   { id: 'wind', icon: 'wind', label: () => t('tb.wind'), isOn: () => settings.showWind, onClick: toggleWindArrows },
@@ -975,18 +1015,19 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'sound', icon: 'sound', iconOff: 'soundOff', phone: !!lessonData, label: () => t('tb.sound'), isOn: () => settings.sound, onClick: toggleSound },
   { id: 'fullscreen', icon: 'fullscreen', menuOnly: !!lessonData, label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
     onClick: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); } },
-].filter((b) => !lessonData || ['sound', 'fullscreen'].includes(b.id)));
+].filter((b) => !lessonData || ['nightLight', 'sound', 'fullscreen'].includes(b.id)));
 document.addEventListener('fullscreenchange', refreshToolbar);
 onLangChange(refreshToolbar);
 if (params.get('view') === 'chart') chartView.open();
 if (params.get('view') === 'weather') wxMapEl.classList.remove('hidden'); // drawn once the weather is known
 if (params.get('view') === 'wxpick') openWeatherPicker();
-if (params.get('view') === 'menu') menuEl.classList.remove('hidden');
+if (params.get('view') === 'menu') openMenu();
 if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 
 // ---------- Lesson ----------
 // Hides what the part under way does not use.
 function showLessonParts() {
+  document.body.classList.toggle('card-above', !!lessonData.cardAbove);
   for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['sight', '#bearings'], ['compass', '#compass-wrap'], ['minimap', '#minimap'],
     ['chartTools', '.chart-tools'], ['chartTools', '#btn-print'], ['position', '#chart-pos']]) {
     document.querySelector(el).classList.toggle('lesson-off', !shows(id));
@@ -1075,7 +1116,7 @@ const mainMenu = features ? createMainMenu({
   },
 }) : null;
 document.getElementById('btn-mainmenu').classList.toggle('hidden', !mainMenu);
-document.getElementById('btn-mainmenu').addEventListener('click', () => mainMenu.open());
+document.getElementById('btn-mainmenu').addEventListener('click', () => { closeMenu(); mainMenu.open(); });
 document.getElementById('mm-settings').addEventListener('click', () => openSettings());
 document.getElementById('mm-help').addEventListener('click', toggleHelp);
 document.getElementById('mm-lang').addEventListener('click', toggleLang);
@@ -1296,7 +1337,7 @@ function frame() {
 function step(realDt, draw) {
   // Paused behind the main menu: the sea still moves, but boats and clock stand still.
   const inMenu = !!mainMenu?.isOpen;
-  const paused = inMenu || !!lesson?.paused; // or while a lesson explains something
+  const paused = inMenu || !menuEl.classList.contains('hidden') || !!lesson?.paused; // the menu (☰), or a lesson explains something
   const dt = paused ? 0 : realDt;
   const now = gameNow();
   elapsed += realDt;
@@ -1516,6 +1557,7 @@ function step(realDt, draw) {
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {
     card: compassFromTrue(boat.heading, settings.variation),
     readout: schema.stKdv,
+    topKn: boat.isSailing ? 9 : Math.max(10, boat.spec.maxSpeedKn), // the end of the speedometer's scale
     hideSog: settings.bestik,
     sailing: boat.isSailing,
     sailLabel: sailLabel(),
@@ -1553,7 +1595,7 @@ function step(realDt, draw) {
   // Visibility (sigt) for the lights: fog and rain shorten how far they reach.
   const fogVis = { none: Infinity, light: 700, thick: 200 }[fogLevel] ?? Infinity;
   const rainVis = rainNow > 0.02 ? 9000 - 7000 * Math.min(1, rainNow) : Infinity;
-  night.update(hours, elapsed, boat, boatModel, camera, settings.nightLevel, Math.min(fogVis, rainVis));
+  night.update(hours, elapsed, boat, boatModel, camera, settings.nightLight, Math.min(fogVis, rainVis));
   // An overcast sky is grey; in fog, a fog grey sky blends in.
   if (cloudNow > 0.3) scene.background.lerp(OVERCAST_GREY, (cloudNow - 0.3) * 0.75 * (1 - night.lastDark));
   if (fogLevel !== 'none') scene.background.lerp(FOG_GREY, fogLevel === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));

@@ -6,6 +6,11 @@ import { mulberry32 } from './noise.js';
 import { lightsFor, lightRange } from './lights.js';
 import { laneEdges } from './marks.js';
 
+// Text size on the chart (names, lights, bearings), as chosen in the menu; soundings keep their size.
+let textScale = 1;
+export function setChartTextScale(scale) { textScale = scale; }
+const sized = (font) => font.replace(/(\d+)px/, (_, px) => `${Math.round(px * textScale)}px`);
+
 // Chart colours: land, then water from shallow to deep (deep water is white, as on paper charts).
 const LAND = [243, 230, 180];
 const DEPTH_BANDS = [
@@ -415,7 +420,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   }
   ctx.setLineDash([]);
   if (opts.names !== false) {
-    ctx.font = 'italic 13px Georgia, serif';
+    ctx.font = sized('italic 13px Georgia, serif');
     ctx.fillStyle = 'rgb(160, 20, 125)';
     ctx.textAlign = 'center';
     for (const area of data.areas || []) {
@@ -452,7 +457,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     if (opts.names !== false && opts.labels) {
       const mid = cable.points[Math.floor(cable.points.length / 2)];
       const p = project(view, ...mid);
-      ctx.font = 'italic 12px Georgia, serif';
+      ctx.font = sized('italic 12px Georgia, serif');
       ctx.fillStyle = 'rgb(160, 20, 125)';
       ctx.textAlign = 'center';
       ctx.fillText(`${cable.name} (${opts.labels.cable})`, p[0], p[1] - 9);
@@ -478,7 +483,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       ctx.save();
       ctx.translate(m[0], m[1]);
       ctx.rotate(ang);
-      ctx.font = "italic 12px Georgia, serif";
+      ctx.font = sized("italic 12px Georgia, serif");
       ctx.fillStyle = "#1b1b1b";
       ctx.textAlign = "center";
       ctx.fillText(opts.formatBearing(line.bearing), 0, -7);
@@ -530,7 +535,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = i === data.route.current ? '#fff' : `rgb(${rgb})`;
-      ctx.font = `600 ${Math.round(9 * k)}px system-ui, sans-serif`;
+      ctx.font = sized(`600 ${Math.round(9 * k)}px system-ui, sans-serif`);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(data.route.label ?? i + 1), p[0], p[1] + 0.5);
@@ -587,7 +592,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     }
     if (opts.names !== false) {
       const p = project(view, -800, 1270);
-      ctx.font = 'italic 12px Georgia, serif';
+      ctx.font = sized('italic 12px Georgia, serif');
       ctx.fillStyle = 'rgb(160, 20, 125)';
       ctx.textAlign = 'center';
       ctx.fillText(s.name, p[0], p[1] - 4);
@@ -613,7 +618,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.beginPath(); ctx.moveTo(o1[0], o1[1]); ctx.lineTo(o2[0], o2[1]); ctx.stroke();
     ctx.setLineDash([]);
     if (opts.names !== false && opts.labels?.bridge) {
-      ctx.font = 'italic 12px Georgia, serif';
+      ctx.font = sized('italic 12px Georgia, serif');
       ctx.fillStyle = '#1b1b1b';
       ctx.textAlign = 'left';
       ctx.fillText(opts.labels.bridge(b), c[0] + 8, c[1] + 4);
@@ -645,14 +650,14 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       const p = project(view, cx, cz);
       if (visible(p)) {
         ctx.save();
-        ctx.font = 'italic 12px Georgia, serif';
+        ctx.font = sized('italic 12px Georgia, serif');
         ctx.fillStyle = '#1b1b1b';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(hb.name, p[0], p[1] - 8);
         if (opts.labels?.harbourSpeed) {
           ctx.fillStyle = '#a3001b';
-          ctx.font = 'bold 11px Arial, sans-serif';
+          ctx.font = sized('bold 11px Arial, sans-serif');
           ctx.fillText(opts.labels.harbourSpeed(hb), p[0], p[1] + 7);
         }
         ctx.restore();
@@ -666,7 +671,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     if (!visible(p)) continue;
     drawLandmarkSymbol(ctx, p[0], p[1], lm.type, k);
     if (opts.names !== false && !lm.type.startsWith('molelight')) {
-      ctx.font = 'italic 12px Georgia, serif';
+      ctx.font = sized('italic 12px Georgia, serif');
       ctx.fillStyle = '#2a2a2a';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -709,7 +714,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    ctx.font = '600 12px system-ui, sans-serif';
+    ctx.font = sized('600 12px system-ui, sans-serif');
     ctx.textAlign = 'center';
     for (const [deg, letter, colour] of [[sl.bearing, 'W', '#333'], [sl.bearing + (sl.white + sl.outer) / 2, 'R', '#c1121f'], [sl.bearing - (sl.white + sl.outer) / 2, 'G', '#15803d']]) {
       const e = edge(deg, len * 0.75);
@@ -726,7 +731,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   // Lights: a magenta flare and the fyrkarakter next to lit objects, as on paper charts.
   if (opts.names !== false && view.scale > 0.45) {
     ctx.save();
-    ctx.font = 'italic 11px Georgia, serif';
+    ctx.font = sized('italic 11px Georgia, serif');
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     for (const it of [...data.marks, ...(data.beacons || []), ...(data.sectorLights || []), ...data.landmarks]) {
@@ -752,7 +757,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   if (opts.names !== false) {
     // Names of shoals and channels, once each, to the right of their marks so the symbols stay clear.
     const named = new Set();
-    ctx.font = 'italic 13px Georgia, serif';
+    ctx.font = sized('italic 13px Georgia, serif');
     ctx.fillStyle = '#1d3557';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -825,7 +830,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       ctx.arc(p[0], p[1], 1.5, 0, Math.PI * 2);
       ctx.fill();
       if (opts.markLabel && opts.names !== false) {
-        ctx.font = '600 11px system-ui, sans-serif';
+        ctx.font = sized('600 11px system-ui, sans-serif');
         ctx.textAlign = 'left';
         ctx.fillText(opts.markLabel(m), p[0] + r + 4, p[1] - r);
       }
@@ -853,7 +858,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     if (label) {
       const c = project(view, ...towardsObserver(x, z, bearing, 60 / view.scale));
       ctx.setLineDash([]);
-      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.font = sized('600 12px system-ui, sans-serif');
       ctx.fillStyle = colour;
       ctx.textAlign = side > 0 ? 'left' : 'right';
       ctx.fillText(label, c[0] + side * 8, c[1] - 4);
@@ -872,7 +877,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.strokeStyle = '#15803d';
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.font = sized('600 11px system-ui, sans-serif');
     ctx.fillStyle = '#15803d';
     ctx.textAlign = 'left';
     ctx.fillText(String(f.n), p[0] + 8, p[1] + 4);
@@ -902,7 +907,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.stroke();
     ctx.restore();
     if (opts.names !== false) {
-      ctx.font = '11px system-ui, sans-serif';
+      ctx.font = sized('11px system-ui, sans-serif');
       ctx.fillStyle = '#333';
       ctx.textAlign = 'left';
       ctx.fillText(s.name, p[0] + 10 * k, p[1] + 4);
@@ -951,7 +956,7 @@ export function drawChartFurniture(ctx, view, labels) {
     ctx.lineTo(Math.sin(a) * (R - len), -Math.cos(a) * (R - len));
     ctx.stroke();
   }
-  ctx.font = '10px system-ui, sans-serif';
+  ctx.font = sized('10px system-ui, sans-serif');
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let d = 0; d < 360; d += 30) {
@@ -980,7 +985,7 @@ export function drawChartFurniture(ctx, view, labels) {
   ctx.fillRect(x0, y0, px / 2, 5);
   ctx.strokeStyle = '#222';
   ctx.strokeRect(x0, y0, px, 5);
-  ctx.font = '12px system-ui, sans-serif';
+  ctx.font = sized('12px system-ui, sans-serif');
   ctx.textAlign = 'center';
   ctx.fillText(labels.formatScale(len), x0 + px / 2, y0 - 8);
   ctx.restore();
@@ -1065,7 +1070,7 @@ function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
   if (flow.currentKn > 0) {
     const grid = nice.find((g) => g * view.scale >= 150) || 2000;
     ctx.save();
-    ctx.font = `${Math.round(10 * k)}px system-ui, sans-serif`;
+    ctx.font = sized(`${Math.round(10 * k)}px system-ui, sans-serif`);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     eachPoint(grid, 0, (x, z, p) => {
@@ -1105,7 +1110,7 @@ function drawFlow(ctx, view, flow, k, labels = {}, compact = false) {
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
   ctx.fillRect(box.x, box.y, box.w, box.h);
   ctx.strokeRect(box.x, box.y, box.w, box.h);
-  ctx.font = `${Math.round(11 * k)}px system-ui, sans-serif`;
+  ctx.font = sized(`${Math.round(11 * k)}px system-ui, sans-serif`);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   if (flow.windMs > 0) {
@@ -1141,7 +1146,7 @@ export function drawGraticule(ctx, view, geoFns) {
   ctx.strokeStyle = 'rgba(40, 60, 80, 0.35)';
   ctx.lineWidth = 1;
   ctx.fillStyle = '#1b2a38';
-  ctx.font = '11px system-ui, sans-serif';
+  ctx.font = sized('11px system-ui, sans-serif');
   const latStart = Math.floor((se.lat * 60) / stepLat) * stepLat;
   for (let m = latStart; m <= nw.lat * 60 + stepLat; m += stepLat) {
     const { z } = fromLatLon(m / 60, nw.lon, view.geo);

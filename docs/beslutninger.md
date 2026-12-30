@@ -79,6 +79,14 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - **Styrekompasset viser st.K.dv** (bygget i version 3). Kortet drejer jævnt, og tallet under kompasset er det samme som nederst i kursretteskemaet.
 - **Deviation** følger deviationstabellen nedenfor, med interpolation mellem linjerne.
 
+### Speedometer, tekststørrelse og telefon (ønsket og bygget 2026-12-30)
+
+- **Speedometer** over gashåndtaget: farten gennem vandet i knob med en bue, gul ved bak. Det ses altid, også i lektionerne.
+- **Tekststørrelse**: Normal, Stor (120 %) og Meget stor (140 %), i hovedmenuen og i menuen (☰). Gælder al tekst og navnene på søkortet, ikke dybdetallene. På telefon er normal tekst desuden 12 % større end før. I CSS ganges alle skriftstørrelser med `--ts`.
+- **Et kort i en lektion må ikke dække det, det handler om.** På en telefon på højkant står kompasset øverst til venstre, minikortet øverst til højre og målet nederst ved roret, så kompasset altid kan ses, mens man læser. På tværs og på tablet står kortet mellem kompas og gas. Kort om gas og ror (`cardAbove` i lektionen) står over roret. Knapperne bliver stående, når et langt kort ruller.
+- **Luk kortet**: en stor blå knap øverst til højre i søkortet.
+- På lave skærme (bærbar) er minikort og gashåndtag mindre, så de ikke rammer hinanden.
+
 ### Kursretteskema
 
 Altid synligt. Læses fra søkort (øverst) til kompas (nederst). Forkortelser og fortegn som i undervisningen:
@@ -204,7 +212,7 @@ Bygget i version 4:
 - **Ur** ved instrumenterne og knappen **Dag/Nat** (eller N), som skifter direkte til kl. 12 eller kl. 22. **Tiden går** kan slås fra under Indstillinger. Tiden går som standard **1:1 med virkeligheden** (underviserens ønske: hurtig tid stresser). Under Indstillinger kan man vælge 10 eller 60 gange hurtigere. `?time=22` starter kl. 22.
 - **Stopur** ved instrumenterne (start/stop og nulstil) til bestiksejlads. Det tæller spillets tid.
 - **Himmel og lys** følger solens højde: dag, varm skumring omkring kl. 6 og 18, og nat.
-- **Nattens mørke** vælges under Indstillinger: Normal, Mørkere eller Meget mørkt (ingen måne). Ved Meget mørkt kan land og vand næsten ikke ses, kun lysene.
+- **Lys om natten** (ønsket 2026-12-30, erstatter de tre faste niveauer under Indstillinger): en skyder, fordi skærme er meget forskellige. Den findes som "Lys om natten" i menuen (☰) og som en sol i topbjælken i natlektionerne, og man ser vandet og kysten, mens man trækker. Helt nede er en nat uden måne, hvor næsten kun lysene ses. Valget huskes og gælder også i lektionerne. Fyrenes og bøjernes lys ændres ikke.
 - **Fyrkarakterer** skrives som på søkortet og regnes ud i `js/lights.js` (testet): Q, VQ, Fl, LFl, Iso, Oc, F, grupper som Q(3) og sammensatte som Q(6)+LFl.
 - **Lys efter IALA A:** kardinalmærker N Q, Ø Q(3)10s, S Q(6)+LFl.15s, V Q(9)15s (hvide). Bagbordsmærker Fl.R.4s, styrbordsmærker Fl.G.4s, afgreningsmærker Fl(2+1)R.10s eller Fl(2+1)G.10s. Sydhoved Fyr Fl(3)W.15s.
 - **Båker har ingen lanterner.** En båke er enten **oplyst**, hvor dagmærket kan ses om natten, eller **uoplyst**, hvor den kun anes som en svag silhuet i mørke. Det står pr. sted i `js/world-data.js`: `beaconsLit` på sejlrender og områder, `lit` på kabler. Nu er sejladsbåkerne i Nordløbet oplyst, mens kabelbåkerne og skydeområdets båker er uoplyste. Mærkeinfo viser, om en båke er oplyst.
@@ -251,7 +259,7 @@ Bygget i version 5 (del 1):
 - **Tværkanalen** (2026-12-10): en kanal på ca. 275 m, gravet nord–syd gennem øen nordøst for startbassinet (x 295–325). Den er en genvej fra startområdet ud mod nord. Den er bygget med samme system som havnene (`kind: 'canal'`): 30 m bred, 4 m dyb, med kaj langs begge bredder og moler ud i vandet i begge ender. Der er molefyr i begge ender, rødt om bagbord, når man sejler ind fra den ende. Fartbegrænsningen er 5 knob og står på skilte ved fyrene og på søkortet. Når man sejler ind, får man en besked om fartgrænsen og om at holde til styrbord (regel 9). "Gå til" har fået "Tværkanalen (sydindløbet)". Senere kan der komme en bro over kanalen.
 - **Brugerflade** (omlagt 2026-12-08, fordi Indstillinger var blevet for lang):
     - **Topbjælke**: menuknap (☰), titel og en række **ikonknapper** til det, man slår til og fra ofte: søkort, vejrkort (kun ved skiftende vejr), mærkeinfo, nat, se bunden, strøm- og vindpile, kursretteskema, lyd og fuld skærm. En knap, der er slået til, lyser blåt. På telefon vises kun ☰, søkort, vejrkort, mærkeinfo og nat; resten er i menuen.
-    - **Menu (☰)**: et panel fra venstre med "Gå til eller start en opgave", de samme til/fra-knapper med tekst og kontakt, samt Indstillinger, Hjælp, sprog og "Kopiér link".
+    - **Menu (☰)** (lavet om 2026-12-30): en rigtig menu midt på skærmen i samme stil som hovedmenuen. Spillet står stille, mens den er åben. Øverst "Sejl videre" og "Hovedmenu", i en lektion også "Start delen forfra" og "Vælg en anden del". Derunder "Gå til", til/fra-knapperne, tekststørrelse, Indstillinger, Hjælp, sprog og kopiering af link. Esc lukker.
     - **Indstillinger i faner**: Navigation (misvisning, retteskemaets retning, eleven regner selv, bestiksejlads), Vejr og strøm (fast/skiftende vejr, vind, strøm, tåge, regn; ved skiftende vejr skjules vind, tåge og regn), Båd og Tid og nat. Til/fra-tingene fra topbjælken er taget ud af Indstillinger.
     - Et tryk på **vind-linjen** i instrumentpanelet åbner Indstillinger på fanen Vejr og strøm. Nat- og vejrkortknapperne er flyttet fra instrumentpanelet til topbjælken.
     - Ikonerne er tegnet som små SVG-stier i koden (`js/toolbar.js`), ingen billedfiler. `?view=menu` og `?view=settings&tab=weather` åbner menu og indstillinger ved start (til test).
