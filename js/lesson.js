@@ -236,6 +236,20 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
       if (card >= 0 && card === cards().length - 1 && next?.chartOnly) return next;
       return this.target;
     },
+    /**
+     * What to look at: the id of something on the map, a place { x, z }, or null. While a card is shown it is what
+     * the card tells about; while sailing it is what the eye button keeps in view.
+     */
+    get focus() {
+      if (card >= 0) { const c = cards()[card]; return c.look ?? c.inStepWith ?? null; }
+      const next = following();
+      if (next) return { x: next.start.x, z: next.start.z };
+      if (finished) return null;
+      const s = steps[step];
+      if (s.look === false) return null;
+      const place = s.at && !s.at.hidden && !s.at.chartOnly ? { x: s.at.x, z: s.at.z } : null;
+      return s.look ?? s.sector ?? s.until?.sector ?? (s.line && `${s.line}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
+    },
     /** Where to sail now: { x, z, r }, or null; part: the number of the next part, if it is its marker. */
     get target() {
       if (card >= 0) return null;

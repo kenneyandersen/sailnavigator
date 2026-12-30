@@ -24,6 +24,9 @@
 //                              chart: true      the chart has been opened and closed again
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg)
 //     sector: id               a remark when a vinkelfyr stops being white on the way
+//     look: 'solhavn-fyr'      what the eye button keeps in view on the way (the id of a mark, light or båke).
+//                              Otherwise the vinkelfyr, the front båke, the light the cards tell about (inStepWith)
+//                              or the column; false: no button (the student must find it)
 //     cards: [...]             shown one at a time while the game stands still (none: sail on)
 //     wrong: { at, da, en }    a remark if the boat gets to `at` instead (a wrong turning), or a list of them
 //     da/en: { goal }          the task shown at the top while sailing to this step
@@ -38,6 +41,8 @@
 //                              inStepWith: 'solhavn-fyr' lets them blink together with that light on the map;
 //                              buoy: true draws a buoy instead of a lighthouse
 //     drawings: ['clock']      other drawings (js/light-picture.js): 'sector', 'sector-red' ..., 'leading-line' ...
+//     look: 'solhavn-fyr'      the camera turns to this while the card is shown, if it is out of sight
+//                              (inStepWith does the same). Not for cards asking about left and right.
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -414,11 +419,13 @@ export const LESSONS = [
               'Gas: skyderen til højre, eller ↑ og ↓ på tastaturet.',
               'Ror: skyderen forneden, eller ← og →.',
               'Sejl hen til den grønne søjle. Den viser hele tiden, hvor du skal hen.',
+              'Øjet ved målet drejer kameraet mod det, du skal holde øje med.',
             ] },
             en: { title: 'How to steer', text: [
               'Throttle: the slider on the right, or ↑ and ↓ on the keyboard.',
               'Rudder: the slider at the bottom, or ← and →.',
               'Sail to the green column. It always shows where to go.',
+              'The eye by the goal turns the camera towards what you should watch.',
             ] },
           },
         ],
@@ -430,6 +437,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['port'],
+            look: 'solrenden-1-port',
             da: { title: 'Den røde bøje', text: [
               'Forude til venstre ligger en rød bøje. Den er stump, og toppen er en rød cylinder.',
               'Den viser den side af renden, der er om bagbord, når man sejler ind. Bagbord er venstre side, når du ser fremad.',
@@ -441,6 +449,7 @@ export const LESSONS = [
           },
           {
             marks: ['starboard'],
+            look: 'solrenden-1-starboard',
             da: { title: 'Den grønne bøje', text: [
               'Til højre ligger en grøn bøje. Den er spids, og toppen er en grøn kegle med spidsen opad.',
               'Den viser den side, der er om styrbord, når man sejler ind. Styrbord er højre side.',
@@ -604,6 +613,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['preferredPort'],
+            look: 'skillemaerke-1',
             da: { title: 'Et skillemærke', text: [
               'Lige forude ligger en grøn bøje med et rødt bælte. Det er et skillemærke. Det ligger dér, hvor løbet deler sig, og du kan sejle på begge sider af det.',
               'Mærket viser, hvilken gren der er hovedløbet.',
@@ -615,6 +625,7 @@ export const LESSONS = [
           },
           {
             marks: ['preferredPort'],
+            look: 'skillemaerke-1',
             da: { title: 'Sådan læser du det', text: [
               'Se først på grundfarven. I hovedløbet gælder den som på en almindelig bøje. Denne er grøn, så du holder den om styrbord.',
               'Bæltets farve viser, hvor hovedløbet ligger. Rødt bælte: hovedløbet ligger om bagbord.',
@@ -648,6 +659,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['preferredStarboard'],
+            look: 'skillemaerke-2',
             da: { title: 'Det andet skillemærke', text: [
               'Godt, du er i hovedløbet. Forude deler løbet sig igen. Denne gang er skillemærket rødt med et grønt bælte.',
               'Læs det på samme måde: først grundfarven, så bæltet.',
@@ -681,6 +693,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['preferredStarboard'],
+            look: 'skillemaerke-3',
             da: { title: 'Nu skal du ind i sideløbet', text: [
               'Forude ligger endnu et skillemærke: rødt med grønt bælte. Hovedløbet ligger altså om styrbord. Men denne gang skal du ad sideløbet.',
               'I sideløbet er det omvendt: her er det bæltets farve, der gælder. For dig er mærket nu som en grøn bøje.',
@@ -799,6 +812,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['south'],
+            look: 'sydgrund-S',
             da: { title: 'Sydkardinalen', text: [
               'Lige forude ligger en sydkardinal. Den er gul øverst og sort nederst, og på toppen sidder to sorte kegler, der begge peger ned.',
               'Mærket har navn efter den side, hvor der er sikkert vand. Ved en sydkardinal er det sikkert syd for mærket. Faren ligger nord for det.',
@@ -822,12 +836,14 @@ export const LESSONS = [
       },
       {
         at: { x: -1140, z: -222, r: 22 },
+        look: 'sydgrund-S',
         wrong: overShoal(-1010, -365),
         da: { goal: 'Sejl forbi sydkardinalen på den sikre side, og videre mod vest' },
         en: { goal: 'Pass the south mark on the safe side and sail on west' },
         cards: [
           {
             marks: ['east'],
+            look: 'oestgrund-E',
             da: { title: 'Østkardinalen', text: [
               'Næste mærke ligger forude. Det er en østkardinal. Den er sort, gul og sort. Den øverste kegle peger op, og den nederste peger ned.',
               'Her er der sikkert vand øst for mærket.',
@@ -851,12 +867,14 @@ export const LESSONS = [
       },
       {
         at: { x: -1195, z: -75, r: 22 },
+        look: 'oestgrund-E',
         wrong: overShoal(-1295, -180),
         da: { goal: 'Drej mod syd, forbi østkardinalen på den sikre side' },
         en: { goal: 'Turn south, past the east mark on the safe side' },
         cards: [
           {
             marks: ['west'],
+            look: 'vestgrund-W',
             da: { title: 'Vestkardinalen', text: [
               'Forude ligger en vestkardinal. Den er gul, sort og gul, og keglernes spidser peger mod hinanden.',
               'Her er der sikkert vand vest for mærket.',
@@ -880,12 +898,14 @@ export const LESSONS = [
       },
       {
         at: { x: -1230, z: 105, r: 20 },
+        look: 'vestgrund-W',
         wrong: overShoal(-1090, 33),
         da: { goal: 'Fortsæt mod syd, forbi vestkardinalen på den sikre side' },
         en: { goal: 'Carry on south, past the west mark on the safe side' },
         cards: [
           {
             marks: ['north'],
+            look: 'nordgrund-N',
             da: { title: 'Nordkardinalen', text: [
               'Det sidste mærke ligger forude. Det er en nordkardinal. Den er sort øverst og gul nederst, og begge kegler peger op.',
               'Sammenlign med sydkardinalen: farverne og keglerne er byttet om.',
@@ -999,6 +1019,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['safewater'],
+            look: 'rute-1',
             da: { title: 'Midtfarvandsmærket', text: [
               'Bøjen har røde og hvide lodrette striber og en rød kugle på toppen. Det er et midtfarvandsmærke. Der er sejlbart vand hele vejen rundt om det.',
               'Her ligger det midt i en anbefalet rute, som striberne midt på en landevej. Så holder du det om bagbord, uanset hvilken vej du sejler.',
@@ -1058,6 +1079,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['isolated'],
+            look: 'stenen-isolated',
             da: { title: 'Isoleret fare', text: [
               'Forude står et sort mærke med et rødt bånd og to sorte kugler på toppen. Det betyder isoleret fare.',
               'Mærket står på eller ved selve faren, her en enkelt sten. Der er sejlbart vand hele vejen rundt, så du kan passere på alle sider.',
@@ -1088,6 +1110,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['special'],
+            look: 'omraade-1',
             da: { title: 'Specialmærket', text: [
               'Forude ligger fire gule bøjer. Gul betyder specialmærke. Det kan have et gult kryds på toppen.',
               'Det viser, at der er noget særligt: fx et skydeområde, en kapsejladsbane, et havbrug eller en rørledning.',
@@ -1125,6 +1148,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['wreck'],
+            look: 'vraget-wreck',
             da: { title: 'Vragmærket', text: [
               'Den sidste bøje har gule og blå lodrette striber, og den kan have et gult kors på toppen. Det er et vragmærke.',
               'Det lægges ud ved et nyt vrag, som måske ikke er kommet i søkortet endnu. Senere bliver det som regel erstattet af almindelige mærker, eller vraget bliver fjernet.',
@@ -1234,6 +1258,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['leadingFrontRight'],
+            look: 'baakeloebet-1-front',
             da: { title: 'Ikke på linjen endnu', text: [
               'Se ind mod kysten. Forbåken står til højre for bagbåken. Det betyder, at du er til venstre for båkelinjen.',
               'Reglen er: drej hen mod forbåken, den nederste. Står den til højre, drejer du til styrbord. Står den til venstre, drejer du til bagbord.',
@@ -1266,6 +1291,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['leadingPair'],
+            look: 'baakeloebet-1-front',
             da: { title: 'Overet', text: [
               'Nu er du på båkelinjen. Drej op mod båkerne, og hold dem overet hele vejen ind gennem løbet.',
               'Den grønne søjle er væk nu. Du skal styre efter båkerne.',
@@ -1285,6 +1311,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['leadingFrontLeft'],
+            look: 'baakeloebet-2-front',
             da: { title: 'Løbet drejer', text: [
               'Her knækker løbet mod nord. Derfor står der et nyt par båker på kysten, til venstre for de første.',
               'Drej til bagbord, til det nye par står overet, og følg så den linje.',
@@ -1342,6 +1369,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['firingPair'],
+            look: 'skydeomraade-1-front',
             da: { title: 'Skydeområde', text: [
               'På kysten forude står to par båker med sorte og gule vandrette striber. De viser grænserne for et militært skydeområde eller forbudsområde.',
               'Hvert par viser én grænse. Området ligger mellem de to båkelinjer.',
@@ -1376,6 +1404,7 @@ export const LESSONS = [
         cards: [
           {
             marks: ['cablePair'],
+            look: 'solkablet-1-front',
             da: { title: 'Kabelbåker', text: [
               'Forude står to røde og hvide båker. Det er kabelbåker, og kablet ligger på bunden på linjen gennem dem og videre ud under vandet.',
               'Forbåken er en rund skive. Bagbåken har en rund skive over en firkant på spidsen.',
@@ -1650,6 +1679,7 @@ export const LESSONS = [
       },
       {
         at: { x: 270, z: 605, r: 60, hidden: true },
+        look: false,
         wrong: [
           { at: { x: 500, z: 115, r: 60 },
             da: 'Du sejler væk fra Holmen Fyr. Find et hvidt lys, der blinker to gange og så er mørkt, hvert 10. sekund.',
@@ -1795,6 +1825,7 @@ export const LESSONS = [
       },
       {
         at: { x: -490, z: 455, r: 28, hidden: true },
+        look: false,
         da: { goal: 'Sejl ind i Vestløbet mellem de røde og grønne lys' },
         en: { goal: 'Sail into Vestløbet between the red and green lights' },
         cards: [
@@ -2001,6 +2032,7 @@ export const LESSONS = [
       },
       {
         at: { x: -1140, z: -218, r: 26, hidden: true },
+        look: 'sydgrund-S',
         wrong: overShoal(-1010, -365),
         da: { goal: 'Sejl mod vest, syd om sydkardinalen' },
         en: { goal: 'Sail west, south of the south mark' },
@@ -2035,6 +2067,7 @@ export const LESSONS = [
       },
       {
         at: { x: -1195, z: -75, r: 26, hidden: true },
+        look: 'oestgrund-E',
         wrong: overShoal(-1295, -180),
         da: { goal: 'Drej mod syd, øst om østkardinalen' },
         en: { goal: 'Turn south, east of the east mark' },
@@ -2069,6 +2102,7 @@ export const LESSONS = [
       },
       {
         at: { x: -1230, z: 105, r: 24, hidden: true },
+        look: 'vestgrund-W',
         wrong: overShoal(-1090, 33),
         da: { goal: 'Sejl mod syd, vest om vestkardinalen' },
         en: { goal: 'Sail south, west of the west mark' },
@@ -2187,6 +2221,7 @@ export const LESSONS = [
       },
       {
         at: { x: -1100, z: 720, r: 30, hidden: true },
+        look: 'rute-2',
         wrong: {
           at: { x: -1015, z: 520, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
@@ -2226,6 +2261,7 @@ export const LESSONS = [
       },
       {
         at: { x: -780, z: 1035, r: 28 },
+        look: 'stenen-isolated',
         da: { goal: 'Sejl mod øst forbi stenen. Hold 50 m afstand' },
         en: { goal: 'Sail east past the rock. Keep 50 m away' },
         cards: [
@@ -2248,6 +2284,7 @@ export const LESSONS = [
       },
       {
         at: { x: -620, z: 1035, r: 28 },
+        look: 'omraade-1',
         da: { goal: 'Sejl nord om de gule lys' },
         en: { goal: 'Sail north of the yellow lights' },
       },
@@ -2278,6 +2315,7 @@ export const LESSONS = [
       },
       {
         at: { x: 60, z: 1110, r: 28 },
+        look: 'vraget-wreck',
         da: { goal: 'Sejl nord om vraget med god afstand' },
         en: { goal: 'Sail north of the wreck, well clear of it' },
         cards: [
@@ -2323,15 +2361,18 @@ export const LESSONS = [
         cards: [
           {
             drawings: ['sector'],
+            look: 'sydostloebet-vinkelfyr',
             da: { title: 'Ét fyr med tre farver', text: [
               'Et vinkelfyr lyser med forskellig farve i hver retning. Farven fortæller, hvor du er.',
               'I den hvide vinkel er der sikkert vand. Når du sejler ind mod fyret, er der som regel rødt om bagbord og grønt om styrbord.',
               'På søkortet er vinklerne tegnet med stiplede linjer.',
+              'Tryk på øjet ved målet, mens du sejler, så bliver kameraet ved med at vise fyret, selv om båden drejer.',
             ] },
             en: { title: 'One light with three colours', text: [
               'A sector light shows a different colour in each direction. The colour tells you where you are.',
               'In the white sector the water is safe. When you sail in towards the light, there is usually red to port and green to starboard.',
               'On the chart the sectors are drawn with dashed lines.',
+              'Press the eye by the goal while you sail, and the camera keeps showing the light even when the boat turns.',
             ] },
           },
           {
@@ -2353,6 +2394,7 @@ export const LESSONS = [
         cards: [
           {
             drawings: ['sector-white'],
+            look: 'sydostloebet-vinkelfyr',
             da: { title: 'Nu er det hvidt', text: [
               'Du er i den hvide vinkel. Drej op mod fyret, og hold det hvidt.',
               'Bliver det rødt, så drej til styrbord. Bliver det grønt, så drej til bagbord.',
@@ -2451,6 +2493,7 @@ export const LESSONS = [
               why: ['No. That takes you further away from the line. Try again.', 'Correct. Turn towards the front light, the lower one. It is the same rule as for beacons.'] },
           },
           {
+            look: 'baakeloebet-1-front',
             da: { title: 'Gennem løbet', text: [
               'Løbet er smalt, og der er ingen bøjer. Tag farten af, og hold de to fyr over hinanden.',
               'Til venstre for dem ses måske også Båkeflak Fyr. Det er Oc.8s og hører ikke til ledelinjen.',

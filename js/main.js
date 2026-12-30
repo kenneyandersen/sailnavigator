@@ -656,6 +656,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyN') toggleDayNight();
   if (e.code === 'KeyB') callBridge();
   if (e.code === 'KeyE') toggleMotor();
+  if (e.code === 'KeyV' && !e.repeat) toggleWatch();
   if (boat.isSailing && !e.repeat && (e.code === 'KeyW' || e.code === 'ArrowUp')) stepSail(1);
   if (boat.isSailing && !e.repeat && (e.code === 'KeyS' || e.code === 'ArrowDown')) stepSail(-1);
   if (e.code === 'KeyK') document.querySelector('#schema .schema-toggle').click();
@@ -1162,6 +1163,35 @@ function updateCamera(dt, snap) {
   camera.lookAt(camTarget);
 }
 
+// What the lesson is about right now (lesson.focus): the camera turns to it while a card tells about it, and
+// while sailing if the eye button is on (watching).
+const focusItems = new Map([...marks, ...beacons, ...sectorLights, ...landmarks].map((i) => [i.id, i]));
+const watchBtn = document.getElementById('btn-watch');
+let watching = false;
+let turnedByFocus = false; // the view was turned here, so it is also turned back
+function toggleWatch() {
+  if (!lesson?.focus || lesson.paused) return;
+  watching = !watching;
+  lookIdleSince = -Infinity;
+  watchBtn.classList.toggle('on', watching);
+  watchBtn.setAttribute('aria-pressed', String(watching));
+}
+watchBtn.addEventListener('click', () => { toggleWatch(); watchBtn.blur(); });
+/** The angle from the bow to look in, or null to leave the view as it is. */
+function wantedYaw(paused) {
+  const f = lesson?.focus;
+  const at = typeof f === 'string' ? focusItems.get(f) : f;
+  watchBtn.classList.toggle('hidden', !at);
+  if (at && (watching || paused)) {
+    const rel = (((Math.atan2(at.x - boat.x, boat.z - at.z) * 180) / Math.PI - boat.heading + 540) % 360 + 360) % 360 - 180;
+    // On a card the view stays ahead when the thing can be seen from there: then left on the screen is port.
+    const seen = (Math.atan(Math.tan(Math.PI / 6) * camera.aspect) * 180 / Math.PI) * 0.65;
+    if (watching && !paused) { turnedByFocus = true; return rel; }
+    if (Math.abs(rel) > seen) { turnedByFocus = true; return rel; }
+  }
+  return !paused || turnedByFocus ? 0 : null;
+}
+
 // Kig til siden: drag in the 3D view to look around the boat; the view glides back after a while.
 let lookYaw = 0;
 let lookDrag = null;
@@ -1541,7 +1571,12 @@ function step(realDt, draw) {
   } else {
     if (camera.fov !== 60) { camera.fov = 60; camera.updateProjectionMatrix(); }
     boatModel.visible = true;
-    if (!paused && !lookDrag && now - lookIdleSince > 2500) lookYaw *= Math.exp(-dt * 2.5);
+    const want = inMenu ? null : wantedYaw(!!lesson?.paused);
+    if (want !== null && !lookDrag && now - lookIdleSince > 2500 && (dt > 0 || lesson?.paused)) {
+      const left = ((want - lookYaw + 540) % 360 + 360) % 360 - 180; // the short way round
+      lookYaw = ((lookYaw + left * (1 - Math.exp(-realDt * 2.5)) + 540) % 360) - 180;
+      if (want === 0 && Math.abs(lookYaw) < 0.5) turnedByFocus = false;
+    }
     if (inMenu) lookYaw = ((lookYaw + realDt * 3 + 540) % 360) - 180; // a slow look around the boat
     updateCamera(realDt, inMenu);
   }

@@ -825,3 +825,7 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
 .night-row input { flex: 1; height: 36px; accent-color: #4fb3e8; }
 .night-panel .note { margin: 0 0 12px; color: var(--muted); font-size: calc(14px * var(--ts)); }
 .night-panel .btn { display: block; margin-left: auto; min-height: 44px; padding: 6px 20px; font-size: calc(16px * var(--ts)); }
+
+/* The eye by the goal: the camera keeps the light or mark of the exercise in view. */
+.watch-btn { flex: none; width: 44px; height: 44px; }
+.watch-btn .menu-icon { display: flex; }
