@@ -5,7 +5,9 @@
 // Fields:
 //   lesson, part               which lesson and part it is (the order in the menu)
 //   show: ['compass', 'minimap']  what is on the screen besides throttle and rudder. Also possible:
-//                              'instruments', 'schema', 'sight' (Pejl) and 'markInfo'
+//                              'instruments', 'schema', 'sight' (Pejl, bearings), 'markInfo', 'chartTools' (bearing
+//                              lines, waypoints, positions and print on the chart) and 'position'
+//                              (latitude and longitude on the chart)
 //   start: { x, z, heading }   where the boat starts
 //   steps: the lesson, one step after the other:
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)

@@ -960,7 +960,8 @@ if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 // ---------- Lesson ----------
 if (lessonData) {
   document.body.classList.add('in-lesson');
-  for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['compass', '#compass-wrap'], ['minimap', '#minimap']]) {
+  for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['sight', '#bearings'], ['compass', '#compass-wrap'], ['minimap', '#minimap'],
+    ['chartTools', '.chart-tools'], ['chartTools', '#btn-print'], ['position', '#chart-pos']]) {
     document.querySelector(el).classList.toggle('lesson-off', !shows(id));
   }
   const link = document.querySelector('#btn-copy-link .menu-label');
@@ -1140,6 +1141,7 @@ updateCamera(0, true);
 const chartCtxEl = document.getElementById('chart-ctx');
 let chartCtxAt = null;
 function openChartMenu(x, z, sx, sy) {
+  if (lessonData && !debug) return; // a student sails the lesson; the teacher can jump with ?debug=1
   chartCtxAt = [x, z];
   debug?.chartMenuAt(x, z);
   chartCtxEl.classList.remove('hidden');
