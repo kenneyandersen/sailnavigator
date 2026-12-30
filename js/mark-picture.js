@@ -8,6 +8,8 @@ import { buildMarkModel } from './scene.js';
 const MARKS = {
   port: { kind: 'lateral', type: 'port' },
   starboard: { kind: 'lateral', type: 'starboard' },
+  preferredPort: { kind: 'preferred', type: 'preferredPort' }, // green with a red band
+  preferredStarboard: { kind: 'preferred', type: 'preferredStarboard' }, // red with a green band
 };
 const W = 150; // CSS pixels
 const H = 170;

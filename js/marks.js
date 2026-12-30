@@ -173,7 +173,9 @@ export function placeMarks(terrain, features) {
     const spacing = ch.markSpacing || 150;
     const look = sizeAndLight(ch);
     const offset = ch.width / 2 + 4;
-    let next = spacing / 2; // first pair half a spacing in from the sea
+    // Pairs at even spacing, the first half a spacing in from the sea; or markAt: [metres from the start].
+    const markAt = ch.markAt ? [...ch.markAt] : null;
+    let next = markAt ? markAt.shift() ?? Infinity : spacing / 2;
     let walked = 0;
     let number = 1;
     for (let i = 0; i < pts.length - 1; i++) {
@@ -209,7 +211,7 @@ export function placeMarks(terrain, features) {
           });
         }
         number++;
-        next += spacing;
+        next = markAt ? markAt.shift() ?? Infinity : next + spacing;
       }
       walked += len;
     }

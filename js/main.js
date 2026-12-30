@@ -971,6 +971,7 @@ if (lessonData) {
 const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
+  onWrong: (text) => showRemark(text, gameNow(), 9000),
   onDone: () => markSolved(lessonData.id),
   onMenu: () => mainMenu.open('lessons'),
   blocked: () => !!document.querySelector('.overlay:not(.hidden)'),

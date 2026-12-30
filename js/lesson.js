@@ -5,10 +5,11 @@ import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
+ * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
  * onDone() when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson, picture, onDone, onMenu, blocked }) {
+export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -18,6 +19,7 @@ export function createLesson({ lesson, picture, onDone, onMenu, blocked }) {
   let card = -1; // the card shown, −1 while sailing
   let chosen = null; // the option last chosen in a question
   let finished = false;
+  let astray = false; // the boat is where the step says is wrong (told once per visit)
 
   const cards = () => steps[step]?.cards || [];
   const solved = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
@@ -93,6 +95,7 @@ export function createLesson({ lesson, picture, onDone, onMenu, blocked }) {
   function leave() {
     card = -1;
     chosen = null;
+    astray = false;
     if (step < steps.length - 1) step++;
     else finished = true;
     document.activeElement?.blur(); // the arrow keys steer again
@@ -128,6 +131,12 @@ export function createLesson({ lesson, picture, onDone, onMenu, blocked }) {
       const dz = at.z - boat.z;
       const d = Math.hypot(dx, dz);
       if (d < at.r) { arrive(); return; }
+      const { wrong } = steps[step];
+      if (wrong) {
+        const inside = Math.hypot(wrong.at.x - boat.x, wrong.at.z - boat.z) < wrong.at.r;
+        if (inside && !astray) onWrong(text(wrong));
+        astray = inside;
+      }
       arrow.style.transform = `rotate(${Math.round((Math.atan2(dx, -dz) * 180) / Math.PI - boat.heading)}deg)`;
       distEl.textContent = `${formatNumber(Math.round(d / 10) * 10, 0)} m`;
     },
