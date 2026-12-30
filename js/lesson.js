@@ -7,6 +7,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
  * lightClock(id) => the seconds that light on the map counts its pattern in.
+ * lineBearing(id) => the direction (degrees) in which that båkelinje is sailed.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
  * inView(at) => true if the marker at `at` can be seen on the screen; if not, a big arrow shows which way to turn.
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
@@ -16,7 +17,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, lightClock, offLine, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, lightClock, offLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -31,6 +32,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
   let held = 0; // seconds the boat has done what the step's `until` asks for
   let chartSeen = false; // the chart has been opened (`until: { chart: true }`)
   let found = false; // the boat has been on the step's båkelinje (no remark before that)
+  let turned = false; // the bow has pointed along the step's båkelinje (no big arrow after that)
 
   const cards = () => steps[step]?.cards || [];
   const solved = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
@@ -131,6 +133,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
     chosen = null;
     astray = false;
     found = false;
+    turned = false;
     held = 0;
     chartSeen = false;
     if (step < steps.length - 1) step++;
@@ -195,6 +198,13 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
     turnEl.classList.toggle('to-next', finished);
     turnArrow.style.transform = `rotate(${Math.round(rel)}deg)`;
     turnText.textContent = Math.abs(rel) > 120 ? `${t('lesson.behind')} ${dist}` : dist;
+  }
+  /** The big arrow while the boat turns on to a båkelinje. rel: degrees from the bow to the line's direction. */
+  function showLineTurn(rel) {
+    turnEl.classList.remove('hidden', 'to-next');
+    turnEl.classList.toggle('left', rel < 0);
+    turnArrow.style.transform = `rotate(${Math.round(rel)}deg)`;
+    turnText.textContent = t(rel < 0 ? 'lesson.turnPort' : 'lesson.turnStarboard');
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
   function watch(u, boat, dt, { compass, chartOpen, sectorAt }) {
@@ -265,7 +275,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
       const dx = at.x - boat.x;
       const dz = at.z - boat.z;
       const d = Math.hypot(dx, dz);
-      if (d < at.r) { arrive(); return; }
+      if (d < at.r && (!at.inLine || Math.abs(offLine(at.inLine, boat)) < 5)) { arrive(); return; }
       const { wrong } = steps[step];
       if (wrong && !finished) {
         const inside = [].concat(wrong).find((w) => Math.hypot(w.at.x - boat.x, w.at.z - boat.z) < w.at.r);
@@ -281,7 +291,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
       const { line } = steps[step];
       if (line && !finished) {
         const m = offLine(line, boat);
-        if (Math.abs(m) < 8) { found = true; astray = false; }
+        if (turned && Math.abs(m) < 8) { found = true; astray = false; }
         else if (found && Math.abs(m) > 16 && !astray) { astray = true; onWrong(t(`${m > 0 ? 'lesson.offRight' : 'lesson.offLeft'}${lesson.night ? 'Night' : ''}`)); }
       }
       arrow.classList.toggle('hidden', !!(at.hidden || at.chartOnly));
@@ -289,7 +299,10 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
       arrow.style.transform = `rotate(${Math.round(rel)}deg)`;
       const dist = `${formatNumber(Math.round(d / 10) * 10, 0)} m`;
       distEl.textContent = dist;
-      showTurn(at, rel, dist);
+      const alongLine = line && !finished ? ((lineBearing(line) - boat.heading + 540) % 360 + 360) % 360 - 180 : 0;
+      if (Math.abs(alongLine) < 12) turned = true;
+      if (line && !turned) showLineTurn(alongLine);
+      else showTurn(at, rel, dist);
     },
   };
 }

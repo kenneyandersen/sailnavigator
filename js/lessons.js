@@ -16,13 +16,15 @@
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)
 //                              hidden: true shows no column or arrow (the student steers by something else)
 //                              chartOnly: true shows the place on the chart, but not on the water
+//                              inLine: 'baakeloebet-1' waits, within r, until the båker of that line are in line
 //     until: { ... }           instead of at: the step begins when the boat does this:
 //                              kn: [5, 99]      the speed is between these (astern is negative)
 //                              course: 90       the compass shows this, give or take `within` degrees
 //                              hold: 4          and has done so for 4 seconds
 //                              sector: id, colour: 'W'   that vinkelfyr shows this colour (with hold)
 //                              chart: true      the chart has been opened and closed again
-//     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg)
+//     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg).
+//                              First a big arrow shows how far to turn, until the bow points along it
 //     sector: id               a remark when a vinkelfyr stops being white on the way
 //     look: 'solhavn-fyr'      what the eye button keeps in view on the way (the id of a mark, light or båke).
 //                              Otherwise the vinkelfyr, the front båke, the light the cards tell about (inStepWith)
@@ -1285,63 +1287,86 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: 262, z: 1089, r: 20 },
-        da: { goal: 'Drej til styrbord, og find båkelinjen' },
-        en: { goal: 'Turn to starboard and find the leading line' },
+        at: { x: 262, z: 1089, r: 60, inLine: 'baakeloebet-1' },
+        look: 'baakeloebet-1-front',
+        da: { goal: 'Drej til styrbord, og sejl, til båkerne står overet' },
+        en: { goal: 'Turn to starboard and sail until the beacons are in line' },
         cards: [
           {
             marks: ['leadingPair'],
             look: 'baakeloebet-1-front',
             da: { title: 'Overet', text: [
-              'Nu er du på båkelinjen. Drej op mod båkerne, og hold dem overet hele vejen ind gennem løbet.',
-              'Den grønne søjle er væk nu. Du skal styre efter båkerne.',
+              'Nu står de to båker over hinanden, og du er på båkelinjen. Drej, til stævnen peger lige mod dem. En stor pil viser vejen.',
+              'Hold dem så overet hele vejen ind gennem løbet. Der er ingen grøn søjle nu, så du skal styre efter båkerne.',
             ] },
             en: { title: 'In line', text: [
-              'Now you are on the leading line. Turn towards the beacons and keep them in line all the way in through the channel.',
-              'The green column is gone now. Steer by the beacons.',
+              'Now the two beacons are right above each other, and you are on the leading line. Turn until the bow points straight at them. A big arrow shows the way.',
+              'Then keep them in line all the way in through the channel. There is no green column now, so steer by the beacons.',
             ] },
           },
         ],
       },
       {
-        at: { x: 520, z: 960, r: 30, hidden: true },
+        at: { x: 475, z: 983, r: 24, hidden: true },
         line: 'baakeloebet-1',
         da: { goal: 'Hold båkerne overet gennem løbet' },
         en: { goal: 'Keep the beacons in line through the channel' },
         cards: [
           {
-            marks: ['leadingFrontLeft'],
+            marks: ['leadingFrontRight'],
             look: 'baakeloebet-2-front',
-            da: { title: 'Løbet drejer', text: [
-              'Her knækker løbet mod nord. Derfor står der et nyt par båker på kysten, til venstre for de første.',
-              'Drej til bagbord, til det nye par står overet, og følg så den linje.',
+            da: { title: 'Et nyt par båker', text: [
+              'Lidt længere fremme knækker løbet mod nord. Derfor står der et nyt par båker på kysten, til venstre for de første.',
+              'Lige nu står den nye forbåke til højre for bagbåken. Du er altså ikke nået hen til den nye linje endnu.',
+              'Sejl ligeud, og hold øje med det nye par. De nærmer sig hinanden. Drej først, når de står overet.',
             ] },
-            en: { title: 'The channel turns', text: [
-              'Here the channel bends to the north. So there is a new pair of beacons on the coast, to the left of the first ones.',
-              'Turn to port until the new pair is in line, and then follow that line.',
+            en: { title: 'A new pair of beacons', text: [
+              'A little further on the channel bends to the north. So there is a new pair of beacons on the coast, to the left of the first ones.',
+              'Right now the new front beacon is to the right of the rear one. So you have not reached the new line yet.',
+              'Sail straight on and watch the new pair. They are closing up. Do not turn until they are in line.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 520, z: 960, r: 60, hidden: true, inLine: 'baakeloebet-2' },
+        look: 'baakeloebet-2-front',
+        da: { goal: 'Sejl ligeud, til det nye par står overet' },
+        en: { goal: 'Sail straight on until the new pair is in line' },
+        cards: [
+          {
+            marks: ['leadingPair'],
+            look: 'baakeloebet-2-front',
+            da: { title: 'Drej nu', text: [
+              'Det nye par står overet, så du er på den nye båkelinje.',
+              'Drej til bagbord, til stævnen peger lige mod dem, og følg så den linje.',
+            ] },
+            en: { title: 'Turn now', text: [
+              'The new pair is in line, so you are on the new leading line.',
+              'Turn to port until the bow points straight at them, and then follow that line.',
             ] },
           },
           {
-            marks: ['leadingFrontRight'],
-            answer: 1,
+            marks: ['leadingFrontLeft'],
+            answer: 0,
             da: { title: 'Prøv selv', text: [
-              'Du drejer lidt for tidligt og ser det nye par sådan her. Hvad gør du?',
+              'Hvis du drejer lidt for sent, kommer du forbi linjen. Du sejler nu mod båkerne og ser dem sådan her. Hvad gør du?',
             ],
               options: ['Drejer til bagbord (venstre)', 'Drejer til styrbord (højre)'],
-              why: ['Nej. Så kommer du længere væk fra linjen. Prøv igen.', 'Rigtigt. Forbåken står til højre, så du drejer til styrbord.'] },
+              why: ['Rigtigt. Forbåken står til venstre, så du drejer til bagbord, til de er overet igen.', 'Nej. Så kommer du længere væk fra linjen. Prøv igen.'] },
             en: { title: 'Try it', text: [
-              'You turn a little too early and see the new pair like this. What do you do?',
+              'If you turn a little too late, you pass the line. You are now sailing towards the beacons and see them like this. What do you do?',
             ],
               options: ['Turn to port (left)', 'Turn to starboard (right)'],
-              why: ['No. That takes you further away from the line. Try again.', 'Correct. The front beacon is to the right, so you turn to starboard.'] },
+              why: ['Correct. The front beacon is to the left, so you turn to port until they are in line again.', 'No. That takes you further away from the line. Try again.'] },
           },
         ],
       },
       {
         at: { x: 630, z: 650, r: 30, hidden: true },
         line: 'baakeloebet-2',
-        da: { goal: 'Find det næste par båker, og hold dem overet' },
-        en: { goal: 'Find the next pair of beacons and keep them in line' },
+        da: { goal: 'Drej til bagbord mod det nye par, og hold dem overet' },
+        en: { goal: 'Turn to port towards the new pair and keep them in line' },
         cards: [
           {
             da: { title: 'Flot, du er igennem', text: [
@@ -2478,56 +2503,113 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: 262, z: 1089, r: 20 },
+        at: { x: 255, z: 1125, r: 20 },
         da: { goal: 'Sejl mod nord til den grønne søjle' },
         en: { goal: 'Sail north to the green column' },
         cards: [
           {
-            drawings: ['leading-right'],
-            answer: 1,
-            da: { title: 'Prøv selv', text: ['Find de to fyr mod østnordøst. Hvis du ser dem sådan her, med det laveste til højre, hvilken vej drejer du så?'],
-              options: ['Til bagbord (venstre)', 'Til styrbord (højre)'],
-              why: ['Nej. Så kommer du længere væk fra linjen. Prøv igen.', 'Rigtigt. Drej hen mod forfyret, det laveste. Det er samme regel som ved båker.'] },
-            en: { title: 'Try it', text: ['Find the two lights to the east-north-east. If you see them like this, with the lower one to the right, which way do you turn?'],
-              options: ['To port (left)', 'To starboard (right)'],
-              why: ['No. That takes you further away from the line. Try again.', 'Correct. Turn towards the front light, the lower one. It is the same rule as for beacons.'] },
-          },
-          {
+            drawings: ['leading-left'],
             look: 'baakeloebet-1-front',
-            da: { title: 'Gennem løbet', text: [
-              'Løbet er smalt, og der er ingen bøjer. Tag farten af, og hold de to fyr over hinanden.',
-              'Til venstre for dem ses måske også Båkeflak Fyr. Det er Oc.8s og hører ikke til ledelinjen.',
+            da: { title: 'Find de to fyr', text: [
+              'Mod østnordøst står de to ledefyr. Lige nu står det laveste til venstre for det højeste. Du er altså ikke på ledelinjen endnu.',
+              'Sejl videre mod nord, og hold øje med dem. De nærmer sig hinanden, til de står lodret over hinanden.',
+              'Til venstre for dem ses også Båkeflak Fyr. Det er Oc.8s og hører ikke til ledelinjen.',
             ] },
-            en: { title: 'Through the channel', text: [
-              'The channel is narrow and has no buoys. Slow down and keep the two lights above each other.',
-              'To the left of them you may also see Båkeflak lighthouse. It is Oc.8s and does not belong to the leading line.',
+            en: { title: 'Find the two lights', text: [
+              'To the east-north-east are the two leading lights. Right now the lower one is to the left of the higher one. So you are not on the leading line yet.',
+              'Sail on to the north and watch them. They close up until they are straight above each other.',
+              'To the left of them you can also see Båkeflak lighthouse. It is Oc.8s and does not belong to the leading line.',
             ] },
           },
         ],
       },
       {
-        at: { x: 520, z: 960, r: 30, hidden: true },
+        at: { x: 262, z: 1089, r: 60, inLine: 'baakeloebet-1' },
+        look: 'baakeloebet-1-front',
+        da: { goal: 'Sejl mod nord, til de to fyr står overet' },
+        en: { goal: 'Sail north until the two lights are in line' },
+        cards: [
+          {
+            drawings: ['leading-line'],
+            look: 'baakeloebet-1-front',
+            da: { title: 'Drej nu', text: [
+              'De to fyr står overet, så du er på ledelinjen. Drej til styrbord, til stævnen peger lige mod dem. En stor pil viser vejen.',
+              'Løbet er smalt, og der er ingen bøjer. Tag farten af, og hold de to fyr over hinanden.',
+            ] },
+            en: { title: 'Turn now', text: [
+              'The two lights are in line, so you are on the leading line. Turn to starboard until the bow points straight at them. A big arrow shows the way.',
+              'The channel is narrow and has no buoys. Slow down and keep the two lights above each other.',
+            ] },
+          },
+          {
+            drawings: ['leading-right'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Du sejler mod fyrene gennem løbet, og så ser du dem sådan her, med det laveste til højre. Hvilken vej drejer du?'],
+              options: ['Til bagbord (venstre)', 'Til styrbord (højre)'],
+              why: ['Nej. Så kommer du længere væk fra linjen. Prøv igen.', 'Rigtigt. Drej hen mod forfyret, det laveste. Det er samme regel som ved båker.'] },
+            en: { title: 'Try it', text: ['You are sailing towards the lights through the channel, and then you see them like this, with the lower one to the right. Which way do you turn?'],
+              options: ['To port (left)', 'To starboard (right)'],
+              why: ['No. That takes you further away from the line. Try again.', 'Correct. Turn towards the front light, the lower one. It is the same rule as for beacons.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 475, z: 983, r: 24, hidden: true },
         line: 'baakeloebet-1',
         da: { goal: 'Hold de to fyr overet gennem løbet' },
         en: { goal: 'Keep the two lights in line through the channel' },
         cards: [
           {
+            drawings: ['leading-right'],
+            look: 'baakeloebet-2-front',
+            da: { title: 'Et nyt par ledefyr', text: [
+              'Lidt længere fremme drejer løbet mod nord, og et nyt par ledefyr tager over.',
+              'Lige nu står det laveste til højre for det højeste. Du er ikke nået hen til den nye linje endnu.',
+              'Sejl ligeud, og hold øje med det nye par. Drej først, når de står overet.',
+            ] },
+            en: { title: 'A new pair of leading lights', text: [
+              'A little further on the channel turns north, and a new pair of leading lights takes over.',
+              'Right now the lower one is to the right of the higher one. You have not reached the new line yet.',
+              'Sail straight on and watch the new pair. Do not turn until they are in line.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 520, z: 960, r: 60, hidden: true, inLine: 'baakeloebet-2' },
+        look: 'baakeloebet-2-front',
+        da: { goal: 'Sejl ligeud, til de to nye fyr står overet' },
+        en: { goal: 'Sail straight on until the two new lights are in line' },
+        cards: [
+          {
+            drawings: ['leading-line'],
+            look: 'baakeloebet-2-front',
+            da: { title: 'Drej nu', text: [
+              'De to nye fyr står overet, så du er på den nye ledelinje.',
+              'Drej til bagbord, til stævnen peger lige mod dem, og hold dem overet.',
+            ] },
+            en: { title: 'Turn now', text: [
+              'The two new lights are in line, so you are on the new leading line.',
+              'Turn to port until the bow points straight at them, and keep them in line.',
+            ] },
+          },
+          {
             drawings: ['leading-left'],
             answer: 0,
-            da: { title: 'Løbet drejer', text: ['Her drejer løbet mod nord, og et nyt par ledefyr tager over. Du ser dem sådan her. Hvilken vej drejer du?'],
+            da: { title: 'Prøv selv', text: ['Hvis du drejer lidt for sent, kommer du forbi linjen. Du sejler nu mod fyrene og ser dem sådan her. Hvilken vej drejer du?'],
               options: ['Til bagbord (venstre)', 'Til styrbord (højre)'],
-              why: ['Rigtigt. Forfyret står til venstre, så du drejer til bagbord, til de er overet.', 'Nej. Drej hen mod forfyret, det laveste. Prøv igen.'] },
-            en: { title: 'The channel turns', text: ['Here the channel turns north, and a new pair of leading lights takes over. You see them like this. Which way do you turn?'],
+              why: ['Rigtigt. Forfyret står til venstre, så du drejer til bagbord, til de er overet igen.', 'Nej. Drej hen mod forfyret, det laveste. Prøv igen.'] },
+            en: { title: 'Try it', text: ['If you turn a little too late, you pass the line. You are now sailing towards the lights and see them like this. Which way do you turn?'],
               options: ['To port (left)', 'To starboard (right)'],
-              why: ['Correct. The front light is to the left, so you turn to port until they are in line.', 'No. Turn towards the front light, the lower one. Try again.'] },
+              why: ['Correct. The front light is to the left, so you turn to port until they are in line again.', 'No. Turn towards the front light, the lower one. Try again.'] },
           },
         ],
       },
       {
         at: { x: 630, z: 650, r: 30, hidden: true },
         line: 'baakeloebet-2',
-        da: { goal: 'Find de næste to fyr mod nord, og hold dem overet' },
-        en: { goal: 'Find the next two lights to the north and keep them in line' },
+        da: { goal: 'Drej til bagbord mod de to nye fyr, og hold dem overet' },
+        en: { goal: 'Turn to port towards the two new lights and keep them in line' },
         cards: [
           {
             drawings: ['leading-line', 'sector-white', 'clock'],
