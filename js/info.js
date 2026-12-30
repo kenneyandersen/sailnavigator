@@ -72,6 +72,13 @@ function describeBase(item) {
         lines: [...t('firing.lines'), t(`firing.${item.line.side}`), litLine],
       };
     }
+    if (item.light) {
+      return {
+        title: t(`leadingLight.${item.role}`),
+        subtitle: `${item.name} ${item.number} · ${item.light}`,
+        lines: [...t('leadingLight.lines'), t('leading.bearing', { bearing: bearingText(item.line.bearing) })],
+      };
+    }
     return {
       title: t(`beacon.${item.role}`),
       subtitle: `${item.name} ${item.number}`,

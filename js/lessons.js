@@ -20,8 +20,10 @@
 //                              kn: [5, 99]      the speed is between these (astern is negative)
 //                              course: 90       the compass shows this, give or take `within` degrees
 //                              hold: 4          and has done so for 4 seconds
+//                              sector: id, colour: 'W'   that vinkelfyr shows this colour (with hold)
 //                              chart: true      the chart has been opened and closed again
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg)
+//     sector: id               a remark when a vinkelfyr stops being white on the way
 //     cards: [...]             shown one at a time while the game stands still (none: sail on)
 //     wrong: { at, da, en }    a remark if the boat gets to `at` instead (a wrong turning), or a list of them
 //     da/en: { goal }          the task shown at the top while sailing to this step
@@ -35,6 +37,7 @@
 //                              them (strip: false leaves it out, for questions).
 //                              inStepWith: 'solhavn-fyr' lets them blink together with that light on the map;
 //                              buoy: true draws a buoy instead of a lighthouse
+//     drawings: ['clock']      other drawings (js/light-picture.js): 'sector', 'sector-red' ..., 'leading-line' ...
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -43,7 +46,7 @@
 export const LESSON_TITLES = {
   intro: { da: 'Kom godt i gang', en: 'Getting started', text: { da: 'Gas, ror, kompas og kort. Kan du det, så spring over.', en: 'Throttle, rudder, compass and chart. Skip it if you know them.' } },
   afmaerkning: { da: 'Afmærkning: bøjer og båker', en: 'Buoyage: buoys and beacons' },
-  fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics', more: true },
+  fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -1890,6 +1893,583 @@ export const LESSONS = [
               'Fl(2+1), two flashes and then one, is always a preferred channel mark. The light has the main colour.',
               'Not all buoys have lights, so use the chart and keep a lookout.',
             ], captions: ['Red', 'Green', 'Preferred', 'Preferred'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kardinaler-nat',
+    lesson: 'fyr',
+    part: 3,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: -760, z: -170, heading: 262 },
+    da: { title: 'Kardinalmærker om natten', text: 'Tæl blinkene, og tænk på et ur' },
+    en: { title: 'Cardinal marks at night', text: 'Count the flashes and think of a clock' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Hvide, hurtige blink', text: [
+              'Kardinalmærker har altid hvidt lys med hurtige blink, ca. ét i sekundet. Det skrives Q. Er de endnu hurtigere, skrives det VQ.',
+              'Antallet af blink fortæller, hvilket mærke det er.',
+            ] },
+            en: { title: 'White, quick flashes', text: [
+              'Cardinal marks always have a white light with quick flashes, about one a second. This is written Q. If they are even quicker, it is written VQ.',
+              'The number of flashes tells which mark it is.',
+            ] },
+          },
+          {
+            drawings: ['clock'],
+            da: { title: 'Tænk på et ur', text: [
+              'Øst: 3 blink, klokken 3.',
+              'Syd: 6 blink og så ét langt, klokken 6.',
+              'Vest: 9 blink, klokken 9.',
+              'Nord: blinker hele tiden uden pause.',
+            ] },
+            en: { title: 'Think of a clock', text: [
+              'East: 3 flashes, 3 o\'clock.',
+              'South: 6 flashes and then a long one, 6 o\'clock.',
+              'West: 9 flashes, 9 o\'clock.',
+              'North: flashes all the time without a pause.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -890, z: -215, r: 24 },
+        da: { goal: 'Sejl mod vest til den grønne søjle' },
+        en: { goal: 'Sail west to the green column' },
+        cards: [
+          {
+            lights: ['Q(6)+LFl.15s'],
+            strip: false,
+            buoy: true,
+            inStepWith: 'sydgrund-S',
+            answer: 2,
+            da: { title: 'Hvilket mærke er det?', text: ['Mod nordvest er et hvidt lys. Tegningen blinker i takt med det. Tæl blinkene.'],
+              options: ['Nord', 'Øst', 'Syd', 'Vest'],
+              why: ['Nej. Nord har ingen pause. Vent på pausen, og tæl igen.', 'Nej. Øst har kun 3 blink. Tæl igen.', 'Rigtigt. 6 blink og ét langt: syd.', 'Nej. Vest har 9 blink og ikke noget langt. Tæl igen.'] },
+            en: { title: 'Which mark is it?', text: ['There is a white light to the north-west. The picture flashes in step with it. Count the flashes.'],
+              options: ['North', 'East', 'South', 'West'],
+              why: ['No. North has no pause. Wait for the pause and count again.', 'No. East has only 3 flashes. Count again.', 'Correct. 6 flashes and a long one: south.', 'No. West has 9 flashes and no long one. Count again.'] },
+          },
+          {
+            lights: ['Q(6)+LFl.15s'],
+            buoy: true,
+            inStepWith: 'sydgrund-S',
+            answer: 1,
+            da: { title: 'Sydkardinalen', text: ['Q(6)+LFl.15s: 6 hurtige blink og ét langt, hvert 15. sekund. Du skal mod vest. På hvilken side af mærket er der sikkert vand?'],
+              options: ['Nord for det', 'Syd for det'],
+              why: ['Nej. Mærket har navn efter den sikre side. Prøv igen.', 'Rigtigt. Sejl syd om, så du får mærket om styrbord.'] },
+            en: { title: 'The south mark', text: ['Q(6)+LFl.15s: 6 quick flashes and a long one, every 15 seconds. You are going west. On which side of the mark is the water safe?'],
+              options: ['North of it', 'South of it'],
+              why: ['No. The mark is named after the safe side. Try again.', 'Correct. Go south of it, so you have the mark to starboard.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1140, z: -218, r: 26, hidden: true },
+        wrong: overShoal(-1010, -365),
+        da: { goal: 'Sejl mod vest, syd om sydkardinalen' },
+        en: { goal: 'Sail west, south of the south mark' },
+        cards: [
+          {
+            lights: ['Q(3)10s'],
+            strip: false,
+            buoy: true,
+            inStepWith: 'oestgrund-E',
+            answer: 1,
+            da: { title: 'Det næste lys', text: ['Forude mod vest er det næste hvide lys. Hvilket mærke er det?'],
+              options: ['Nord', 'Øst', 'Syd', 'Vest'],
+              why: ['Nej. Nord har ingen pause. Tæl igen.', 'Rigtigt. 3 blink, klokken 3: øst.', 'Nej. Syd har 6 blink og ét langt. Tæl igen.', 'Nej. Vest har 9 blink. Tæl igen.'] },
+            en: { title: 'The next light', text: ['Ahead to the west is the next white light. Which mark is it?'],
+              options: ['North', 'East', 'South', 'West'],
+              why: ['No. North has no pause. Count again.', 'Correct. 3 flashes, 3 o\'clock: east.', 'No. South has 6 flashes and a long one. Count again.', 'No. West has 9 flashes. Count again.'] },
+          },
+          {
+            lights: ['Q(3)10s'],
+            buoy: true,
+            inStepWith: 'oestgrund-E',
+            da: { title: 'Østkardinalen', text: [
+              'Q(3)10s: 3 hurtige blink hvert 10. sekund. Der er sikkert vand øst for mærket.',
+              'Du skal nu mod syd. Hold dig øst for det, så du har det om styrbord.',
+            ] },
+            en: { title: 'The east mark', text: [
+              'Q(3)10s: 3 quick flashes every 10 seconds. The water is safe east of the mark.',
+              'You are now going south. Stay east of it, so you have it to starboard.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -1195, z: -75, r: 26, hidden: true },
+        wrong: overShoal(-1295, -180),
+        da: { goal: 'Drej mod syd, øst om østkardinalen' },
+        en: { goal: 'Turn south, east of the east mark' },
+        cards: [
+          {
+            lights: ['Q(9)15s'],
+            strip: false,
+            buoy: true,
+            inStepWith: 'vestgrund-W',
+            answer: 3,
+            da: { title: 'Hvad er det for et?', text: ['Mod sydsydøst er endnu et hvidt lys. Hav tålmodighed, og tæl alle blinkene.'],
+              options: ['Nord', 'Øst', 'Syd', 'Vest'],
+              why: ['Nej. Der kommer en pause, hvis du venter. Tæl igen.', 'Nej. Der er flere end 3 blink. Tæl igen.', 'Nej. Syd slutter med et langt blink. Tæl igen.', 'Rigtigt. 9 blink, klokken 9: vest.'] },
+            en: { title: 'What is this one?', text: ['There is another white light to the south-south-east. Be patient and count all the flashes.'],
+              options: ['North', 'East', 'South', 'West'],
+              why: ['No. There is a pause if you wait. Count again.', 'No. There are more than 3 flashes. Count again.', 'No. South ends with a long flash. Count again.', 'Correct. 9 flashes, 9 o\'clock: west.'] },
+          },
+          {
+            lights: ['Q(9)15s'],
+            buoy: true,
+            inStepWith: 'vestgrund-W',
+            da: { title: 'Vestkardinalen', text: [
+              'Q(9)15s: 9 hurtige blink hvert 15. sekund. Der er sikkert vand vest for mærket.',
+              'Sejl mod syd, og gå vest om det, så du har det om bagbord.',
+            ] },
+            en: { title: 'The west mark', text: [
+              'Q(9)15s: 9 quick flashes every 15 seconds. The water is safe west of the mark.',
+              'Sail south and go west of it, so you have it to port.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -1230, z: 105, r: 24, hidden: true },
+        wrong: overShoal(-1090, 33),
+        da: { goal: 'Sejl mod syd, vest om vestkardinalen' },
+        en: { goal: 'Sail south, west of the west mark' },
+        cards: [
+          {
+            lights: ['Q'],
+            buoy: true,
+            inStepWith: 'nordgrund-N',
+            answer: 0,
+            da: { title: 'Ingen pause', text: ['Lige syd for dig er et hvidt lys, der blinker hele tiden: Q. Hvor skal du sejle?'],
+              options: ['Nord om mærket', 'Syd om mærket'],
+              why: ['Rigtigt. Det er en nordkardinal. Drej mod øst, før du når den.', 'Nej. Uden pause er det en nordkardinal, og sikkert vand er nord for den. Prøv igen.'] },
+            en: { title: 'No pause', text: ['Just south of you is a white light that flashes all the time: Q. Where should you go?'],
+              options: ['North of the mark', 'South of the mark'],
+              why: ['Correct. It is a north mark. Turn east before you reach it.', 'No. Without a pause it is a north mark, and the safe water is north of it. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1142, z: 198, r: 20 },
+        wrong: overShoal(-1251, 260),
+        da: { goal: 'Drej mod sydøst til søjlen mellem de to grunde' },
+        en: { goal: 'Turn south-east to the column between the two shoals' },
+      },
+      {
+        at: { x: -1090, z: 300, r: 22 },
+        wrong: overShoal(-1200, 300),
+        da: { goal: 'Sejl ud mellem grundene, øst om østkardinalen' },
+        en: { goal: 'Sail out between the shoals, east of the east mark' },
+        cards: [
+          {
+            lights: ['Q(9)15s'],
+            strip: false,
+            buoy: true,
+            answer: 3,
+            da: { title: 'Den sidste', text: ['Du ser dette lys forude. Hvor er der sikkert vand?'],
+              options: ['Nord for mærket', 'Øst for mærket', 'Syd for mærket', 'Vest for mærket'],
+              why: ['Nej. Nord har ingen pause. Tæl igen.', 'Nej. Øst har kun 3 blink. Tæl igen.', 'Nej. Syd slutter med et langt blink. Tæl igen.', 'Rigtigt. 9 blink er vest, og sikkert vand er vest for mærket.'] },
+            en: { title: 'The last one', text: ['You see this light ahead. Where is the water safe?'],
+              options: ['North of the mark', 'East of the mark', 'South of the mark', 'West of the mark'],
+              why: ['No. North has no pause. Count again.', 'No. East has only 3 flashes. Count again.', 'No. South ends with a long flash. Count again.', 'Correct. 9 flashes is west, and the safe water is west of the mark.'] },
+          },
+          {
+            drawings: ['clock'],
+            da: { title: 'Det har du lært', text: [
+              'Hvide, hurtige blink er et kardinalmærke.',
+              '3 er øst, 6 og ét langt er syd, 9 er vest. Uden pause er det nord.',
+              'Mærket har navn efter den sikre side, præcis som om dagen.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'White, quick flashes mean a cardinal mark.',
+              '3 is east, 6 and a long one is south, 9 is west. Without a pause it is north.',
+              'The mark is named after the safe side, just as by day.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'andre-lys',
+    lesson: 'fyr',
+    part: 4,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: -1080, z: 370, heading: 178 },
+    da: { title: 'De andre mærker om natten', text: 'Midtfarvand, isoleret fare, specialmærke og vragmærke' },
+    en: { title: 'The other marks at night', text: 'Safe water, isolated danger, special mark and wreck buoy' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Én farve eller to', text: [
+              'En huskeregel: en bøje malet i én farve har lys i samme farve. Er den malet i to farver, er lyset som regel hvidt.',
+              'Skillemærker og vragmærker er undtagelser.',
+              'Nu skal du mod syd og møde de fire sidste mærker.',
+            ] },
+            en: { title: 'One colour or two', text: [
+              'A rule of thumb: a buoy painted in one colour has a light in the same colour. If it is painted in two colours, the light is usually white.',
+              'Preferred channel marks and wreck buoys are exceptions.',
+              'Now you are going south to meet the last four marks.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -1085, z: 445, r: 22 },
+        da: { goal: 'Sejl mod syd til den grønne søjle' },
+        en: { goal: 'Sail south to the green column' },
+        cards: [
+          {
+            lights: ['LFl.10s'],
+            buoy: true,
+            inStepWith: 'rute-1',
+            da: { title: 'Midtfarvandsmærket', text: [
+              'Forude er et hvidt lys med ét langt blink hvert 10. sekund: LFl.10s. Et langt blink varer mindst 2 sekunder.',
+              'Det er et midtfarvandsmærke. Nogle har isofase i stedet, fx Iso.4s.',
+              'Huskeregel: én kugle, ét blink.',
+            ] },
+            en: { title: 'The safe water mark', text: [
+              'Ahead is a white light with one long flash every 10 seconds: LFl.10s. A long flash lasts at least 2 seconds.',
+              'It is a safe water mark. Some have an isophase light instead, for example Iso.4s.',
+              'Rule of thumb: one ball, one flash.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Husker du?', text: ['Mærket ligger midt i en rute. Hvilken side holder du det på?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Rigtigt. Hold det om bagbord, ligesom midterstriben på en vej.', 'Nej. Man holder til højre i ruten. Prøv igen.'] },
+            en: { title: 'Do you remember?', text: ['The mark lies in the middle of a route. Which side do you keep it on?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['Correct. Keep it to port, like the middle line of a road.', 'No. You keep to the right in the route. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1100, z: 720, r: 30, hidden: true },
+        wrong: {
+          at: { x: -1015, z: 520, r: 30 },
+          da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
+          en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
+        },
+        da: { goal: 'Følg ruten mod syd til det næste lange blink. Hold mærkerne om bagbord' },
+        en: { goal: 'Follow the route south to the next long flash. Keep the marks to port' },
+      },
+      {
+        at: { x: -1060, z: 935, r: 26 },
+        da: { goal: 'Fortsæt mod syd til den grønne søjle' },
+        en: { goal: 'Carry on south to the green column' },
+        cards: [
+          {
+            lights: ['Fl(2)5s'],
+            buoy: true,
+            inStepWith: 'stenen-isolated',
+            da: { title: 'Isoleret fare', text: [
+              'Mod sydøst blinker et hvidt lys to gange hvert 5. sekund: Fl(2)5s. Det er en isoleret fare.',
+              'Huskeregel: to kugler, to blink.',
+            ] },
+            en: { title: 'Isolated danger', text: [
+              'To the south-east a white light flashes twice every 5 seconds: Fl(2)5s. It is an isolated danger.',
+              'Rule of thumb: two balls, two flashes.',
+            ] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Prøv selv', text: ['Hvordan sejler du forbi det?'],
+              options: ['Kun nord om', 'Kun syd om', 'På begge sider, men med god afstand'],
+              why: ['Nej. Så ville det være et kardinalmærke. Prøv igen.', 'Nej. Så ville det være et kardinalmærke. Prøv igen.', 'Rigtigt. Der er vand hele vejen rundt. Hold mindst 50 m afstand.'] },
+            en: { title: 'Try it', text: ['How do you pass it?'],
+              options: ['Only north of it', 'Only south of it', 'On either side, but well clear'],
+              why: ['No. Then it would be a cardinal mark. Try again.', 'No. Then it would be a cardinal mark. Try again.', 'Correct. There is water all round. Stay at least 50 m away.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -780, z: 1035, r: 28 },
+        da: { goal: 'Sejl mod øst forbi stenen. Hold 50 m afstand' },
+        en: { goal: 'Sail east past the rock. Keep 50 m away' },
+        cards: [
+          {
+            lights: ['Fl.Y.4s'],
+            buoy: true,
+            inStepWith: 'omraade-1',
+            da: { title: 'Gult lys', text: [
+              'Forude blinker fire gule lys. Gult lys er specialafmærkning, og rytmen kan være forskellig.',
+              'Her ligger de om et område, hvor man ikke må sejle. Slå altid op, hvad de betyder, i søkortet eller i Efterretninger for Søfarende.',
+              'Sejl uden om alle fire.',
+            ] },
+            en: { title: 'Yellow light', text: [
+              'Ahead are four flashing yellow lights. Yellow lights are special marks, and the rhythm can differ.',
+              'Here they lie round an area where you may not sail. Always look up what they mean, on the chart or in the Notices to Mariners.',
+              'Sail round all four.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -620, z: 1035, r: 28 },
+        da: { goal: 'Sejl nord om de gule lys' },
+        en: { goal: 'Sail north of the yellow lights' },
+      },
+      {
+        at: { x: -265, z: 1100, r: 28 },
+        wrong: {
+          at: { x: -620, z: 1150, r: 48 },
+          da: 'Du er inde i det forbudte område mellem de gule lys. Sejl ud igen, og gå uden om.',
+          en: 'You are inside the prohibited area between the yellow lights. Sail out again and go round.',
+        },
+        da: { goal: 'Sejl videre mod øst' },
+        en: { goal: 'Sail on to the east' },
+        cards: [
+          {
+            lights: ['Al.Bu.Y.3s'],
+            buoy: true,
+            inStepWith: 'vraget-wreck',
+            da: { title: 'Blåt og gult', text: [
+              'Mod sydøst skifter et lys mellem blåt og gult. Det skrives Al.Bu.Y.3s, og Al betyder, at farven veksler.',
+              'Kun vragmærket har blåt lys. Der ligger et nyt vrag, som måske ikke er i søkortet endnu.',
+            ] },
+            en: { title: 'Blue and yellow', text: [
+              'To the south-east a light changes between blue and yellow. It is written Al.Bu.Y.3s, and Al means that the colour alternates.',
+              'Only the wreck buoy has a blue light. A new wreck lies there, which may not be on the chart yet.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 60, z: 1110, r: 28 },
+        da: { goal: 'Sejl nord om vraget med god afstand' },
+        en: { goal: 'Sail north of the wreck, well clear of it' },
+        cards: [
+          {
+            lights: ['Fl(2)5s'],
+            strip: false,
+            buoy: true,
+            answer: 1,
+            da: { title: 'Den sidste', text: ['Hvad er det for et mærke?'],
+              options: ['Midtfarvandsmærke', 'Isoleret fare', 'Østkardinal', 'Specialmærke'],
+              why: ['Nej. Det har ét langt blink eller isofase. Prøv igen.', 'Rigtigt. To hvide blink, ligesom de to kugler.', 'Nej. Østkardinalen har 3 hurtige blink. Tæl igen.', 'Nej. Specialmærket har gult lys. Prøv igen.'] },
+            en: { title: 'The last one', text: ['What kind of mark is this?'],
+              options: ['Safe water mark', 'Isolated danger', 'East cardinal', 'Special mark'],
+              why: ['No. That has one long flash or isophase. Try again.', 'Correct. Two white flashes, like the two balls.', 'No. The east mark has 3 quick flashes. Count again.', 'No. The special mark has a yellow light. Try again.'] },
+          },
+          {
+            lights: ['LFl.10s', 'Fl(2)5s', 'Fl.Y.4s', 'Al.Bu.Y.3s'],
+            buoy: true,
+            da: { title: 'Det har du lært', text: [
+              'Ét langt hvidt blink eller isofase: midtfarvand. To hvide blink: isoleret fare.',
+              'Gult lys: specialafmærkning. Blåt og gult skiftevis: nyt vrag.',
+            ], captions: ['Midtfarv.', 'Fare', 'Special', 'Vrag'] },
+            en: { title: 'What you have learned', text: [
+              'One long white flash or isophase: safe water. Two white flashes: isolated danger.',
+              'Yellow light: special mark. Blue and yellow in turn: new wreck.',
+            ], captions: ['Safe water', 'Danger', 'Special', 'Wreck'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vinkelfyr',
+    lesson: 'fyr',
+    part: 5,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: 165, z: 1255, heading: 85 },
+    da: { title: 'Vinkelfyr', text: 'Ét fyr, tre farver: hold dig i det hvide' },
+    en: { title: 'Sector lights', text: 'One light, three colours: stay in the white' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['sector'],
+            da: { title: 'Ét fyr med tre farver', text: [
+              'Et vinkelfyr lyser med forskellig farve i hver retning. Farven fortæller, hvor du er.',
+              'I den hvide vinkel er der sikkert vand. Når du sejler ind mod fyret, er der som regel rødt om bagbord og grønt om styrbord.',
+              'På søkortet er vinklerne tegnet med stiplede linjer.',
+            ] },
+            en: { title: 'One light with three colours', text: [
+              'A sector light shows a different colour in each direction. The colour tells you where you are.',
+              'In the white sector the water is safe. When you sail in towards the light, there is usually red to port and green to starboard.',
+              'On the chart the sectors are drawn with dashed lines.',
+            ] },
+          },
+          {
+            drawings: ['sector-red'],
+            answer: 1,
+            da: { title: 'Du ser rødt', text: ['Fyret forude på kysten er Iso.WRG.4s. Herfra er det rødt. Hvilken vej skal du dreje for at komme ind i den hvide vinkel?'],
+              options: ['Til bagbord (venstre)', 'Til styrbord (højre)'],
+              why: ['Nej. Du er allerede for langt til bagbord. Prøv igen.', 'Rigtigt. Rødt ligger om bagbord, så den hvide vinkel er til højre for dig.'] },
+            en: { title: 'You see red', text: ['The light ahead on the coast is Iso.WRG.4s. From here it is red. Which way do you turn to get into the white sector?'],
+              options: ['To port (left)', 'To starboard (right)'],
+              why: ['No. You are already too far to port. Try again.', 'Correct. Red lies to port, so the white sector is to your right.'] },
+          },
+        ],
+      },
+      {
+        until: { sector: 'sydostloebet-vinkelfyr', colour: 'W', hold: 2 },
+        da: { goal: 'Drej til styrbord, og sejl frem, til fyret bliver hvidt' },
+        en: { goal: 'Turn to starboard and sail on until the light turns white' },
+        cards: [
+          {
+            drawings: ['sector-white'],
+            da: { title: 'Nu er det hvidt', text: [
+              'Du er i den hvide vinkel. Drej op mod fyret, og hold det hvidt.',
+              'Bliver det rødt, så drej til styrbord. Bliver det grønt, så drej til bagbord.',
+            ] },
+            en: { title: 'Now it is white', text: [
+              'You are in the white sector. Turn towards the light and keep it white.',
+              'If it turns red, turn to starboard. If it turns green, turn to port.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 500, z: 1282, r: 45, hidden: true },
+        sector: 'sydostloebet-vinkelfyr',
+        da: { goal: 'Sejl mod fyret, og hold det hvidt' },
+        en: { goal: 'Sail towards the light and keep it white' },
+        cards: [
+          {
+            drawings: ['sector-green'],
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Du sejler ind mod et vinkelfyr, og det skifter fra hvidt til grønt. Hvad gør du?'],
+              options: ['Drejer til bagbord (venstre)', 'Drejer til styrbord (højre)', 'Fortsætter ligeud'],
+              why: ['Rigtigt. Du er kommet for langt til styrbord, så du drejer til bagbord, til det er hvidt igen.', 'Nej. Så kommer du endnu længere ind i det grønne. Prøv igen.', 'Nej. Uden for den hvide vinkel kan der være grunde. Prøv igen.'] },
+            en: { title: 'Try it', text: ['You are sailing in towards a sector light, and it changes from white to green. What do you do?'],
+              options: ['Turn to port (left)', 'Turn to starboard (right)', 'Carry straight on'],
+              why: ['Correct. You have come too far to starboard, so you turn to port until it is white again.', 'No. That takes you further into the green. Try again.', 'No. There can be shoals outside the white sector. Try again.'] },
+          },
+          {
+            drawings: ['sector'],
+            da: { title: 'Det har du lært', text: [
+              'Hvidt: du er i det sikre vand.',
+              'Rødt på vej ind: drej til styrbord. Grønt: drej til bagbord.',
+              'Overgangen mellem to farver er skarp. Den kan også vise dig, hvor du er på søkortet.',
+              'Se altid i søkortet, hvad vinklerne dækker. Det kan være anderledes ved nogle fyr.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'White: you are in the safe water.',
+              'Red on the way in: turn to starboard. Green: turn to port.',
+              'The change between two colours is sharp. It can also show you where you are on the chart.',
+              'Always check on the chart what the sectors cover. It can be different at some lights.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ledefyr',
+    lesson: 'fyr',
+    part: 6,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: 235, z: 1195, heading: 20 },
+    da: { title: 'Ledefyr', text: 'To fyr overet viser vej gennem løbet' },
+    en: { title: 'Leading lights', text: 'Two lights in line show the way through the channel' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['leading-line'],
+            da: { title: 'To fyr overet', text: [
+              'Ledefyr virker som båker, bare med lys. Forfyret er det nærmeste og sidder lavest. Bagfyret er længere væk og sidder højest.',
+              'Står de lodret over hinanden, er du på ledelinjen.',
+            ] },
+            en: { title: 'Two lights in line', text: [
+              'Leading lights work like leading beacons, only with lights. The front light is the nearer one and the lower one. The rear light is further away and higher.',
+              'When they are straight above each other, you are on the leading line.',
+            ] },
+          },
+          {
+            lights: ['Iso.2s', 'Iso.4s'],
+            da: { title: 'Sådan kender du dem', text: [
+              'Her er forfyret Iso.2s og bagfyret Iso.4s. Forfyret skifter altså dobbelt så hurtigt.',
+              'Sejl mod nord til den grønne søjle ved indsejlingen til Båkeløbet.',
+            ], captions: ['Forfyr', 'Bagfyr'] },
+            en: { title: 'How to know them', text: [
+              'Here the front light is Iso.2s and the rear light Iso.4s. So the front light changes twice as fast.',
+              'Sail north to the green column at the entrance of Båkeløbet.',
+            ], captions: ['Front', 'Rear'] },
+          },
+        ],
+      },
+      {
+        at: { x: 262, z: 1089, r: 20 },
+        da: { goal: 'Sejl mod nord til den grønne søjle' },
+        en: { goal: 'Sail north to the green column' },
+        cards: [
+          {
+            drawings: ['leading-right'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Find de to fyr mod østnordøst. Hvis du ser dem sådan her, med det laveste til højre, hvilken vej drejer du så?'],
+              options: ['Til bagbord (venstre)', 'Til styrbord (højre)'],
+              why: ['Nej. Så kommer du længere væk fra linjen. Prøv igen.', 'Rigtigt. Drej hen mod forfyret, det laveste. Det er samme regel som ved båker.'] },
+            en: { title: 'Try it', text: ['Find the two lights to the east-north-east. If you see them like this, with the lower one to the right, which way do you turn?'],
+              options: ['To port (left)', 'To starboard (right)'],
+              why: ['No. That takes you further away from the line. Try again.', 'Correct. Turn towards the front light, the lower one. It is the same rule as for beacons.'] },
+          },
+          {
+            da: { title: 'Gennem løbet', text: [
+              'Løbet er smalt, og der er ingen bøjer. Tag farten af, og hold de to fyr over hinanden.',
+              'Til venstre for dem ses måske også Båkeflak Fyr. Det er Oc.8s og hører ikke til ledelinjen.',
+            ] },
+            en: { title: 'Through the channel', text: [
+              'The channel is narrow and has no buoys. Slow down and keep the two lights above each other.',
+              'To the left of them you may also see Båkeflak lighthouse. It is Oc.8s and does not belong to the leading line.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 520, z: 960, r: 30, hidden: true },
+        line: 'baakeloebet-1',
+        da: { goal: 'Hold de to fyr overet gennem løbet' },
+        en: { goal: 'Keep the two lights in line through the channel' },
+        cards: [
+          {
+            drawings: ['leading-left'],
+            answer: 0,
+            da: { title: 'Løbet drejer', text: ['Her drejer løbet mod nord, og et nyt par ledefyr tager over. Du ser dem sådan her. Hvilken vej drejer du?'],
+              options: ['Til bagbord (venstre)', 'Til styrbord (højre)'],
+              why: ['Rigtigt. Forfyret står til venstre, så du drejer til bagbord, til de er overet.', 'Nej. Drej hen mod forfyret, det laveste. Prøv igen.'] },
+            en: { title: 'The channel turns', text: ['Here the channel turns north, and a new pair of leading lights takes over. You see them like this. Which way do you turn?'],
+              options: ['To port (left)', 'To starboard (right)'],
+              why: ['Correct. The front light is to the left, so you turn to port until they are in line.', 'No. Turn towards the front light, the lower one. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 630, z: 650, r: 30, hidden: true },
+        line: 'baakeloebet-2',
+        da: { goal: 'Find de næste to fyr mod nord, og hold dem overet' },
+        en: { goal: 'Find the next two lights to the north and keep them in line' },
+        cards: [
+          {
+            drawings: ['leading-line', 'sector-white', 'clock'],
+            da: { title: 'Så kan du sejle om natten', text: [
+              'Ledefyr: hold dem overet, og drej hen mod det laveste.',
+              'Vinkelfyr: hold dig i det hvide.',
+              'Bøjer: rød og grøn som om dagen, Fl(2+1) er skillemærker, og hvide hurtige blink er kardinalmærker.',
+              'Tæl altid karakteren, og find den i søkortet.',
+            ], captions: ['Ledefyr', 'Vinkelfyr', 'Kardinal'] },
+            en: { title: 'Now you can sail at night', text: [
+              'Leading lights: keep them in line and turn towards the lower one.',
+              'Sector lights: stay in the white.',
+              'Buoys: red and green as by day, Fl(2+1) is a preferred channel mark, and white quick flashes are cardinal marks.',
+              'Always time the characteristic and find it on the chart.',
+            ], captions: ['Leading', 'Sector', 'Cardinal'] },
           },
         ],
       },

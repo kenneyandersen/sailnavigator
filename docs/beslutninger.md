@@ -375,12 +375,17 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
 | --- | --- | --- | --- |
 | 1 | Læs en fyrkarakter: farve, rytme, periode, Fl, gruppeblink, Iso, Oc og F | Tæller sekunder på tre fyr og finder selv det fjerde ud fra karakteren | bygget 2026-12-30 |
 | 2 | Bøjer om natten: rød, grøn og skillemærker (Fl(2+1)) | Sejler ind og ud af Solrenden og følger lysene i Vestløbet forbi to skillemærker | bygget 2026-12-30 |
-| 3 | Kardinalmærker om natten (urskiven) og de øvrige mærker | | |
-| 4 | Vinkelfyr | | |
-| 5 | Ledefyr overet | | |
+| 3 | Kardinalmærker om natten: urskiven | Tæller blinkene på fire kardinalmærker og vælger den sikre side | bygget 2026-12-30 |
+| 4 | Midtfarvand, isoleret fare, special og vrag om natten | Følger ruten mod syd og videre mod øst forbi dem | bygget 2026-12-30 |
+| 5 | Vinkelfyr | Finder den hvide vinkel og holder fyret hvidt | bygget 2026-12-30 |
+| 6 | Ledefyr overet | Sejler gennem Båkeløbet på to par ledefyr | bygget 2026-12-30 |
 
 - **Del 1, læs en fyrkarakter** (`?lesson=fyrkarakterer`): begynder syd for Solhavn, hvor Afmærkning slutter. Fire fyr på lektionskortet: Solhavn Fyr Fl.5s 12M, Østkyst Fyr Iso.4s 10M, Båkeflak Fyr Oc.8s 10M og Holmen Fyr Fl(2)10s 8M på en ny lille ø syd for Solrenden. Karaktererne skrives som i søkortet, uden W ved hvidt lys. Fyrene bliver ved med at blinke, mens et kort er åbent, så eleven kan tælle i ro. Til sidst er der ingen grøn søjle: eleven skal selv finde fyret med Fl(2)10s, og en bemærkning hjælper, hvis man sejler mod et forkert.
 - **Del 2, bøjer om natten** (`?lesson=boejer-nat`): farven fortæller, hvilken side bøjen hører til, og siderne er de samme som om dagen. Rytmen Fl(2+1) har kun skillemærker, og lyset har grundfarven, så reglen fra dagen kan bruges uden at se bæltet. Eleven følger hovedløbet ved det første skillemærke og tager sideløbet mod vest ved det andet. Ind i Vestløbet er der ingen grøn søjle. Det nævnes, at ikke alle bøjer har lys.
+- **Del 3 og 4, kardinalmærker og de andre mærker** (`?lesson=kardinaler-nat`, `?lesson=andre-lys`): samme farvand som om dagen, delt i to, så ingen af dem bliver for lang. Huskeregler: urskiven (3 øst, 6 og ét langt syd, 9 vest, uden pause nord), én kugle ét blink, to kugler to blink, og bøjer i én farve har lys i samme farve.
+- **Del 5, vinkelfyr** (`?lesson=vinkelfyr`): nyt Sydøst Vinkelfyr, Iso.WRG.4s, på østkysten. Det er hvidt mellem Båkeflak (rødt) og den nye Sydøstgrund (grønt). Eleven begynder i den røde vinkel. Trinnet kan vente på fyrets farve (`until: { sector, colour }`), og `sector` giver en bemærkning om, hvilken vej man skal dreje, når fyret skifter til rødt eller grønt.
+- **Del 6, ledefyr** (`?lesson=ledefyr`): båkerne ved Båkeløbet har fået lys (`beaconLights`): forfyr Iso.2s og bagfyr Iso.4s. De blinker synkront, så begge er tændt samtidig hvert 4. sekund, og de ses kun inden for 15° af linjen. Lygten sidder over dagmærket, og bagbåken er højere end før, så de to lys kan skelnes. Reglen er den samme som ved båker: drej hen mod det laveste.
+- **Tegninger** (`drawings` på et kort): urskiven, vinkelfyr set ovenfra og ledefyr set fra båden.
 - **Levende tegninger af lys** (`js/light-picture.js`): et kort kan have `lights: ['Fl(2)10s']`, som viser et blinkende fyr og en tidslinje med to perioder. I spørgsmål skjules tidslinjen med `strip: false`. Handler kortet om et fyr, man har foran sig, blinker tegningen i takt med det (`inStepWith`), så eleven ikke ser to forskellige rytmer. Undtagelsen er det første eksempel, Fl.3s: det er mærket "Eksempel" og har med vilje en anden periode end Solhavn Fyr, som eleven selv skal tælle (besluttet 2026-12-30).
 
 - **Del 2, skillemærker** (`?lesson=skillemaerker`): Vestløbet mod Vesthavn i vestsiden af lektionskortet deler sig tre gange. Reglen læres i to trin: grundfarven gælder i hovedløbet som på en almindelig bøje, og bæltets farve viser, hvor hovedløbet ligger (og gælder, når man skal ad sideløbet). Lysene (Fl(2+1)) gemmes til Fyr og fyrkarakterer. Lektionerne siger "skillemærke" som i undervisningen; det store kort siger stadig "afgreningsmærke".
@@ -507,7 +512,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - **Fyr og fyrkarakterer, del 3** (i gang 2026-12-30): se "Lektioner". Del 1 og 2 er bygget; næste er kardinalmærker om natten.
+    - ~~**Fyr og fyrkarakterer**~~ færdig 2026-12-30 med 6 dele, se "Lektioner".
     - **Skibe: lanterner og dagsignaler** og **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".

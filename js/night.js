@@ -96,8 +96,8 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         getPos,
         // A small buoy carries its light lower (its model is drawn at 0.75 / 1.3 of the large one).
         dy: lightHeight(item) * (item.size === 'small' ? 0.75 / 1.3 : 1) - i * 1.6, // a second light hangs below the first
-        // Neighbouring marks do not blink in step.
-        phase: (Math.abs(Math.sin((item.x * 12.9898 + item.z * 78.233) * 0.01)) * 1000) % light.period,
+        // Neighbouring marks do not blink in step, but a pair of ledefyr does.
+        phase: item.arc ? 0 : (Math.abs(Math.sin((item.x * 12.9898 + item.z * 78.233) * 0.01)) * 1000) % light.period,
       });
     });
   }
@@ -201,6 +201,11 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         if (l.light.intervalColours) {
           const c = colourAt(l.light, seconds, l.phase);
           if (c) l.sprite.material.color.setHex(lightColour(c));
+        }
+        if (l.item.arc) {
+          // Ledefyr are shielded: seen only near their line, from the sea.
+          const to = (Math.atan2(l.item.x - boat.x, boat.z - l.item.z) * 180) / Math.PI;
+          on = on && Math.abs(((to - l.item.line.bearing + 900) % 360) - 180) <= l.item.arc;
         }
         if (l.item.kind === 'sector') {
           const c = sectorColour(l.item, boat.x, boat.z);

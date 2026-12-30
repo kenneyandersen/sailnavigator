@@ -360,6 +360,8 @@ export function placeBeacons(terrain, features) {
       if (line) {
         line.start = { x: ax, z: az };
         line.end = { x: bx, z: bz };
+        // Båker with lights are ledefyr: beaconLights: [front, rear] as fyrkarakterer.
+        if (ch.beaconLights) [line.front, line.rear].forEach((b, n) => Object.assign(b, { light: ch.beaconLights[n], range: 5, arc: 15 }));
       }
       add(line);
     }

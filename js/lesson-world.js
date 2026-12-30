@@ -30,7 +30,9 @@ export const LESSON_FEATURES = {
     { id: 'sideloeb-2', name: 'Vestre Sideløb', width: 50, markSize: 'small', lit: true, depth: 6, markAt: [165, 220], points: [[-580, 150], [-660, -20], [-660, -70]] },
     { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, markSize: 'small', depth: 6, markAt: [165, 290], points: [[-500, -100], [-580, -270], [-690, -330]] },
     // Part 5 (båker): a narrow channel with a bend and no buoys, only a pair of beacons ahead for each leg.
-    { id: 'baakeloebet', name: 'Båkeløbet', width: 40, depth: 6, lateralMarks: false, leadingBeacons: true, points: [[280, 1080], [520, 960], [630, 650]] },
+    { id: 'baakeloebet', name: 'Båkeløbet', width: 40, depth: 6, lateralMarks: false, leadingBeacons: true, beaconLights: ['Iso.2s', 'Iso.4s'], points: [[280, 1080], [520, 960], [630, 650]] },
+    // Fyr og fyrkarakterer, part 5: open water with a vinkelfyr ahead, white between Båkeflak and Sydøstgrund.
+    { id: 'sydostloebet', name: 'Sydøstløbet', width: 50, depth: 6, lateralMarks: false, sectorLight: { leg: 0, name: 'Sydøst Vinkelfyr', text: 'Iso.WRG.4s', white: 3, outer: 15 }, points: [[300, 1393], [660, 1194]] },
   ],
   // The flats beside the channel show on the chart why the channel is there. They are deep enough for
   // the motorboat (draft 1 m), so passing a buoy on the wrong side gives a remark, not a grounding.
@@ -51,6 +53,7 @@ export const LESSON_FEATURES = {
     { id: 'baakeflak-5', name: 'Båkeflak', x: 660, z: 900, radius: 105, core: 0.65, depth: 1.8 },
     { id: 'baakeflak-6', name: 'Båkeflak', x: 500, z: 770, radius: 110, core: 0.65, depth: 1.8 },
     { id: 'baakeflak-7', name: 'Båkeflak', x: 690, z: 760, radius: 95, core: 0.65, depth: 1.8 },
+    { id: 'sydostgrund', name: 'Sydøstgrund', x: 665, z: 1335, radius: 95, core: 0.65, depth: 1.8 },
     // Part 3 (kardinalmærker): four shoals along a winding route, each with one cardinal mark straight
     // ahead of the boat, which must choose the right side of it.
     // The second circle of each only makes the shoal larger and less round.

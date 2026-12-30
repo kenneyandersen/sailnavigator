@@ -14,6 +14,7 @@ import { createHud } from './hud.js';
 import { initI18n, toggleLang, onLangChange, t, formatNumber } from './i18n.js';
 import { buildTerrainMesh, buildRain, buildWater, buildBoatModel, buildMarkModel, buildLandmarkModel, buildBeaconModel, buildSectorLightModel, buildShipModel, buildSailboatModel, buildBridgeModel, buildHarbourModel, buildSkyDome, buildWreckModel, UNLIT_DAYMARKS } from './scene.js';
 import { createNight } from './night.js';
+import { sectorColour } from './lights.js';
 import { buildScenery } from './scenery.js';
 import { createSound } from './sound.js';
 import { buildChartRaster, buildSoundings } from './chart.js';
@@ -307,11 +308,11 @@ for (const line of leadingLines) {
   const frontGround = groundAt(line.front);
   const rearGround = groundAt(line.rear);
   const frontPole = 8;
-  const rearPole = Math.max(12, frontGround + frontPole + 7 - rearGround);
+  const rearPole = Math.max(12, frontGround + frontPole + (line.rear.light ? 16 : 7) - rearGround); // ledefyr need a clear gap
   for (const [b, pole, ground] of [[line.front, frontPole, frontGround], [line.rear, rearPole, rearGround]]) {
     const model = buildBeaconModel(b, pole);
     model.position.set(b.x, ground - 0.3, b.z);
-    lightPositions.set(b.id, { x: b.x, y: ground - 0.3 + pole + 0.6, z: b.z });
+    lightPositions.set(b.id, { x: b.x, y: ground - 0.3 + pole + (b.light ? 5 : 0.6), z: b.z }); // a ledefyr's lamp is above the daymark
     model.userData = { item: b };
     scene.add(model);
     pickables.push(model);
@@ -1442,7 +1443,7 @@ function step(realDt, draw) {
     }
   }
   if (lesson) {
-    if (!paused) lesson.update(boat, dt, { compass: compassFromTrue(boat.heading, settings.variation), chartOpen: chartView.isOpen });
+    if (!paused) lesson.update(boat, dt, { compass: compassFromTrue(boat.heading, settings.variation), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;
     if (at) {

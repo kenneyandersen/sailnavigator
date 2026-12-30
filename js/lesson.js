@@ -2,7 +2,7 @@
 // The game stands still while a card is shown. DOM only; the 3D and the boat belong to main.js.
 
 import { t, getLang, onLangChange, formatNumber } from './i18n.js';
-import { createLightPicture } from './light-picture.js';
+import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
@@ -60,7 +60,8 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
-    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) }))];
+    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
+      ...(c.drawings || []).map(createDrawing)];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
       fig.append(pic);
@@ -196,13 +197,19 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
     turnText.textContent = Math.abs(rel) > 120 ? `${t('lesson.behind')} ${dist}` : dist;
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
-  function watch(u, boat, dt, { compass, chartOpen }) {
+  function watch(u, boat, dt, { compass, chartOpen, sectorAt }) {
     arrow.classList.add('hidden');
     turnEl.classList.add('hidden');
     if (u.chart) {
       distEl.textContent = '';
       if (chartOpen) chartSeen = true;
       else if (chartSeen) arrive();
+      return;
+    }
+    if (u.sector) {
+      held = sectorAt(u.sector) === u.colour ? held + dt : 0;
+      distEl.textContent = held ? `${Math.max(1, Math.ceil(u.hold - held))} s` : ''; // the student looks at the light, not here
+      if (held >= u.hold) arrive();
       return;
     }
     const off = Math.abs(((compass - u.course + 540) % 360) - 180);
@@ -236,7 +243,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
       if (next) return { x: next.start.x, z: next.start.z, r: 25, part: next.part };
       return finished ? null : steps[step].at || null;
     },
-    /** dt: seconds since the last time; env: { compass: the course it shows, chartOpen }. */
+    /** dt: seconds since the last time; env: { compass: the course it shows, chartOpen, sectorAt(id) => the colour of that vinkelfyr }. */
     update(boat, dt, env) {
       if (card < 0 && !finished && steps[step].until) { watch(steps[step].until, boat, dt, env); return; }
       const at = this.target;
@@ -251,11 +258,17 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
         if (inside && !astray) onWrong(text(inside));
         astray = !!inside;
       }
+      const { sector } = steps[step];
+      if (sector && !finished) {
+        const c = env.sectorAt(sector);
+        if (c === 'W') { found = true; astray = false; }
+        else if (found && !astray) { astray = true; onWrong(t(c === 'R' ? 'lesson.sectorRed' : c === 'G' ? 'lesson.sectorGreen' : 'lesson.sectorNone')); }
+      }
       const { line } = steps[step];
       if (line && !finished) {
         const m = offLine(line, boat);
         if (Math.abs(m) < 8) { found = true; astray = false; }
-        else if (found && Math.abs(m) > 16 && !astray) { astray = true; onWrong(t(m > 0 ? 'lesson.offRight' : 'lesson.offLeft')); }
+        else if (found && Math.abs(m) > 16 && !astray) { astray = true; onWrong(t(`${m > 0 ? 'lesson.offRight' : 'lesson.offLeft'}${lesson.night ? 'Night' : ''}`)); }
       }
       arrow.classList.toggle('hidden', !!(at.hidden || at.chartOnly));
       const rel = ((((Math.atan2(dx, -dz) * 180) / Math.PI - boat.heading + 180) % 360) + 360) % 360 - 180;

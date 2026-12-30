@@ -169,7 +169,7 @@ export function lightsFor(item) {
   if (item.kind === 'safewater') return ['LFl.W.10s'];
   if (item.kind === 'special') return ['Fl.Y.4s'];
   if (item.kind === 'sector') return [item.text];
-  // Båker carry no lights; a lit båke only means its daymark can be seen at night.
+  // Båker carry no lights unless they have `light` (ledefyr, above); a lit båke only means its daymark can be seen at night.
   return [];
 }
 

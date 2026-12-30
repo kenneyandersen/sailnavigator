@@ -756,7 +756,7 @@ function diamond(r, colour, z) {
  * - cable (kabelbåke): front a circle with a red centre; rear a circle above a diamond with a white centre
  */
 export function buildBeaconModel(beacon, poleHeight) {
-  buildingLit = beacon.line.lit !== false;
+  buildingLit = beacon.line.lit !== false && !beacon.light; // with a light on top the daymark itself is dark
   const g = new THREE.Group();
   const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.6, 1.8), mat(0x9a9a92));
   base.position.y = -0.6; // reaches down into a slope, so the beacon stands on the ground
