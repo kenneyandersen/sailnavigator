@@ -33,7 +33,8 @@
 //                              da/en may have captions: [...], a word under each picture
 //     lights: ['Fl(2)10s']     living pictures of lights with these fyrkarakterer, with a strip of seconds under
 //                              them (strip: false leaves it out, for questions).
-//                              inStepWith: 'solhavn-fyr' lets them blink together with that light on the map
+//                              inStepWith: 'solhavn-fyr' lets them blink together with that light on the map;
+//                              buoy: true draws a buoy instead of a lighthouse
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -1687,6 +1688,208 @@ export const LESSONS = [
               'Count the period from when the pattern starts until it starts again.',
               'No colour on the chart means a white light.',
             ], captions: ['Flashing', 'Group', 'Isophase', 'Occulting'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'boejer-nat',
+    lesson: 'fyr',
+    part: 2,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: 140, z: 520, heading: 300 },
+    da: { title: 'Bøjer om natten', text: 'Røde og grønne lys, og skillemærkets særlige blink' },
+    en: { title: 'Buoys at night', text: 'Red and green lights, and the special flash of preferred channel marks' },
+    steps: [
+      {
+        cards: [
+          {
+            lights: ['Fl.R.4s', 'Fl.G.4s'],
+            buoy: true,
+            da: { title: 'Bøjer med lys', text: [
+              'Om natten kan du ikke se bøjens form. Du kender den på lyset: en rød bøje lyser rødt, og en grøn lyser grønt.',
+              'Rytmen kan være forskellig, fx ét, to eller tre blink. Det er farven, der fortæller, hvilken side bøjen hører til.',
+            ], captions: ['Rød', 'Grøn'] },
+            en: { title: 'Buoys with lights', text: [
+              'At night you cannot see the shape of a buoy. You know it by its light: a red buoy shows red, and a green one shows green.',
+              'The rhythm can differ, for example one, two or three flashes. It is the colour that tells which side the buoy belongs to.',
+            ], captions: ['Red', 'Green'] },
+          },
+          {
+            da: { title: 'Mange lys på én gang', text: [
+              'Du kan se mange lys på samme tid. De nærmeste er som regel de kraftigste, så tag dem først, og sammenlign med søkortet.',
+              'Ikke alle bøjer har lys. Hold godt udkig, og sejl langsomt.',
+              'Mod nordvest ligger Solrenden. Sejl hen til den grønne søjle foran renden.',
+            ] },
+            en: { title: 'Many lights at once', text: [
+              'You can see many lights at the same time. The nearest are usually the brightest, so take those first and compare with the chart.',
+              'Not all buoys have lights. Keep a good lookout and go slowly.',
+              'The channel Solrenden lies to the north-west. Sail to the green column off the channel.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 0, z: 370, r: 26 },
+        da: { goal: 'Sejl hen til den grønne søjle foran Solrenden' },
+        en: { goal: 'Sail to the green column off Solrenden' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Renden mod nord fører ind til Solhavn. Hvilken side skal du have det røde lys på, når du sejler ind?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Rigtigt. Du er indgående, så det er som om dagen: rød om bagbord og grøn om styrbord.', 'Nej. Du kommer fra søen og er indgående. Reglen er den samme som om dagen. Prøv igen.'] },
+            en: { title: 'Try it', text: ['The channel to the north leads in to Solhavn. Which side should the red light be on as you sail in?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['Correct. You are inbound, so it is the same as by day: red to port and green to starboard.', 'No. You come from the sea and are inbound. The rule is the same as by day. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 0, z: 185, r: 24 },
+        da: { goal: 'Sejl ind i renden mellem det røde og det grønne lys' },
+        en: { goal: 'Sail into the channel between the red and the green light' },
+        cards: [
+          {
+            answer: 1,
+            da: { title: 'Ud igen', text: ['Nu skal du vende og sejle ud. Hvilken side har du det røde lys på, når du er udgående?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Nej. Når du vender om, bytter siderne. Prøv igen.', 'Rigtigt. For udgående er rød om styrbord og grøn om bagbord. Tag farten af, før du vender.'] },
+            en: { title: 'Out again', text: ['Now turn and sail out. Which side is the red light on when you are outbound?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['No. When you turn round, the sides change over. Try again.', 'Correct. Outbound, red is to starboard and green to port. Slow down before you turn.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 0, z: 380, r: 32 },
+        da: { goal: 'Vend om, og sejl ud igen med det røde lys om styrbord' },
+        en: { goal: 'Turn round and sail out again with the red light to starboard' },
+      },
+      {
+        at: { x: -310, z: 594, r: 26 },
+        da: { goal: 'Sejl mod sydvest til indsejlingen til Vestløbet' },
+        en: { goal: 'Sail south-west to the entrance of Vestløbet' },
+        cards: [
+          {
+            da: { title: 'Find selv vej', text: [
+              'Mod nordvest begynder Vestløbet, og du er indgående igen.',
+              'Nu er der ingen grøn søjle. Sejl mellem rødt og grønt lys, forbi de to første par bøjer.',
+              'Er du i tvivl, så se på minikortet.',
+            ] },
+            en: { title: 'Find your own way', text: [
+              'Vestløbet begins to the north-west, and you are inbound again.',
+              'There is no green column now. Sail between the red and green lights, past the first two pairs of buoys.',
+              'If in doubt, look at the small chart.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -490, z: 455, r: 28, hidden: true },
+        da: { goal: 'Sejl ind i Vestløbet mellem de røde og grønne lys' },
+        en: { goal: 'Sail into Vestløbet between the red and green lights' },
+        cards: [
+          {
+            lights: ['Fl(2+1)G.10s'],
+            buoy: true,
+            inStepWith: 'skillemaerke-1',
+            da: { title: 'To blink og så ét', text: [
+              'Mod nord, hvor løbet fortsætter, er et grønt lys med en særlig rytme: to blink, en pause og så ét blink. Det skrives Fl(2+1).',
+              'Den rytme har kun skillemærker. Her deler løbet sig altså i et hovedløb og et sideløb.',
+            ] },
+            en: { title: 'Two flashes and then one', text: [
+              'To the north, where the channel goes on, is a green light with a special rhythm: two flashes, a pause and then one flash. It is written Fl(2+1).',
+              'Only preferred channel marks have that rhythm. So here the channel divides into a main and a side channel.',
+            ] },
+          },
+          {
+            lights: ['Fl(2+1)G.10s'],
+            buoy: true,
+            inStepWith: 'skillemaerke-1',
+            answer: 0,
+            da: { title: 'Hvor er hovedløbet?', text: [
+              'Lyset har mærkets grundfarve. Bæltet kan du ikke se i mørke, men grundfarven er nok: i hovedløbet gælder den som på en almindelig bøje.',
+              'Lyset er grønt, og du er indgående. Hvor ligger hovedløbet?',
+            ],
+              options: ['Til venstre for mærket', 'Til højre for mærket'],
+              why: ['Rigtigt. Du holder det grønne lys om styrbord, så hovedløbet ligger til venstre for det.', 'Nej. Grøn skal være om styrbord, altså på din højre side, når du er indgående. Prøv igen.'] },
+            en: { title: 'Where is the main channel?', text: [
+              'The light has the main colour of the mark. You cannot see the band in the dark, but the main colour is enough: in the main channel it counts as on an ordinary buoy.',
+              'The light is green, and you are inbound. Where is the main channel?',
+            ],
+              options: ['To the left of the mark', 'To the right of the mark'],
+              why: ['Correct. You keep the green light to starboard, so the main channel is to the left of it.', 'No. Green must be to starboard, on your right side, when you are inbound. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -580, z: 205, r: 24 },
+        wrong: {
+          at: { x: -428, z: 247, r: 38 },
+          da: 'Du er på vej ind i sideløbet. Vend om, og hold det grønne lys med to og ét blink om styrbord.',
+          en: 'You are entering the side channel. Turn back and keep the green light with two and one flashes to starboard.',
+        },
+        da: { goal: 'Følg hovedløbet. Hold skillemærkets grønne lys om styrbord' },
+        en: { goal: 'Follow the main channel. Keep the green light of the mark to starboard' },
+        cards: [
+          {
+            lights: ['Fl(2+1)R.10s'],
+            buoy: true,
+            inStepWith: 'skillemaerke-2',
+            answer: 1,
+            da: { title: 'Nu skal du ind i sideløbet', text: [
+              'Forude deler løbet sig igen. Dette skillemærke har rødt lys: Fl(2+1)R.10s.',
+              'I hovedløbet holder du rød om bagbord. Men du skal ad sideløbet. Hvilken side skal du så have mærket på?',
+            ],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Nej. Med det røde lys om bagbord følger du hovedløbet. Prøv igen.', 'Rigtigt. I sideløbet er det omvendt, så du har det røde lys om styrbord og sejler til venstre for det.'] },
+            en: { title: 'Now take the side channel', text: [
+              'Ahead the channel divides again. This preferred channel mark has a red light: Fl(2+1)R.10s.',
+              'In the main channel you keep red to port. But you are taking the side channel. Which side should the mark be on then?',
+            ],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['No. With the red light to port you follow the main channel. Try again.', 'Correct. In the side channel it is the other way round, so you have the red light to starboard and sail to the left of it.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -660, z: -40, r: 26 },
+        wrong: {
+          at: { x: -512, z: 5, r: 38 },
+          da: 'Du er i hovedløbet. Denne gang skal du ad sideløbet. Vend om, og hold skillemærkets røde lys om styrbord.',
+          en: 'You are in the main channel. This time you are taking the side channel. Turn back and keep the red light of the mark to starboard.',
+        },
+        da: { goal: 'Sejl ind i sideløbet. Hold skillemærkets røde lys om styrbord' },
+        en: { goal: 'Enter the side channel. Keep the red light of the mark to starboard' },
+        cards: [
+          {
+            lights: ['Fl(2+1)G.10s'],
+            buoy: true,
+            strip: false,
+            answer: 2,
+            da: { title: 'Den sidste', text: ['Hvad er det for et mærke? Giv det tid, og tæl blinkene.'],
+              options: ['En almindelig grøn bøje', 'Et skillemærke med rød grundfarve', 'Et skillemærke med grøn grundfarve'],
+              why: ['Nej. Tæl igen: der er to blink, en pause og så ét blink. Det har en almindelig bøje ikke.', 'Nej. Lyset har samme farve som grundfarven. Prøv igen.', 'Rigtigt. Fl(2+1) er altid et skillemærke, og lyset er grønt som grundfarven.'] },
+            en: { title: 'The last one', text: ['What kind of mark is this? Give it time and count the flashes.'],
+              options: ['An ordinary green buoy', 'A preferred channel mark, mainly red', 'A preferred channel mark, mainly green'],
+              why: ['No. Count again: there are two flashes, a pause and then one flash. An ordinary buoy does not have that.', 'No. The light has the same colour as the main colour of the mark. Try again.', 'Correct. Fl(2+1) is always a preferred channel mark, and the light is green like its main colour.'] },
+          },
+          {
+            lights: ['Fl.R.4s', 'Fl.G.4s', 'Fl(2+1)R.10s', 'Fl(2+1)G.10s'],
+            buoy: true,
+            da: { title: 'Det har du lært', text: [
+              'Røde bøjer lyser rødt, og grønne lyser grønt. Siderne er de samme som om dagen.',
+              'Fl(2+1), to blink og så ét, er altid et skillemærke. Lyset har grundfarven.',
+              'Ikke alle bøjer har lys, så brug søkortet, og hold udkig.',
+            ], captions: ['Rød', 'Grøn', 'Skillem.', 'Skillem.'] },
+            en: { title: 'What you have learned', text: [
+              'Red buoys show red and green ones show green. The sides are the same as by day.',
+              'Fl(2+1), two flashes and then one, is always a preferred channel mark. The light has the main colour.',
+              'Not all buoys have lights, so use the chart and keep a lookout.',
+            ], captions: ['Red', 'Green', 'Preferred', 'Preferred'] },
           },
         ],
       },

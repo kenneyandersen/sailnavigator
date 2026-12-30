@@ -60,7 +60,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, inVi
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
-    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, c.strip !== false, c.inStepWith ? () => lightClock(c.inStepWith) : null))];
+    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) }))];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
       fig.append(pic);

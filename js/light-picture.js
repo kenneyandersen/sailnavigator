@@ -9,9 +9,9 @@ const H = 170;
 
 /**
  * text: the characteristic, e.g. 'Fl(2)10s'. strip: false leaves the strip out (in questions, where it would tell the answer).
- * clock: () => seconds, to blink in step with a light in the game; otherwise it starts with a flash.
+ * buoy: a buoy instead of a lighthouse. clock: () => seconds, to blink in step with a light in the game; otherwise it starts with a flash.
  */
-export function createLightPicture(text, strip = true, clock = null) {
+export function createLightPicture(text, { strip = true, buoy = false, clock = null } = {}) {
   const light = parseLight(text);
   const fixed = light.intervals === 'fixed';
   const colour = `#${lightColour(light.colours[0]).toString(16).padStart(6, '0')}`;
@@ -22,7 +22,7 @@ export function createLightPicture(text, strip = true, clock = null) {
   const ctx = canvas.getContext('2d');
   const span = fixed ? 10 : light.period * 2; // seconds on the strip
   const sea = strip ? 112 : 138;
-  const lamp = { x: W / 2, y: sea - 62 };
+  const lamp = { x: W / 2, y: sea - (buoy ? 46 : 62) };
 
   function draw(time) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -31,15 +31,25 @@ export function createLightPicture(text, strip = true, clock = null) {
     ctx.fillStyle = '#050b14';
     ctx.fillRect(0, sea, W, H - sea);
     ctx.fillStyle = '#26364a';
-    ctx.beginPath();
-    ctx.ellipse(lamp.x, sea, 42, 8, 0, Math.PI, 0);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(lamp.x - 8, sea - 5);
-    ctx.lineTo(lamp.x - 5, lamp.y + 6);
-    ctx.lineTo(lamp.x + 5, lamp.y + 6);
-    ctx.lineTo(lamp.x + 8, sea - 5);
-    ctx.fill();
+    if (buoy) {
+      ctx.fillRect(lamp.x - 17, sea - 9, 34, 13); // the float
+      ctx.beginPath();
+      ctx.moveTo(lamp.x - 11, sea - 9);
+      ctx.lineTo(lamp.x - 4, lamp.y + 5);
+      ctx.lineTo(lamp.x + 4, lamp.y + 5);
+      ctx.lineTo(lamp.x + 11, sea - 9);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.ellipse(lamp.x, sea, 42, 8, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(lamp.x - 8, sea - 5);
+      ctx.lineTo(lamp.x - 5, lamp.y + 6);
+      ctx.lineTo(lamp.x + 5, lamp.y + 6);
+      ctx.lineTo(lamp.x + 8, sea - 5);
+      ctx.fill();
+    }
     ctx.fillRect(lamp.x - 4, lamp.y - 5, 8, 11);
     if (isOn(light, time)) {
       const g = ctx.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, 36);
