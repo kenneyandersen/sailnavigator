@@ -988,7 +988,7 @@ export const LESSONS = [
         en: { goal: 'Sail north along the coast' },
       },
       {
-        at: { x: 465, z: -70, r: 26 },
+        at: { x: 490, z: -70, r: 26 },
         da: { goal: 'Sejl videre mod kysten i nord' },
         en: { goal: 'Sail on towards the coast in the north' },
         cards: [
@@ -1022,7 +1022,7 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: 325, z: -225, r: 24 },
+        at: { x: 345, z: -290, r: 22 },
         da: { goal: 'Sejl vest om skydeområdet' },
         en: { goal: 'Sail round the west side of the firing range' },
         cards: [

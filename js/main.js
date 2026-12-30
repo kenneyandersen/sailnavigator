@@ -322,6 +322,11 @@ for (const line of leadingLines) {
 const scenery = buildScenery(terrain, seed, features?.towns || [], [
   ...landmarks.map((l) => ({ x: l.x, z: l.z, r: 22 })),
   ...beacons.map((b) => ({ x: b.x, z: b.z, r: 14 })),
+  // ... and the view along each båkelinje, from the water to the rear beacon.
+  ...leadingLines.flatMap(({ front, rear, dir }) => {
+    const n = Math.ceil(Math.hypot(rear.x - front.x, rear.z - front.z) / 10) + 4;
+    return Array.from({ length: n }, (_, i) => ({ x: rear.x - dir.x * i * 10, z: rear.z - dir.z * i * 10, r: 10 }));
+  }),
   ...sectorLights.map((s) => ({ x: s.x, z: s.z, r: 14 })),
   ...bridges.flatMap((b) => [{ x: b.x1, z: b.z, r: 25 }, { x: b.x2, z: b.z, r: 25 }]),
 ]);

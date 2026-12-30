@@ -155,7 +155,7 @@ Bygget: **kabelbåker ved Sundkablet**, et kabel tværs over sundet syd for star
 
 Bygget: **Skydeområde Vest** ud for vestkysten af øen mod sydvest. Hver grænse har et par båker med sorte og gule vandrette striber: venstre grænse (nord) og højre grænse (syd) set fra søen. Søkortet viser området stiplet i magenta. Sejler man ind i området, vises: "Du sejler ind i Skydeområde Vest. Området kan i perioder være lukket på grund af skydning fra Forsvaret."
 
-Båkerne placeres efter regler i `js/marks.js` (`placeBeacons`): på land lige forude af hvert ben (sejladsbåker), i forlængelse af kablet (kabelbåker) eller langs grænselinjen (skydeområde). Bagbåken står altid højere end forbåken, og dagmærkerne er større end i virkeligheden og vokser med afstanden, så de kan ses.
+Der står ingen træer eller huse langs en båkelinje, så begge båker kan ses fra vandet (2026-12-30). Båkerne placeres efter regler i `js/marks.js` (`placeBeacons`): på land lige forude af hvert ben (sejladsbåker), i forlængelse af kablet (kabelbåker) eller langs grænselinjen (skydeområde). Bagbåken står altid højere end forbåken, og dagmærkerne er større end i virkeligheden og vokser med afstanden, så de kan ses.
 
 Interessante typer:
 

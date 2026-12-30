@@ -66,14 +66,14 @@ export const LESSON_FEATURES = {
     { id: 'vraget', name: 'Vraget', x: -130, z: 1180, radius: 22, core: 0.4, depth: 1.6, wreck: { buoy: [-155, 1160], heading: 60 } },
   ],
   // Part 5: a cable from the east coast to Solhavn with a pair of beacons on each shore, and a firing range.
-  cables: [{ id: 'solkablet', name: 'Solkablet', points: [[662, 200], [215, -375]] }],
+  cables: [{ id: 'solkablet', name: 'Solkablet', points: [[662, 200], [290, -375]] }],
   areas: [
     {
       id: 'skydeomraade', name: 'Skydeområde Solhavn', type: 'firing',
-      polygon: [[380, -500], [540, -600], [540, -200], [380, -200]],
+      polygon: [[425, -535], [545, -610], [545, -200], [425, -200]],
       boundaries: [
-        { from: [380, -200], to: [380, -400], side: 'left' },
-        { from: [540, -200], to: [540, -400], side: 'right' },
+        { from: [425, -200], to: [425, -400], side: 'left' },
+        { from: [545, -200], to: [545, -400], side: 'right' },
       ],
     },
   ],
