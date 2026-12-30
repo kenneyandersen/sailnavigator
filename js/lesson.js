@@ -6,13 +6,14 @@ import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
+ * inView(at) => true if the marker at `at` can be seen on the screen; if not, a big arrow shows which way to turn.
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
  * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
  * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, offLine, getNext, onPart, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, offLine, inView, getNext, onPart, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -44,6 +45,7 @@ export function createLesson({ lesson: first, picture, offLine, getNext, onPart,
     goalEl.classList.toggle('hidden', card >= 0 || (finished && !following()));
     goalEl.classList.toggle('to-next', finished);
     cardEl.classList.toggle('hidden', card < 0);
+    if (card >= 0) document.getElementById('lesson-turn').classList.add('hidden');
     if (card < 0) {
       const next = following();
       if (next) goalEl.querySelector('.lesson-goal-text').textContent = t('lesson.toNext', { n: next.part, title: text(next).title });
@@ -162,6 +164,24 @@ export function createLesson({ lesson: first, picture, offLine, getNext, onPart,
 
   const arrow = goalEl.querySelector('.lesson-arrow');
   const distEl = goalEl.querySelector('.lesson-dist');
+  const turnEl = document.getElementById('lesson-turn');
+  const turnArrow = turnEl.querySelector('.lesson-turn-arrow');
+  const turnText = turnEl.querySelector('.lesson-turn-text');
+  let turnSide = 1; // 1 = right, −1 = left
+
+  /** The big arrow at the side of the screen while the marker is out of sight. rel: degrees from the bow, −180..180. */
+  function showTurn(at, rel, dist) {
+    // Without a column (hidden) the student finds the way alone, and only gets the arrow after sailing past.
+    const on = at.hidden ? Math.abs(rel) > 100 : !inView(at);
+    turnEl.classList.toggle('hidden', !on);
+    if (!on) return;
+    // Right astern the side would flicker, so it stays until the marker is clearly on the other side.
+    if (Math.abs(rel) < 165) turnSide = rel < 0 ? -1 : 1;
+    turnEl.classList.toggle('left', turnSide < 0);
+    turnEl.classList.toggle('to-next', finished);
+    turnArrow.style.transform = `rotate(${Math.round(rel)}deg)`;
+    turnText.textContent = Math.abs(rel) > 120 ? `${t('lesson.behind')} ${dist}` : dist;
+  }
   if (!steps[0].at) arrive();
   else render();
 
@@ -178,7 +198,7 @@ export function createLesson({ lesson: first, picture, offLine, getNext, onPart,
     },
     update(boat) {
       const at = this.target;
-      if (!at) return;
+      if (!at) { turnEl.classList.add('hidden'); return; }
       const dx = at.x - boat.x;
       const dz = at.z - boat.z;
       const d = Math.hypot(dx, dz);
@@ -196,8 +216,11 @@ export function createLesson({ lesson: first, picture, offLine, getNext, onPart,
         else if (found && Math.abs(m) > 16 && !astray) { astray = true; onWrong(t(m > 0 ? 'lesson.offRight' : 'lesson.offLeft')); }
       }
       arrow.classList.toggle('hidden', !!at.hidden);
-      arrow.style.transform = `rotate(${Math.round((Math.atan2(dx, -dz) * 180) / Math.PI - boat.heading)}deg)`;
-      distEl.textContent = `${formatNumber(Math.round(d / 10) * 10, 0)} m`;
+      const rel = ((((Math.atan2(dx, -dz) * 180) / Math.PI - boat.heading + 180) % 360) + 360) % 360 - 180;
+      arrow.style.transform = `rotate(${Math.round(rel)}deg)`;
+      const dist = `${formatNumber(Math.round(d / 10) * 10, 0)} m`;
+      distEl.textContent = dist;
+      showTurn(at, rel, dist);
     },
   };
 }

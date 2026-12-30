@@ -996,6 +996,10 @@ if (lessonData) {
 const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
+  inView: (at) => {
+    const p = new THREE.Vector3(at.x, 4, at.z).project(camera);
+    return p.z < 1 && Math.abs(p.x) < 0.95;
+  },
   offLine: (id, b) => leadingStatus(leadingLines.find((l) => l.id === id), b.x, b.z).cross,
   onWrong: (text) => showRemark(text, gameNow(), 9000),
   getNext: nextPart,
