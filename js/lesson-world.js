@@ -42,10 +42,15 @@ export const LESSON_FEATURES = {
     { id: 'skille-3', name: 'Nordre Flak', x: -500, z: -285, radius: 100, core: 0.6, depth: 1.8 },
     // Part 3 (kardinalmærker): four shoals along a winding route, each with one cardinal mark straight
     // ahead of the boat, which must choose the right side of it.
-    { id: 'nordgrund', name: 'Nordgrund', x: -1010, z: -330, radius: 80, core: 0.6, depth: 1.8, cardinals: ['N'] },
-    { id: 'oestgrund', name: 'Østgrund', x: -1200, z: -230, radius: 80, core: 0.6, depth: 1.8, cardinals: ['E'] },
-    { id: 'sydgrund', name: 'Sydgrund', x: -1290, z: -75, radius: 80, core: 0.6, depth: 1.8, cardinals: ['S'] },
-    { id: 'vestgrund', name: 'Vestgrund', x: -1320, z: 130, radius: 80, core: 0.6, depth: 1.8, cardinals: ['W'] },
+    // The second circle of each only makes the shoal larger and less round.
+    { id: 'sydgrund', name: 'Sydgrund', x: -1010, z: -402, radius: 120, core: 0.65, depth: 1.8, cardinals: ['S'] },
+    { id: 'sydgrund-2', name: 'Sydgrund', x: -1105, z: -425, radius: 110, core: 0.65, depth: 1.8 },
+    { id: 'vestgrund', name: 'Vestgrund', x: -875, z: -125, radius: 120, core: 0.65, depth: 1.8, cardinals: ['W'] },
+    { id: 'vestgrund-2', name: 'Vestgrund', x: -855, z: -35, radius: 105, core: 0.65, depth: 1.8 },
+    { id: 'oestgrund', name: 'Østgrund', x: -1155, z: 14, radius: 120, core: 0.65, depth: 1.8, cardinals: ['E'] },
+    { id: 'oestgrund-2', name: 'Østgrund', x: -1200, z: -75, radius: 110, core: 0.65, depth: 1.8 },
+    { id: 'nordgrund', name: 'Nordgrund', x: -975, z: 291, radius: 120, core: 0.65, depth: 1.8, cardinals: ['N'] },
+    { id: 'nordgrund-2', name: 'Nordgrund', x: -890, z: 335, radius: 115, core: 0.65, depth: 1.8 },
     // Part 4: a single rock with an isolated danger mark, and a new wreck with its buoy beside it.
     { id: 'stenen', name: 'Stenen', x: -1080, z: 1000, radius: 22, depth: 1.5, isolated: true },
     { id: 'vraget', name: 'Vraget', x: -130, z: 1180, radius: 22, core: 0.4, depth: 1.6, wreck: { buoy: [-155, 1160], heading: 60 } },
@@ -58,8 +63,8 @@ export const LESSON_FEATURES = {
     { id: 'skillemaerke-3', type: 'preferredStarboard', name: 'Nordre Flak', x: -500, z: -165, buoyage: 0 },
     // Part 4: two safe water marks in the middle of a route, and four special marks round an area with
     // no entry.
-    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1340, z: 470 },
-    { id: 'rute-2', type: 'safewater', name: 'Vestruten', x: -1310, z: 780 },
+    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1200, z: 420 },
+    { id: 'rute-2', type: 'safewater', name: 'Vestruten', x: -1200, z: 730 },
     { id: 'omraade-1', type: 'special', name: 'Forbudsområde', x: -670, z: 1100 },
     { id: 'omraade-2', type: 'special', name: 'Forbudsområde', x: -570, z: 1100 },
     { id: 'omraade-3', type: 'special', name: 'Forbudsområde', x: -570, z: 1200 },

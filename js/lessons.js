@@ -416,7 +416,7 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -830, z: -365, r: 26 },
+        at: { x: -825, z: -318, r: 24 },
         da: { goal: 'Sejl mod vest, ud i det åbne vand. Hold øje med kompasset' },
         en: { goal: 'Sail west into open water. Keep an eye on the compass' },
         cards: [
@@ -442,104 +442,48 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -925, z: -398, r: 22 },
+        at: { x: -915, z: -302, r: 22 },
         da: { goal: 'Sejl videre mod vest, hen mod det første kardinalmærke' },
         en: { goal: 'Sail on west towards the first cardinal mark' },
         cards: [
           {
-            marks: ['north'],
-            da: { title: 'Nordkardinalen', text: [
-              'Lige forude ligger en nordkardinal. Den er sort øverst og gul nederst, og på toppen sidder to sorte kegler, der begge peger op.',
-              'Mærket har navn efter den side, hvor der er sikkert vand. Ved en nordkardinal er det sikkert nord for mærket. Faren ligger syd for det.',
-            ] },
-            en: { title: 'The north mark', text: [
-              'Straight ahead is a north cardinal mark. It is black at the top and yellow at the bottom, with two black cones on top, both pointing up.',
-              'The mark is named after the side where the water is safe. At a north mark it is safe north of the mark. The danger lies to the south of it.',
-            ] },
-          },
-          {
-            marks: ['north'],
-            answer: 1,
-            da: { title: 'Prøv selv', text: ['Du sejler mod vest og har nordkardinalen forude. Hvor skal du sejle?'],
-              options: ['Til venstre for mærket', 'Til højre for mærket'],
-              why: ['Nej. Når du sejler mod vest, er syd til venstre, og der ligger grunden. Prøv igen.', 'Rigtigt. Når du sejler mod vest, er nord til højre, og der er der sikkert vand.'] },
-            en: { title: 'Try it', text: ['You are sailing west with the north mark ahead. Where do you sail?'],
-              options: ['To the left of the mark', 'To the right of the mark'],
-              why: ['No. When you sail west, south is to the left, and there lies the shoal. Try again.', 'Correct. When you sail west, north is to the right, and there the water is safe.'] },
-          },
-        ],
-      },
-      {
-        at: { x: -1125, z: -330, r: 22 },
-        wrong: overShoal(-1010, -330),
-        da: { goal: 'Sejl forbi nordkardinalen på den sikre side, og drej mod syd' },
-        en: { goal: 'Pass the north mark on the safe side and turn south' },
-        cards: [
-          {
-            marks: ['east'],
-            da: { title: 'Østkardinalen', text: [
-              'Næste mærke, mod syd, er en østkardinal. Den er sort, gul og sort. Den øverste kegle peger op, og den nederste peger ned.',
-              'Her er der sikkert vand øst for mærket.',
-            ] },
-            en: { title: 'The east mark', text: [
-              'The next one, to the south, is an east mark. It is black, yellow and black. The upper cone points up and the lower one points down.',
-              'Here the water is safe to the east of the mark.',
-            ] },
-          },
-          {
-            marks: ['east'],
-            answer: 1,
-            da: { title: 'Prøv selv', text: ['Nu skal du mod syd og øst om mærket. Hvilken side får du mærket på?'],
-              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
-              why: ['Nej. Så ville du være vest for mærket, inde over grunden. Prøv igen.', 'Rigtigt. Du sejler mod syd på østsiden, så mærket er vest for dig, om styrbord.'] },
-            en: { title: 'Try it', text: ['Now you are going south, passing east of the mark. Which side will the mark be on?'],
-              options: ['Port (left)', 'Starboard (right)'],
-              why: ['No. Then you would be west of the mark, over the shoal. Try again.', 'Correct. You sail south on the east side, so the mark is to the west of you, to starboard.'] },
-          },
-        ],
-      },
-      {
-        at: { x: -1195, z: -10, r: 22 },
-        wrong: overShoal(-1200, -230),
-        da: { goal: 'Sejl forbi østkardinalen på den sikre side, og drej mod vest' },
-        en: { goal: 'Pass the east mark on the safe side and turn west' },
-        cards: [
-          {
             marks: ['south'],
             da: { title: 'Sydkardinalen', text: [
-              'Mod vest ligger sydkardinalen. Den er gul øverst og sort nederst, og begge kegler peger ned.',
-              'Sammenlign med nordkardinalen: farverne og keglerne er byttet om.',
+              'Lige forude ligger en sydkardinal. Den er gul øverst og sort nederst, og på toppen sidder to sorte kegler, der begge peger ned.',
+              'Mærket har navn efter den side, hvor der er sikkert vand. Ved en sydkardinal er det sikkert syd for mærket. Faren ligger nord for det.',
             ] },
             en: { title: 'The south mark', text: [
-              'To the west is the south mark. It is yellow at the top and black at the bottom, and both cones point down.',
-              'Compare it with the north mark: the colours and the cones are the other way round.',
+              'Straight ahead is a south cardinal mark. It is yellow at the top and black at the bottom, with two black cones on top, both pointing down.',
+              'The mark is named after the side where the water is safe. At a south mark it is safe south of the mark. The danger lies to the north of it.',
             ] },
           },
           {
             marks: ['south'],
             answer: 0,
-            da: { title: 'Prøv selv', text: ['Hvad fortæller sydkardinalen?'],
-              options: ['Der er sikkert vand syd for mærket', 'Faren ligger syd for mærket'],
-              why: ['Rigtigt. Navnet er den sikre side. Faren ligger nord for mærket.', 'Nej. Mærket har navn efter den sikre side, ikke efter faren. Prøv igen.'] },
-            en: { title: 'Try it', text: ['What does the south mark tell you?'],
-              options: ['The water is safe south of the mark', 'The danger lies south of the mark'],
-              why: ['Correct. The name is the safe side. The danger lies north of the mark.', 'No. The mark is named after the safe side, not after the danger. Try again.'] },
+            da: { title: 'Prøv selv', text: ['Du sejler mod vest og har sydkardinalen forude. Hvor skal du sejle?'],
+              options: ['Til venstre for mærket', 'Til højre for mærket'],
+              why: ['Rigtigt. Når du sejler mod vest, er syd til venstre, og der er der sikkert vand.', 'Nej. Når du sejler mod vest, er nord til højre, og der ligger grunden. Prøv igen.'] },
+            en: { title: 'Try it', text: ['You are sailing west with the south mark ahead. Where do you sail?'],
+              options: ['To the left of the mark', 'To the right of the mark'],
+              why: ['Correct. When you sail west, south is to the left, and there the water is safe.', 'No. When you sail west, north is to the right, and there lies the shoal. Try again.'] },
           },
         ],
       },
       {
-        at: { x: -1390, z: 30, r: 22 },
-        wrong: overShoal(-1290, -75),
+        at: { x: -1035, z: -225, r: 22 },
+        wrong: overShoal(-1010, -365),
         da: { goal: 'Sejl forbi sydkardinalen på den sikre side, og drej mod syd' },
         en: { goal: 'Pass the south mark on the safe side and turn south' },
         cards: [
           {
             marks: ['west'],
             da: { title: 'Vestkardinalen', text: [
-              'Den sidste er vestkardinalen. Den er gul, sort og gul, og keglernes spidser peger mod hinanden.',
+              'Næste mærke, mod syd, er en vestkardinal. Den er gul, sort og gul, og keglernes spidser peger mod hinanden.',
+              'Her er der sikkert vand vest for mærket.',
             ] },
             en: { title: 'The west mark', text: [
-              'The last one is the west mark. It is yellow, black and yellow, and the points of the cones meet.',
+              'The next one, to the south, is a west mark. It is yellow, black and yellow, and the points of the cones meet.',
+              'Here the water is safe to the west of the mark.',
             ] },
           },
           {
@@ -555,10 +499,68 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1382, z: 235, r: 24 },
-        wrong: overShoal(-1320, 130),
+        at: { x: -990, z: -75, r: 20 },
+        wrong: overShoal(-915, -125),
         da: { goal: 'Sejl mod syd, forbi vestkardinalen på den sikre side' },
         en: { goal: 'Sail south, past the west mark on the safe side' },
+        cards: [
+          {
+            marks: ['east'],
+            da: { title: 'Østkardinalen', text: [
+              'Forude, lidt til højre, ligger en østkardinal. Den er sort, gul og sort. Den øverste kegle peger op, og den nederste peger ned.',
+              'Her er der sikkert vand øst for mærket.',
+            ] },
+            en: { title: 'The east mark', text: [
+              'Ahead, a little to the right, is an east mark. It is black, yellow and black. The upper cone points up and the lower one points down.',
+              'Here the water is safe to the east of the mark.',
+            ] },
+          },
+          {
+            marks: ['east'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Du fortsætter mod syd og skal øst om mærket. Hvilken side får du det på?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Nej. Så ville du være vest for mærket, inde over grunden. Prøv igen.', 'Rigtigt. Du sejler mod syd på østsiden, så mærket er vest for dig, om styrbord.'] },
+            en: { title: 'Try it', text: ['You carry on south, passing east of the mark. Which side will it be on?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['No. Then you would be west of the mark, over the shoal. Try again.', 'Correct. You sail south on the east side, so the mark is to the west of you, to starboard.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1010, z: 90, r: 22 },
+        wrong: overShoal(-1115, 14),
+        da: { goal: 'Fortsæt mod syd, forbi østkardinalen på den sikre side' },
+        en: { goal: 'Carry on south, past the east mark on the safe side' },
+        cards: [
+          {
+            marks: ['north'],
+            da: { title: 'Nordkardinalen', text: [
+              'Det sidste mærke ligger forude. Det er en nordkardinal. Den er sort øverst og gul nederst, og begge kegler peger op.',
+              'Sammenlign med sydkardinalen: farverne og keglerne er byttet om.',
+            ] },
+            en: { title: 'The north mark', text: [
+              'The last mark is ahead. It is a north mark. It is black at the top and yellow at the bottom, and both cones point up.',
+              'Compare it with the south mark: the colours and the cones are the other way round.',
+            ] },
+          },
+          {
+            marks: ['north'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Du sejler mod syd og har nordkardinalen forude. Må du fortsætte lige mod syd?'],
+              options: ['Ja, der er dybt nok', 'Nej, faren ligger syd for mærket'],
+              why: ['Nej. Så sejler du ind over grunden. Der er kun sikkert nord for mærket. Prøv igen.', 'Rigtigt. Bliv nord for mærket, og drej af i god tid.'] },
+            en: { title: 'Try it', text: ['You are sailing south with the north mark ahead. May you carry on straight south?'],
+              options: ['Yes, it is deep enough', 'No, the danger lies south of the mark'],
+              why: ['No. That takes you over the shoal. It is only safe to the north of the mark. Try again.', 'Correct. Stay north of the mark and turn away in good time.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1105, z: 165, r: 24 },
+        wrong: overShoal(-975, 250),
+        da: { goal: 'Drej mod vest. Bliv på den sikre side af nordkardinalen' },
+        en: { goal: 'Turn west. Stay on the safe side of the north mark' },
         cards: [
           {
             marks: ['north', 'east', 'south', 'west'],
@@ -615,7 +617,7 @@ export const LESSONS = [
     lesson: 1,
     part: 4,
     show: ['compass', 'minimap'],
-    start: { x: -1375, z: 310, heading: 175 },
+    start: { x: -1150, z: 235, heading: 205 },
     da: { title: 'Fire andre mærker', text: 'Midtfarvand, isoleret fare, specialmærke og vragmærke' },
     en: { title: 'Four other marks', text: 'Safe water, isolated danger, special mark and wreck buoy' },
     steps: [
@@ -634,7 +636,7 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1365, z: 385, r: 24 },
+        at: { x: -1215, z: 335, r: 22 },
         da: { goal: 'Sejl mod syd til den rød-hvide bøje' },
         en: { goal: 'Sail south to the red and white buoy' },
         cards: [
@@ -673,9 +675,9 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1365, z: 620, r: 26 },
+        at: { x: -1230, z: 570, r: 26 },
         wrong: {
-          at: { x: -1298, z: 470, r: 30 },
+          at: { x: -1158, z: 420, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
@@ -683,9 +685,9 @@ export const LESSONS = [
         en: { goal: 'Follow the route south. Keep the buoy to port' },
       },
       {
-        at: { x: -1320, z: 880, r: 26 },
+        at: { x: -1215, z: 830, r: 26 },
         wrong: {
-          at: { x: -1268, z: 780, r: 30 },
+          at: { x: -1158, z: 730, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
