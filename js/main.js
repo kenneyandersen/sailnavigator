@@ -343,14 +343,22 @@ for (const lm of landmarks) {
 // Harbours: quays and moles
 for (const hb of terrain.harbours) scene.add(buildHarbourModel(hb, WALL));
 
-// Tutorial and lessons: a green column marks the next waypoint.
+// Tutorial and lessons: a green column marks the next waypoint. It fades out upwards, so it has no
+// hard top edge, and is drawn after the sea and the clouds, which are see-through too and would
+// otherwise be painted over it (it then seemed to end in the air at the horizon).
 let routeBeam = null;
 if (task?.steps || lessonData) {
+  const H = 110; // m
+  const geometry = new THREE.CylinderGeometry(3, 3, H, 24, 16, true).translate(0, H / 2 - 0.3, 0);
+  const pos = geometry.attributes.position;
+  const rgba = new Float32Array(pos.count * 4);
+  for (let i = 0; i < pos.count; i++) rgba.set([1, 1, 1, (1 - Math.min(1, (pos.getY(i) + 0.3) / H)) ** 1.5], i * 4);
+  geometry.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
   routeBeam = new THREE.Mesh(
-    new THREE.CylinderGeometry(3, 3, 40, 16, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, fog: false }),
+    geometry,
+    new THREE.MeshBasicMaterial({ color: 0x22c55e, vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false, fog: false }),
   );
-  routeBeam.geometry.translate(0, 20, 0);
+  routeBeam.renderOrder = 2;
   scene.add(routeBeam);
 }
 
