@@ -1483,26 +1483,23 @@ export const LESSONS = [
           },
           {
             lights: ['Fl.3s'],
-            inStepWith: 'solhavn-fyr',
             da: { title: 'Blink', text: [
               'Et blink er et kort lys fulgt af et længere mørke. I søkortet skrives det Fl.',
-              'Tegningen viser Solhavn Fyr, det hvide lys lige forude. De blinker samtidig.',
-              'Under fyret kan du følge med sekund for sekund. Det har en periode på 3 sekunder.',
-            ] },
+              'Tegningen er et eksempel. Under den kan du følge med sekund for sekund: her er perioden 3 sekunder.',
+            ], captions: ['Eksempel'] },
             en: { title: 'Flashing', text: [
               'A flash is a short light followed by a longer darkness. On the chart it is written Fl.',
-              'The picture shows Solhavn lighthouse, the white light straight ahead. They flash together.',
-              'Under the light you can follow it second by second. It has a period of 3 seconds.',
-            ] },
+              'The picture is an example. Under it you can follow second by second: here the period is 3 seconds.',
+            ], captions: ['Example'] },
           },
           {
             da: { title: 'Tæl selv', text: [
               'Begynd, når lyset tænder. Tæl "ettusind og en, ettusind og to ...", til det tænder igen.',
-              'Sejl mod fyret, og tæl med på vejen. Passer det med 3 sekunder?',
+              'Det hvide lys forude er Solhavn Fyr. Det har en anden periode end eksemplet. Sejl mod det, og find ud af hvilken.',
             ] },
             en: { title: 'Count for yourself', text: [
               'Start when the light comes on. Count "one thousand and one, one thousand and two ..." until it comes on again.',
-              'Sail towards the light and count along on the way. Do you get 3 seconds?',
+              'The white light ahead is Solhavn lighthouse. Its period is not the same as in the example. Sail towards it and find out what it is.',
             ] },
           },
         ],
@@ -1513,25 +1510,25 @@ export const LESSONS = [
         en: { goal: 'Sail towards the light ahead and count the seconds' },
         cards: [
           {
-            answer: 0,
+            answer: 1,
             da: { title: 'Hvor lang er perioden?', text: ['Se på fyret forude, og tæl gerne igen. Det bliver ved med at blinke.'],
               options: ['3 sekunder', '5 sekunder', '10 sekunder'],
-              why: ['Rigtigt. Der er et blink hvert 3. sekund.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.'] },
+              why: ['Nej, det var eksemplet. Her går der længere tid. Tæl fra lyset tænder, til det tænder igen.', 'Rigtigt. Der er et blink hvert 5. sekund.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.'] },
             en: { title: 'How long is the period?', text: ['Look at the light ahead, and count again if you like. It keeps flashing.'],
               options: ['3 seconds', '5 seconds', '10 seconds'],
-              why: ['Correct. There is one flash every 3 seconds.', 'No, it is not that long. Count from when the light comes on until it comes on again.', 'No, it is not that long. Count from when the light comes on until it comes on again.'] },
+              why: ['No, that was the example. This one takes longer. Count from when the light comes on until it comes on again.', 'Correct. There is one flash every 5 seconds.', 'No, it is not that long. Count from when the light comes on until it comes on again.'] },
           },
           {
             inStepWith: 'solhavn-fyr',
-            lights: ['Fl.3s'],
+            lights: ['Fl.5s'],
             da: { title: 'Sådan står det i søkortet', text: [
-              'Solhavn Fyr: Fl.3s 12M',
-              'Fl er blink, og 3s er perioden. 12M betyder, at lyset kan ses 12 sømil væk i klart vejr.',
+              'Solhavn Fyr: Fl.5s 12M',
+              'Fl er blink, og 5s er perioden. 12M betyder, at lyset kan ses 12 sømil væk i klart vejr.',
               'Der står ingen farve, og så er lyset hvidt. Rødt skrives R, grønt G og gult Y.',
             ] },
             en: { title: 'This is how the chart shows it', text: [
-              'Solhavn lighthouse: Fl.3s 12M',
-              'Fl means flashing, and 3s is the period. 12M means that the light can be seen 12 nautical miles away in clear weather.',
+              'Solhavn lighthouse: Fl.5s 12M',
+              'Fl means flashing, and 5s is the period. 12M means that the light can be seen 12 nautical miles away in clear weather.',
               'No colour is given, so the light is white. Red is written R, green G and yellow Y.',
             ] },
           },
@@ -1609,7 +1606,7 @@ export const LESSONS = [
             ] },
           },
           {
-            lights: ['Fl.3s', 'Iso.4s', 'Oc.8s', 'F'],
+            lights: ['Fl.5s', 'Iso.4s', 'Oc.8s', 'F'],
             da: { title: 'Hvor meget lys er der?', text: [
               'Blink: mest mørke. Isofase: lige meget. Formørkelse: mest lys.',
               'Fast lys, F, er tændt hele tiden og har ingen periode.',
@@ -1679,7 +1676,7 @@ export const LESSONS = [
               why: ['Correct. Isophase is equal light and darkness, and the period is both added together.', 'No. 6 seconds is the whole period, both light and darkness. Try again.', 'No. The number of flashes is given in brackets, and Iso is not flashing. Try again.'] },
           },
           {
-            lights: ['Fl.3s', 'Fl(2)10s', 'Iso.4s', 'Oc.8s'],
+            lights: ['Fl.5s', 'Fl(2)10s', 'Iso.4s', 'Oc.8s'],
             da: { title: 'Det har du lært', text: [
               'Kend et fyr på farve, rytme og periode.',
               'Tæl perioden fra mønstret begynder, til det begynder forfra.',
