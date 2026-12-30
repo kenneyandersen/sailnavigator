@@ -39,7 +39,7 @@ Run `node --check` on every file in `js/` and `tools/`, and load the page once (
 
 ## Web app (PWA)
 
-`sw.js` lists every file to keep for offline use. When adding a file under `js/`, add it to `FILES` and bump `CACHE`. The worker is network-first, so online users always get the newest files.
+`sw.js` lists every file to keep for offline use. When adding a file under `js/`, add it to `FILES` and bump `CACHE`. The worker is network-first, so online users always get the newest files. It asks the server for every file (`cache: 'no-cache'`), because GitHub Pages otherwise lets browsers reuse files for 10 minutes and mix old and new versions.
 
 ## Keeping docs current
 

@@ -1,9 +1,11 @@
 // Service worker: the game works without a network once it has been opened.
 // Network first: when online, the newest version is always fetched (and stored); offline, the stored
 // copy is used. So students never get stuck on an old version.
+// GitHub Pages lets the browser reuse a file for 10 minutes without asking, which mixed new pages with old
+// scripts and styles. So every request here asks the server ('no-cache'; unchanged files are not sent again).
 // Bump CACHE when the list of files changes.
 
-const CACHE = 'sailnavigator-v21';
+const CACHE = 'sailnavigator-v22';
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
@@ -17,7 +19,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: f === THREE_URL ? 'default' : 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -34,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin && req.url !== THREE_URL) return;
   event.respondWith(
-    fetch(req)
+    (req.url === THREE_URL ? fetch(req) : fetch(req.url, { cache: 'no-cache', redirect: req.mode === 'navigate' ? 'manual' : 'follow' }))
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
