@@ -324,7 +324,7 @@ Bygget i version 5 (del 1):
 
 Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-12-22, første udgave på grenen `hovedmenu`). Koden er i `js/mainmenu.js`.
 
-- **Lektioner:** lektionerne fra `js/lessons.js`, samlet under en overskrift pr. lektion (se "Lektioner"). Den gamle Tutorial: afmærkning ligger nederst som repetition på det store kort (`kind: 'lesson'` i `js/tasks.js`).
+- **Lektioner:** lektionerne fra `js/lessons.js`, én linje pr. lektion, som åbner lektionens dele (se "Lektioner"). Den gamle Tutorial: afmærkning ligger nederst som repetition på det store kort (`kind: 'lesson'` i `js/tasks.js`).
 - **Opgaver:** alle andre opgaver fra `js/tasks.js`. Løste er mærket med ✓.
 - **Sejl frit:** vælg motorbåd eller sejlbåd og et startsted, på et lille søkort eller i en liste. Stederne er de samme som i "Gå til" (`viewpoints` i `js/world-data.js`).
 - Nederst: Indstillinger, Hjælp og sprog.
@@ -342,9 +342,11 @@ Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæ
 - **Lyd til/fra** (2026-12-30): en højttalerknap ved siden af menuen, også på telefon. Valget huskes til næste lektion og gælder også uden for lektionerne; ellers gemmer en lektion ingen indstillinger.
 - **Eget vejr:** en lektion starter altid i dagslys, sol og stille vejr med motorbåd. Elevens egne indstillinger røres ikke.
 - **Teksterne** står i `js/lessons.js` på dansk og engelsk, så underviseren kan rette dem ét sted. `js/lesson.js` viser dem.
+- **Sammenhængende forløb** (ønsket og bygget 2026-12-30): delene i en lektion hænger sammen. Når en del er færdig, står en **gul søjle** ved starten af den næste; sejler eleven derhen, begynder den uden genindlæsning og uden om menuen. Hver del skal derfor slutte tæt på, hvor den næste starter (`start` i `js/lessons.js`). Grøn søjle = næste punkt i delen, gul søjle = næste del.
+- **Menuen:** Lektioner viser én linje pr. lektion ("Lektion 1: Bøjer, båker og fyr"). Den åbner en side, hvor man starter eller fortsætter ved den første del, man mangler, eller vælger en bestemt del.
 - **Link til eleverne:** `?lesson=roed-groen`. Gennemførte lektioner får ✓ i menuen.
 
-**Lektion 1: Afmærkning og fyr** (rækkefølgen følger slides i VSK lektion 1):
+**Lektion 1: Bøjer, båker og fyr** (rækkefølgen følger slides i VSK lektion 1):
 
 | Del | Indhold | Eleven gør | Status |
 | --- | --- | --- | --- |

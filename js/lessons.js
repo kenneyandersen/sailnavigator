@@ -8,7 +8,9 @@
 //                              'instruments', 'schema', 'sight' (Pejl, bearings), 'markInfo', 'chartTools' (bearing
 //                              lines, waypoints, positions and print on the chart) and 'position'
 //                              (latitude and longitude on the chart)
-//   start: { x, z, heading }   where the boat starts
+//   start: { x, z, heading }   where the boat starts. The parts of a lesson hang together: when one is
+//                              done, a yellow marker stands here, and the next part begins when the boat
+//                              reaches it. So put it near the end of the part before.
 //   steps: the lesson, one step after the other:
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)
 //     cards: [...]             shown one at a time while the game stands still (none: sail on)
@@ -22,7 +24,7 @@
 
 /** Headings in the menu, by lesson number. */
 export const LESSON_TITLES = {
-  1: { da: 'Lektion 1: Afmærkning og fyr', en: 'Lesson 1: Buoyage and lights' },
+  1: { da: 'Lektion 1: Bøjer, båker og fyr', en: 'Lesson 1: Buoys, beacons and lights' },
 };
 
 export const LESSONS = [
@@ -194,7 +196,7 @@ export const LESSONS = [
     lesson: 1,
     part: 2,
     show: ['compass', 'minimap'],
-    start: { x: -500, z: 690, heading: 0 },
+    start: { x: -150, z: 470, heading: 295 },
     da: { title: 'Skillemærker', text: 'Når løbet deler sig i et hovedløb og et sideløb' },
     en: { title: 'Preferred channel marks', text: 'When the channel divides into a main and a side channel' },
     steps: [
@@ -203,17 +205,22 @@ export const LESSONS = [
           {
             marks: ['port', 'starboard'],
             da: { title: 'Et løb, der deler sig', text: [
-              'Du er på vej ind mod Vesthavn gennem Vestløbet. Du er altså indgående: rød om bagbord, grøn om styrbord.',
+              'Mod vest ligger Vestløbet, der fører ind til Vesthavn. Når du sejler ind i det, er du indgående: rød om bagbord, grøn om styrbord.',
               'Undervejs deler løbet sig. Den ene gren er hovedløbet, den anden er et sideløb. Her lærer du at se forskel.',
-              'Sejl ind i løbet mellem de første bøjer.',
+              'Sejl først hen til indsejlingen.',
             ] },
             en: { title: 'A channel that divides', text: [
-              'You are on your way in to Vesthavn through the channel Vestløbet. So you are inbound: red to port, green to starboard.',
+              'To the west is the channel Vestløbet, which leads in to Vesthavn. When you sail into it you are inbound: red to port, green to starboard.',
               'On the way the channel divides. One branch is the main channel, the other is a side channel. Here you learn to tell them apart.',
-              'Sail into the channel between the first buoys.',
+              'First sail to the entrance.',
             ] },
           },
         ],
+      },
+      {
+        at: { x: -485, z: 630, r: 28 },
+        da: { goal: 'Sejl mod vest til indsejlingen til Vestløbet' },
+        en: { goal: 'Sail west to the entrance of Vestløbet' },
       },
       {
         at: { x: -500, z: 465, r: 24 },
@@ -360,6 +367,11 @@ export const LESSONS = [
     ],
   },
 ];
+
+/** The part that follows a part in the same lesson, or null. */
+export function nextPart(l) {
+  return LESSONS.find((n) => n.lesson === l.lesson && n.part === l.part + 1) || null;
+}
 
 export function findLesson(id) {
   return LESSONS.find((l) => l.id === id) || null;

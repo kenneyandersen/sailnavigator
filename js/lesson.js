@@ -6,23 +6,27 @@ import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
- * onDone() when the last card is reached, onMenu() to go to the main menu.
+ * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
+ * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
+ * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, getNext, onPart, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
-  const { steps } = lesson;
+  let lesson = first; // the part under way
+  let { steps } = lesson;
   const text = (o) => o[getLang()] || o.da;
   let step = 0; // the step the boat is on its way to, or whose cards are shown
   let card = -1; // the card shown, −1 while sailing
   let chosen = null; // the option last chosen in a question
-  let finished = false;
+  let finished = false; // the part is done
   let astray = false; // the boat is where the step says is wrong (told once per visit)
 
   const cards = () => steps[step]?.cards || [];
   const solved = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
+  const following = () => (finished ? getNext(lesson) : null);
   const isLast = () => step === steps.length - 1 && card === cards().length - 1;
 
   function button(label, onClick, primary) {
@@ -35,10 +39,13 @@ export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked
   }
 
   function render(focus) {
-    goalEl.classList.toggle('hidden', card >= 0 || finished);
+    goalEl.classList.toggle('hidden', card >= 0 || (finished && !following()));
+    goalEl.classList.toggle('to-next', finished);
     cardEl.classList.toggle('hidden', card < 0);
     if (card < 0) {
-      if (!finished) goalEl.querySelector('.lesson-goal-text').textContent = text(steps[step]).goal;
+      const next = following();
+      if (next) goalEl.querySelector('.lesson-goal-text').textContent = t('lesson.toNext', { n: next.part, title: text(next).title });
+      else if (!finished) goalEl.querySelector('.lesson-goal-text').textContent = text(steps[step]).goal;
       return;
     }
     const c = cards()[card];
@@ -62,7 +69,10 @@ export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked
     reply.classList.toggle('right', chosen !== null && solved());
     const buttons = [];
     if (isLast()) {
-      buttons.push(button(t('lesson.stay'), next), button(t('lesson.menu'), () => { next(); onMenu(); }, true));
+      const toMenu = () => { next(); onMenu(); };
+      const part = getNext(lesson);
+      if (part) buttons.push(button(t('lesson.menu'), toMenu), button(t('lesson.nextPart', { n: part.part }), next, true));
+      else buttons.push(button(t('lesson.stay'), next), button(t('lesson.menu'), toMenu, true));
     } else if (solved()) {
       if (card > 0) buttons.push(button(t('lesson.back'), back));
       const sailing = card === cards().length - 1;
@@ -81,7 +91,7 @@ export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked
     card = i;
     // Going back to a question that has been answered shows the answer.
     chosen = null;
-    if (isLast() && !finished) onDone();
+    if (isLast() && !finished) onDone(lesson);
     render(true);
   }
   function back() {
@@ -102,8 +112,21 @@ export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked
     render();
   }
   function arrive() {
+    if (finished) { begin(getNext(lesson)); return; }
     if (cards().length) show(0);
     else leave();
+  }
+
+  /** Starts a part: at the beginning, or when the boat reaches its yellow marker. */
+  function begin(part) {
+    lesson = part;
+    ({ steps } = part);
+    step = 0;
+    card = -1;
+    finished = false;
+    onPart(part);
+    if (steps[0].at) render();
+    else arrive();
   }
 
   // While a card is shown the keys belong to it: no steering, and Enter and Space press the button.
@@ -122,8 +145,13 @@ export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked
   return {
     get paused() { return card >= 0; },
     get state() { return { id: lesson.id, step, steps: steps.length, card, finished }; },
-    /** Where to sail now: { x, z, r }, or null. */
-    get target() { return finished || card >= 0 ? null : steps[step].at; },
+    /** Where to sail now: { x, z, r }, or null; part: the number of the next part, if it is its marker. */
+    get target() {
+      if (card >= 0) return null;
+      const next = following();
+      if (next) return { x: next.start.x, z: next.start.z, r: 25, part: next.part };
+      return finished ? null : steps[step].at;
+    },
     update(boat) {
       const at = this.target;
       if (!at) return;
@@ -132,7 +160,7 @@ export function createLesson({ lesson, picture, onWrong, onDone, onMenu, blocked
       const d = Math.hypot(dx, dz);
       if (d < at.r) { arrive(); return; }
       const { wrong } = steps[step];
-      if (wrong) {
+      if (wrong && !finished) {
         const inside = Math.hypot(wrong.at.x - boat.x, wrong.at.z - boat.z) < wrong.at.r;
         if (inside && !astray) onWrong(text(wrong));
         astray = inside;

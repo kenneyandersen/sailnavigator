@@ -514,8 +514,9 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
   // Tutorial route: a green dashed line through the waypoints; the next one is filled.
   if (data.route && data.route.points.length) {
     const pts = data.route.points.map((p) => project(view, p.x, p.z));
+    const rgb = data.route.colour || '21, 128, 61';
     ctx.save();
-    ctx.strokeStyle = 'rgba(21, 128, 61, 0.85)';
+    ctx.strokeStyle = `rgba(${rgb}, 0.85)`;
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
     ctx.beginPath();
@@ -525,14 +526,14 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     pts.forEach((p, i) => {
       ctx.beginPath();
       ctx.arc(p[0], p[1], 7 * k, 0, Math.PI * 2);
-      ctx.fillStyle = i === data.route.current ? '#15803d' : i < data.route.current ? 'rgba(21,128,61,0.35)' : '#fff';
+      ctx.fillStyle = i === data.route.current ? `rgb(${rgb})` : i < data.route.current ? `rgba(${rgb}, 0.35)` : '#fff';
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = i === data.route.current ? '#fff' : '#15803d';
+      ctx.fillStyle = i === data.route.current ? '#fff' : `rgb(${rgb})`;
       ctx.font = `600 ${Math.round(9 * k)}px system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(i + 1), p[0], p[1] + 0.5);
+      ctx.fillText(String(data.route.label ?? i + 1), p[0], p[1] + 0.5);
     });
     ctx.restore();
   }

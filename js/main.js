@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { LESSON_WORLD, LESSON_FEATURES } from './lesson-world.js';
-import { LESSONS, LESSON_TITLES, findLesson } from './lessons.js';
+import { LESSONS, LESSON_TITLES, findLesson, nextPart } from './lessons.js';
 import { createLesson } from './lesson.js';
 import { createMarkPictures } from './mark-picture.js';
 import { generateTerrain, findStart } from './terrain.js';
@@ -40,9 +40,10 @@ import { waveAmp, waveField, floatPose } from './waves.js';
 
 const params = new URLSearchParams(location.search);
 // ?lesson=<id> opens a lesson (js/lessons.js) on the lesson map, a small world of its own.
-const lessonData = findLesson(params.get('lesson'));
+let lessonData = findLesson(params.get('lesson'));
 const world = lessonData ? LESSON_WORLD : WORLD;
 const seed = (!lessonData && Number.parseInt(params.get('seed'), 10)) || world.seed;
+// It changes when the student sails on into the next part.
 // What a lesson shows on the screen ('compass', 'minimap' ...); everything outside a lesson.
 const shows = (id) => !lessonData || lessonData.show.includes(id);
 initI18n(params.get('lang'));
@@ -599,8 +600,10 @@ onLangChange(() => {
 
 // In a lesson, keys for things it does not show do nothing (mark info, night, bridge, course table, bearings).
 if (lessonData) {
-  const off = ['KeyN', 'KeyB', ...(shows('markInfo') ? [] : ['KeyI']), ...(shows('schema') ? [] : ['KeyK']), ...(shows('sight') ? [] : ['KeyP'])];
-  window.addEventListener('keydown', (e) => { if (off.includes(e.code)) e.stopPropagation(); }, true);
+  const needs = { KeyI: 'markInfo', KeyK: 'schema', KeyP: 'sight' };
+  window.addEventListener('keydown', (e) => {
+    if (['KeyN', 'KeyB'].includes(e.code) || (needs[e.code] && !shows(needs[e.code]))) e.stopPropagation();
+  }, true);
 }
 const input = createInput({
   throttleEl: document.getElementById('throttle'),
@@ -976,12 +979,16 @@ if (params.get('view') === 'menu') menuEl.classList.remove('hidden');
 if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 
 // ---------- Lesson ----------
-if (lessonData) {
-  document.body.classList.add('in-lesson');
+// Hides what the part under way does not use.
+function showLessonParts() {
   for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['sight', '#bearings'], ['compass', '#compass-wrap'], ['minimap', '#minimap'],
     ['chartTools', '.chart-tools'], ['chartTools', '#btn-print'], ['position', '#chart-pos']]) {
     document.querySelector(el).classList.toggle('lesson-off', !shows(id));
   }
+}
+if (lessonData) {
+  document.body.classList.add('in-lesson');
+  showLessonParts();
   const link = document.querySelector('#btn-copy-link .menu-label');
   link.dataset.i18n = 'lesson.copyLink'; // follows the language from here on
   link.textContent = t('lesson.copyLink');
@@ -990,8 +997,16 @@ const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
   onWrong: (text) => showRemark(text, gameNow(), 9000),
-  onDone: () => markSolved(lessonData.id),
-  onMenu: () => mainMenu.open('lessons'),
+  getNext: nextPart,
+  onPart: (part) => {
+    lessonData = part;
+    showLessonParts();
+    const q = new URLSearchParams(window.location.search); // loading the page again starts this part
+    q.set('lesson', part.id);
+    window.history.replaceState(null, '', `?${q}`);
+  },
+  onDone: (part) => markSolved(part.id),
+  onMenu: () => mainMenu.open('lesson', lessonData.lesson),
   blocked: () => !!document.querySelector('.overlay:not(.hidden)'),
 }) : null;
 
@@ -1417,8 +1432,11 @@ function step(realDt, draw) {
     if (!paused) lesson.update(boat);
     const at = lesson.target;
     routeBeam.visible = !!at;
-    if (at) routeBeam.position.set(at.x, 0, at.z);
-    chartData.route = at ? { points: [at], current: 0 } : null;
+    if (at) {
+      routeBeam.position.set(at.x, 0, at.z);
+      routeBeam.material.color.set(at.part ? 0xfacc15 : 0x22c55e); // yellow: the next part begins there
+    }
+    chartData.route = at ? { points: [at], current: 0, label: at.part, colour: at.part ? '161, 98, 7' : undefined } : null;
   } else if (routeBeam) {
     const st = task.steps[stepIndex];
     routeBeam.visible = !taskDone;

@@ -20,6 +20,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
   const pages = [...root.querySelectorAll('.mm-page')];
   const canvas = $('#mm-map');
   let page = 'home';
+  let lessonNo = 1; // the lesson shown on the page 'lesson'
   let placeId = places[0]?.id;
   let boatKind = 'motorboat';
   let view = null;
@@ -50,16 +51,32 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     return b;
   }
   const taskRow = (task) => row(task.id, words(task).title, words(task).text[0], onTask);
-  // A heading for each lesson, with its parts under it.
+  const partsOf = (n) => lessons.filter((l) => l.lesson === n);
+  // A row for each lesson; it opens a page where the lesson is started, or one of its parts is picked.
   function lessonRows() {
-    return Object.entries(lessonTitles).flatMap(([n, title]) => {
-      const h = document.createElement('div');
-      h.className = 'mm-label';
-      h.textContent = words(title);
-      return [h, ...lessons.filter((l) => l.lesson === Number(n)).map((l) => row(l.id, `${l.part}. ${words(l).title}`, words(l).text, onLesson))];
+    return Object.entries(lessonTitles).map(([n, title]) => {
+      const parts = partsOf(Number(n));
+      const done = parts.filter((l) => isSolved(l.id)).length;
+      const b = row(null, words(title), t('mm.partsDone', { done, n: parts.length }), () => { lessonNo = Number(n); renderLesson(); show('lesson'); });
+      if (done === parts.length) b.querySelector('.mm-done').textContent = '✓';
+      return b;
     });
   }
+  function renderLesson() {
+    const parts = partsOf(lessonNo);
+    $('#mm-lesson-title').textContent = words(lessonTitles[lessonNo]);
+    const next = parts.find((l) => !isSolved(l.id));
+    const from = next || parts[0];
+    const title = next && next !== parts[0] ? t('mm.lessonGoOn', { n: next.part, title: words(next).title }) : t(next ? 'mm.lessonStart' : 'mm.lessonAgain');
+    const start = row(null, title, t('mm.lessonStartHelp'), () => onLesson(from.id));
+    start.classList.add('mm-primary');
+    const pick = document.createElement('div');
+    pick.className = 'mm-label';
+    pick.textContent = t('mm.pickPart');
+    $('#mm-lesson').replaceChildren(start, pick, ...parts.map((l) => row(l.id, `${l.part}. ${words(l).title}`, words(l).text, onLesson)));
+  }
   function renderTasks() {
+    renderLesson();
     const review = document.createElement('div');
     review.className = 'mm-label';
     review.textContent = t('mm.review');
@@ -157,7 +174,9 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
   $('#mm-sail').addEventListener('click', () => onSail(places.find((p) => p.id === placeId), boatKind));
   $('#mm-continue').addEventListener('click', close);
 
-  function open(at = 'home') {
+  /** at: the page to open; n: the lesson, for the page 'lesson'. */
+  function open(at = 'home', n = lessonNo) {
+    lessonNo = n;
     boatKind = getBoatKind();
     $('#mm-continue').classList.toggle('hidden', !canContinue());
     renderTasks();
@@ -181,7 +200,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     if (e.code !== 'Escape') return;
     const dialog = [...document.querySelectorAll('.overlay:not(.hidden)')].find((d) => d !== root);
     if (dialog) dialog.classList.add('hidden');
-    else if (page !== 'home') show('home');
+    else if (page !== 'home') show(page === 'lesson' ? 'lessons' : 'home');
     else if (canContinue()) close();
   }, true);
 
