@@ -352,13 +352,13 @@ Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæ
 | --- | --- | --- | --- |
 | 1 | Rød og grøn, og hvad indgående er | Sejler ind gennem Solrenden, vender og sejler ud igen | bygget 2026-12-30 |
 | 2 | Skillemærker rød/grøn | Følger hovedløbet forbi to skillemærker og tager sideløbet ud mod vest ved det tredje | bygget 2026-12-30 |
-| 3 | Kardinalmærker, ét ad gangen | Runder Rundgrund: nord, øst, syd og vest om | bygget 2026-12-30 |
+| 3 | Kardinalmærker, ét ad gangen | Sejler forbi fire grunde og vælger den sikre side hver gang | bygget 2026-12-30 |
 | 4 | Midtfarvand, isoleret fare, special, vrag | Følger en rute mod syd og møder dem enkeltvis mod øst | bygget 2026-12-30 |
 | 5 | Båker | Holder for- og bagbåke overet | |
 | 6 | Fyr og fyrkarakterer, om natten | Tæller blink og genkender fyr og bøjer | |
 
 - **Del 2, skillemærker** (`?lesson=skillemaerker`): Vestløbet mod Vesthavn i vestsiden af lektionskortet deler sig tre gange. Reglen læres i to trin: grundfarven gælder i hovedløbet som på en almindelig bøje, og bæltets farve viser, hvor hovedløbet ligger (og gælder, når man skal ad sideløbet). Lysene (Fl(2+1)) gemmes til del 6. Lektionerne siger "skillemærke" som i undervisningen; det store kort siger stadig "afgreningsmærke".
-- **Del 3, kardinalmærker** (`?lesson=kardinalmaerker`): først kompasset (hvilken side er nord på?), så de fire mærker ét ad gangen. Eleven sejler først nord om, så nordkardinalen ligger lige forude hele vejen hen til den (ønsket 2026-12-30). Regler, der læres: mærket har navn efter den sikre side, og keglernes spidser peger mod det sorte. Lyskaraktererne og urskiven gemmes til del 6.
+- **Del 3, kardinalmærker** (`?lesson=kardinalmaerker`): først kompasset (hvilken side er nord på?), så de fire mærker ét ad gangen. De står ikke i en cirkel om én grund, men på fire grunde langs en bugtet rute (ønsket 2026-12-30): eleven har hvert mærke lige forude og skal selv vælge den rigtige side. Den lige vej til den grønne søjle går forbi på den forkerte side eller lige på mærket. Regler, der læres: mærket har navn efter den sikre side, og keglernes spidser peger mod det sorte. Lyskaraktererne og urskiven gemmes til del 6.
 - **Del 4, fire andre mærker** (`?lesson=andre-maerker`): to midtfarvandsmærker midt i en rute (holdes om bagbord), en sten med isoleret faremærke (mindst 50 m afstand), et forbudt område med fire gule bøjer og et nyt vrag med vragmærke.
 - **IALA A** (ønsket 2026-12-30): del 1 har et kort om, at Danmark hører til IALA region A, og at kun rød og grøn er byttet om i region B.
 - **God plads mellem områderne** (ønsket 2026-12-30): hver del har sit eget område, og man sejler fra det ene til det næste, så eleven kun har få bøjer at overskue ad gangen. Del 1 ligger midt på kortet, del 2 vest for, del 3 i åbent hav længst mod vest, og del 4 går mod syd og øst. Vestløbets indsejling blev samtidig trukket tættere på slutningen af del 1. Del 5 begynder i sydøst, hvor del 4 slutter.

@@ -29,12 +29,12 @@ export const LESSON_TITLES = {
   1: { da: 'Lektion 1: Bøjer, båker og fyr', en: 'Lesson 1: Buoys, beacons and lights' },
 };
 
-// Part 3: the same remark wherever the boat cuts across the shoal.
-const WRONG_SHOAL = {
-  at: { x: -1080, z: -180, r: 60 },
-  da: 'Du er inde over grunden. Sejl ud igen, og gå uden om kardinalmærkerne.',
-  en: 'You are over the shoal. Sail out again and go round outside the cardinal marks.',
-};
+// Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
+const overShoal = (x, z) => ({
+  at: { x, z, r: 45 },
+  da: 'Du er inde over grunden. Sejl ud igen, og gå om på den anden side af kardinalmærket.',
+  en: 'You are over the shoal. Sail out again and go to the other side of the cardinal mark.',
+});
 
 export const LESSONS = [
   {
@@ -405,18 +405,18 @@ export const LESSONS = [
             da: { title: 'En grund i åbent vand', text: [
               'Rød og grøn viser siderne af et løb. Men en grund kan også ligge ude i åbent vand, hvor der ikke er noget løb.',
               'Der bruger man kardinalmærker. De er sorte og gule og viser, på hvilken side af mærket der er sikkert vand.',
-              'Mod vest, ude i det åbne vand, ligger Rundgrund med fire kardinalmærker. Dem sejler du nu hen til, ét ad gangen.',
+              'Mod vest, ude i det åbne vand, ligger fire grunde. Hver har sit kardinalmærke, og dem møder du nu ét ad gangen.',
             ] },
             en: { title: 'A shoal in open water', text: [
               'Red and green show the sides of a channel. But a shoal can also lie in open water, where there is no channel.',
               'There cardinal marks are used. They are black and yellow and show on which side of the mark the water is safe.',
-              'To the west, out in open water, lies the shoal Rundgrund with four cardinal marks. You will now sail to them, one at a time.',
+              'To the west, out in open water, lie four shoals. Each has its cardinal mark, and you now meet them one at a time.',
             ] },
           },
         ],
       },
       {
-        at: { x: -870, z: -345, r: 28 },
+        at: { x: -830, z: -365, r: 26 },
         da: { goal: 'Sejl mod vest, ud i det åbne vand. Hold øje med kompasset' },
         en: { goal: 'Sail west into open water. Keep an eye on the compass' },
         cards: [
@@ -442,15 +442,9 @@ export const LESSONS = [
         ],
       },
       {
-        // Out to the north first, so the boat then heads straight for the north mark and sees it all the way.
-        at: { x: -1075, z: -510, r: 28 },
-        da: { goal: 'Sejl mod nordvest, så du kommer nord for grunden' },
-        en: { goal: 'Sail north-west, to get north of the shoal' },
-      },
-      {
-        at: { x: -1080, z: -335, r: 24 },
-        da: { goal: 'Drej mod syd, og sejl hen mod det første kardinalmærke' },
-        en: { goal: 'Turn south and sail towards the first cardinal mark' },
+        at: { x: -925, z: -398, r: 22 },
+        da: { goal: 'Sejl videre mod vest, hen mod det første kardinalmærke' },
+        en: { goal: 'Sail on west towards the first cardinal mark' },
         cards: [
           {
             marks: ['north'],
@@ -466,29 +460,29 @@ export const LESSONS = [
           {
             marks: ['north'],
             answer: 1,
-            da: { title: 'Prøv selv', text: ['Du sejler mod syd og har nordkardinalen forude. Må du fortsætte lige forbi den?'],
-              options: ['Ja, der er dybt nok', 'Nej, faren ligger syd for mærket'],
-              why: ['Nej. Så sejler du ind over grunden. Der er kun sikkert nord for mærket. Prøv igen.', 'Rigtigt. Bliv nord for mærket, og sejl uden om grunden.'] },
-            en: { title: 'Try it', text: ['You are sailing south with the north mark ahead. May you carry on straight past it?'],
-              options: ['Yes, it is deep enough', 'No, the danger lies south of the mark'],
-              why: ['No. That takes you over the shoal. It is only safe to the north of the mark. Try again.', 'Correct. Stay north of the mark and sail round the shoal.'] },
+            da: { title: 'Prøv selv', text: ['Du sejler mod vest og har nordkardinalen forude. Hvor skal du sejle?'],
+              options: ['Til venstre for mærket', 'Til højre for mærket'],
+              why: ['Nej. Når du sejler mod vest, er syd til venstre, og der ligger grunden. Prøv igen.', 'Rigtigt. Når du sejler mod vest, er nord til højre, og der er der sikkert vand.'] },
+            en: { title: 'Try it', text: ['You are sailing west with the north mark ahead. Where do you sail?'],
+              options: ['To the left of the mark', 'To the right of the mark'],
+              why: ['No. When you sail west, south is to the left, and there lies the shoal. Try again.', 'Correct. When you sail west, north is to the right, and there the water is safe.'] },
           },
         ],
       },
       {
-        at: { x: -935, z: -285, r: 22 },
-        wrong: WRONG_SHOAL,
-        da: { goal: 'Drej mod øst. Bliv nord for nordkardinalen' },
-        en: { goal: 'Turn east. Stay north of the north mark' },
+        at: { x: -1125, z: -330, r: 22 },
+        wrong: overShoal(-1010, -330),
+        da: { goal: 'Sejl forbi nordkardinalen på den sikre side, og drej mod syd' },
+        en: { goal: 'Pass the north mark on the safe side and turn south' },
         cards: [
           {
             marks: ['east'],
             da: { title: 'Østkardinalen', text: [
-              'Næste mærke er en østkardinal. Den er sort, gul og sort. Den øverste kegle peger op, og den nederste peger ned.',
+              'Næste mærke, mod syd, er en østkardinal. Den er sort, gul og sort. Den øverste kegle peger op, og den nederste peger ned.',
               'Her er der sikkert vand øst for mærket.',
             ] },
             en: { title: 'The east mark', text: [
-              'The next one is an east mark. It is black, yellow and black. The upper cone points up and the lower one points down.',
+              'The next one, to the south, is an east mark. It is black, yellow and black. The upper cone points up and the lower one points down.',
               'Here the water is safe to the east of the mark.',
             ] },
           },
@@ -505,10 +499,10 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -950, z: -55, r: 24 },
-        wrong: WRONG_SHOAL,
-        da: { goal: 'Sejl mod syd. Bliv øst for østkardinalen' },
-        en: { goal: 'Sail south. Stay east of the east mark' },
+        at: { x: -1195, z: -10, r: 22 },
+        wrong: overShoal(-1200, -230),
+        da: { goal: 'Sejl forbi østkardinalen på den sikre side, og drej mod vest' },
+        en: { goal: 'Pass the east mark on the safe side and turn west' },
         cards: [
           {
             marks: ['south'],
@@ -534,10 +528,10 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1200, z: -55, r: 24 },
-        wrong: WRONG_SHOAL,
-        da: { goal: 'Sejl mod vest. Bliv syd for sydkardinalen' },
-        en: { goal: 'Sail west. Stay south of the south mark' },
+        at: { x: -1390, z: 30, r: 22 },
+        wrong: overShoal(-1290, -75),
+        da: { goal: 'Sejl forbi sydkardinalen på den sikre side, og drej mod syd' },
+        en: { goal: 'Pass the south mark on the safe side and turn south' },
         cards: [
           {
             marks: ['west'],
@@ -550,31 +544,31 @@ export const LESSONS = [
           },
           {
             marks: ['west'],
-            answer: 0,
-            da: { title: 'Prøv selv', text: ['Du skal nu mod nord, forbi vestkardinalen. Hvor skal du sejle?'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Du skal nu mod syd, forbi vestkardinalen. Hvor skal du sejle?'],
               options: ['Til venstre for mærket', 'Til højre for mærket'],
-              why: ['Rigtigt. Når du sejler mod nord, er vest til venstre, og der er der sikkert vand.', 'Nej. Så er du øst for mærket, inde over grunden. Prøv igen.'] },
-            en: { title: 'Try it', text: ['Now you are going north, past the west mark. Where do you sail?'],
+              why: ['Nej. Så er du øst for mærket, inde over grunden. Prøv igen.', 'Rigtigt. Når du sejler mod syd, er vest til højre, og der er der sikkert vand.'] },
+            en: { title: 'Try it', text: ['Now you are going south, past the west mark. Where do you sail?'],
               options: ['To the left of the mark', 'To the right of the mark'],
-              why: ['Correct. When you sail north, west is to the left, and there the water is safe.', 'No. Then you are east of the mark, over the shoal. Try again.'] },
+              why: ['No. Then you are east of the mark, over the shoal. Try again.', 'Correct. When you sail south, west is to the right, and there the water is safe.'] },
           },
         ],
       },
       {
-        at: { x: -1215, z: -190, r: 24 },
-        wrong: WRONG_SHOAL,
-        da: { goal: 'Sejl mod nord. Bliv vest for vestkardinalen' },
-        en: { goal: 'Sail north. Stay west of the west mark' },
+        at: { x: -1382, z: 235, r: 24 },
+        wrong: overShoal(-1320, 130),
+        da: { goal: 'Sejl mod syd, forbi vestkardinalen på den sikre side' },
+        en: { goal: 'Sail south, past the west mark on the safe side' },
         cards: [
           {
             marks: ['north', 'east', 'south', 'west'],
             da: { title: 'Sådan husker du dem', text: [
-              'Nu har du været hele vejen rundt om grunden.',
+              'Nu har du været forbi alle fire.',
               'Keglernes spidser peger mod det sorte på mærket.',
               'Begge op: sort øverst. Begge ned: sort nederst. Op og ned: sort øverst og nederst. Mod hinanden: sort på midten.',
             ], captions: ['Nord', 'Øst', 'Syd', 'Vest'] },
             en: { title: 'How to remember them', text: [
-              'Now you have been all the way round the shoal.',
+              'Now you have passed all four.',
               'The points of the cones show where the black is on the mark.',
               'Both up: black at the top. Both down: black at the bottom. Up and down: black at the top and bottom. Towards each other: black in the middle.',
             ], captions: ['North', 'East', 'South', 'West'] },
@@ -621,7 +615,7 @@ export const LESSONS = [
     lesson: 1,
     part: 4,
     show: ['compass', 'minimap'],
-    start: { x: -1260, z: -30, heading: 170 },
+    start: { x: -1375, z: 310, heading: 175 },
     da: { title: 'Fire andre mærker', text: 'Midtfarvand, isoleret fare, specialmærke og vragmærke' },
     en: { title: 'Four other marks', text: 'Safe water, isolated danger, special mark and wreck buoy' },
     steps: [
@@ -640,7 +634,7 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1225, z: 95, r: 24 },
+        at: { x: -1365, z: 385, r: 24 },
         da: { goal: 'Sejl mod syd til den rød-hvide bøje' },
         en: { goal: 'Sail south to the red and white buoy' },
         cards: [
@@ -679,9 +673,9 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1245, z: 340, r: 26 },
+        at: { x: -1365, z: 620, r: 26 },
         wrong: {
-          at: { x: -1158, z: 170, r: 30 },
+          at: { x: -1298, z: 470, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
@@ -689,9 +683,9 @@ export const LESSONS = [
         en: { goal: 'Follow the route south. Keep the buoy to port' },
       },
       {
-        at: { x: -1235, z: 610, r: 26 },
+        at: { x: -1320, z: 880, r: 26 },
         wrong: {
-          at: { x: -1158, z: 520, r: 30 },
+          at: { x: -1268, z: 780, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
@@ -699,7 +693,7 @@ export const LESSONS = [
         en: { goal: 'Carry on south. Keep the next buoy to port as well' },
       },
       {
-        at: { x: -1120, z: 830, r: 24 },
+        at: { x: -1170, z: 950, r: 24 },
         da: { goal: 'Sejl mod sydøst til det sort-røde mærke' },
         en: { goal: 'Sail south-east to the black and red mark' },
         cards: [

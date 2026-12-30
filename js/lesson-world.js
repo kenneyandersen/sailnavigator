@@ -40,10 +40,14 @@ export const LESSON_FEATURES = {
     { id: 'skille-1', name: 'Søndre Flak', x: -500, z: 215, radius: 100, core: 0.6, depth: 1.8 },
     { id: 'skille-2', name: 'Midterflak', x: -580, z: -35, radius: 100, core: 0.6, depth: 1.8 },
     { id: 'skille-3', name: 'Nordre Flak', x: -500, z: -285, radius: 100, core: 0.6, depth: 1.8 },
-    // Part 3 (kardinalmærker): a shoal in open water with all four cardinal marks, to sail round.
-    { id: 'rundgrund', name: 'Rundgrund', x: -1080, z: -180, radius: 100, core: 0.6, depth: 1.8, cardinals: ['N', 'E', 'S', 'W'] },
+    // Part 3 (kardinalmærker): four shoals along a winding route, each with one cardinal mark straight
+    // ahead of the boat, which must choose the right side of it.
+    { id: 'nordgrund', name: 'Nordgrund', x: -1010, z: -330, radius: 80, core: 0.6, depth: 1.8, cardinals: ['N'] },
+    { id: 'oestgrund', name: 'Østgrund', x: -1200, z: -230, radius: 80, core: 0.6, depth: 1.8, cardinals: ['E'] },
+    { id: 'sydgrund', name: 'Sydgrund', x: -1290, z: -75, radius: 80, core: 0.6, depth: 1.8, cardinals: ['S'] },
+    { id: 'vestgrund', name: 'Vestgrund', x: -1320, z: 130, radius: 80, core: 0.6, depth: 1.8, cardinals: ['W'] },
     // Part 4: a single rock with an isolated danger mark, and a new wreck with its buoy beside it.
-    { id: 'stenen', name: 'Stenen', x: -1050, z: 900, radius: 22, depth: 1.5, isolated: true },
+    { id: 'stenen', name: 'Stenen', x: -1080, z: 1000, radius: 22, depth: 1.5, isolated: true },
     { id: 'vraget', name: 'Vraget', x: -130, z: 1180, radius: 22, core: 0.4, depth: 1.6, wreck: { buoy: [-155, 1160], heading: 60 } },
   ],
   // Skillemærker: 'preferredPort' (green with a red band) has the main channel to port of it,
@@ -54,8 +58,8 @@ export const LESSON_FEATURES = {
     { id: 'skillemaerke-3', type: 'preferredStarboard', name: 'Nordre Flak', x: -500, z: -165, buoyage: 0 },
     // Part 4: two safe water marks in the middle of a route, and four special marks round an area with
     // no entry.
-    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1200, z: 170 },
-    { id: 'rute-2', type: 'safewater', name: 'Vestruten', x: -1200, z: 520 },
+    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1340, z: 470 },
+    { id: 'rute-2', type: 'safewater', name: 'Vestruten', x: -1310, z: 780 },
     { id: 'omraade-1', type: 'special', name: 'Forbudsområde', x: -670, z: 1100 },
     { id: 'omraade-2', type: 'special', name: 'Forbudsområde', x: -570, z: 1100 },
     { id: 'omraade-3', type: 'special', name: 'Forbudsområde', x: -570, z: 1200 },
