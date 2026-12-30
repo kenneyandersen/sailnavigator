@@ -10,6 +10,14 @@ const MARKS = {
   starboard: { kind: 'lateral', type: 'starboard' },
   preferredPort: { kind: 'preferred', type: 'preferredPort' }, // green with a red band
   preferredStarboard: { kind: 'preferred', type: 'preferredStarboard' }, // red with a green band
+  north: { kind: 'cardinal', quadrant: 'N' },
+  east: { kind: 'cardinal', quadrant: 'E' },
+  south: { kind: 'cardinal', quadrant: 'S' },
+  west: { kind: 'cardinal', quadrant: 'W' },
+  safewater: { kind: 'safewater' },
+  isolated: { kind: 'isolated' },
+  special: { kind: 'special' },
+  wreck: { kind: 'wreck' },
 };
 const W = 150; // CSS pixels
 const H = 170;

@@ -414,8 +414,10 @@ function cone(colour, tipUp, y) {
 /** Topmark on a short pole above height h. */
 function topmark(mark, h) {
   const g = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.9, 6), mat(BLACK));
-  pole.position.y = h + 0.95;
+  // The pole ends inside the topmark, so it never sticks out above it.
+  const length = { wreck: 1, special: 1.4 }[mark.kind] ?? 1.6;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, length, 6), mat(BLACK));
+  pole.position.y = h + length / 2;
   g.add(pole);
   const a = h + 0.75; // lower cone centre
   const b = h + 1.45; // upper cone centre

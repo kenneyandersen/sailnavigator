@@ -325,7 +325,20 @@ export function createDebug(game) {
     if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea, form')) return;
     toggleFast();
   });
-  const renderFast = () => { fastBtn.textContent = t('dbg.fast'); fastBtn.title = t('dbg.fastHelp'); };
+  // In a lesson: to the end of the part, to see how it leads on to the next one.
+  const endBtn = document.createElement('button');
+  endBtn.type = 'button';
+  endBtn.className = 'btn dbg-fast';
+  const toEnd = () => { game.teleport(game.lesson.toEnd()); return game.lesson.state; };
+  endBtn.addEventListener('click', () => toEnd());
+  if (game.lesson) document.getElementById('throttle').prepend(endBtn);
+
+  const renderFast = () => {
+    fastBtn.textContent = t('dbg.fast');
+    fastBtn.title = t('dbg.fastHelp');
+    endBtn.textContent = t('dbg.toEnd');
+    endBtn.title = t('dbg.toEndHelp');
+  };
   renderFast();
   onLangChange(renderFast);
 
@@ -353,6 +366,8 @@ export function createDebug(game) {
       if (throttle !== undefined) game.input.throttle = throttle;
       if (rudder !== undefined) game.input.rudder = rudder;
     },
+    /** To the last card of the part of the lesson; the same as the "Til slut" button. */
+    toEnd: () => (game.lesson ? toEnd() : 'not in a lesson'),
     /** The speedboat (80 knots) on or off; the same as the Turbo button and the T key. */
     fast: (on = true) => setFast(on),
     /** 'sun' | 'cloudy' | 'overcast' | 'storm' | 'dynamic' */

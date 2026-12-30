@@ -335,7 +335,7 @@ Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-
 
 Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæk Sejlklubs navigationsundervisning (VSK), så lektion 1 i spillet svarer til lektion 1 i undervisningen. Eleven bliver guidet stille og roligt igennem, ét emne ad gangen.
 
-- **Eget lektionskort** (`js/lesson-world.js`): et lille kort med stort set åbent vand og en kyst med havnen Solhavn mod nord. Her kan mærkerne ligge i den rækkefølge, de undervises, og det store kort kan ændres uden at ødelægge lektionerne. Samme format og samme motor som det store kort. Se det oppefra med `node tools/mapimage.mjs kort.png --lesson`.
+- **Eget lektionskort** (`js/lesson-world.js`): et eget kort med stort set åbent vand og en kyst med havnen Solhavn mod nord. Her kan mærkerne ligge i den rækkefølge, de undervises, og det store kort kan ændres uden at ødelægge lektionerne. Samme format og samme motor som det store kort. Se det oppefra med `node tools/mapimage.mjs kort.png --lesson`.
 - **Kun det nødvendige på skærmen:** båd, gas og ror, kompas og minikort. Hver lektion bestemmer selv, hvad der vises (`show`), så instrumenter, kursretteskema, pejling og mærkeinfo kan komme til, når de er gennemgået. Ingen andre skibe.
 - **Søkortet i en lektion** er kun til at se på: zoom, flyt, "Båden i midten" og "Luk". Værktøjerne (pejlelinje, waypoint, observeret og gisset sted, strøm/vind, udskriv) kommer til med `chartTools` og bredde/længde med `position`, når en lektion har gennemgået dem. "Teleportér hertil" findes i en lektion kun med `?debug=1` (besluttet 2026-12-30).
 - **Kort (dialoger):** når båden når den grønne søjle, stopper spillet, og et kort forklarer med få sætninger og et billede af mærket (taget af spillets egen 3D-model, så der ikke er billedfiler). Derefter evt. et spørgsmål: et forkert svar giver en forklaring og et nyt forsøg. Øverst står, hvad man skal, med pil og afstand.
@@ -351,13 +351,17 @@ Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæ
 | Del | Indhold | Eleven gør | Status |
 | --- | --- | --- | --- |
 | 1 | Rød og grøn, og hvad indgående er | Sejler ind gennem Solrenden, vender og sejler ud igen | bygget 2026-12-30 |
-| 2 | Skillemærker rød/grøn | Følger hovedløbet forbi to skillemærker og tager sideløbet ved det tredje | bygget 2026-12-30 |
-| 3 | Kardinalmærker, ét ad gangen | Runder en grund på den sikre side | |
-| 4 | Midtfarvand, isoleret fare, special, vrag | Møder dem enkeltvis | |
+| 2 | Skillemærker rød/grøn | Følger hovedløbet forbi to skillemærker og tager sideløbet ud mod vest ved det tredje | bygget 2026-12-30 |
+| 3 | Kardinalmærker, ét ad gangen | Runder Rundgrund: nord, øst, syd og vest om | bygget 2026-12-30 |
+| 4 | Midtfarvand, isoleret fare, special, vrag | Følger en rute mod syd og møder dem enkeltvis mod øst | bygget 2026-12-30 |
 | 5 | Båker | Holder for- og bagbåke overet | |
 | 6 | Fyr og fyrkarakterer, om natten | Tæller blink og genkender fyr og bøjer | |
 
 - **Del 2, skillemærker** (`?lesson=skillemaerker`): Vestløbet mod Vesthavn i vestsiden af lektionskortet deler sig tre gange. Reglen læres i to trin: grundfarven gælder i hovedløbet som på en almindelig bøje, og bæltets farve viser, hvor hovedløbet ligger (og gælder, når man skal ad sideløbet). Lysene (Fl(2+1)) gemmes til del 6. Lektionerne siger "skillemærke" som i undervisningen; det store kort siger stadig "afgreningsmærke".
+- **Del 3, kardinalmærker** (`?lesson=kardinalmaerker`): først kompasset (hvilken side er nord på?), så de fire mærker ét ad gangen. Regler, der læres: mærket har navn efter den sikre side, og keglernes spidser peger mod det sorte. Lyskaraktererne og urskiven gemmes til del 6.
+- **Del 4, fire andre mærker** (`?lesson=andre-maerker`): to midtfarvandsmærker midt i en rute (holdes om bagbord), en sten med isoleret faremærke (mindst 50 m afstand), et forbudt område med fire gule bøjer og et nyt vrag med vragmærke.
+- **IALA A** (ønsket 2026-12-30): del 1 har et kort om, at Danmark hører til IALA region A, og at kun rød og grøn er byttet om i region B.
+- **God plads mellem områderne** (ønsket 2026-12-30): hver del har sit eget område, og man sejler fra det ene til det næste, så eleven kun har få bøjer at overskue ad gangen. Del 1 ligger midt på kortet, del 2 vest for, del 3 i åbent hav længst mod vest, og del 4 går mod syd og øst. Vestløbets indsejling blev samtidig trukket tættere på slutningen af del 1. Del 5 begynder i sydøst, hvor del 4 slutter.
 - **Forkert vej:** et trin kan have et `wrong`-sted. Sejler eleven derhen, fortæller en bemærkning, hvad der gik galt, og hvordan man kommer tilbage; lektionen fortsætter.
 - Søkortdelen af VSK lektion 1 (Mercator, sømil, positioner) kan blive en selvstændig lektion senere.
 - **Oplæsning** (idé, venter): browserens indbyggede oplæsning kræver ingen lydfiler, men kvaliteten svinger, og ikke alle enheder har en dansk stemme. Evt. en højttalerknap på kortene, der kun vises, når der er en dansk stemme.
@@ -370,6 +374,7 @@ Bygget 2026-12-30, så Claude kan se og styre spillet under test, og læreren ka
 - **`tools/probe.mjs`** kalder `window.sn` udefra over Chromes fjernstyring, læser konsollen og tager skærmbilleder. Den bruger enten en usynlig Chrome eller lærerens vindue. Der skal ikke installeres noget.
 - **Lærerens vindue:** F5 med "Sail Navigator (diagnose)" i VS Code, eller `npm run debug`. Chrome åbner med sin egen profil, fordi Chrome kun tillader fjernstyring af en separat profil. Fjernstyringen kan kun nås fra computeren selv.
 - **Kommentarer på kortet:** højreklik (eller langt tryk) i søkortet og vælg "Kommentér her", "træk en cirkel" eller "træk en linje". Kommentarerne vises som nummererede nåle; tryk på en nål for at rette eller slette den. De gemmes i browseren og kan kopieres som tekst med koordinater. Claude læser dem med `node tools/probe.mjs notes`, også når vinduet er lukket (`--headless --profile`). De hører til adressen `localhost:8080` i diagnosevinduet; kommentarer lavet på GitHub Pages eller en telefon skal kopieres.
+- **Til slut** (2026-12-30): i en lektion står knappen over Turbo. Den flytter båden til delens sidste punkt og viser det sidste kort, så man kan se overgangen til næste del uden at sejle øvelsen. Delen tæller som gennemført. Også `sn.toEnd()`.
 - **Turbo** (2026-12-30): knappen over gassen, tasten **T** eller `sn.fast()` gør båden til en speedbåd på 80 knob, der også accelererer, bremser og drejer hurtigt, så man kan komme hurtigt rundt under test. Dybgang, grundstødning og bemærkninger er som normalt. En sejlbåd skifter til motor. Findes kun med `?debug=1`.
 - I lærerens vindue læser Claude kun, medmindre læreren har bedt om andet, så spillet ikke ændrer sig under læreren.
 
@@ -462,7 +467,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - **Lektion 1, del 3–6** (i gang 2026-12-30): se "Lektioner". Del 1 og 2 er bygget; næste er del 3, kardinalmærker.
+    - **Lektion 1, del 5–6** (i gang 2026-12-30): se "Lektioner". Del 1–4 er bygget; næste er del 5, båker.
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".
     - **Fejl: fem korte toner uden grund** (meldt 2026-12-10): store skibe giver nogle gange fem korte tone-stød, selvom man ikke er på kollisionskurs, men ligger ved siden af deres rute. Årsag (`js/traffic.js`): et skib på 40 m eller mere advarer, når båden er inden for ±30° af skibets kurs og nærmere end 2 × skibets længde + 250 m. Ved et tankskib er det op til ca. 610 m frem, og 30° til siden er der ca. 300 m ved siden af kurslinjen. Det ser heller ikke på, hvor båden sejler hen. Rettelse: advar kun, når båden ligger i (eller er på vej ind i) skibets kurslinje, fx når nærmeste passage (CPA) ud fra begge fartøjers kurs og fart er under ca. skibets bredde + 50 m inden for 2–3 minutter, eller båden ligger stille tæt på kurslinjen foran skibet.
     - **Fejl: spøjse artefakter i vejret** (meldt 2026-12-10): vejret har nogle gange mærkelige artefakter. Mangler et skærmbillede og en beskrivelse af, hvornår det sker (vejrtype, tid på døgnet, hvor man kigger hen). Mulige kilder: det store stratuslag og cirruslaget (flade planer med kanter, der kan skæres af kameraets tegneafstand), skyer, der dukker op eller forsvinder i kanten af skyfeltet, regnens streger, himmelkuplen og tågens farve, der ikke passer sammen, eller vandets spejling af himlen.

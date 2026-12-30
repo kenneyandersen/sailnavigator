@@ -6,7 +6,9 @@
 export const LESSON_WORLD = {
   seed: 20261230,
   cell: 9.375,
-  bounds: { minX: -750, maxX: 750, minZ: -750, maxZ: 900 },
+  // The parts lie well apart, like stops on a trip: 1 in the middle, 2 west of it, 3 far out to the west,
+  // 4 down the west side and east along the south. Then the student sees one thing at a time.
+  bounds: { minX: -1500, maxX: 750, minZ: -750, maxZ: 1450 },
   // Open sea about 9 m deep everywhere, except for the land listed here (round, with a natural coast).
   openSea: { lands: [{ x: 40, z: -900, radius: 640 }, { x: -580, z: -760, radius: 330 }] },
 };
@@ -19,13 +21,13 @@ export const LESSON_FEATURES = {
   // Part 1 (rød og grøn): a straight channel from the sea in to a small harbour.
   channels: [
     { id: 'solrenden', name: 'Solrenden', width: 50, depth: 6, markSpacing: 110, points: [[0, 330], [0, 0], [30, -230], [30, -270]] },
-    // Part 2 (skillemærker): Vestløbet goes in to Vesthavn and divides three times. The main channel
-    // bears off to port, to starboard and to port again; each side channel ends in open water. The
+    // Part 2 (skillemærker): Vestløbet begins towards the end of part 1, so the trip there is short. It goes in to Vesthavn and divides three times. The main channel
+    // bears off to port, then to starboard twice; the last side channel leads out to the open sea in the west. The
     // pairs are placed by hand (markAt), well clear of the forks, where the skillemærker stand (marks).
-    { id: 'vestloebet', name: 'Vestløbet', width: 50, depth: 6, markAt: [30, 140, 350, 425, 615, 690, 885, 960, 1035], points: [[-500, 580], [-500, 400], [-580, 230], [-580, 150], [-500, -20], [-500, -100], [-580, -270], [-580, -430]] },
+    { id: 'vestloebet', name: 'Vestløbet', width: 50, depth: 6, markAt: [25, 130, 414, 489, 679, 754, 949, 1024, 1099], points: [[-350, 570], [-485, 480], [-500, 400], [-580, 230], [-580, 150], [-500, -20], [-500, -100], [-420, -270], [-420, -360], [-450, -430]] },
     { id: 'sideloeb-1', name: 'Søndre Sideløb', width: 50, depth: 6, markAt: [165, 240], points: [[-500, 400], [-420, 230], [-420, 130]] },
     { id: 'sideloeb-2', name: 'Vestre Sideløb', width: 50, depth: 6, markAt: [165, 220], points: [[-580, 150], [-660, -20], [-660, -70]] },
-    { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, depth: 6, markAt: [165, 235], points: [[-500, -100], [-420, -270], [-420, -350]] },
+    { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, depth: 6, markAt: [165, 290], points: [[-500, -100], [-580, -270], [-690, -330]] },
   ],
   // The flats beside the channel show on the chart why the channel is there. They are deep enough for
   // the motorboat (draft 1 m), so passing a buoy on the wrong side gives a remark, not a grounding.
@@ -38,18 +40,31 @@ export const LESSON_FEATURES = {
     { id: 'skille-1', name: 'Søndre Flak', x: -500, z: 215, radius: 100, core: 0.6, depth: 1.8 },
     { id: 'skille-2', name: 'Midterflak', x: -580, z: -35, radius: 100, core: 0.6, depth: 1.8 },
     { id: 'skille-3', name: 'Nordre Flak', x: -500, z: -285, radius: 100, core: 0.6, depth: 1.8 },
+    // Part 3 (kardinalmærker): a shoal in open water with all four cardinal marks, to sail round.
+    { id: 'rundgrund', name: 'Rundgrund', x: -1080, z: -180, radius: 100, core: 0.6, depth: 1.8, cardinals: ['N', 'E', 'S', 'W'] },
+    // Part 4: a single rock with an isolated danger mark, and a new wreck with its buoy beside it.
+    { id: 'stenen', name: 'Stenen', x: -1050, z: 900, radius: 22, depth: 1.5, isolated: true },
+    { id: 'vraget', name: 'Vraget', x: -130, z: 1180, radius: 22, core: 0.4, depth: 1.6, wreck: { buoy: [-155, 1160], heading: 60 } },
   ],
   // Skillemærker: 'preferredPort' (green with a red band) has the main channel to port of it,
   // 'preferredStarboard' (red with a green band) to starboard.
   marks: [
     { id: 'skillemaerke-1', type: 'preferredPort', name: 'Søndre Flak', x: -500, z: 335, buoyage: 0 },
     { id: 'skillemaerke-2', type: 'preferredStarboard', name: 'Midterflak', x: -580, z: 85, buoyage: 0 },
-    { id: 'skillemaerke-3', type: 'preferredPort', name: 'Nordre Flak', x: -500, z: -165, buoyage: 0 },
+    { id: 'skillemaerke-3', type: 'preferredStarboard', name: 'Nordre Flak', x: -500, z: -165, buoyage: 0 },
+    // Part 4: two safe water marks in the middle of a route, and four special marks round an area with
+    // no entry.
+    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1200, z: 170 },
+    { id: 'rute-2', type: 'safewater', name: 'Vestruten', x: -1200, z: 520 },
+    { id: 'omraade-1', type: 'special', name: 'Forbudsområde', x: -670, z: 1100 },
+    { id: 'omraade-2', type: 'special', name: 'Forbudsområde', x: -570, z: 1100 },
+    { id: 'omraade-3', type: 'special', name: 'Forbudsområde', x: -570, z: 1200 },
+    { id: 'omraade-4', type: 'special', name: 'Forbudsområde', x: -670, z: 1200 },
   ],
   harbours: [
     {
       id: 'vesthavn', name: 'Vesthavn', depth: 3.5, speedKn: 3,
-      outline: [[-640, -550], [-520, -550], [-520, -500], [-520, -450], [-558, -450], [-602, -450], [-640, -450], [-640, -500]],
+      outline: [[-510, -550], [-390, -550], [-390, -500], [-390, -450], [-428, -450], [-472, -450], [-510, -450], [-510, -500]],
       edges: 'qqmmommq',
     },
     {
@@ -58,6 +73,6 @@ export const LESSON_FEATURES = {
       edges: 'qqmmommq',
     },
   ],
-  towns: [{ name: 'Solhavn', x: 30, z: -480, radius: 140 }, { name: 'Vesthavn', x: -580, z: -630, radius: 110 }],
+  towns: [{ name: 'Solhavn', x: 30, z: -480, radius: 140 }, { name: 'Vesthavn', x: -450, z: -640, radius: 110 }],
   landmarks: [{ id: 'solhavn-kirke', type: 'church', name: 'Solhavn Kirke', x: 110, z: -500 }],
 };

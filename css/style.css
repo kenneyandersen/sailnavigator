@@ -400,7 +400,7 @@ body.sighting #minimap, body.sighting #info { display: none; }
 /* Diagnostics (?debug=1): comments on the chart. */
 .dbg-bar { position: absolute; z-index: 6; right: calc(var(--gutter) + env(safe-area-inset-right)); top: calc(var(--gutter) + env(safe-area-inset-top) + 50px); display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; }
 .dbg-bar .btn { font-size: 13px; padding: 4px 8px; }
-.dbg-fast { font-size: 12px; padding: 4px 8px; }
+.dbg-fast { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
 .dbg-fast.active { background: #b45309; border-color: #b45309; }
 .dbg-form { position: absolute; z-index: 9; left: 50%; bottom: 60px; transform: translateX(-50%); width: min(420px, calc(100vw - 2 * var(--gutter))); padding: 12px; }
 .dbg-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; resize: vertical; }
@@ -686,8 +686,12 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 .lesson-pics { flex: none; display: flex; gap: 8px; }
 .lesson-pics:empty { display: none; }
 .lesson-pics canvas { width: 130px; height: 147px; border-radius: 8px; display: block; }
-.lesson-pics canvas + canvas { margin-left: 0; }
-.lesson-pics:has(canvas + canvas) canvas { width: 100px; height: 113px; }
+.lesson-pics figure { margin: 0; }
+.lesson-pics figcaption { margin-top: 3px; font-size: 13px; text-align: center; color: var(--muted); }
+.lesson-pics:has(figure + figure) canvas { width: 100px; height: 113px; }
+/* Four pictures: two by two, in one row on a phone held upright */
+.lesson-pics:has(figure:nth-child(4)) { display: grid; grid-template-columns: auto auto; align-content: start; }
+.lesson-pics:has(figure:nth-child(4)) canvas { width: 84px; height: 95px; }
 .lesson-body { flex: 1; min-width: 0; }
 .lesson-title { margin: 0 0 8px; font-size: 20px; }
 .lesson-text p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
@@ -710,6 +714,8 @@ body.sighting .lesson-goal { display: none; }
     max-width: calc(100vw - var(--minimap) - 3 * var(--gutter)); font-size: 14px; padding: 8px 12px; flex-direction: column; align-items: flex-start; gap: 4px; }
   .lesson-card { flex-direction: column; gap: 12px; padding: 14px 16px; }
   .lesson-pics { justify-content: center; }
+  .lesson-pics:has(figure:nth-child(4)) { grid-template-columns: repeat(4, auto); gap: 6px; }
+  .lesson-pics:has(figure:nth-child(4)) canvas { width: 70px; height: 79px; }
 }
 @media (max-height: 500px) {
   .in-lesson #minimap { top: calc(var(--gutter) + env(safe-area-inset-top) + 44px); }

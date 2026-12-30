@@ -51,7 +51,16 @@ export function createLesson({ lesson: first, picture, getNext, onPart, onWrong,
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
-    $('.lesson-pics').replaceChildren(...(c.marks || []).map(picture));
+    $('.lesson-pics').replaceChildren(...(c.marks || []).map((kind, i) => {
+      const fig = document.createElement('figure');
+      fig.append(picture(kind));
+      if (words.captions) {
+        const cap = document.createElement('figcaption');
+        cap.textContent = words.captions[i];
+        fig.append(cap);
+      }
+      return fig;
+    }));
     $('.lesson-text').replaceChildren(...words.text.map((line) => {
       const p = document.createElement('p');
       p.textContent = line;
@@ -129,6 +138,17 @@ export function createLesson({ lesson: first, picture, getNext, onPart, onWrong,
     else arrive();
   }
 
+  /** Diagnostics: jumps to the last card of the part under way. Returns where the boat should be: { x, z, heading }. */
+  function toEnd() {
+    step = steps.length - 1;
+    finished = false;
+    astray = false;
+    const { at } = steps[step];
+    const from = steps[step - 1].at || lesson.start;
+    show(cards().length - 1);
+    return { x: at.x, z: at.z, heading: ((Math.atan2(at.x - from.x, from.z - at.z) * 180) / Math.PI + 360) % 360 };
+  }
+
   // While a card is shown the keys belong to it: no steering, and Enter and Space press the button.
   window.addEventListener('keydown', (e) => {
     if (card < 0 || blocked()) return;
@@ -143,6 +163,7 @@ export function createLesson({ lesson: first, picture, getNext, onPart, onWrong,
   else render();
 
   return {
+    toEnd,
     get paused() { return card >= 0; },
     get state() { return { id: lesson.id, step, steps: steps.length, card, finished }; },
     /** Where to sail now: { x, z, r }, or null; part: the number of the next part, if it is its marker. */

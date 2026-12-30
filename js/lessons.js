@@ -18,13 +18,22 @@
 //     da/en: { goal }          the task shown at the top while sailing to this step
 //   A card has da/en: { title, text: [paragraphs] } and optionally
 //     marks: ['port', 'starboard']   pictures of these marks; also 'preferredPort' (green with a red
-//                              band) and 'preferredStarboard' (red with a green band)
+//                              band), 'preferredStarboard' (red with a green band), 'north', 'east',
+//                              'south', 'west', 'safewater', 'isolated', 'special' and 'wreck'.
+//                              da/en may have captions: [...], a word under each picture
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
 /** Headings in the menu, by lesson number. */
 export const LESSON_TITLES = {
   1: { da: 'Lektion 1: Bøjer, båker og fyr', en: 'Lesson 1: Buoys, beacons and lights' },
+};
+
+// Part 3: the same remark wherever the boat cuts across the shoal.
+const WRONG_SHOAL = {
+  at: { x: -1080, z: -180, r: 60 },
+  da: 'Du er inde over grunden. Sejl ud igen, og gå uden om kardinalmærkerne.',
+  en: 'You are over the shoal. Sail out again and go round outside the cardinal marks.',
 };
 
 export const LESSONS = [
@@ -104,6 +113,19 @@ export const LESSONS = [
             ] },
           },
           {
+            marks: ['port', 'starboard'],
+            da: { title: 'Afmærkningen hedder IALA A', text: [
+              'Reglerne for bøjer er internationale og hedder IALA. Verden er delt i to regioner, og Danmark hører til region A.',
+              'I region A er rød om bagbord og grøn om styrbord, når du er indgående.',
+              'I region B, bl.a. i Nord- og Sydamerika, er de røde og grønne bøjer byttet om. De andre mærker er ens overalt.',
+            ] },
+            en: { title: 'The system is called IALA A', text: [
+              'The rules for buoys are international and called IALA. The world is divided into two regions, and Denmark is in region A.',
+              'In region A red is to port and green to starboard when you are inbound.',
+              'In region B, which includes North and South America, the red and green buoys are swapped. The other marks are the same everywhere.',
+            ] },
+          },
+          {
             answer: 0,
             da: { title: 'Prøv selv', text: ['Du er på vej ind mod Solhavn. Hvilken side skal du have den røde bøje på?'],
               options: ['Bagbord (venstre)', 'Styrbord (højre)'],
@@ -180,11 +202,13 @@ export const LESSONS = [
               'Rød: stump, med en cylinder på toppen. Grøn: spids, med en kegle på toppen.',
               'Indgående, fra søen og ind: rød om bagbord, grøn om styrbord.',
               'Udgående: omvendt.',
+              'Sådan er det i IALA region A, som Danmark hører til.',
             ] },
             en: { title: 'What you have learned', text: [
               'Red: can-shaped, with a cylinder on top. Green: conical, with a cone on top.',
               'Inbound, from the sea and in: red to port, green to starboard.',
               'Outbound: the other way round.',
+              'This is IALA region A, which Denmark belongs to.',
             ] },
           },
         ],
@@ -196,7 +220,7 @@ export const LESSONS = [
     lesson: 1,
     part: 2,
     show: ['compass', 'minimap'],
-    start: { x: -150, z: 470, heading: 295 },
+    start: { x: -130, z: 455, heading: 240 },
     da: { title: 'Skillemærker', text: 'Når løbet deler sig i et hovedløb og et sideløb' },
     en: { title: 'Preferred channel marks', text: 'When the channel divides into a main and a side channel' },
     steps: [
@@ -218,12 +242,12 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -485, z: 630, r: 28 },
+        at: { x: -330, z: 583, r: 26 },
         da: { goal: 'Sejl mod vest til indsejlingen til Vestløbet' },
         en: { goal: 'Sail west to the entrance of Vestløbet' },
       },
       {
-        at: { x: -500, z: 465, r: 24 },
+        at: { x: -488, z: 464, r: 24 },
         da: { goal: 'Sejl ind i løbet. Rød om bagbord, grøn om styrbord' },
         en: { goal: 'Sail into the channel. Red to port, green to starboard' },
         cards: [
@@ -305,47 +329,47 @@ export const LESSONS = [
         en: { goal: 'Follow the main channel. Keep the red mark with the band to port' },
         cards: [
           {
-            marks: ['preferredPort'],
+            marks: ['preferredStarboard'],
             da: { title: 'Nu skal du ind i sideløbet', text: [
-              'Forude ligger endnu et skillemærke: grønt med rødt bælte. Hovedløbet ligger altså om bagbord. Men denne gang skal du ad sideløbet.',
-              'I sideløbet er det omvendt: her er det bæltets farve, der gælder. For dig er mærket nu som en rød bøje.',
+              'Forude ligger endnu et skillemærke: rødt med grønt bælte. Hovedløbet ligger altså om styrbord. Men denne gang skal du ad sideløbet.',
+              'I sideløbet er det omvendt: her er det bæltets farve, der gælder. For dig er mærket nu som en grøn bøje.',
             ] },
             en: { title: 'Now take the side channel', text: [
-              'Ahead is one more of these marks: green with a red band. So the main channel is to port. But this time you are taking the side channel.',
-              'In the side channel it is the other way round: here the colour of the band counts. To you the mark is now like a red buoy.',
+              'Ahead is one more of these marks: red with a green band. So the main channel is to starboard. But this time you are taking the side channel.',
+              'In the side channel it is the other way round: here the colour of the band counts. To you the mark is now like a green buoy.',
             ] },
           },
           {
-            marks: ['preferredPort'],
-            answer: 0,
+            marks: ['preferredStarboard'],
+            answer: 1,
             da: { title: 'Prøv selv', text: ['Du er indgående og vil ind i sideløbet. Hvilken side skal du have mærket på?'],
               options: ['Bagbord (venstre)', 'Styrbord (højre)'],
-              why: ['Rigtigt. Bæltet er rødt, så i sideløbet har du mærket om bagbord.', 'Nej. Med mærket om styrbord kommer du ind i hovedløbet. Prøv igen.'] },
+              why: ['Nej. Med mærket om bagbord kommer du ind i hovedløbet. Prøv igen.', 'Rigtigt. Bæltet er grønt, så i sideløbet har du mærket om styrbord.'] },
             en: { title: 'Try it', text: ['You are inbound and want to enter the side channel. Which side should the mark be on?'],
               options: ['Port (left)', 'Starboard (right)'],
-              why: ['Correct. The band is red, so in the side channel you have the mark to port.', 'No. With the mark to starboard you enter the main channel. Try again.'] },
+              why: ['No. With the mark to port you enter the main channel. Try again.', 'Correct. The band is green, so in the side channel you have the mark to starboard.'] },
           },
         ],
       },
       {
-        at: { x: -420, z: -290, r: 26 },
+        at: { x: -610, z: -287, r: 26 },
         wrong: {
-          at: { x: -572, z: -253, r: 38 },
-          da: 'Du er i hovedløbet. Denne gang skal du ad sideløbet. Vend om, og hold skillemærket om bagbord.',
-          en: 'You are in the main channel. This time you are taking the side channel. Turn back and keep the mark to port.',
+          at: { x: -428, z: -253, r: 38 },
+          da: 'Du er i hovedløbet. Denne gang skal du ad sideløbet. Vend om, og hold skillemærket om styrbord.',
+          en: 'You are in the main channel. This time you are taking the side channel. Turn back and keep the mark to starboard.',
         },
-        da: { goal: 'Sejl ind i sideløbet. Hold skillemærket om bagbord' },
-        en: { goal: 'Enter the side channel. Keep the mark with the band to port' },
+        da: { goal: 'Sejl ind i sideløbet. Hold skillemærket om styrbord' },
+        en: { goal: 'Enter the side channel. Keep the mark with the band to starboard' },
         cards: [
           {
-            marks: ['preferredStarboard'],
-            answer: 0,
+            marks: ['preferredPort'],
+            answer: 1,
             da: { title: 'Den sidste', text: ['Du er indgående og ser dette mærke forude. Du vil følge hovedløbet. Hvilken side skal du have mærket på?'],
               options: ['Bagbord (venstre)', 'Styrbord (højre)'],
-              why: ['Rigtigt. Grundfarven er rød, så i hovedløbet er mærket om bagbord.', 'Nej. Så kommer du ind i sideløbet. Se på grundfarven, og prøv igen.'] },
+              why: ['Nej. Så kommer du ind i sideløbet. Se på grundfarven, og prøv igen.', 'Rigtigt. Grundfarven er grøn, så i hovedløbet er mærket om styrbord.'] },
             en: { title: 'The last one', text: ['You are inbound and see this mark ahead. You want to follow the main channel. Which side should the mark be on?'],
               options: ['Port (left)', 'Starboard (right)'],
-              why: ['Correct. The main colour is red, so in the main channel the mark is to port.', 'No. That takes you into the side channel. Look at the main colour and try again.'] },
+              why: ['No. That takes you into the side channel. Look at the main colour and try again.', 'Correct. The main colour is green, so in the main channel the mark is to starboard.'] },
           },
           {
             marks: ['preferredPort', 'preferredStarboard'],
@@ -361,6 +385,447 @@ export const LESSONS = [
               'Red with a green band: keep it to port in the main channel. The main channel lies to starboard.',
               'This is for inbound. If you take the side channel, the mark is on the opposite side.',
             ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kardinalmaerker',
+    lesson: 1,
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -740, z: -345, heading: 270 },
+    da: { title: 'Kardinalmærker', text: 'Nord, øst, syd og vest: på hvilken side er der sikkert vand?' },
+    en: { title: 'Cardinal marks', text: 'North, east, south and west: on which side is the safe water?' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'En grund i åbent vand', text: [
+              'Rød og grøn viser siderne af et løb. Men en grund kan også ligge ude i åbent vand, hvor der ikke er noget løb.',
+              'Der bruger man kardinalmærker. De er sorte og gule og viser, på hvilken side af mærket der er sikkert vand.',
+              'Mod vest, ude i det åbne vand, ligger Rundgrund med fire kardinalmærker. Dem sejler du nu hen til, ét ad gangen.',
+            ] },
+            en: { title: 'A shoal in open water', text: [
+              'Red and green show the sides of a channel. But a shoal can also lie in open water, where there is no channel.',
+              'There cardinal marks are used. They are black and yellow and show on which side of the mark the water is safe.',
+              'To the west, out in open water, lies the shoal Rundgrund with four cardinal marks. You will now sail to them, one at a time.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -870, z: -345, r: 28 },
+        da: { goal: 'Sejl mod vest, ud i det åbne vand. Hold øje med kompasset' },
+        en: { goal: 'Sail west into open water. Keep an eye on the compass' },
+        cards: [
+          {
+            da: { title: 'Du skal bruge kompasset', text: [
+              'Kardinalmærkerne har navn efter verdenshjørnerne: nord, øst, syd og vest.',
+              'De siger altså ikke bagbord eller styrbord. Du skal vide, hvor nord er, og det viser kompasset.',
+            ] },
+            en: { title: 'You need the compass', text: [
+              'The cardinal marks are named after the points of the compass: north, east, south and west.',
+              'So they do not say port or starboard. You must know where north is, and the compass shows you.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Du sejler mod vest. På hvilken side af båden har du nord?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Nej. Det passer, når du sejler mod øst. Nu sejler du den modsatte vej. Prøv igen.', 'Rigtigt. Når du sejler mod vest, er nord om styrbord og syd om bagbord.'] },
+            en: { title: 'Try it', text: ['You are sailing west. On which side of the boat is north?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['No. That is true when you sail east. Now you are going the opposite way. Try again.', 'Correct. When you sail west, north is to starboard and south is to port.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1050, z: -345, r: 24 },
+        da: { goal: 'Sejl videre mod vest til det første kardinalmærke' },
+        en: { goal: 'Sail on west to the first cardinal mark' },
+        cards: [
+          {
+            marks: ['north'],
+            da: { title: 'Nordkardinalen', text: [
+              'Mod syd, om bagbord, ligger en nordkardinal. Den er sort øverst og gul nederst, og på toppen sidder to sorte kegler, der begge peger op.',
+              'Mærket har navn efter den side, hvor der er sikkert vand. Ved en nordkardinal er det sikkert nord for mærket. Faren ligger syd for det.',
+            ] },
+            en: { title: 'The north mark', text: [
+              'To the south, on your port side, is a north cardinal mark. It is black at the top and yellow at the bottom, with two black cones on top, both pointing up.',
+              'The mark is named after the side where the water is safe. At a north mark it is safe north of the mark. The danger lies to the south of it.',
+            ] },
+          },
+          {
+            marks: ['north'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Du er nord for nordkardinalen. Må du dreje mod syd og sejle lige forbi den?'],
+              options: ['Ja, der er dybt nok', 'Nej, faren ligger syd for mærket'],
+              why: ['Nej. Så sejler du ind over grunden. Der er kun sikkert nord for mærket. Prøv igen.', 'Rigtigt. Bliv nord for mærket, og sejl uden om grunden.'] },
+            en: { title: 'Try it', text: ['You are north of the north mark. May you turn south and sail straight past it?'],
+              options: ['Yes, it is deep enough', 'No, the danger lies south of the mark'],
+              why: ['No. That takes you over the shoal. It is only safe to the north of the mark. Try again.', 'Correct. Stay north of the mark and sail round the shoal.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -935, z: -285, r: 22 },
+        wrong: WRONG_SHOAL,
+        da: { goal: 'Vend mod øst. Bliv nord for nordkardinalen' },
+        en: { goal: 'Turn east. Stay north of the north mark' },
+        cards: [
+          {
+            marks: ['east'],
+            da: { title: 'Østkardinalen', text: [
+              'Næste mærke er en østkardinal. Den er sort, gul og sort. Den øverste kegle peger op, og den nederste peger ned.',
+              'Her er der sikkert vand øst for mærket.',
+            ] },
+            en: { title: 'The east mark', text: [
+              'The next one is an east mark. It is black, yellow and black. The upper cone points up and the lower one points down.',
+              'Here the water is safe to the east of the mark.',
+            ] },
+          },
+          {
+            marks: ['east'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Nu skal du mod syd og øst om mærket. Hvilken side får du mærket på?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Nej. Så ville du være vest for mærket, inde over grunden. Prøv igen.', 'Rigtigt. Du sejler mod syd på østsiden, så mærket er vest for dig, om styrbord.'] },
+            en: { title: 'Try it', text: ['Now you are going south, passing east of the mark. Which side will the mark be on?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['No. Then you would be west of the mark, over the shoal. Try again.', 'Correct. You sail south on the east side, so the mark is to the west of you, to starboard.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -950, z: -55, r: 24 },
+        wrong: WRONG_SHOAL,
+        da: { goal: 'Sejl mod syd. Bliv øst for østkardinalen' },
+        en: { goal: 'Sail south. Stay east of the east mark' },
+        cards: [
+          {
+            marks: ['south'],
+            da: { title: 'Sydkardinalen', text: [
+              'Mod vest ligger sydkardinalen. Den er gul øverst og sort nederst, og begge kegler peger ned.',
+              'Sammenlign med nordkardinalen: farverne og keglerne er byttet om.',
+            ] },
+            en: { title: 'The south mark', text: [
+              'To the west is the south mark. It is yellow at the top and black at the bottom, and both cones point down.',
+              'Compare it with the north mark: the colours and the cones are the other way round.',
+            ] },
+          },
+          {
+            marks: ['south'],
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Hvad fortæller sydkardinalen?'],
+              options: ['Der er sikkert vand syd for mærket', 'Faren ligger syd for mærket'],
+              why: ['Rigtigt. Navnet er den sikre side. Faren ligger nord for mærket.', 'Nej. Mærket har navn efter den sikre side, ikke efter faren. Prøv igen.'] },
+            en: { title: 'Try it', text: ['What does the south mark tell you?'],
+              options: ['The water is safe south of the mark', 'The danger lies south of the mark'],
+              why: ['Correct. The name is the safe side. The danger lies north of the mark.', 'No. The mark is named after the safe side, not after the danger. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1200, z: -55, r: 24 },
+        wrong: WRONG_SHOAL,
+        da: { goal: 'Sejl mod vest. Bliv syd for sydkardinalen' },
+        en: { goal: 'Sail west. Stay south of the south mark' },
+        cards: [
+          {
+            marks: ['west'],
+            da: { title: 'Vestkardinalen', text: [
+              'Den sidste er vestkardinalen. Den er gul, sort og gul, og keglernes spidser peger mod hinanden.',
+            ] },
+            en: { title: 'The west mark', text: [
+              'The last one is the west mark. It is yellow, black and yellow, and the points of the cones meet.',
+            ] },
+          },
+          {
+            marks: ['west'],
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Du skal nu mod nord, forbi vestkardinalen. Hvor skal du sejle?'],
+              options: ['Til venstre for mærket', 'Til højre for mærket'],
+              why: ['Rigtigt. Når du sejler mod nord, er vest til venstre, og der er der sikkert vand.', 'Nej. Så er du øst for mærket, inde over grunden. Prøv igen.'] },
+            en: { title: 'Try it', text: ['Now you are going north, past the west mark. Where do you sail?'],
+              options: ['To the left of the mark', 'To the right of the mark'],
+              why: ['Correct. When you sail north, west is to the left, and there the water is safe.', 'No. Then you are east of the mark, over the shoal. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1215, z: -190, r: 24 },
+        wrong: WRONG_SHOAL,
+        da: { goal: 'Sejl mod nord. Bliv vest for vestkardinalen' },
+        en: { goal: 'Sail north. Stay west of the west mark' },
+        cards: [
+          {
+            marks: ['north', 'east', 'south', 'west'],
+            da: { title: 'Sådan husker du dem', text: [
+              'Nu har du været hele vejen rundt om grunden.',
+              'Keglernes spidser peger mod det sorte på mærket.',
+              'Begge op: sort øverst. Begge ned: sort nederst. Op og ned: sort øverst og nederst. Mod hinanden: sort på midten.',
+            ], captions: ['Nord', 'Øst', 'Syd', 'Vest'] },
+            en: { title: 'How to remember them', text: [
+              'Now you have been all the way round the shoal.',
+              'The points of the cones show where the black is on the mark.',
+              'Both up: black at the top. Both down: black at the bottom. Up and down: black at the top and bottom. Towards each other: black in the middle.',
+            ], captions: ['North', 'East', 'South', 'West'] },
+          },
+          {
+            marks: ['west'],
+            answer: 3,
+            da: { title: 'Hvilket mærke er det?', text: ['Se på keglerne og farverne.'],
+              options: ['Nordkardinal', 'Østkardinal', 'Sydkardinal', 'Vestkardinal'],
+              why: ['Nej. På en nordkardinal peger begge kegler op. Prøv igen.', 'Nej. På en østkardinal peger keglerne væk fra hinanden. Prøv igen.', 'Nej. På en sydkardinal peger begge kegler ned. Prøv igen.', 'Rigtigt. Spidserne peger mod hinanden, og det sorte er på midten.'] },
+            en: { title: 'Which mark is this?', text: ['Look at the cones and the colours.'],
+              options: ['North mark', 'East mark', 'South mark', 'West mark'],
+              why: ['No. On a north mark both cones point up. Try again.', 'No. On an east mark the cones point away from each other. Try again.', 'No. On a south mark both cones point down. Try again.', 'Correct. The points meet, and the black is in the middle.'] },
+          },
+          {
+            marks: ['east'],
+            answer: 1,
+            da: { title: 'Den sidste', text: ['Du ser dette mærke forude. Hvor er der sikkert vand?'],
+              options: ['Nord for mærket', 'Øst for mærket', 'Syd for mærket', 'Vest for mærket'],
+              why: ['Nej. Det gælder en nordkardinal, hvor begge kegler peger op. Prøv igen.', 'Rigtigt. Keglerne peger væk fra hinanden, og det sorte er øverst og nederst. Det er en østkardinal.', 'Nej. Det gælder en sydkardinal, hvor begge kegler peger ned. Prøv igen.', 'Nej. Det gælder en vestkardinal, hvor spidserne peger mod hinanden. Prøv igen.'] },
+            en: { title: 'The last one', text: ['You see this mark ahead. Where is the safe water?'],
+              options: ['North of the mark', 'East of the mark', 'South of the mark', 'West of the mark'],
+              why: ['No. That is a north mark, where both cones point up. Try again.', 'Correct. The cones point away from each other, and the black is at the top and bottom. It is an east mark.', 'No. That is a south mark, where both cones point down. Try again.', 'No. That is a west mark, where the points meet. Try again.'] },
+          },
+          {
+            marks: ['north', 'east', 'south', 'west'],
+            da: { title: 'Det har du lært', text: [
+              'Kardinalmærker er sorte og gule med to sorte kegler på toppen.',
+              'Mærket har navn efter den side, hvor der er sikkert vand. Brug kompasset til at finde siden.',
+              'Keglernes spidser peger mod det sorte.',
+            ], captions: ['Nord', 'Øst', 'Syd', 'Vest'] },
+            en: { title: 'What you have learned', text: [
+              'Cardinal marks are black and yellow with two black cones on top.',
+              'The mark is named after the side where the water is safe. Use the compass to find that side.',
+              'The points of the cones show where the black is.',
+            ], captions: ['North', 'East', 'South', 'West'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'andre-maerker',
+    lesson: 1,
+    part: 4,
+    show: ['compass', 'minimap'],
+    start: { x: -1260, z: -30, heading: 170 },
+    da: { title: 'Fire andre mærker', text: 'Midtfarvand, isoleret fare, specialmærke og vragmærke' },
+    en: { title: 'Four other marks', text: 'Safe water, isolated danger, special mark and wreck buoy' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Fire mærker mere', text: [
+              'Nu kender du mærkerne ved løb og grunde. Der er fire mere, og dem møder du ét ad gangen på en tur mod syd og øst.',
+              'Det første ligger mod syd.',
+            ] },
+            en: { title: 'Four more marks', text: [
+              'Now you know the marks at channels and shoals. There are four more, and you meet them one at a time on a trip to the south and east.',
+              'The first one lies to the south.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -1225, z: 95, r: 24 },
+        da: { goal: 'Sejl mod syd til den rød-hvide bøje' },
+        en: { goal: 'Sail south to the red and white buoy' },
+        cards: [
+          {
+            marks: ['safewater'],
+            da: { title: 'Midtfarvandsmærket', text: [
+              'Bøjen har røde og hvide lodrette striber og en rød kugle på toppen. Det er et midtfarvandsmærke. Der er sejlbart vand hele vejen rundt om det.',
+              'Her ligger det midt i en anbefalet rute, som striberne midt på en landevej. Så holder du det om bagbord, uanset hvilken vej du sejler.',
+            ] },
+            en: { title: 'The safe water mark', text: [
+              'The buoy has red and white vertical stripes and a red ball on top. It is a safe water mark. There is navigable water all round it.',
+              'Here it lies in the middle of a recommended route, like the line in the middle of a road. Then you keep it to port, whichever way you are going.',
+            ] },
+          },
+          {
+            marks: ['safewater'],
+            da: { title: 'Ude foran et løb', text: [
+              'Mærket kan også ligge i søen ud for et løb eller en havn. Så viser det, hvor du skal sejle hen for at komme ind.',
+              'Det kaldes en anduvningsbøje, og den må du passere på alle sider.',
+            ] },
+            en: { title: 'Off a channel', text: [
+              'The mark can also lie at sea, off a channel or a harbour. Then it shows where to go to find the way in.',
+              'It is called an approach buoy, and you may pass it on any side.',
+            ] },
+          },
+          {
+            marks: ['safewater'],
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Du følger en rute, hvor disse bøjer ligger på midten. Du er på vej ud. Hvilken side holder du dem på?'],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Rigtigt. Om bagbord både ind og ud, så holder alle til højre i ruten.', 'Nej. Det er ikke som med rød og grøn: her er det samme side begge veje. Prøv igen.'] },
+            en: { title: 'Try it', text: ['You follow a route with these buoys in the middle. You are on your way out. Which side do you keep them on?'],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['Correct. To port both in and out, so everybody keeps to the right in the route.', 'No. It is not as with red and green: here it is the same side both ways. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -1245, z: 340, r: 26 },
+        wrong: {
+          at: { x: -1158, z: 170, r: 30 },
+          da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
+          en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
+        },
+        da: { goal: 'Følg ruten mod syd. Hold bøjen om bagbord' },
+        en: { goal: 'Follow the route south. Keep the buoy to port' },
+      },
+      {
+        at: { x: -1235, z: 610, r: 26 },
+        wrong: {
+          at: { x: -1158, z: 520, r: 30 },
+          da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
+          en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
+        },
+        da: { goal: 'Fortsæt mod syd. Hold også den næste bøje om bagbord' },
+        en: { goal: 'Carry on south. Keep the next buoy to port as well' },
+      },
+      {
+        at: { x: -1120, z: 830, r: 24 },
+        da: { goal: 'Sejl mod sydøst til det sort-røde mærke' },
+        en: { goal: 'Sail south-east to the black and red mark' },
+        cards: [
+          {
+            marks: ['isolated'],
+            da: { title: 'Isoleret fare', text: [
+              'Forude står et sort mærke med et rødt bånd og to sorte kugler på toppen. Det betyder isoleret fare.',
+              'Mærket står på eller ved selve faren, her en enkelt sten. Der er sejlbart vand hele vejen rundt, så du kan passere på alle sider.',
+              'Men hold god afstand, gerne mindst 50 m. Du ved ikke, hvor langt stenen går ud under vandet.',
+            ] },
+            en: { title: 'Isolated danger', text: [
+              'Ahead is a black mark with a red band and two black balls on top. It means isolated danger.',
+              'The mark stands on or near the danger itself, here a single rock. There is navigable water all round, so you can pass on any side.',
+              'But keep well clear, preferably at least 50 m. You do not know how far out the rock reaches under water.',
+            ] },
+          },
+          {
+            marks: ['isolated'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Hvordan sejler du forbi dette mærke?'],
+              options: ['Kun nord om', 'På den side, jeg vil, med god afstand', 'Tæt forbi mærket, hvor vandet er dybest'],
+              why: ['Nej. Det er ikke et kardinalmærke. Der er sejlbart vand på alle sider. Prøv igen.', 'Rigtigt. Alle sider er mulige, men hold god afstand til faren.', 'Nej. Mærket står på eller ved faren, så lige dér skal du ikke være. Prøv igen.'] },
+            en: { title: 'Try it', text: ['How do you pass this mark?'],
+              options: ['Only to the north', 'On the side I like, well clear of it', 'Close to the mark, where it is deepest'],
+              why: ['No. It is not a cardinal mark. There is navigable water on all sides. Try again.', 'Correct. Any side will do, but keep well clear of the danger.', 'No. The mark stands on or near the danger, so that is the place to avoid. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -780, z: 1095, r: 28 },
+        da: { goal: 'Sejl forbi stenen på den side, du vil. Hold 50 m afstand' },
+        en: { goal: 'Pass the rock on the side you like. Keep 50 m away' },
+        cards: [
+          {
+            marks: ['special'],
+            da: { title: 'Specialmærket', text: [
+              'Forude ligger fire gule bøjer. Gul betyder specialmærke. Det kan have et gult kryds på toppen.',
+              'Det viser, at der er noget særligt: fx et skydeområde, en kapsejladsbane, et havbrug eller en rørledning. Hvad det er, står i søkortet.',
+              'Her ligger bøjerne i hjørnerne af et område, hvor det er forbudt at sejle.',
+            ] },
+            en: { title: 'The special mark', text: [
+              'Ahead are four yellow buoys. Yellow means special mark. It may have a yellow cross on top.',
+              'It shows that there is something special: a firing range, a racing course, a fish farm or a pipeline, for example. The chart tells you what it is.',
+              'Here the buoys stand at the corners of an area where sailing is prohibited.',
+            ] },
+          },
+          {
+            marks: ['special'],
+            answer: 2,
+            da: { title: 'Prøv selv', text: ['Du møder en gul bøje og ved ikke, hvorfor den ligger der. Hvad gør du?'],
+              options: ['Holder den om bagbord', 'Regner med, at vandet er lavt', 'Ser efter i søkortet'],
+              why: ['Nej. Farven gul siger ikke noget om bagbord og styrbord. Prøv igen.', 'Nej. En grund har andre mærker, fx kardinalmærker. Prøv igen.', 'Rigtigt. Gul siger kun, at der er noget særligt. Søkortet fortæller hvad.'] },
+            en: { title: 'Try it', text: ['You meet a yellow buoy and do not know why it is there. What do you do?'],
+              options: ['Keep it to port', 'Assume the water is shallow', 'Look at the chart'],
+              why: ['No. The colour yellow says nothing about port and starboard. Try again.', 'No. A shoal has other marks, such as cardinal marks. Try again.', 'Correct. Yellow only says that there is something special. The chart tells you what.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -245, z: 1185, r: 28 },
+        wrong: {
+          at: { x: -620, z: 1150, r: 48 },
+          da: 'Du er inde i det forbudte område mellem de gule bøjer. Sejl ud igen, og gå uden om.',
+          en: 'You are inside the prohibited area between the yellow buoys. Sail out again and go round it.',
+        },
+        da: { goal: 'Sejl uden om de gule bøjer og videre mod øst' },
+        en: { goal: 'Sail round the yellow buoys and on to the east' },
+        cards: [
+          {
+            marks: ['wreck'],
+            da: { title: 'Vragmærket', text: [
+              'Den sidste bøje har gule og blå lodrette striber, og den kan have et gult kors på toppen. Det er et vragmærke.',
+              'Det lægges ud ved et nyt vrag, som måske ikke er kommet i søkortet endnu. Senere bliver det som regel erstattet af almindelige mærker, eller vraget bliver fjernet.',
+              'Hold god afstand. Bøjen ligger ved siden af vraget, så hold øje med, hvad der ellers stikker op.',
+            ] },
+            en: { title: 'The wreck buoy', text: [
+              'The last buoy has yellow and blue vertical stripes, and it may have a yellow cross on top. It is an emergency wreck marking buoy.',
+              'It is laid at a new wreck that may not be on the chart yet. Later it is usually replaced by ordinary marks, or the wreck is removed.',
+              'Keep well clear. The buoy lies beside the wreck, so look out for anything else above the water.',
+            ] },
+          },
+          {
+            marks: ['wreck'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Hvad betyder gule og blå striber?'],
+              options: ['Midten af en rute', 'Et nyt vrag', 'Et område til kapsejlads'],
+              why: ['Nej. Midten af en rute har røde og hvide striber. Prøv igen.', 'Rigtigt. Hold god afstand til bøjen og vraget.', 'Nej. Det har helt gule bøjer. Prøv igen.'] },
+            en: { title: 'Try it', text: ['What do yellow and blue stripes mean?'],
+              options: ['The middle of a route', 'A new wreck', 'An area for racing'],
+              why: ['No. The middle of a route has red and white stripes. Try again.', 'Correct. Keep well clear of the buoy and the wreck.', 'No. That has buoys that are all yellow. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 60, z: 1150, r: 28 },
+        da: { goal: 'Sejl uden om vraget med god afstand' },
+        en: { goal: 'Sail round the wreck, well clear of it' },
+        cards: [
+          {
+            marks: ['isolated'],
+            answer: 2,
+            da: { title: 'Hvilket mærke er det?', text: ['Se på farverne og toppen.'],
+              options: ['Midtfarvand', 'Kardinalmærke', 'Isoleret fare', 'Specialmærke'],
+              why: ['Nej. Det er rødt og hvidt med én rød kugle. Prøv igen.', 'Nej. Kardinalmærker er sorte og gule med to kegler. Prøv igen.', 'Rigtigt. Sort med rødt bånd og to sorte kugler.', 'Nej. Specialmærker er helt gule. Prøv igen.'] },
+            en: { title: 'Which mark is this?', text: ['Look at the colours and the top.'],
+              options: ['Safe water', 'Cardinal mark', 'Isolated danger', 'Special mark'],
+              why: ['No. That is red and white with one red ball. Try again.', 'No. Cardinal marks are black and yellow with two cones. Try again.', 'Correct. Black with a red band and two black balls.', 'No. Special marks are all yellow. Try again.'] },
+          },
+          {
+            marks: ['safewater'],
+            answer: 0,
+            da: { title: 'Den sidste', text: ['Du kommer fra søen og ser denne bøje ud for et løb. Hvad fortæller den?'],
+              options: ['Der er sejlbart vand hele vejen rundt', 'Der ligger en sten under den', 'Den skal holdes om styrbord'],
+              why: ['Rigtigt. Det er en anduvningsbøje, og herfra kan du sejle ind mod løbet.', 'Nej. En sten har et sort-rødt mærke med to sorte kugler. Prøv igen.', 'Nej. Ud for et løb må du passere den på alle sider. Midt i en rute holdes den om bagbord. Prøv igen.'] },
+            en: { title: 'The last one', text: ['You come from the sea and see this buoy off a channel. What does it tell you?'],
+              options: ['There is navigable water all round it', 'There is a rock under it', 'It must be kept to starboard'],
+              why: ['Correct. It is an approach buoy, and from here you can sail in towards the channel.', 'No. A rock has a black and red mark with two black balls. Try again.', 'No. Off a channel you may pass it on any side. In the middle of a route it is kept to port. Try again.'] },
+          },
+          {
+            marks: ['safewater', 'isolated', 'special', 'wreck'],
+            da: { title: 'Det har du lært', text: [
+              'Midtfarvand: sejlbart vand hele vejen rundt. I en rute holdes det om bagbord.',
+              'Isoleret fare: faren er ved mærket. Du kan passere på alle sider med god afstand.',
+              'Specialmærke: noget særligt. Se i søkortet.',
+              'Vragmærke: et nyt vrag. Hold god afstand.',
+            ], captions: ['Midtfarvand', 'Isoleret fare', 'Special', 'Vrag'] },
+            en: { title: 'What you have learned', text: [
+              'Safe water: navigable water all round. In a route it is kept to port.',
+              'Isolated danger: the danger is at the mark. Pass on any side, well clear.',
+              'Special mark: something special. Look at the chart.',
+              'Wreck buoy: a new wreck. Keep well clear.',
+            ], captions: ['Safe water', 'Isolated', 'Special', 'Wreck'] },
           },
         ],
       },
