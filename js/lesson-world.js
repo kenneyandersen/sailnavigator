@@ -66,7 +66,7 @@ export const LESSON_FEATURES = {
     { id: 'vraget', name: 'Vraget', x: -130, z: 1180, radius: 22, core: 0.4, depth: 1.6, wreck: { buoy: [-155, 1160], heading: 60 } },
   ],
   // Part 5: a cable from the east coast to Solhavn with a pair of beacons on each shore, and a firing range.
-  cables: [{ id: 'solkablet', name: 'Solkablet', points: [[660, 392], [215, -375]] }],
+  cables: [{ id: 'solkablet', name: 'Solkablet', points: [[662, 200], [215, -375]] }],
   areas: [
     {
       id: 'skydeomraade', name: 'Skydeområde Solhavn', type: 'firing',
@@ -83,9 +83,12 @@ export const LESSON_FEATURES = {
     { id: 'skillemaerke-1', type: 'preferredPort', name: 'Søndre Flak', x: -500, z: 335, buoyage: 0 },
     { id: 'skillemaerke-2', type: 'preferredStarboard', name: 'Midterflak', x: -580, z: 85, buoyage: 0 },
     { id: 'skillemaerke-3', type: 'preferredStarboard', name: 'Nordre Flak', x: -500, z: -165, buoyage: 0 },
+    // Part 3: two more cardinal marks on the way out between Vestgrund and Nordgrund.
+    { id: 'vestgrund-W2', type: 'cardinal', quadrant: 'W', name: 'Vestgrund', x: -1112, z: 155 },
+    { id: 'nordgrund-E', type: 'cardinal', quadrant: 'E', name: 'Nordgrund', x: -1143, z: 297 },
     // Part 4: two safe water marks in the middle of a route, and four special marks round an area with
     // no entry.
-    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1060, z: 480 },
+    { id: 'rute-1', type: 'safewater', name: 'Vestruten', x: -1060, z: 520 },
     { id: 'rute-2', type: 'safewater', name: 'Vestruten', x: -1070, z: 790 },
     { id: 'omraade-1', type: 'special', name: 'Forbudsområde', x: -670, z: 1100 },
     { id: 'omraade-2', type: 'special', name: 'Forbudsområde', x: -570, z: 1100 },

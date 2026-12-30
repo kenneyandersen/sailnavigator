@@ -560,20 +560,26 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1115, z: 200, r: 24 },
+        at: { x: -1142, z: 198, r: 20 },
         wrong: overShoal(-1251, 260),
-        da: { goal: 'Drej mod øst. Bliv på den sikre side af nordkardinalen' },
-        en: { goal: 'Turn east. Stay on the safe side of the north mark' },
+        da: { goal: 'Drej mod øst, nord om nordkardinalen og vest om den næste vestkardinal' },
+        en: { goal: 'Turn east, north of the north mark and west of the next west mark' },
+      },
+      {
+        at: { x: -1090, z: 300, r: 22 },
+        wrong: overShoal(-1200, 300),
+        da: { goal: 'Sejl ud mellem grundene, forbi østkardinalen på den sikre side' },
+        en: { goal: 'Sail out between the shoals, past the east mark on the safe side' },
         cards: [
           {
             marks: ['north', 'east', 'south', 'west'],
             da: { title: 'Sådan husker du dem', text: [
-              'Nu har du været forbi alle fire.',
+              'Nu har du været forbi alle fire slags.',
               'Keglernes spidser peger mod det sorte på mærket.',
               'Begge op: sort øverst. Begge ned: sort nederst. Op og ned: sort øverst og nederst. Mod hinanden: sort på midten.',
             ], captions: ['Nord', 'Øst', 'Syd', 'Vest'] },
             en: { title: 'How to remember them', text: [
-              'Now you have passed all four.',
+              'Now you have passed all four kinds.',
               'The points of the cones show where the black is on the mark.',
               'Both up: black at the top. Both down: black at the bottom. Up and down: black at the top and bottom. Towards each other: black in the middle.',
             ], captions: ['North', 'East', 'South', 'West'] },
@@ -620,7 +626,7 @@ export const LESSONS = [
     lesson: 1,
     part: 4,
     show: ['compass', 'minimap'],
-    start: { x: -1090, z: 300, heading: 175 },
+    start: { x: -1080, z: 375, heading: 178 },
     da: { title: 'Fire andre mærker', text: 'Midtfarvand, isoleret fare, specialmærke og vragmærke' },
     en: { title: 'Four other marks', text: 'Safe water, isolated danger, special mark and wreck buoy' },
     steps: [
@@ -639,7 +645,7 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1080, z: 395, r: 22 },
+        at: { x: -1080, z: 440, r: 22 },
         da: { goal: 'Sejl mod syd til den rød-hvide bøje' },
         en: { goal: 'Sail south to the red and white buoy' },
         cards: [
@@ -680,7 +686,7 @@ export const LESSONS = [
       {
         at: { x: -1095, z: 630, r: 26 },
         wrong: {
-          at: { x: -1018, z: 480, r: 30 },
+          at: { x: -1018, z: 520, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
