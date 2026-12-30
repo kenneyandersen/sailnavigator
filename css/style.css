@@ -400,6 +400,8 @@ body.sighting #minimap, body.sighting #info { display: none; }
 /* Diagnostics (?debug=1): comments on the chart. */
 .dbg-bar { position: absolute; z-index: 6; right: calc(var(--gutter) + env(safe-area-inset-right)); top: calc(var(--gutter) + env(safe-area-inset-top) + 50px); display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; }
 .dbg-bar .btn { font-size: 13px; padding: 4px 8px; }
+.dbg-fast { font-size: 12px; padding: 4px 8px; }
+.dbg-fast.active { background: #b45309; border-color: #b45309; }
 .dbg-form { position: absolute; z-index: 9; left: 50%; bottom: 60px; transform: translateX(-50%); width: min(420px, calc(100vw - 2 * var(--gutter))); padding: 12px; }
 .dbg-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; resize: vertical; }
 .dbg-buttons { display: flex; gap: 8px; margin-top: 8px; }

@@ -367,6 +367,7 @@ Bygget 2026-12-30, så Claude kan se og styre spillet under test, og læreren ka
 - **`tools/probe.mjs`** kalder `window.sn` udefra over Chromes fjernstyring, læser konsollen og tager skærmbilleder. Den bruger enten en usynlig Chrome eller lærerens vindue. Der skal ikke installeres noget.
 - **Lærerens vindue:** F5 med "Sail Navigator (diagnose)" i VS Code, eller `npm run debug`. Chrome åbner med sin egen profil, fordi Chrome kun tillader fjernstyring af en separat profil. Fjernstyringen kan kun nås fra computeren selv.
 - **Kommentarer på kortet:** højreklik (eller langt tryk) i søkortet og vælg "Kommentér her", "træk en cirkel" eller "træk en linje". Kommentarerne vises som nummererede nåle; tryk på en nål for at rette eller slette den. De gemmes i browseren og kan kopieres som tekst med koordinater. Claude læser dem med `node tools/probe.mjs notes`, også når vinduet er lukket (`--headless --profile`). De hører til adressen `localhost:8080` i diagnosevinduet; kommentarer lavet på GitHub Pages eller en telefon skal kopieres.
+- **Turbo** (2026-12-30): knappen over gassen, tasten **T** eller `sn.fast()` gør båden til en speedbåd på 80 knob, der også accelererer, bremser og drejer hurtigt, så man kan komme hurtigt rundt under test. Dybgang, grundstødning og bemærkninger er som normalt. En sejlbåd skifter til motor. Findes kun med `?debug=1`.
 - I lærerens vindue læser Claude kun, medmindre læreren har bedt om andet, så spillet ikke ændrer sig under læreren.
 
 ## Opgaver og links

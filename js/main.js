@@ -1584,6 +1584,7 @@ if (debugOn) {
     step: (dt) => { skippedMs += dt * 1000; step(dt, false); },
     look: (yaw) => { lookYaw = yaw; lookIdleSince = yaw ? Infinity : gameNow(); },
     teleport,
+    toggleMotor,
     chooseWeather,
     closeChartMenu,
     openChart: (open) => { if (open !== chartView.isOpen) chartView.toggle(); },

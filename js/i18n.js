@@ -351,6 +351,8 @@ const STRINGS = {
     teleportHere: 'Teleportér hertil',
     teleportShallow: 'Der er for lavt vand til båden der. Vælg et sted med mere vand.',
     // Diagnostics (?debug=1, js/debug.js)
+    'dbg.fast': 'Turbo',
+    'dbg.fastHelp': 'Speedbåd til test: 80 knob (T)',
     'dbg.point': 'Kommentér her',
     'dbg.circle': 'Kommentér: træk en cirkel',
     'dbg.line': 'Kommentér: træk en linje',
@@ -774,6 +776,8 @@ const STRINGS = {
     lightLine: 'Light: {light}',
     teleportHere: 'Teleport here',
     teleportShallow: 'The water is too shallow for the boat there. Pick a place with more water.',
+    'dbg.fast': 'Turbo',
+    'dbg.fastHelp': 'Speedboat for testing: 80 knots (T)',
     'dbg.point': 'Comment here',
     'dbg.circle': 'Comment: drag a circle',
     'dbg.line': 'Comment: drag a line',

@@ -25,7 +25,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 - `?start=x,z,kurs`: startposition, fx `?start=-60,260,180`.
 - `?place=broen`: sejl frit fra et af stederne i `viewpoints` i `js/world-data.js`.
 - `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
-- `?debug=1`: diagnose til udvikling (`window.sn` og kommentarer på kortet). Springer ikke hovedmenuen over.
+- `?debug=1`: diagnose til udvikling (`window.sn`, kommentarer på kortet og Turbo-knappen, tast T: 80 knob). Springer ikke hovedmenuen over.
 - Uden parametre (eller kun med `?lang=`) starter spillet i hovedmenuen. Alle andre parametre springer den over.
 - `?mv=3W` / `?mv=4E`: misvisning.
 - `?time=22`: start kl. 22.
