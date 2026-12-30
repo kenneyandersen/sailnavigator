@@ -15,6 +15,12 @@
 //   steps: the lesson, one step after the other:
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)
 //                              hidden: true shows no column or arrow (the student steers by something else)
+//                              chartOnly: true shows the place on the chart, but not on the water
+//     until: { ... }           instead of at: the step begins when the boat does this:
+//                              kn: [5, 99]      the speed is between these (astern is negative)
+//                              course: 90       the compass shows this, give or take `within` degrees
+//                              hold: 4          and has done so for 4 seconds
+//                              chart: true      the chart has been opened and closed again
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg)
 //     cards: [...]             shown one at a time while the game stands still (none: sail on)
 //     wrong: { at, da, en }    a remark if the boat gets to `at` instead (a wrong turning), or a list of them
@@ -31,8 +37,9 @@
 //                              counted from 0) and why: [...] (the reply to each option)
 
 /** The lessons in the menu, in this order. They are named after what they are about, not numbered.
- * more: true says in the menu that more parts are on the way. */
+ * text: a line of help. more: true says in the menu that more parts are on the way. */
 export const LESSON_TITLES = {
+  intro: { da: 'Kom godt i gang', en: 'Getting started', text: { da: 'Gas, ror, kompas og kort. Kan du det, så spring over.', en: 'Throttle, rudder, compass and chart. Skip it if you know them.' } },
   afmaerkning: { da: 'Afmærkning: bøjer og båker', en: 'Buoyage: buoys and beacons' },
   fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics', more: true },
 };
@@ -45,6 +52,336 @@ const overShoal = (x, z) => ({
 });
 
 export const LESSONS = [
+  {
+    id: 'gas-ror',
+    lesson: 'intro',
+    part: 1,
+    show: [],
+    start: { x: -150, z: 1050, heading: 0 },
+    da: { title: 'Gas og ror', text: 'Sejl frem, stop, bak og drej' },
+    en: { title: 'Throttle and rudder', text: 'Go ahead, stop, go astern and turn' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Velkommen om bord', text: [
+              'Her lærer du at styre båden. Der er god plads og dybt vand, så du kan roligt prøve dig frem.',
+            ] },
+            en: { title: 'Welcome aboard', text: [
+              'Here you learn to handle the boat. There is plenty of room and deep water, so feel free to try things out.',
+            ] },
+          },
+          {
+            da: { title: 'Gashåndtaget', text: [
+              'Gashåndtaget er skyderen til højre. Op er frem, og ned er bak.',
+              'Midten hedder N, neutral. Så trækker motoren ikke.',
+              'På tastaturet: ↑ og ↓. Mellemrum sætter i neutral.',
+            ] },
+            en: { title: 'The throttle', text: [
+              'The throttle is the slider on the right. Up is ahead and down is astern.',
+              'The middle is N, neutral. Then the engine does not drive the boat.',
+              'On the keyboard: ↑ and ↓. Space goes to neutral.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { kn: [5, 99], hold: 2 },
+        da: { goal: 'Giv gas frem, til du sejler mere end 5 knob' },
+        en: { goal: 'Give throttle ahead until you make more than 5 knots' },
+        cards: [
+          {
+            da: { title: 'Du sejler', text: [
+              'Farten måles i knob. 1 knob er 1 sømil i timen, og det er næsten 2 km/t.',
+              'En båd har ingen bremse. Når du sætter gassen i neutral, glider den videre, til vandet har bremset den.',
+            ] },
+            en: { title: 'You are under way', text: [
+              'Speed is measured in knots. 1 knot is 1 nautical mile per hour, which is nearly 2 km/h.',
+              'A boat has no brakes. When you put the throttle in neutral it glides on until the water has slowed it down.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { kn: [-0.3, 0.3], hold: 1 },
+        da: { goal: 'Sæt gassen i neutral (N), og vent, til båden ligger stille' },
+        en: { goal: 'Put the throttle in neutral (N) and wait until the boat has stopped' },
+        cards: [
+          {
+            da: { title: 'Bak', text: [
+              'Med bak sejler båden baglæns. Du kan også bruge det til at stoppe hurtigere.',
+              'Prøv at bakke. Træk gassen ned under midten.',
+            ] },
+            en: { title: 'Astern', text: [
+              'Astern makes the boat go backwards. You can also use it to stop faster.',
+              'Try it. Pull the throttle down below the middle.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { kn: [-99, -1.5], hold: 2 },
+        da: { goal: 'Bak, til du sejler mere end 1,5 knob baglæns' },
+        en: { goal: 'Go astern until you make more than 1.5 knots backwards' },
+        cards: [
+          {
+            da: { title: 'Roret', text: [
+              'Roret er skyderen forneden, eller ← og → på tastaturet. Når du slipper, går det tilbage til midten.',
+              'Roret virker kun, når båden sejler. Ligger du stille, sker der ingenting.',
+            ] },
+            en: { title: 'The rudder', text: [
+              'The rudder is the slider at the bottom, or ← and → on the keyboard. When you let go, it returns to the middle.',
+              'The rudder only works when the boat is moving. If you are stopped, nothing happens.',
+            ] },
+          },
+          {
+            da: { title: 'Bagbord og styrbord', text: [
+              'Om bord siger man bagbord for venstre og styrbord for højre, når du ser fremad.',
+              'Nu kommer der en grøn søjle om styrbord. Sejl hen til den. Er den ude af syne, viser en stor pil, hvilken vej du skal dreje.',
+            ] },
+            en: { title: 'Port and starboard', text: [
+              'On board, left is called port and right is called starboard, when you look ahead.',
+              'A green column now appears to starboard. Sail to it. If it is out of sight, a big arrow shows which way to turn.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -70, z: 800, r: 26 },
+        da: { goal: 'Sejl frem, og drej til styrbord mod den grønne søjle' },
+        en: { goal: 'Go ahead and turn to starboard towards the green column' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Den næste søjle er til venstre for dig. Hvad hedder den side?'],
+              options: ['Bagbord', 'Styrbord'],
+              why: ['Rigtigt. Bagbord er venstre side, når du ser fremad.', 'Nej. Styrbord er højre side. Prøv igen.'] },
+            en: { title: 'Try it', text: ['The next column is to your left. What is that side called?'],
+              options: ['Port', 'Starboard'],
+              why: ['Correct. Port is the left side when you look ahead.', 'No. Starboard is the right side. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -200, z: 660, r: 26 },
+        da: { goal: 'Drej til bagbord, og sejl til den næste søjle' },
+        en: { goal: 'Turn to port and sail to the next column' },
+        cards: [
+          {
+            da: { title: 'Det har du lært', text: [
+              'Gassen styrer farten: frem, neutral og bak. Båden glider videre, så stop i god tid.',
+              'Roret drejer båden, men kun når den sejler.',
+              'Bagbord er venstre, og styrbord er højre.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'The throttle controls the speed: ahead, neutral and astern. The boat glides on, so stop in good time.',
+              'The rudder turns the boat, but only when it is moving.',
+              'Port is left and starboard is right.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kompas',
+    lesson: 'intro',
+    part: 2,
+    show: ['compass'],
+    start: { x: -230, z: 570, heading: 0 },
+    da: { title: 'Kompas og retninger', text: 'Verdenshjørner og grader: hold en kurs' },
+    en: { title: 'Compass and directions', text: 'Points of the compass and degrees: hold a course' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Kompasset', text: [
+              'Nu er kompasset kommet frem nederst til venstre. Den røde streg foroven viser, hvor stævnen peger. Det er din kurs.',
+              'N er nord, Ø er øst, S er syd, og V er vest.',
+              'Når båden drejer, ser det ud, som om skiven drejer rundt. I virkeligheden bliver den ved med at pege mod nord.',
+            ] },
+            en: { title: 'The compass', text: [
+              'The compass has now appeared at the bottom left. The red line at the top shows where the bow points. That is your heading.',
+              'N is north, E is east, S is south and W is west.',
+              'When the boat turns, the card seems to turn round. In fact it keeps pointing north.',
+            ] },
+          },
+          {
+            da: { title: 'Grader', text: [
+              'En kurs angives i grader, hele vejen rundt med uret fra 0 til 360.',
+              'Nord er 0°, øst er 90°, syd er 180°, og vest er 270°.',
+              'Tallet under kompasset er din kurs lige nu.',
+            ] },
+            en: { title: 'Degrees', text: [
+              'A course is given in degrees, clockwise all the way round from 0 to 360.',
+              'North is 0°, east is 90°, south is 180° and west is 270°.',
+              'The number below the compass is your heading right now.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 90, within: 10, hold: 4 },
+        da: { goal: 'Sejl mod øst: styr 90° på kompasset' },
+        en: { goal: 'Sail east: steer 90° on the compass' },
+        cards: [
+          {
+            answer: 1,
+            da: { title: 'Du sejler mod øst', text: ['Nu skal du mod syd. Hvilken vej er kortest at dreje?'],
+              options: ['Til bagbord', 'Til styrbord'],
+              why: ['Nej. Til bagbord falder tallene, og så kommer du mod nord. Prøv igen.', 'Rigtigt. Til styrbord stiger tallene, fra 90° til 180°.'] },
+            en: { title: 'You are sailing east', text: ['Now you want to go south. Which way is the shorter turn?'],
+              options: ['To port', 'To starboard'],
+              why: ['No. To port the numbers fall, and you end up going north. Try again.', 'Correct. To starboard the numbers rise, from 90° to 180°.'] },
+          },
+        ],
+      },
+      {
+        until: { course: 180, within: 10, hold: 4 },
+        da: { goal: 'Drej til syd: styr 180°' },
+        en: { goal: 'Turn south: steer 180°' },
+        cards: [
+          {
+            da: { title: 'Midt imellem', text: [
+              'Midt mellem to verdenshjørner ligger fx nordøst på 45° og sydøst på 135°.',
+              'Kurser skrives altid med tre cifre, så øst er 090° og nordøst er 045°. Så er man ikke i tvivl om, hvad der står.',
+            ] },
+            en: { title: 'In between', text: [
+              'Halfway between two points of the compass lie for example north-east at 45° and south-east at 135°.',
+              'Courses are always written with three figures, so east is 090° and north-east is 045°. Then there is no doubt about what it says.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Hvilken retning er 225°?'],
+              options: ['Sydøst', 'Sydvest', 'Nordvest'],
+              why: ['Nej. Sydøst er 135°. Se efter tallene på kompasset, og prøv igen.', 'Rigtigt. 225° ligger midt mellem syd (180°) og vest (270°).', 'Nej. Nordvest er 315°. Se efter tallene på kompasset, og prøv igen.'] },
+            en: { title: 'Try it', text: ['Which direction is 225°?'],
+              options: ['South-east', 'South-west', 'North-west'],
+              why: ['No. South-east is 135°. Look at the numbers on the compass and try again.', 'Correct. 225° is halfway between south (180°) and west (270°).', 'No. North-west is 315°. Look at the numbers on the compass and try again.'] },
+          },
+        ],
+      },
+      {
+        until: { course: 225, within: 8, hold: 8 },
+        da: { goal: 'Styr 225°, og hold kursen i 8 sekunder' },
+        en: { goal: 'Steer 225° and hold the course for 8 seconds' },
+        cards: [
+          {
+            da: { title: 'Det har du lært', text: [
+              'Den røde streg på kompasset viser din kurs.',
+              'Nord er 000°, øst 090°, syd 180° og vest 270°.',
+              'Til styrbord stiger tallene, og til bagbord falder de.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'The red line on the compass shows your heading.',
+              'North is 000°, east 090°, south 180° and west 270°.',
+              'To starboard the numbers rise, and to port they fall.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kort',
+    lesson: 'intro',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -210, z: 760, heading: 0 },
+    da: { title: 'Søkortet', text: 'Find dig selv på kortet, og sejl efter det' },
+    en: { title: 'The chart', text: 'Find yourself on the chart and sail by it' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Minikortet', text: [
+              'Øverst til højre er der nu et lille søkort. Den røde pil er dig, og den peger samme vej som båden.',
+              'Nord er altid opad på kortet. Så er øst til højre, syd nedad og vest til venstre.',
+            ] },
+            en: { title: 'The small chart', text: [
+              'At the top right there is now a small chart. The red arrow is you, and it points the same way as the boat.',
+              'North is always up on the chart. So east is to the right, south is down and west is to the left.',
+            ] },
+          },
+          {
+            da: { title: 'Farverne', text: [
+              'Gult er land. Blåt er lavt vand, og hvidt er dybt vand.',
+              'Tallene i vandet er dybden i meter.',
+              'Tryk på minikortet for at åbne det store søkort. Træk for at flytte det, og zoom ind og ud. Se efter, hvad der står på den lille ø øst for dig, og luk så kortet igen.',
+            ] },
+            en: { title: 'The colours', text: [
+              'Yellow is land. Blue is shallow water and white is deep water.',
+              'The numbers in the water are the depth in metres.',
+              'Tap the small chart to open the full chart. Drag to move it, and zoom in and out. See what it says on the small island to the east of you, then close the chart again.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { chart: true },
+        da: { goal: 'Tryk på minikortet, find den lille ø mod øst, og luk kortet igen' },
+        en: { goal: 'Tap the small chart, find the small island to the east, and close the chart again' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Hvad så du?', text: ['Hvad står der på den lille ø øst for dig?'],
+              options: ['Et fyr', 'En kirke', 'En havn'],
+              why: ['Rigtigt. Det er Holmen Fyr. Kig efter det om styrbord.', 'Nej. Kirken ligger i Solhavn, langt mod nord. Prøv igen.', 'Nej. Øen er for lille til en havn. Prøv igen.'] },
+            en: { title: 'What did you see?', text: ['What stands on the small island to the east of you?'],
+              options: ['A lighthouse', 'A church', 'A harbour'],
+              why: ['Correct. It is Holmen lighthouse. Look for it to starboard.', 'No. The church is in Solhavn, far to the north. Try again.', 'No. The island is too small for a harbour. Try again.'] },
+          },
+          {
+            da: { title: 'Sejl efter kortet', text: [
+              'Nu er der et grønt mærke, som kun kan ses på kortet. Der er ingen søjle på vandet.',
+              'Find mærket på minikortet eller i det store søkort. Se, hvilken retning det ligger i, og styr den vej efter kompasset.',
+              'Den røde pil på kortet viser, om du er på vej.',
+            ] },
+            en: { title: 'Sail by the chart', text: [
+              'Now there is a green mark that can only be seen on the chart. There is no column on the water.',
+              'Find the mark on the small chart or the full chart. See which direction it lies in, and steer that way by the compass.',
+              'The red arrow on the chart shows whether you are on your way.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 60, z: 690, r: 32, chartOnly: true },
+        da: { goal: 'Sejl til det grønne mærke på kortet' },
+        en: { goal: 'Sail to the green mark on the chart' },
+        cards: [
+          {
+            da: { title: 'Du fandt vej', text: [
+              'Du har lige navigeret: du så på kortet, valgte en kurs og styrede efter kompasset.',
+              'Nu er der kun et kort stykke mod nord til det sted, hvor den næste lektion begynder.',
+            ] },
+            en: { title: 'You found your way', text: [
+              'You have just navigated: you looked at the chart, chose a course and steered by the compass.',
+              'Now it is only a short way north to the place where the next lesson begins.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 20, z: 540, r: 28 },
+        da: { goal: 'Sejl mod nord til den grønne søjle' },
+        en: { goal: 'Sail north to the green column' },
+        cards: [
+          {
+            da: { title: 'Så er du klar', text: [
+              'Du kan styre båden, holde en kurs og finde vej på kortet.',
+              'I næste lektion lærer du, hvad bøjerne betyder. De første ligger lige forude mod nord.',
+            ] },
+            en: { title: 'You are ready', text: [
+              'You can handle the boat, hold a course and find your way on the chart.',
+              'In the next lesson you learn what the buoys mean. The first ones are straight ahead to the north.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'roed-groen',
     lesson: 'afmaerkning',
@@ -1355,6 +1692,12 @@ export const LESSONS = [
 /** The part that follows a part in the same lesson, or null. */
 export function nextPart(l) {
   return LESSONS.find((n) => n.lesson === l.lesson && n.part === l.part + 1) || null;
+}
+
+/** The first part of the lesson after this part's lesson, or null. */
+export function nextLesson(l) {
+  const ids = Object.keys(LESSON_TITLES);
+  return LESSONS.find((n) => n.lesson === ids[ids.indexOf(l.lesson) + 1]) || null;
 }
 
 export function findLesson(id) {

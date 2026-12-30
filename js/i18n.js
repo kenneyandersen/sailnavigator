@@ -30,6 +30,7 @@ const STRINGS = {
     'lesson.sail': 'Sejl videre',
     'lesson.stay': 'Bliv og sejl her',
     'lesson.menu': 'Til lektionerne',
+    'lesson.nextLesson': 'Næste lektion',
     'lesson.copyLink': 'Kopiér link til lektionen',
     'mm.tasks': 'Opgaver',
     'mm.tasksHelp': 'Øv én ting ad gangen',
@@ -111,7 +112,7 @@ const STRINGS = {
       'Mobil og tablet: brug skyderne for gas og ror',
       'Går du på grund, stopper båden. Bak fri. Sidder du fast, kan Red mig bugsere dig ud på dybt vand.',
     ],
-    helpNote: 'Styrekompasset viser kompaskurs (st.K.dv) med misvisning og deviation. Afmærkning efter IALA region A. Ikonerne øverst slår ting til og fra (søkort, mærkeinfo, nat, se bunden, strømpile, kursretteskema, lyd). Menuen ☰ har det hele med tekst, Gå til/opgaver, Indstillinger (navigation, vejr og strøm, båd, tid) og sprog. Tryk på vind-linjen for at skifte vejr. Start gerne med Lektioner → Tutorial: afmærkning i hovedmenuen. Spillet kan installeres som app og virker uden net, når det har været åbnet én gang.',
+    helpNote: 'Styrekompasset viser kompaskurs (st.K.dv) med misvisning og deviation. Afmærkning efter IALA region A. Ikonerne øverst slår ting til og fra (søkort, mærkeinfo, nat, se bunden, strømpile, kursretteskema, lyd). Menuen ☰ har det hele med tekst, Gå til/opgaver, Indstillinger (navigation, vejr og strøm, båd, tid) og sprog. Tryk på vind-linjen for at skifte vejr. Start gerne med Lektioner → Kom godt i gang i hovedmenuen. Spillet kan installeres som app og virker uden net, når det har været åbnet én gang.',
     close: 'Luk',
     cardinals: ['N', 'Ø', 'S', 'V'],
 
@@ -470,6 +471,7 @@ const STRINGS = {
     'lesson.sail': 'Sail on',
     'lesson.stay': 'Stay and sail here',
     'lesson.menu': 'To the lessons',
+    'lesson.nextLesson': 'Next lesson',
     'lesson.copyLink': 'Copy link to the lesson',
     'mm.tasks': 'Exercises',
     'mm.tasksHelp': 'Practise one thing at a time',
@@ -551,7 +553,7 @@ const STRINGS = {
       'Phone and tablet: use the sliders for throttle and rudder',
       'If you run aground, the boat stops. Reverse to get free. If you are stuck, Rescue me tows you to deep water.',
     ],
-    helpNote: 'The steering compass shows the compass course (st.K.dv) with variation and deviation. Buoyage follows IALA region A. The icons at the top switch things on and off (chart, mark info, night, see the bottom, current arrows, course table, sound). The ☰ menu has all of it with text, plus Go to/exercises, Settings (navigation, weather and current, boat, time) and language. Tap the wind line to change the weather. A good start is Lessons → Tutorial: buoyage in the main menu. The game can be installed as an app and works offline once it has been opened.',
+    helpNote: 'The steering compass shows the compass course (st.K.dv) with variation and deviation. Buoyage follows IALA region A. The icons at the top switch things on and off (chart, mark info, night, see the bottom, current arrows, course table, sound). The ☰ menu has all of it with text, plus Go to/exercises, Settings (navigation, weather and current, boat, time) and language. Tap the wind line to change the weather. A good start is Lessons → Getting started in the main menu. The game can be installed as an app and works offline once it has been opened.',
     close: 'Close',
     cardinals: ['N', 'E', 'S', 'W'],
 

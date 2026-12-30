@@ -57,7 +57,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     return Object.entries(lessonTitles).map(([n, title]) => {
       const parts = partsOf(n);
       const done = parts.filter((l) => isSolved(l.id)).length;
-      const b = row(null, words(title), t('mm.partsDone', { done, n: parts.length }), () => { lessonNo = n; renderLesson(); show('lesson'); });
+      const b = row(null, words(title), `${title.text ? `${words(title.text)} ` : ''}${t('mm.partsDone', { done, n: parts.length })}`, () => { lessonNo = n; renderLesson(); show('lesson'); });
       if (done === parts.length) b.querySelector('.mm-done').textContent = '✓';
       return b;
     });

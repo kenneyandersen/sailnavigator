@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { LESSON_WORLD, LESSON_FEATURES } from './lesson-world.js';
-import { LESSONS, LESSON_TITLES, findLesson, nextPart } from './lessons.js';
+import { LESSONS, LESSON_TITLES, findLesson, nextPart, nextLesson } from './lessons.js';
 import { createLesson } from './lesson.js';
 import { createMarkPictures } from './mark-picture.js';
 import { generateTerrain, findStart } from './terrain.js';
@@ -1008,6 +1008,8 @@ const lesson = lessonData ? createLesson({
   offLine: (id, b) => leadingStatus(leadingLines.find((l) => l.id === id), b.x, b.z).cross,
   onWrong: (text) => showRemark(text, gameNow(), 9000),
   getNext: nextPart,
+  getNextLesson: nextLesson,
+  onLesson: (id) => loadPage(new URLSearchParams({ lesson: id, lang: getLang() })),
   onPart: (part) => {
     lessonData = part;
     showLessonParts();
@@ -1439,9 +1441,9 @@ function step(realDt, draw) {
     }
   }
   if (lesson) {
-    if (!paused) lesson.update(boat);
+    if (!paused) lesson.update(boat, dt, { compass: compassFromTrue(boat.heading, settings.variation), chartOpen: chartView.isOpen });
     const at = lesson.target?.hidden ? null : lesson.target; // hidden: the student finds the way by the båker
-    routeBeam.visible = !!at;
+    routeBeam.visible = !!at && !at.chartOnly;
     if (at) {
       routeBeam.position.set(at.x, 0, at.z);
       routeBeam.material.color.set(at.part ? 0xfacc15 : 0x22c55e); // yellow: the next part begins there

@@ -11,10 +11,11 @@ import { createLightPicture } from './light-picture.js';
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
  * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
  * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
+ * getNextLesson(lesson) => the first part of the next lesson, or null; onLesson(id) opens it.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, offLine, inView, getNext, onPart, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, offLine, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -26,6 +27,8 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
   let chosen = null; // the option last chosen in a question
   let finished = false; // the part is done
   let astray = false; // the boat is where the step says is wrong (told once per visit)
+  let held = 0; // seconds the boat has done what the step's `until` asks for
+  let chartSeen = false; // the chart has been opened (`until: { chart: true }`)
   let found = false; // the boat has been on the step's båkelinje (no remark before that)
 
   const cards = () => steps[step]?.cards || [];
@@ -87,7 +90,11 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
       const toMenu = () => { next(); onMenu(); };
       const part = getNext(lesson);
       if (part) buttons.push(button(t('lesson.menu'), toMenu), button(t('lesson.nextPart', { n: part.part }), next, true));
-      else buttons.push(button(t('lesson.stay'), next), button(t('lesson.menu'), toMenu, true));
+      else {
+        const after = getNextLesson(lesson);
+        buttons.push(button(t('lesson.stay'), next), button(t('lesson.menu'), toMenu, !after));
+        if (after) buttons.push(button(t('lesson.nextLesson'), () => onLesson(after.id), true));
+      }
     } else if (solved()) {
       if (card > 0) buttons.push(button(t('lesson.back'), back));
       const sailing = card === cards().length - 1;
@@ -122,6 +129,8 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
     chosen = null;
     astray = false;
     found = false;
+    held = 0;
+    chartSeen = false;
     if (step < steps.length - 1) step++;
     else finished = true;
     document.activeElement?.blur(); // the arrow keys steer again
@@ -150,7 +159,8 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
     step = steps.length - 1;
     finished = false;
     astray = false;
-    const { at } = steps[step];
+    // A step without a place (until) ends near the start of the next part.
+    const at = steps[step].at || getNext(lesson)?.start || lesson.start;
     const from = steps[step - 1].at || lesson.start;
     show(cards().length - 1);
     return { x: at.x, z: at.z, heading: ((Math.atan2(at.x - from.x, from.z - at.z) * 180) / Math.PI + 360) % 360 };
@@ -174,7 +184,7 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
   /** The big arrow at the side of the screen while the marker is out of sight. rel: degrees from the bow, −180..180. */
   function showTurn(at, rel, dist) {
     // Without a column (hidden) the student finds the way alone, and only gets the arrow after sailing past.
-    const on = at.hidden ? Math.abs(rel) > 100 : !inView(at);
+    const on = at.hidden || at.chartOnly ? Math.abs(rel) > 100 : !inView(at);
     turnEl.classList.toggle('hidden', !on);
     if (!on) return;
     // Right astern the side would flicker, so it stays until the marker is clearly on the other side.
@@ -184,6 +194,24 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
     turnArrow.style.transform = `rotate(${Math.round(rel)}deg)`;
     turnText.textContent = Math.abs(rel) > 120 ? `${t('lesson.behind')} ${dist}` : dist;
   }
+  /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
+  function watch(u, boat, dt, { compass, chartOpen }) {
+    arrow.classList.add('hidden');
+    turnEl.classList.add('hidden');
+    if (u.chart) {
+      distEl.textContent = '';
+      if (chartOpen) chartSeen = true;
+      else if (chartSeen) arrive();
+      return;
+    }
+    const off = Math.abs(((compass - u.course + 540) % 360) - 180);
+    const doing = u.kn ? boat.speedKn >= u.kn[0] && boat.speedKn <= u.kn[1] : off <= u.within && boat.speedKn > 1;
+    held = doing ? held + dt : 0;
+    const now = u.kn ? `${formatNumber(Math.abs(boat.speedKn), 1)} kn` : `${String(Math.round(compass) % 360).padStart(3, '0')}°`;
+    distEl.textContent = doing ? `${now} · ${Math.max(1, Math.ceil(u.hold - held))} s` : now;
+    if (held >= u.hold) arrive();
+  }
+
   if (!steps[0].at) arrive();
   else render();
 
@@ -196,9 +224,11 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
       if (card >= 0) return null;
       const next = following();
       if (next) return { x: next.start.x, z: next.start.z, r: 25, part: next.part };
-      return finished ? null : steps[step].at;
+      return finished ? null : steps[step].at || null;
     },
-    update(boat) {
+    /** dt: seconds since the last time; env: { compass: the course it shows, chartOpen }. */
+    update(boat, dt, env) {
+      if (card < 0 && !finished && steps[step].until) { watch(steps[step].until, boat, dt, env); return; }
       const at = this.target;
       if (!at) { turnEl.classList.add('hidden'); return; }
       const dx = at.x - boat.x;
@@ -217,7 +247,7 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
         if (Math.abs(m) < 8) { found = true; astray = false; }
         else if (found && Math.abs(m) > 16 && !astray) { astray = true; onWrong(t(m > 0 ? 'lesson.offRight' : 'lesson.offLeft')); }
       }
-      arrow.classList.toggle('hidden', !!at.hidden);
+      arrow.classList.toggle('hidden', !!(at.hidden || at.chartOnly));
       const rel = ((((Math.atan2(dx, -dz) * 180) / Math.PI - boat.heading + 180) % 360) + 360) % 360 - 180;
       arrow.style.transform = `rotate(${Math.round(rel)}deg)`;
       const dist = `${formatNumber(Math.round(d / 10) * 10, 0)} m`;
