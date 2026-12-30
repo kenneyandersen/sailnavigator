@@ -8,7 +8,8 @@ export const LESSON_WORLD = {
   cell: 9.375,
   // The parts lie well apart, like stops on a trip: 1 in the middle, 2 west of it, 3 far out to the west,
   // 4 down the west side and east along the south, 5 along the coast in the east and back towards 1. Then the student sees one thing at a time.
-  bounds: { minX: -1500, maxX: 1250, minZ: -750, maxZ: 1450 },
+  // The open sea in the south (z 1500 to 2400) is for the lesson about ships (js/lesson-ships.js).
+  bounds: { minX: -1500, maxX: 1250, minZ: -750, maxZ: 2400 },
   // Open sea about 9 m deep everywhere, except for the land listed here (round, with a natural coast).
   openSea: { lands: [{ x: 40, z: -900, radius: 640 }, { x: -580, z: -760, radius: 330 }, { x: 1020, z: 850, radius: 340 }, { x: 900, z: 340, radius: 300 }, { x: 60, z: 850, radius: 45 }] },
 };
@@ -29,6 +30,8 @@ export const LESSON_FEATURES = {
     { id: 'sideloeb-1', name: 'Søndre Sideløb', width: 50, markSize: 'small', depth: 6, markAt: [165, 240], points: [[-500, 400], [-420, 230], [-420, 130]] },
     { id: 'sideloeb-2', name: 'Vestre Sideløb', width: 50, markSize: 'small', lit: true, depth: 6, markAt: [165, 220], points: [[-580, 150], [-660, -20], [-660, -70]] },
     { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, markSize: 'small', depth: 6, markAt: [165, 290], points: [[-500, -100], [-580, -270], [-690, -330]] },
+    // Skibe, part 4: deep water for a ship that can only keep to it.
+    { id: 'dyberende', name: 'Dybe Rende', width: 90, depth: 13, lateralMarks: false, points: [[-1440, 2390], [-1440, 1740], [-1385, 1660], [-1190, 1330]] },
     // Part 5 (båker): a narrow channel with a bend and no buoys, only a pair of beacons ahead for each leg.
     { id: 'baakeloebet', name: 'Båkeløbet', width: 40, depth: 6, lateralMarks: false, leadingBeacons: true, beaconLights: ['Iso.2s', 'Iso.4s'], points: [[280, 1080], [520, 960], [630, 650]] },
     // Fyr og fyrkarakterer, part 5: open water with a vinkelfyr ahead, white between Båkeflak and Sydøstgrund.
@@ -53,6 +56,8 @@ export const LESSON_FEATURES = {
     { id: 'baakeflak-5', name: 'Båkeflak', x: 660, z: 900, radius: 105, core: 0.65, depth: 1.8 },
     { id: 'baakeflak-6', name: 'Båkeflak', x: 500, z: 770, radius: 110, core: 0.65, depth: 1.8 },
     { id: 'baakeflak-7', name: 'Båkeflak', x: 690, z: 760, radius: 95, core: 0.65, depth: 1.8 },
+    // Skibe, part 4: the shoal a ship has run aground on.
+    { id: 'sydrev', name: 'Sydrev', x: -1110, z: 1965, radius: 55, core: 0.7, depth: 1.8 },
     { id: 'sydostgrund', name: 'Sydøstgrund', x: 665, z: 1335, radius: 95, core: 0.65, depth: 1.8 },
     // Part 3 (kardinalmærker): four shoals along a winding route, each with one cardinal mark straight
     // ahead of the boat, which must choose the right side of it.

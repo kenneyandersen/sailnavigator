@@ -119,6 +119,8 @@ export function createLightPicture(text, { strip = true, buoy = false, clock = n
  * Still drawings for the lessons: 'clock' (kardinalmærkernes blink på urskiven), 'sector' (vinkelfyr seen
  * from above; 'sector-red', 'sector-white' and 'sector-green' put a boat in that sector) and 'leading-line',
  * 'leading-right', 'leading-left' (ledefyr: the front light right under, right or left of the rear one).
+ * 'ship-sectors' (a ship from above with the sectors of its lanterns), 'lamps:red,white' (lights one above the
+ * other) and 'shapes:ball,diamond' (day shapes one above the other: ball, diamond, cone-down, cone-up, cylinder).
  */
 export function createDrawing(name) {
   const canvas = document.createElement('canvas');
@@ -138,6 +140,15 @@ export function createDrawing(name) {
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
   };
   if (name === 'clock') drawClock(ctx);
+  else if (name === 'ship-sectors') drawShipSectors(ctx);
+  else if (name.startsWith('lamps:')) {
+    const list = name.slice(6).split(',');
+    ctx.fillStyle = '#26364a';
+    ctx.fillRect(W / 2 - 1.5, 14, 3, H - 14);
+    const gap = Math.min(42, (H - 50) / list.length);
+    const colours = { red: '#ff2a2a', green: '#22ff66', white: '#fff6d8', yellow: '#ffb000' };
+    list.forEach((c, i) => { const y = H / 2 + (i - (list.length - 1) / 2) * gap; glow(W / 2, y, 26, colours[c]); glow(W / 2, y, 16, colours[c]); });
+  } else if (name.startsWith('shapes:')) drawShapes(ctx, name.slice(7).split(','));
   else if (name.startsWith('sector')) {
     const colours = { red: '#ff2a2a', white: '#fff6d8', green: '#22ff66' };
     const lamp = { x: W / 2, y: 22 };
@@ -208,4 +219,58 @@ function drawClock(ctx) {
     ctx.font = '700 17px system-ui, sans-serif';
     ctx.fillText(letters[i], c.x + dx * 23, c.y + dy * 24);
   });
+}
+
+/** Day shapes, black against a day sky. */
+function drawShapes(ctx, list) {
+  ctx.fillStyle = '#a9d0e6';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#55606a';
+  ctx.fillRect(W / 2 - 1.5, 0, 3, H);
+  ctx.fillStyle = '#111111';
+  const r = 18;
+  // Two cones point to point touch; the rest hang a little apart.
+  const gap = list[0] === 'cone-down' && list[1] === 'cone-up' ? r * 2 : 48;
+  list.forEach((kind, i) => {
+    const y = H / 2 + (i - (list.length - 1) / 2) * gap;
+    ctx.beginPath();
+    if (kind === 'ball') ctx.arc(W / 2, y, r, 0, Math.PI * 2);
+    else if (kind === 'cylinder') ctx.rect(W / 2 - r, y - r * 2, r * 2, r * 4);
+    else {
+      const top = kind === 'cone-down' ? r : 0; // half the width at the top, middle and bottom
+      const mid = kind === 'diamond' ? r : 0;
+      const bottom = kind === 'cone-up' ? r : 0;
+      const pts = [[top, -r], [mid, 0], [bottom, r], [-bottom, r], [-mid, 0], [-top, -r]].filter(([, dy]) => dy || kind === 'diamond');
+      pts.forEach(([dx, dy], j) => ctx[j ? 'lineTo' : 'moveTo'](W / 2 + dx, y + dy * (kind === 'diamond' ? 1.2 : 1)));
+    }
+    ctx.fill();
+  });
+}
+
+/** A ship from above, bow up: masthead light 225° (outer ring), sidelights 112.5° each and sternlight 135°. */
+function drawShipSectors(ctx) {
+  const c = { x: W / 2, y: H / 2 };
+  const deg = Math.PI / 180;
+  const sector = (from, to, r, colour) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    ctx.arc(c.x, c.y, r, (from - 90) * deg, (to - 90) * deg);
+    ctx.fill();
+  };
+  sector(-112.5, 112.5, 72, '#fff6d8cc');
+  sector(-112.5, 112.5, 58, '#0a1424');
+  sector(-112.5, 0, 55, '#ff2a2aaa');
+  sector(0, 112.5, 55, '#22ff66aa');
+  sector(112.5, 247.5, 72, '#fff6d8cc');
+  ctx.fillStyle = '#10151c';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(c.x, c.y - 24);
+  ctx.quadraticCurveTo(c.x + 12, c.y - 6, c.x + 9, c.y + 20);
+  ctx.lineTo(c.x - 9, c.y + 20);
+  ctx.quadraticCurveTo(c.x - 12, c.y - 6, c.x, c.y - 24);
+  ctx.fill();
+  ctx.stroke();
 }

@@ -1,0 +1,51 @@
+// Small coloured pictures for the lessons and their parts in the main menu (js/mainmenu.js), drawn as SVG.
+// The keys are the ids in js/lessons.js: first the lessons, then the parts. 24 × 24.
+
+const R = '#ef5058';
+const G = '#3ecf78';
+const Y = '#f7c948';
+const W = '#ffffff';
+const K = '#0b1118';
+const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const shape = (d, c, extra = '') => `<path d="${d}" fill="${c}" ${extra}/>`;
+const dot = (x, y, r, c, extra = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${extra}/>`;
+const line = (d, c = W, w = 1.7) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const glow = (x, y, c, r = 2.6) => dot(x, y, r * 1.9, c, 'opacity=".3"') + dot(x, y, r, c);
+const rim = `stroke="${W}" stroke-width="1.1" stroke-linejoin="round"`; // round black shapes, so they show on the dark menu
+const sea = line('M2 21c1.7-1.3 3.3 1.3 5 0s3.300 1.300 5 0 3.300 1.300 5 0 3.300 1.300 5 0', '#6fb7dc', 1.5);
+const can = (x) => box(x, 9, 7, 10, R) + line(`M${x + 3.5} 9V6`, R) + box(x + 1.5, 2.5, 4, 3.5, R);
+const cone = (x) => shape(`M${x} 19L${x + 4} 8.500L${x + 8} 19z`, G) + shape(`M${x + 1.500} 6.500L${x + 4} 2L${x + 6.500} 6.500z`, G);
+
+const ICONS = {
+  intro: line('M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M12 2.500v19M2.500 12h19M5.300 5.300l13.400 13.400M18.700 5.300L5.300 18.700', W, 1.5) + dot(12, 12, 2.2, Y),
+  afmaerkning: can(2.500) + cone(13) + sea,
+  fyr: shape('M9.500 9h5l1.500 12H8z', W) + box(8.900, 13, 6.400, 3, R) + box(9.500, 5, 5, 3.500, Y) + line('M7 6.500L2.500 5M7 8l-4.500 2M17 6.500L21.500 5M17 8l4.500 2', Y, 1.5),
+  skibe: shape('M2.500 15h19l-3 5.500H5.500z', '#8fc7e8') + box(7, 11, 7, 4, W) + line('M16 15V5', W, 1.4) + glow(16, 5, W, 1.7) + glow(9, 9, R, 1.7),
+
+  'gas-ror': line('M7 3.500v17', '#8fc7e8', 4) + dot(7, 8.500, 3.600, W) + line('M13 17.500h8.500M15.500 15l-2.500 2.500 2.500 2.500M19 15l2.500 2.500L19 20M17.200 11V4M14.700 6.500L17.200 4l2.500 2.500', W, 1.5),
+  kompas: line('M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', W, 1.6) + shape('M12 4.500l2.800 7.500H9.200z', R) + shape('M12 19.500l2.800-7.500H9.200z', W),
+  kort: line('M3 6.500l5.500-2.500 7 2.500 5.500-2.500v13.500l-5.500 2.500-7-2.500L3 20zM8.500 4v13.500M15.500 6.500V20', W, 1.5) + line('M5.500 14c3-4 8 2 13-5', R, 1.5),
+  'roed-groen': can(2.500) + cone(13) + sea,
+  skillemaerker: shape('M6 19L12 4l6 15z', G) + shape('M10.200 8.500h3.600l2.200 5.500H8z', R) + sea,
+  kardinalmaerker: shape('M12 1l3 4.300H9zM12 5.800l3 4.300H9z', K, rim) + box(9, 11.500, 6, 4, K) + box(9, 15, 6, 4.500, Y) + sea,
+  'andre-maerker': line('M8.500 3l7 6.500M15.500 3l-7 6.500', Y, 2.2) + box(8, 11.500, 8, 8, Y) + sea,
+  baaker: shape('M12 1.500l4.500 7.500h-9z', '#ff8a4c') + shape('M12 18l4.500-7.500h-9z', '#ff8a4c') + line('M12 18v4', W),
+
+  fyrkarakterer: glow(12, 7, W, 3.4) + line('M2.500 18.500h19', '#5d7186', 1.6) + line('M3.500 18.500h2M9 18.500h2M18 18.500h2', Y, 4),
+  'boejer-nat': glow(6.500, 7, R, 2.8) + glow(17.500, 7, G, 2.8) + shape('M4 19l1.200-7h2.600L9 19zM15 19l1.200-7h2.600l1.200 7z', '#8396a8') + sea,
+  'kardinaler-nat': line('M12 12m-9.500 0a9.500 9.500 0 1 0 19 0a9.500 9.500 0 1 0 -19 0', '#8396a8', 1.4) + glow(18, 12, W, 1.500) + glow(12, 18, W, 1.500) + glow(6, 12, W, 1.500) + glow(12, 6, W, 1.500),
+  'andre-lys': glow(12, 7, Y, 3.4) + shape('M9 19l1.500-7h3l1.500 7z', '#8396a8') + sea,
+  vinkelfyr: shape('M12 3L2 16l5.500 4.500z', R) + shape('M12 3L7.500 20.500Q12 22.500 16.500 20.500z', W) + shape('M12 3l10 13-5.500 4.500z', G) + dot(12, 3.500, 2, Y),
+  ledefyr: glow(12, 6.500, W, 2.800) + glow(12, 16.500, W, 2.800) + line('M4 21.500h16', '#8396a8', 1.6),
+
+  lanterner: shape('M12 12V1.500A10.500 10.500 0 0 0 2.300 16z', R) + shape('M12 12V1.500A10.500 10.500 0 0 1 21.700 16z', G) + shape('M12 12L2.300 16a10.500 10.500 0 0 0 19.400 0z', W) + shape('M12 5.500c2.500 2.500 3 6 2.300 11.500H9.700C9 11.500 9.500 8 12 5.500z', K),
+  'motor-og-sejl': shape('M13 2.500V16h7.500C20 11 17 6 13 2.500z', W) + shape('M3.500 5.500h6.500L6.750 11z', K, rim) + shape('M3 17.500h18.500l-3 4H6z', '#8fc7e8'),
+  'fiskeri-og-anker': shape('M6 2.500h12L12 12l6 9.500H6L12 12z', K, rim),
+  'begraenset-manoevre': dot(12, 6.500, 4.700, K, rim) + dot(12, 17.500, 4.700, K, rim),
+  'slaeb-og-uddybning': shape('M12 1.500l7.500 10.500L12 22.500 4.500 12z', K, rim),
+};
+
+/** The picture of a lesson or a part as SVG text, or '' if it has none. */
+export function lessonIcon(id) {
+  return ICONS[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>` : '';
+}

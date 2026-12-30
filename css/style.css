@@ -830,4 +830,18 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
 .watch-btn { flex: none; width: 44px; height: 44px; }
 .watch-btn .menu-icon { display: flex; }
 
-.note a { color: #8fc7e8; }
+.dialog a { color: #8fc7e8; }
+.about h3 { margin: 16px 0 4px; }
+.about p { line-height: 1.45; }
+.mm-icon svg:not(.icon) { display: block; width: 34px; height: 34px; }
+
+/* Cards about ships: the view through the binoculars is wide, so the card is wider, or the view stands above the text. */
+.lesson-pics.wide canvas { width: 300px; height: 150px; border-radius: 0; }
+.lesson-card.with-view { width: min(740px, calc(100vw - 2 * var(--gutter))); }
+@media (min-width: 601px) and (max-width: 1080px) { .in-lesson .lesson-card.with-view { width: auto; max-width: 740px; } }
+@media (max-width: 860px) and (min-height: 501px) {
+  .lesson-card.with-view { flex-direction: column; gap: 12px; }
+  .lesson-pics.wide { justify-content: center; }
+}
+@media (max-width: 600px) { .lesson-pics.wide canvas { width: 260px; height: 130px; } }
+@media (max-height: 500px) { .lesson-pics.wide canvas { width: 220px; height: 110px; } }

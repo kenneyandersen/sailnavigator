@@ -4,7 +4,7 @@
 //
 // Fields:
 //   lesson, part               which lesson (a key of LESSON_TITLES) and which part of it
-//   night: true                it is dark (all parts of a lesson should be alike)
+//   night: true                it is dark (a card can change it, see below)
 //   show: ['compass', 'minimap']  what is on the screen besides throttle and rudder. Also possible:
 //                              'instruments', 'schema', 'sight' (Pejl, bearings), 'markInfo', 'chartTools' (bearing
 //                              lines, waypoints, positions and print on the chart) and 'position'
@@ -45,6 +45,12 @@
 //     drawings: ['clock']      other drawings (js/light-picture.js): 'sector', 'sector-red' ..., 'leading-line' ...
 //     look: 'solhavn-fyr'      the camera turns to this while the card is shown, if it is out of sight
 //                              (inStepWith does the same). Not for cards asking about left and right.
+//     view: 'frida'            a ship from js/lesson-ships.js seen through binoculars, just as it lies out there; the
+//                              camera turns to it. A ship that is to sail sets off when a card tells about it, and
+//                              when the card is a question, first when it is answered
+//     night: true / false      night falls, or day comes, with this card, and it stays so
+//     drawings: ['ship-sectors', 'lamps:red,white', 'shapes:ball,diamond']   the lanterns of a ship from above,
+//                              lights one above the other, and day shapes one above the other
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -54,6 +60,7 @@ export const LESSON_TITLES = {
   intro: { da: 'Kom godt i gang', en: 'Getting started', text: { da: 'Gas, ror, kompas og kort. Kan du det, så spring over.', en: 'Throttle, rudder, compass and chart. Skip it if you know them.' } },
   afmaerkning: { da: 'Afmærkning: bøjer og båker', en: 'Buoyage: buoys and beacons' },
   fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics' },
+  skibe: { da: 'Skibe: lanterner og dagsignaler', en: 'Ships: lights and day shapes' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -2625,6 +2632,792 @@ export const LESSONS = [
               'Buoys: red and green as by day, Fl(2+1) is a preferred channel mark, and white quick flashes are cardinal marks.',
               'Always time the characteristic and find it on the chart.',
             ], captions: ['Leading', 'Sector', 'Cardinal'] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Skibe: lanterner og dagsignaler (the ships are in js/lesson-ships.js) ----------
+  {
+    id: 'lanterner',
+    lesson: 'skibe',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: 1050, z: 1900, heading: 270 },
+    da: { title: 'Lanterner', text: 'Toplys, sidelys og agterlys: hvilken vej sejler skibet?' },
+    en: { title: 'Lights', text: 'Masthead light, sidelights and sternlight: which way is the ship going?' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['ship-sectors'],
+            da: { title: 'Et skibs lanterner', text: [
+              'Fra solnedgang til solopgang viser et skib lanterner. Hver lanterne lyser kun i en bestemt vinkel.',
+              'Sidelys: rødt om bagbord og grønt om styrbord, 112,5° til hver side.',
+              'Toplys: hvidt og højt oppe, 225° fremad. Agterlys: hvidt, 135° agterud.',
+              'Derfor kan du se på lysene, hvordan skibet vender.',
+            ] },
+            en: { title: 'The lights of a ship', text: [
+              'From sunset to sunrise a ship shows lights. Each light can only be seen within a certain angle.',
+              'Sidelights: red on the port side and green on the starboard side, 112.5° each.',
+              'Masthead light: white and high up, 225° ahead. Sternlight: white, 135° astern.',
+              'So the lights tell you which way the ship is facing.',
+            ] },
+          },
+          {
+            view: 'frida',
+            da: { title: 'Kystskibet Frida', text: [
+              'Her er Frida i kikkerten. Hun er 45 m lang og ligger stille, men er ikke for anker.',
+              'Lige nu er det dag. Se, hvad der sker, når det bliver nat.',
+            ] },
+            en: { title: 'The coaster Frida', text: [
+              'Here is Frida through the binoculars. She is 45 m long and lies still, but is not at anchor.',
+              'It is day now. See what happens when night falls.',
+            ] },
+          },
+          {
+            view: 'frida',
+            night: true,
+            da: { title: 'Rødt og grønt på samme tid', text: [
+              'Nu ser du begge sidelys og toplyset over dem. Så vender skibet stævnen lige mod dig.',
+              'Et skib, der ligger stille uden at være for anker, viser de samme lys, som når det sejler.',
+              'Sejl nu rundt om Frida, og se, hvordan lysene skifter.',
+            ] },
+            en: { title: 'Red and green at the same time', text: [
+              'Now you see both sidelights and the masthead light above them. So the ship points straight at you.',
+              'A ship that lies still without being at anchor shows the same lights as when it is sailing.',
+              'Now sail round Frida and see how the lights change.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 800, z: 2030, r: 22 },
+        look: 'frida',
+        da: { goal: 'Sejl til den grønne søjle, og se, hvordan lysene skifter' },
+        en: { goal: 'Sail to the green column and see how the lights change' },
+        cards: [
+          {
+            view: 'frida',
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Nu ser du toplyset og et grønt lys. Hvilken side af Frida ser du?'],
+              options: ['Bagbord side', 'Styrbord side'],
+              why: ['Nej. Bagbord sidelys er rødt. Prøv igen.', 'Rigtigt. Grønt er styrbord. Det røde lys er skjult på den anden side.'] },
+            en: { title: 'Try it', text: ['Now you see the masthead light and a green light. Which side of Frida do you see?'],
+              options: ['Port side', 'Starboard side'],
+              why: ['No. The port sidelight is red. Try again.', 'Correct. Green is starboard. The red light is hidden on the other side.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 655, z: 1900, r: 22 },
+        look: 'frida',
+        da: { goal: 'Sejl om bag Frida til den grønne søjle' },
+        en: { goal: 'Sail round behind Frida to the green column' },
+        cards: [
+          {
+            view: 'frida',
+            da: { title: 'Kun ét hvidt lys', text: [
+              'Agterfra ser du kun agterlyset. Toplyset og sidelysene kan ikke ses herfra.',
+              'Man ser aldrig toplys og agterlys på samme tid: 225° og 135° er tilsammen 360°, hele vejen rundt.',
+            ] },
+            en: { title: 'Only one white light', text: [
+              'From astern you only see the sternlight. The masthead light and the sidelights cannot be seen from here.',
+              'You never see masthead light and sternlight at the same time: 225° and 135° make 360°, all the way round.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 800, z: 1770, r: 22 },
+        look: 'frida',
+        da: { goal: 'Sejl videre rundt til den sidste side' },
+        en: { goal: 'Sail on round to the last side' },
+        cards: [
+          {
+            view: 'frida',
+            da: { title: 'Bagbord side', text: [
+              'Toplys og rødt sidelys: du ser skibets bagbord side.',
+              'Ser du rødt, sejler skibet mod venstre, set fra dig. Ser du grønt, sejler det mod højre.',
+              'Der ligger to skibe mere længere fremme. Sejl derhen.',
+            ] },
+            en: { title: 'The port side', text: [
+              'Masthead light and red sidelight: you see the port side of the ship.',
+              'If you see red, the ship is going to the left, seen from you. If you see green, it is going to the right.',
+              'There are two more ships further on. Sail there.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 560, z: 1720, r: 22 },
+        look: 'karla',
+        da: { goal: 'Sejl hen mod det næste skib' },
+        en: { goal: 'Sail towards the next ship' },
+        cards: [
+          {
+            view: 'karla',
+            answer: 1,
+            da: { title: 'Hvilken vej sejler det?', text: ['Se på lysene i kikkerten. Hvilken vej vil skibet sejle, set fra dig?'],
+              options: ['Mod venstre', 'Mod højre', 'Lige mod dig'],
+              why: ['Nej. Så ville du se det røde sidelys. Prøv igen.', 'Rigtigt. Du ser det grønne sidelys, altså styrbord side. Se selv, nu sejler det.', 'Nej. Så ville du se både rødt og grønt. Prøv igen.'] },
+            en: { title: 'Which way is it going?', text: ['Look at the lights in the binoculars. Which way will the ship go, seen from you?'],
+              options: ['To the left', 'To the right', 'Straight at you'],
+              why: ['No. Then you would see the red sidelight. Try again.', 'Correct. You see the green sidelight, so it is the starboard side. See for yourself, now it is moving.', 'No. Then you would see both red and green. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 435, z: 1880, r: 22 },
+        look: 'olga',
+        da: { goal: 'Sejl hen mod det sidste skib' },
+        en: { goal: 'Sail towards the last ship' },
+        cards: [
+          {
+            view: 'olga',
+            answer: 2,
+            da: { title: 'Prøv igen', text: ['Du ser kun ét hvidt lys. Hvad er det mest sandsynligt?'],
+              options: ['Et skib på vej mod dig', 'Et skib på vej forbi', 'Et skib set agterfra'],
+              why: ['Nej. Så ville du se rødt, grønt og toplys. Prøv igen.', 'Nej. Så ville du se et sidelys og et toplys. Prøv igen.', 'Rigtigt. Det er agterlyset, og skibet sejler væk fra dig. Indhenter du det, er du den overhalende, og så er det dig, der skal vige.'] },
+            en: { title: 'Try again', text: ['You see only one white light. What is it most likely to be?'],
+              options: ['A ship coming towards you', 'A ship passing by', 'A ship seen from astern'],
+              why: ['No. Then you would see red, green and a masthead light. Try again.', 'No. Then you would see a sidelight and a masthead light. Try again.', 'Correct. It is the sternlight, and the ship is going away from you. If you catch up with it you are overtaking, and then you must keep out of the way.'] },
+          },
+          {
+            drawings: ['ship-sectors'],
+            da: { title: 'Det har du lært', text: [
+              'Rødt og grønt: skibet kommer lige mod dig.',
+              'Kun rødt: du ser bagbord side. Kun grønt: du ser styrbord side.',
+              'Kun ét hvidt: du ser det som regel agterfra.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'Red and green: the ship is coming straight at you.',
+              'Only red: you see the port side. Only green: you see the starboard side.',
+              'Only one white: you usually see it from astern.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'motor-og-sejl',
+    lesson: 'skibe',
+    part: 2,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: 330, z: 2080, heading: 265 },
+    da: { title: 'Motor eller sejl', text: 'Et eller to toplys, sejlskibe og sejlskib for motor' },
+    en: { title: 'Power or sail', text: 'One or two masthead lights, sailing vessels, and sail with engine' },
+    steps: [
+      {
+        cards: [
+          {
+            view: 'nordhav',
+            night: false,
+            da: { title: 'Et stort maskindrevet skib', text: [
+              'Nordhav er 110 m lang. Et almindeligt maskindrevet skib viser ikke noget dagsignal, når det sejler.',
+              'Om natten er der til gengæld forskel på store og små skibe.',
+            ] },
+            en: { title: 'A big power-driven vessel', text: [
+              'Nordhav is 110 m long. An ordinary power-driven vessel shows no day shape when it is sailing.',
+              'At night, though, there is a difference between big and small ships.',
+            ] },
+          },
+          {
+            view: 'nordhav',
+            night: true,
+            da: { title: 'To toplys', text: [
+              'Er skibet 50 m eller længere, skal det have to toplys. Det agterste sidder højest.',
+              'Er det under 50 m, er ét toplys nok, men det må godt have to.',
+            ] },
+            en: { title: 'Two masthead lights', text: [
+              'A ship of 50 m or more must have two masthead lights. The after one is the higher.',
+              'Under 50 m one masthead light is enough, but it may have two.',
+            ] },
+          },
+          {
+            view: 'nordhav',
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['Toplysene kan ses, længe før sidelysene. Det laveste er til venstre, og det højeste er til højre. Hvilken vej sejler skibet?'],
+              options: ['Mod venstre', 'Mod højre'],
+              why: ['Rigtigt. Det forreste toplys er det laveste, så stævnen er til venstre. Det røde sidelys passer med det.', 'Nej. Det højeste toplys sidder agter. Prøv igen.'] },
+            en: { title: 'Try it', text: ['The masthead lights can be seen long before the sidelights. The lower one is to the left and the higher one to the right. Which way is the ship going?'],
+              options: ['To the left', 'To the right'],
+              why: ['Correct. The forward masthead light is the lower one, so the bow is to the left. The red sidelight agrees.', 'No. The higher masthead light is aft. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 75, z: 1890, r: 22 },
+        look: 'havblik',
+        da: { goal: 'Sejl agten om Nordhav til den grønne søjle' },
+        en: { goal: 'Sail astern of Nordhav to the green column' },
+        cards: [
+          {
+            view: 'havblik',
+            answer: 1,
+            da: { title: 'Hvad er det for et skib?', text: ['Du ser et grønt sidelys, men ikke noget toplys. Hvad er det?'],
+              options: ['Et maskindrevet skib', 'Et sejlskib'],
+              why: ['Nej. Et maskindrevet skib har toplys. Prøv igen.', 'Rigtigt. Et sejlskib viser sidelys og agterlys, men ikke toplys.'] },
+            en: { title: 'What kind of vessel is it?', text: ['You see a green sidelight but no masthead light. What is it?'],
+              options: ['A power-driven vessel', 'A sailing vessel'],
+              why: ['No. A power-driven vessel has a masthead light. Try again.', 'Correct. A sailing vessel shows sidelights and a sternlight, but no masthead light.'] },
+          },
+          {
+            view: 'havblik',
+            night: false,
+            da: { title: 'Sejlbåden Havblik', text: [
+              'Her er hun om dagen. Et sejlskib under sejl har ikke noget dagsignal. Man kan jo se sejlene.',
+              'Er sejlbåden under 20 m, må sidelys og agterlys sidde samlet i én lanterne i mastetoppen.',
+            ] },
+            en: { title: 'The sailing boat Havblik', text: [
+              'Here she is by day. A vessel under sail has no day shape. You can see the sails.',
+              'If the sailing boat is under 20 m, the sidelights and sternlight may be combined in one lantern at the masthead.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -60, z: 2040, r: 22 },
+        look: 'solvej',
+        da: { goal: 'Sejl hen mod den næste sejlbåd' },
+        en: { goal: 'Sail towards the next sailing boat' },
+        cards: [
+          {
+            view: 'solvej',
+            answer: 1,
+            da: { title: 'En sort kegle', text: ['Solvej har sejl oppe. Men foran masten hænger en sort kegle med spidsen nedad. Hvad betyder den?'],
+              options: ['Hun ligger for anker', 'Hun bruger også motor', 'Hun fisker'],
+              why: ['Nej. Så ville det være en kugle, og sejlene ville være nede. Prøv igen.', 'Rigtigt. Med motoren i gang er hun et maskindrevet skib, også selv om sejlene er oppe. Så skal hun også vige som et maskindrevet skib.', 'Nej. Et fiskeskib viser to kegler med spidserne mod hinanden. Prøv igen.'] },
+            en: { title: 'A black cone', text: ['Solvej has a sail up. But in front of the mast hangs a black cone, point down. What does it mean?'],
+              options: ['She is at anchor', 'She is also using her engine', 'She is fishing'],
+              why: ['No. That would be a ball, and the sails would be down. Try again.', 'Correct. With the engine running she is a power-driven vessel, even with the sails up. So she must also give way like one.', 'No. A fishing vessel shows two cones with their points together. Try again.'] },
+          },
+          {
+            view: 'solvej',
+            night: true,
+            da: { title: 'Samme båd om natten', text: [
+              'Nu viser hun toplys sammen med sidelyset. Du kan altså kende forskel på toplyset.',
+              'Toplys betyder motor. Intet toplys betyder sejl.',
+            ] },
+            en: { title: 'The same boat at night', text: [
+              'Now she shows a masthead light together with the sidelight. So the masthead light tells the difference.',
+              'Masthead light means engine. No masthead light means sail.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -230, z: 1890, r: 22 },
+        look: 'smut',
+        da: { goal: 'Sejl hen mod den lille båd' },
+        en: { goal: 'Sail towards the small boat' },
+        cards: [
+          {
+            view: 'smut',
+            answer: 2,
+            da: { title: 'Prøv selv', text: ['Rødt, grønt og et hvidt lys over. Hvad ser du?'],
+              options: ['Et sejlskib på vej mod dig', 'Et maskindrevet skib på vej væk', 'Et maskindrevet skib på vej mod dig'],
+              why: ['Nej. Et sejlskib har ikke det hvide lys over sidelysene. Prøv igen.', 'Nej. Så kunne du ikke se sidelysene. Prøv igen.', 'Rigtigt. Rødt og grønt på samme tid: den kommer lige mod dig. Det hvide lys over: den sejler for motor.'] },
+            en: { title: 'Try it', text: ['Red, green and a white light above. What do you see?'],
+              options: ['A sailing vessel coming towards you', 'A power-driven vessel going away', 'A power-driven vessel coming towards you'],
+              why: ['No. A sailing vessel does not have the white light above the sidelights. Try again.', 'No. Then you could not see the sidelights. Try again.', 'Correct. Red and green at the same time: it is coming straight at you. The white light above: it is under power.'] },
+          },
+          {
+            view: 'smut',
+            night: false,
+            da: { title: 'Små motorbåde', text: [
+              'Smut er 8 m lang. Under 12 m må en motorbåd nøjes med sidelys og ét hvidt lys, der kan ses hele vejen rundt.',
+              'Det hvide lys gør det ud for både toplys og agterlys.',
+            ] },
+            en: { title: 'Small motorboats', text: [
+              'Smut is 8 m long. Under 12 m a motorboat may make do with sidelights and one white light that can be seen all the way round.',
+              'The white light does the work of both masthead light and sternlight.',
+            ] },
+          },
+          {
+            drawings: ['shapes:cone-down', 'ship-sectors'],
+            da: { title: 'Det har du lært', text: [
+              'Toplys: maskindrevet skib. Intet toplys: sejlskib.',
+              'To toplys: det forreste er lavest og viser, hvilken vej skibet sejler.',
+              'Kegle med spidsen nedad: sejlskib, der også bruger motor.',
+            ], captions: ['Sejl og motor', 'Lanterner'] },
+            en: { title: 'What you have learned', text: [
+              'Masthead light: power-driven vessel. No masthead light: sailing vessel.',
+              'Two masthead lights: the forward one is lower and shows which way the ship is going.',
+              'Cone, point down: a sailing vessel that is also using her engine.',
+            ], captions: ['Sail and engine', 'Lights'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'fiskeri-og-anker',
+    lesson: 'skibe',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -400, z: 2080, heading: 247 },
+    da: { title: 'Fiskeskibe og ankerliggere', text: 'Kegler, kugler og lys, der ses hele vejen rundt' },
+    en: { title: 'Fishing and anchored vessels', text: 'Cones, balls and all-round lights' },
+    steps: [
+      {
+        cards: [
+          {
+            view: 'havoern',
+            answer: 0,
+            da: { title: 'To kegler', text: ['I masten hænger to sorte kegler med spidserne mod hinanden, som et timeglas. Hvad er det for et skib?'],
+              options: ['Et fiskeskib, der fisker', 'Et sejlskib for motor', 'Et skib for anker'],
+              why: ['Rigtigt. Skibet er i gang med at fiske med redskaber, så det har svært ved at vige. Hold godt klar.', 'Nej. Det viser én kegle med spidsen nedad. Prøv igen.', 'Nej. Det viser en kugle. Prøv igen.'] },
+            en: { title: 'Two cones', text: ['In the mast hang two black cones with their points together, like an hourglass. What kind of vessel is it?'],
+              options: ['A vessel engaged in fishing', 'A sailing vessel using her engine', 'A vessel at anchor'],
+              why: ['Correct. She is fishing with gear out, so it is hard for her to give way. Keep well clear.', 'No. That is one cone, point down. Try again.', 'No. That is a ball. Try again.'] },
+          },
+          {
+            view: 'havoern',
+            night: true,
+            da: { title: 'Grønt over hvidt: trawler', text: [
+              'Om natten viser en trawler grønt over hvidt. De to lys kan ses hele vejen rundt.',
+              'Når den sejler, viser den også sidelys og agterlys.',
+              'Trawlen slæber langt bagefter, så gå ikke tæt agten om.',
+            ] },
+            en: { title: 'Green over white: trawler', text: [
+              'At night a trawler shows green over white. The two lights can be seen all the way round.',
+              'When she is making way she also shows sidelights and a sternlight.',
+              'The trawl drags far behind, so do not pass close astern.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -540, z: 1890, r: 22 },
+        look: 'soerine',
+        da: { goal: 'Sejl mod nordvest til det næste fiskeskib' },
+        en: { goal: 'Sail north-west to the next fishing vessel' },
+        cards: [
+          {
+            view: 'soerine',
+            answer: 1,
+            da: { title: 'Rødt over hvidt', text: ['Her er det øverste lys rødt. Skibet fisker også. Hvad er forskellen?'],
+              options: ['Det trawler også, bare den anden vej', 'Det fisker med andet end trawl, for eksempel garn', 'Det er færdigt med at fiske'],
+              why: ['Nej. En trawler viser altid grønt over hvidt. Prøv igen.', 'Rigtigt. Rødt over hvidt er fiskeri med andet end trawl. Der kan stå garn og bøjer i nærheden.', 'Nej. Så ville det vise de samme lys som andre maskindrevne skibe. Prøv igen.'] },
+            en: { title: 'Red over white', text: ['Here the upper light is red. This vessel is fishing too. What is the difference?'],
+              options: ['She is also trawling, just the other way', 'She is fishing with something other than a trawl, such as nets', 'She has finished fishing'],
+              why: ['No. A trawler always shows green over white. Try again.', 'Correct. Red over white is fishing with something other than a trawl. There may be nets and buoys nearby.', 'No. Then she would show the same lights as other power-driven vessels. Try again.'] },
+          },
+          {
+            view: 'soerine',
+            night: false,
+            da: { title: 'Samme signal om dagen', text: [
+              'Om dagen viser alle fiskeskibe, der fisker, de to kegler. Du kan altså ikke se på signalet, om det er trawl eller garn.',
+              'Bag Sørine ligger bøjerne på hendes garn.',
+            ] },
+            en: { title: 'The same signal by day', text: [
+              'By day all vessels engaged in fishing show the two cones. So the signal does not tell you whether it is a trawl or nets.',
+              'Behind Sørine are the buoys on her nets.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -740, z: 2050, r: 22 },
+        look: 'baltica',
+        da: { goal: 'Sejl mod sydvest til det store skib' },
+        en: { goal: 'Sail south-west to the big ship' },
+        cards: [
+          {
+            view: 'baltica',
+            answer: 2,
+            da: { title: 'Én sort kugle', text: ['Baltica har én sort kugle i forskibet. Hvad betyder den?'],
+              options: ['Hun kan ikke styre', 'Hun er på grund', 'Hun ligger for anker'],
+              why: ['Nej. Det er to kugler. Prøv igen.', 'Nej. Det er tre kugler. Prøv igen.', 'Rigtigt. Én kugle forude betyder, at skibet ligger for anker.'] },
+            en: { title: 'One black ball', text: ['Baltica has one black ball in the forepart. What does it mean?'],
+              options: ['She cannot steer', 'She is aground', 'She is at anchor'],
+              why: ['No. That is two balls. Try again.', 'No. That is three balls. Try again.', 'Correct. One ball forward means that the ship is at anchor.'] },
+          },
+          {
+            view: 'baltica',
+            night: true,
+            answer: 1,
+            da: { title: 'To ankerlys', text: ['Et skib på 50 m eller mere viser to hvide lys, når det ligger for anker. Det forreste sidder højest, altså omvendt af toplys. Hvor er stævnen på Baltica?'],
+              options: ['Til venstre', 'Til højre'],
+              why: ['Nej. Til venstre er det laveste lys, og det sidder agter. Prøv igen.', 'Rigtigt. Det højeste ankerlys er forrest, og det er til højre. Der er ingen sidelys, for skibet sejler ikke.'] },
+            en: { title: 'Two anchor lights', text: ['A ship of 50 m or more shows two white lights when at anchor. The forward one is the higher, the opposite of masthead lights. Where is the bow of Baltica?'],
+              options: ['To the left', 'To the right'],
+              why: ['No. To the left is the lower light, and that one is aft. Try again.', 'Correct. The higher anchor light is forward, and it is to the right. There are no sidelights, as the ship is not sailing.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -745, z: 1860, r: 22 },
+        look: 'terna',
+        da: { goal: 'Sejl mod nord til det enlige hvide lys' },
+        en: { goal: 'Sail north to the single white light' },
+        cards: [
+          {
+            view: 'terna',
+            answer: 2,
+            da: { title: 'Kun ét hvidt lys', text: ['Du ser ét hvidt lys og ikke andet. Hvad kan det være?'],
+              options: ['Kun et skib set agterfra', 'Kun et skib for anker', 'Det kan være begge dele'],
+              why: ['Næsten. Det kan også være noget andet. Prøv igen.', 'Næsten. Det kan også være noget andet. Prøv igen.', 'Rigtigt. Et agterlys og ankerlyset på et skib under 50 m ser ens ud. Hold øje med, om lyset flytter sig, og hold god afstand.'] },
+            en: { title: 'Only one white light', text: ['You see one white light and nothing else. What can it be?'],
+              options: ['Only a ship seen from astern', 'Only a ship at anchor', 'It can be either'],
+              why: ['Almost. It can also be something else. Try again.', 'Almost. It can also be something else. Try again.', 'Correct. A sternlight and the anchor light of a ship under 50 m look the same. Watch whether the light moves, and keep a good distance.'] },
+          },
+          {
+            view: 'terna',
+            night: false,
+            da: { title: 'En sejlbåd for anker', text: [
+              'Det var Terna, der ligger for anker. Under 50 m er ét hvidt lys nok.',
+              'Om dagen viser hun en sort kugle, ligesom de store skibe. Det skal du også huske på din egen båd.',
+            ] },
+            en: { title: 'A sailing boat at anchor', text: [
+              'It was Terna, lying at anchor. Under 50 m one white light is enough.',
+              'By day she shows a black ball, just like the big ships. Remember that on your own boat too.',
+            ] },
+          },
+          {
+            drawings: ['shapes:cone-down,cone-up', 'lamps:green,white', 'lamps:red,white', 'shapes:ball'],
+            da: { title: 'Det har du lært', text: [
+              'To kegler med spidserne sammen: et skib, der fisker.',
+              'Grønt over hvidt: trawler. Rødt over hvidt: andet fiskeri.',
+              'Én kugle: for anker. Om natten ét eller to hvide lys, det forreste højest.',
+            ], captions: ['Fisker', 'Trawl', 'Andet', 'Anker'] },
+            en: { title: 'What you have learned', text: [
+              'Two cones with their points together: a vessel engaged in fishing.',
+              'Green over white: trawler. Red over white: other fishing.',
+              'One ball: at anchor. At night one or two white lights, the forward one higher.',
+            ], captions: ['Fishing', 'Trawl', 'Other', 'Anchor'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'begraenset-manoevre',
+    lesson: 'skibe',
+    part: 4,
+    show: ['compass', 'minimap'],
+    start: { x: -930, z: 1720, heading: 242 },
+    da: { title: 'Skibe, der ikke kan vige', text: 'Ikke under kommando, begrænset manøvreevne, dybgang og på grund' },
+    en: { title: 'Ships that cannot give way', text: 'Not under command, restricted, constrained by draught and aground' },
+    steps: [
+      {
+        cards: [
+          {
+            view: 'kirsten',
+            answer: 1,
+            da: { title: 'To sorte kugler', text: ['Kirsten viser to kugler over hinanden. Én kugle var et skib for anker. Hvad er to?'],
+              options: ['Hun ligger for to ankre', 'Hun er ikke under kommando', 'Hun er på grund'],
+              why: ['Nej. Et skib for anker viser altid kun én kugle. Prøv igen.', 'Rigtigt. Noget er gået galt, for eksempel roret eller motoren, så hun kan ikke vige for nogen.', 'Nej. Det er tre kugler. Prøv igen.'] },
+            en: { title: 'Two black balls', text: ['Kirsten shows two balls, one above the other. One ball was a ship at anchor. What are two?'],
+              options: ['She is lying to two anchors', 'She is not under command', 'She is aground'],
+              why: ['No. A ship at anchor always shows just one ball. Try again.', 'Correct. Something has gone wrong, such as the rudder or the engine, so she cannot give way to anyone.', 'No. That is three balls. Try again.'] },
+          },
+          {
+            view: 'kirsten',
+            night: true,
+            da: { title: 'To røde lys', text: [
+              'Om natten viser hun to røde lys over hinanden, hele vejen rundt.',
+              'Hun ligger stille i vandet. Gør hun fart, viser hun også sidelys og agterlys, men ikke toplys.',
+              'Det er ikke et nødsignal. Hold godt klar af hende.',
+            ] },
+            en: { title: 'Two red lights', text: [
+              'At night she shows two red lights, one above the other, all the way round.',
+              'She lies still in the water. When making way she also shows sidelights and a sternlight, but no masthead light.',
+              'It is not a distress signal. Keep well clear of her.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -950, z: 1520, r: 22 },
+        look: 'kabel',
+        da: { goal: 'Sejl mod nord til det næste skib' },
+        en: { goal: 'Sail north to the next ship' },
+        cards: [
+          {
+            view: 'kabel',
+            answer: 0,
+            da: { title: 'Rødt, hvidt, rødt', text: ['Tre lys over hinanden: rødt, hvidt og rødt. Hvad fortæller de?'],
+              options: ['Skibet er optaget af et arbejde og kan ikke vige', 'Skibet er ikke under kommando', 'Skibet fisker'],
+              why: ['Rigtigt. Det kaldes begrænset manøvreevne. Lone lægger kabel på havbunden. Det kan også være dykkere eller uddybning.', 'Nej. Det er to røde lys. Prøv igen.', 'Nej. Det er grønt eller rødt over hvidt, kun to lys. Prøv igen.'] },
+            en: { title: 'Red, white, red', text: ['Three lights, one above the other: red, white and red. What do they tell you?'],
+              options: ['The ship is busy with work and cannot give way', 'The ship is not under command', 'The ship is fishing'],
+              why: ['Correct. It is called restricted in her ability to manoeuvre. Lone is laying a cable on the seabed. It can also be divers or dredging.', 'No. That is two red lights. Try again.', 'No. That is green or red over white, only two lights. Try again.'] },
+          },
+          {
+            view: 'kabel',
+            night: false,
+            da: { title: 'Kugle, diamant, kugle', text: [
+              'Om dagen hænger der en kugle, en diamant og en kugle på samme måde som de tre lys.',
+              'Lone ligger stille nu. Når hun gør fart, viser hun også toplys, sidelys og agterlys om natten.',
+            ] },
+            en: { title: 'Ball, diamond, ball', text: [
+              'By day there are a ball, a diamond and a ball, arranged like the three lights.',
+              'Lone is lying still now. When making way she also shows masthead lights, sidelights and a sternlight at night.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -1205, z: 1640, r: 22 },
+        look: 'atlantic',
+        da: { goal: 'Sejl mellem de to skibe til den grønne søjle' },
+        en: { goal: 'Sail between the two ships to the green column' },
+        cards: [
+          {
+            view: 'atlantic',
+            answer: 2,
+            da: { title: 'En cylinder', text: ['Atlantic er tungt lastet og sejler i en smal, dyb rende. Over broen har hun en sort cylinder. Hvad betyder den?'],
+              options: ['Hun er på grund', 'Hun slæber noget', 'Hun er hæmmet af sin dybgang'],
+              why: ['Nej. Hun sejler, og på grund er tre kugler. Prøv igen.', 'Nej. Et langt slæb viser en diamant. Prøv igen.', 'Rigtigt. Hun stikker så dybt, at hun ikke kan dreje ud af renden. Undgå at komme i vejen for hende.'] },
+            en: { title: 'A cylinder', text: ['Atlantic is heavily loaded and is sailing in a narrow, deep channel. Above the bridge she has a black cylinder. What does it mean?'],
+              options: ['She is aground', 'She is towing something', 'She is constrained by her draught'],
+              why: ['No. She is sailing, and aground is three balls. Try again.', 'No. A long tow shows a diamond. Try again.', 'Correct. She is so deep that she cannot turn out of the channel. Keep out of her way.'] },
+          },
+          {
+            view: 'atlantic',
+            night: true,
+            da: { title: 'Tre røde lys', text: [
+              'Om natten viser hun tre røde lys over hinanden sammen med de almindelige lys: to toplys, sidelys og agterlys.',
+              'Husk forskellen: to røde kan ikke styre, tre røde kan ikke forlade det dybe vand.',
+            ] },
+            en: { title: 'Three red lights', text: [
+              'At night she shows three red lights, one above the other, together with the ordinary lights: two masthead lights, sidelights and a sternlight.',
+              'Remember the difference: two reds cannot steer, three reds cannot leave the deep water.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -1235, z: 1850, r: 22 },
+        look: 'marie',
+        da: { goal: 'Sejl mod syd til det sidste skib' },
+        en: { goal: 'Sail south to the last ship' },
+        cards: [
+          {
+            view: 'marie',
+            answer: 0,
+            da: { title: 'Prøv selv', text: ['To røde lys over hinanden og to hvide ankerlys. Hvad er der sket med Marie?'],
+              options: ['Hun er på grund', 'Hun er ikke under kommando', 'Hun ligger bare for anker'],
+              why: ['Rigtigt. Ankerlys og to røde lys betyder på grund. Så er der lavt vand, hvor hun ligger. Sejl ikke derhen.', 'Nej. Så ville der ikke være ankerlys. Prøv igen.', 'Nej. Så ville der ikke være røde lys. Prøv igen.'] },
+            en: { title: 'Try it', text: ['Two red lights, one above the other, and two white anchor lights. What has happened to Marie?'],
+              options: ['She is aground', 'She is not under command', 'She is just at anchor'],
+              why: ['Correct. Anchor lights and two red lights mean aground. So the water is shallow where she lies. Do not sail there.', 'No. Then there would be no anchor lights. Try again.', 'No. Then there would be no red lights. Try again.'] },
+          },
+          {
+            view: 'marie',
+            night: false,
+            da: { title: 'Tre sorte kugler', text: ['Om dagen viser et skib på grund tre kugler over hinanden.'] },
+            en: { title: 'Three black balls', text: ['By day a ship aground shows three balls, one above the other.'] },
+          },
+          {
+            drawings: ['shapes:ball', 'shapes:ball,ball', 'shapes:ball,ball,ball', 'shapes:ball,diamond,ball'],
+            da: { title: 'Tæl kuglerne', text: [
+              'Én kugle: for anker. To: ikke under kommando. Tre: på grund.',
+              'Kugle, diamant, kugle: begrænset manøvreevne. Cylinder: hæmmet af sin dybgang.',
+              'Om natten: to røde, rødt-hvidt-rødt og tre røde.',
+            ], captions: ['Anker', 'Kan ikke styre', 'På grund', 'Arbejder'] },
+            en: { title: 'Count the balls', text: [
+              'One ball: at anchor. Two: not under command. Three: aground.',
+              'Ball, diamond, ball: restricted in her ability to manoeuvre. Cylinder: constrained by her draught.',
+              'At night: two reds, red-white-red and three reds.',
+            ], captions: ['Anchor', 'Cannot steer', 'Aground', 'Working'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'slaeb-og-uddybning',
+    lesson: 'skibe',
+    part: 5,
+    show: ['compass', 'minimap'],
+    start: { x: -1255, z: 2130, heading: 170 },
+    da: { title: 'Slæb, lods og uddybning', text: 'Diamanter, lodsskib og den frie side ved uddybning' },
+    en: { title: 'Towing, pilot and dredging', text: 'Diamonds, pilot vessel and the clear side of a dredger' },
+    steps: [
+      {
+        cards: [
+          {
+            view: 'bjoern',
+            da: { title: 'En diamant', text: [
+              'Slæbebåden Bjørn viser en sort diamant. Det betyder, at slæbet er over 200 m langt.',
+              'Længden måles fra slæbebådens agterende til agterenden af det sidste, der slæbes. Er slæbet kortere, er der ikke noget dagsignal.',
+            ] },
+            en: { title: 'A diamond', text: [
+              'The tug Bjørn shows a black diamond. It means that the tow is more than 200 m long.',
+              'The length is measured from the stern of the tug to the stern of the last thing towed. A shorter tow has no day shape.',
+            ] },
+          },
+          {
+            view: 'pram',
+            answer: 1,
+            da: { title: 'Og her er slæbet', text: ['Langt bagefter kommer prammen. Den viser også en diamant. Der er god plads mellem de to. Må du sejle ind imellem?'],
+              options: ['Ja, hvis jeg skynder mig', 'Nej, aldrig'],
+              why: ['Nej. Slæbelinen ligger lige i eller under vandet, hvor du ikke kan se den. Prøv igen.', 'Rigtigt. Slæbelinen hænger lige i eller under vandet. Gå altid uden om hele slæbet.'] },
+            en: { title: 'And here is the tow', text: ['Far behind comes the barge. It shows a diamond too. There is plenty of room between the two. May you sail in between?'],
+              options: ['Yes, if I hurry', 'No, never'],
+              why: ['No. The tow line lies just at or under the surface, where you cannot see it. Try again.', 'Correct. The tow line hangs just at or under the surface. Always go round the whole tow.'] },
+          },
+          {
+            view: 'bjoern',
+            night: true,
+            da: { title: 'Tre toplys', text: [
+              'Om natten viser Bjørn tre toplys over hinanden, fordi slæbet er over 200 m. Er det kortere, er der to.',
+              'Agter har slæbebåden et gult slæbelys over agterlyset. Det kan kun ses agterfra.',
+            ] },
+            en: { title: 'Three masthead lights', text: [
+              'At night Bjørn shows three masthead lights in a vertical line, because the tow is more than 200 m. For a shorter tow there are two.',
+              'Astern the tug has a yellow towing light above the sternlight. It can only be seen from astern.',
+            ] },
+          },
+          {
+            view: 'pram',
+            da: { title: 'Prammen er svær at se', text: [
+              'Et skib, der slæbes, viser kun sidelys og agterlys. Det har ikke noget toplys.',
+              'Ser du to eller tre toplys over hinanden, så led efter det, der kommer bagefter.',
+            ] },
+            en: { title: 'The barge is hard to see', text: [
+              'A vessel being towed shows only sidelights and a sternlight. It has no masthead light.',
+              'If you see two or three masthead lights in a vertical line, look for what comes behind.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -930, z: 2190, r: 22 },
+        look: 'lods',
+        da: { goal: 'Sejl mod øst til den grønne søjle, nord om slæbet' },
+        en: { goal: 'Sail east to the green column, north of the tow' },
+        cards: [
+          {
+            view: 'lods',
+            answer: 0,
+            da: { title: 'Hvidt over rødt', text: ['Her er det hvide lys øverst og det røde under. Hvad er det?'],
+              options: ['Et lodsskib', 'Et fiskeskib med garn', 'En trawler'],
+              why: ['Rigtigt. Et lodsskib i tjeneste viser hvidt over rødt, og når det sejler, også sidelys og agterlys.', 'Nej. Det er omvendt: rødt over hvidt. Prøv igen.', 'Nej. Det er grønt over hvidt. Prøv igen.'] },
+            en: { title: 'White over red', text: ['Here the white light is on top and the red one below. What is it?'],
+              options: ['A pilot vessel', 'A fishing vessel with nets', 'A trawler'],
+              why: ['Correct. A pilot vessel on duty shows white over red, and when under way also sidelights and a sternlight.', 'No. That is the other way round: red over white. Try again.', 'No. That is green over white. Try again.'] },
+          },
+          {
+            view: 'lods',
+            night: false,
+            da: { title: 'Lodsskibet om dagen', text: [
+              'Reglerne kræver ikke noget dagsignal af et lodsskib. Men der står ofte PILOT på siden.',
+              'Det har ingen særlige rettigheder. Det skal vige efter de samme regler som andre maskindrevne skibe.',
+            ] },
+            en: { title: 'The pilot vessel by day', text: [
+              'The rules require no day shape of a pilot vessel. But it often has PILOT written on its side.',
+              'It has no special rights. It must give way by the same rules as other power-driven vessels.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -715, z: 2200, r: 22 },
+        look: 'graeveren',
+        da: { goal: 'Sejl mod øst mod uddybningsfartøjet' },
+        en: { goal: 'Sail east towards the dredger' },
+        cards: [
+          {
+            view: 'graeveren',
+            answer: 1,
+            da: { title: 'Hvilken side er fri?', text: ['Kolding uddyber. Øverst hænger kugle, diamant, kugle. På den ene side er der to kugler og på den anden to diamanter. Hvor må du sejle forbi?'],
+              options: ['Til venstre, ved de to kugler', 'Til højre, ved de to diamanter'],
+              why: ['Nej. Kuglerne viser, hvor der er en hindring. Her ligger der rør i vandet. Prøv igen.', 'Rigtigt. To diamanter viser den side, hvor man kan passere.'] },
+            en: { title: 'Which side is clear?', text: ['Kolding is dredging. At the top are ball, diamond, ball. On one side there are two balls and on the other two diamonds. Where may you pass?'],
+              options: ['To the left, by the two balls', 'To the right, by the two diamonds'],
+              why: ['No. The balls show where there is an obstruction. Here there are pipes in the water. Try again.', 'Correct. Two diamonds show the side where you can pass.'] },
+          },
+          {
+            view: 'graeveren',
+            night: true,
+            da: { title: 'Samme signal om natten', text: [
+              'Rødt-hvidt-rødt øverst: begrænset manøvreevne. To røde lys: hindring. To grønne lys: her kan du passere.',
+              'Sejl forbi på den frie side.',
+            ] },
+            en: { title: 'The same signal at night', text: [
+              'Red-white-red at the top: restricted in her ability to manoeuvre. Two red lights: obstruction. Two green lights: here you can pass.',
+              'Sail past on the clear side.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -570, z: 2255, r: 28, hidden: true },
+        look: 'graeveren',
+        wrong: {
+          at: { x: -570, z: 2150, r: 45 },
+          da: 'Du er på siden med de to røde lys. Her ligger der rør i vandet. Sejl tilbage, og gå forbi på siden med de to grønne.',
+          en: 'You are on the side with the two red lights. There are pipes in the water here. Sail back and pass on the side with the two green ones.',
+        },
+        da: { goal: 'Sejl forbi på den side, hvor man kan passere' },
+        en: { goal: 'Sail past on the side where you can pass' },
+      },
+      {
+        at: { x: -420, z: 2230, r: 25 },
+        da: { goal: 'Godt. Sejl videre mod øst til den grønne søjle' },
+        en: { goal: 'Good. Sail on east to the green column' },
+        cards: [
+          {
+            view: 'soeloeven',
+            da: { title: 'Tre grønne lys', text: [
+              'Langt mod øst ligger en minerydder. Den viser tre grønne lys: ét i mastetoppen og ét ved hver ende af råen.',
+              'Der er miner i vandet. Kom aldrig nærmere end 1000 m.',
+            ] },
+            en: { title: 'Three green lights', text: [
+              'Far to the east lies a vessel clearing mines. She shows three green lights: one at the masthead and one at each end of the yard.',
+              'There are mines in the water. Never come closer than 1000 m.',
+            ] },
+          },
+          {
+            view: 'soeloeven',
+            night: false,
+            da: { title: 'Tre kugler i en trekant', text: [
+              'Om dagen hænger der tre kugler de samme steder.',
+              'Forveksl dem ikke med et skib på grund. Der hænger de tre kugler lige under hinanden.',
+            ] },
+            en: { title: 'Three balls in a triangle', text: [
+              'By day three balls hang in the same places.',
+              'Do not confuse them with a ship aground. There the three balls hang in a vertical line.',
+            ] },
+          },
+          {
+            drawings: ['lamps:red,white,red'],
+            answer: 2,
+            da: { title: 'Kan du huske dem?', text: ['Hvad betyder rødt-hvidt-rødt?'],
+              options: ['På grund', 'Ikke under kommando', 'Begrænset manøvreevne', 'Hæmmet af sin dybgang'],
+              why: ['Nej. Det er to røde lys og ankerlys. Prøv igen.', 'Nej. Det er to røde lys. Prøv igen.', 'Rigtigt. Skibet er i gang med et arbejde og kan ikke vige.', 'Nej. Det er tre røde lys. Prøv igen.'] },
+            en: { title: 'Can you remember them?', text: ['What does red-white-red mean?'],
+              options: ['Aground', 'Not under command', 'Restricted in her ability to manoeuvre', 'Constrained by her draught'],
+              why: ['No. That is two red lights and anchor lights. Try again.', 'No. That is two red lights. Try again.', 'Correct. The ship is busy with work and cannot give way.', 'No. That is three red lights. Try again.'] },
+          },
+          {
+            drawings: ['shapes:ball,ball'],
+            answer: 1,
+            da: { title: 'Og den her?', text: ['Et skib viser to kugler over hinanden. Hvad er det?'],
+              options: ['For anker', 'Ikke under kommando', 'På grund', 'Et langt slæb'],
+              why: ['Nej. Det er én kugle. Prøv igen.', 'Rigtigt. Skibet kan ikke vige, så hold klar.', 'Nej. Det er tre kugler. Prøv igen.', 'Nej. Det er en diamant. Prøv igen.'] },
+            en: { title: 'And this one?', text: ['A ship shows two balls, one above the other. What is it?'],
+              options: ['At anchor', 'Not under command', 'Aground', 'A long tow'],
+              why: ['No. That is one ball. Try again.', 'Correct. The ship cannot give way, so keep clear.', 'No. That is three balls. Try again.', 'No. That is a diamond. Try again.'] },
+          },
+          {
+            drawings: ['shapes:diamond', 'lamps:white,white,white', 'lamps:white,red', 'lamps:green,green'],
+            da: { title: 'Nu kender du skibene', text: [
+              'Diamant og tre toplys: slæb over 200 m. Hvidt over rødt: lodsskib.',
+              'Uddybning: gå forbi ved to diamanter eller to grønne lys.',
+              'Er du i tvivl om, hvad du ser, så hold god afstand.',
+            ], captions: ['Langt slæb', 'Langt slæb', 'Lods', 'Fri side'] },
+            en: { title: 'Now you know the ships', text: [
+              'Diamond and three masthead lights: a tow of more than 200 m. White over red: pilot vessel.',
+              'Dredging: pass by the two diamonds or the two green lights.',
+              'If you are in doubt about what you see, keep a good distance.',
+            ], captions: ['Long tow', 'Long tow', 'Pilot', 'Clear side'] },
           },
         ],
       },

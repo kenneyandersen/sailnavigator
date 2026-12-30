@@ -6,6 +6,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
+ * shipView(id) => a canvas with that ship seen through binoculars, or null; main.js keeps it alive.
  * lightClock(id) => the seconds that light on the map counts its pattern in.
  * lineBearing(id) => the direction (degrees) in which that båkelinje is sailed.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
@@ -17,7 +18,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, lightClock, offLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, lightClock, offLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -62,7 +63,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, line
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
-    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
+    const pics = [...(c.view ? [shipView(c.view)] : []), ...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
       ...(c.drawings || []).map(createDrawing)];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
@@ -74,6 +75,8 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, line
       }
       return fig;
     }));
+    $('.lesson-pics').classList.toggle('wide', !!c.view);
+    cardEl.classList.toggle('with-view', !!c.view);
     $('.lesson-text').replaceChildren(...words.text.map((line) => {
       const p = document.createElement('p');
       p.textContent = line;
@@ -251,7 +254,7 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, line
      * the card tells about; while sailing it is what the eye button keeps in view.
      */
     get focus() {
-      if (card >= 0) { const c = cards()[card]; return c.look ?? c.inStepWith ?? null; }
+      if (card >= 0) { const c = cards()[card]; return c.look ?? c.view ?? c.inStepWith ?? null; }
       const next = following();
       if (next) return { x: next.start.x, z: next.start.z };
       if (finished) return null;
@@ -259,6 +262,24 @@ export function createLesson({ lesson: first, picture, lightClock, offLine, line
       if (s.look === false) return null;
       const place = s.at && !s.at.hidden && !s.at.chartOnly ? { x: s.at.x, z: s.at.z } : null;
       return s.look ?? s.sector ?? s.until?.sector ?? (s.line && `${s.line}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
+    },
+    /** The id of what the card tells about, once its question (if any) is answered; otherwise null. */
+    get told() { return card >= 0 && solved() ? this.focus : null; },
+    /**
+     * Is it night? As the part says, until a card changes it (`night`: true or false); then it stays so.
+     * Worked out from the card shown, so it is also right after "Tilbage" and after a jump.
+     */
+    get night() {
+      let dark = !!lesson.night;
+      steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
+        if ((i < step || finished || (card >= 0 && j <= card)) && c.night !== undefined) dark = c.night;
+      }));
+      return dark;
+    },
+    /** The ids of the parts to be seen: this one, and the next one too when the boat is on its way to it. */
+    get partsInSight() {
+      const next = following();
+      return next ? [lesson.id, next.id] : [lesson.id];
     },
     /** Where to sail now: { x, z, r }, or null; part: the number of the next part, if it is its marker. */
     get target() {

@@ -1,0 +1,152 @@
+// The ships of the lesson "Skibe: lanterner og dagsignaler" (js/lessons.js), by part. Pure data and logic.
+// Each lies still or sails a short way when a card first tells about it, so what the student sees is always
+// the same. Coordinates as in js/lesson-world.js; the names are names of ships and the same in both languages.
+//
+// Places on board, [x, y, z] in metres from the middle of the ship at the waterline: x to starboard, y up, z aft.
+//   lanterns  what it shows at night: { c: colour, arc, at }. arc: 'masthead', 'port', 'starboard', 'stern', 'all'
+//   shapes    what it shows by day: { at (the top one), list: ['ball', 'diamond', 'cone-down', 'cone-up', 'cylinder'], r, gap }
+//   kn, run   the speed and how far it sails (m); none: it lies still
+//   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
+
+import { VESSEL_TYPES } from './traffic.js';
+
+const KNOT = 1852 / 3600;
+
+const masthead = (y, z) => ({ c: 'white', arc: 'masthead', at: [0, y, z] });
+const stern = (y, z) => ({ c: 'white', arc: 'stern', at: [0, y, z] });
+const sides = (x, y, z) => [{ c: 'red', arc: 'port', at: [-x, y, z] }, { c: 'green', arc: 'starboard', at: [x, y, z] }];
+/** All-round lights one above the other, the top one first. */
+const allRound = (colours, [x, y, z], gap) => colours.map((c, i) => ({ c, arc: 'all', at: [x, y - i * gap, z] }));
+
+// A small coaster (45–60 m): sidelights by the bridge, a signal mast amidships.
+const coasterSides = (L) => [...sides(5, 8.6, L * 0.26), stern(4, L / 2)];
+const coasterAnchor = (L) => [...allRound(['white'], [0, 13.4, -L * 0.3], 0), ...allRound(['white'], [0, 6.6, L * 0.47], 0)];
+
+export const LESSON_SHIPS = {
+  lanterner: [
+    // Under 50 m: one masthead light. She lies stopped, but not at anchor, so she shows the same lights as when sailing.
+    { id: 'frida', name: 'Frida', type: 'coaster', length: 45, beam: 10, x: 800, z: 1900, heading: 90, aim: { y: 7, h: 24 },
+      lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] },
+    { id: 'karla', name: 'Karla', type: 'coaster', length: 45, beam: 10, colour: 0x1f4e79, x: 415, z: 1720, heading: 0, kn: 5, run: 80, aim: { y: 7, h: 24 },
+      lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] },
+    { id: 'olga', name: 'Olga', type: 'coaster', length: 45, beam: 10, colour: 0x2e5d3a, x: 300, z: 1880, heading: 270, kn: 5, run: 70, aim: { y: 7, h: 24 },
+      lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] },
+  ],
+  'motor-og-sejl': [
+    { id: 'nordhav', name: 'Nordhav', type: 'cargo', x: 100, z: 2060, heading: 160, kn: 6, run: 60, aim: { y: 14, h: 60 },
+      lanterns: [masthead(24, -46.2), masthead(34, 39.6), ...sides(8.6, 17, 31), stern(8, 55)] },
+    { id: 'havblik', name: 'Havblik', type: 'sailboat', x: -60, z: 1890, heading: 0, kn: 3, run: 50, aim: { y: 7, h: 18 },
+      lanterns: [...sides(1.45, 1.4, -3.5), stern(1.3, 5)] },
+    { id: 'solvej', name: 'Solvej', type: 'sailboat', jib: false, x: -190, z: 2040, heading: 180, kn: 3, run: 45, aim: { y: 6.5, h: 16 },
+      shapes: [{ at: [0, 6.2, -3.2], list: ['cone-down'], r: 0.6 }],
+      lanterns: [masthead(8.5, -1.1), ...sides(1.45, 1.4, -3.5), stern(1.3, 5)] },
+    // Under 12 m: one white all-round light instead of masthead light and sternlight.
+    { id: 'smut', name: 'Smut', type: 'motorboat', x: -350, z: 1890, heading: 90, kn: 2, run: 30, aim: { y: 1.8, h: 8 },
+      lanterns: [...allRound(['white'], [0, 3.6, 0.2], 0), ...sides(1.35, 1.4, -1.5)] },
+  ],
+  'fiskeri-og-anker': [
+    { id: 'havoern', name: 'Havørn', type: 'trawler', x: -520, z: 2130, heading: 0, kn: 2.5, run: 35, aim: { y: 7, h: 16 },
+      lanterns: [...allRound(['green', 'white'], [0, 13, -2.2], 2.2), ...sides(3.1, 4.8, -3.3), stern(3, 11)] },
+    { id: 'soerine', name: 'Sørine', type: 'netter', x: -660, z: 1840, heading: 180, kn: 1.5, run: 15, aim: { y: 4, h: 10 },
+      lanterns: [...allRound(['red', 'white'], [0, 8, -1.2], 1.6), ...sides(1.9, 2.8, -1.8), stern(1.8, 6)] },
+    { id: 'baltica', name: 'Baltica', type: 'coaster', anchored: true, x: -885, z: 2050, heading: 30, aim: { y: 8, h: 24 },
+      shapes: [{ at: [0, 11.2, -24], list: ['ball'], r: 1.3 }],
+      lanterns: coasterAnchor(60) },
+    { id: 'terna', name: 'Terna', type: 'sailboat', sails: false, anchored: true, x: -865, z: 1850, heading: 60, aim: { y: 6.5, h: 16 },
+      shapes: [{ at: [0, 5, -3.4], list: ['ball'], r: 0.55 }],
+      lanterns: allRound(['white'], [0, 14.4, -0.8], 0) },
+  ],
+  'begraenset-manoevre': [
+    { id: 'kirsten', name: 'Kirsten', type: 'coaster', length: 45, beam: 10, colour: 0x3a3f4a, x: -1060, z: 1790, heading: 200, aim: { y: 10, h: 24 },
+      shapes: [{ at: [0, 17, -4], list: ['ball', 'ball'], r: 1.1, gap: 3.2 }],
+      lanterns: allRound(['red', 'red'], [0, 17.5, -4], 3.2) },
+    { id: 'kabel', name: 'Lone', type: 'cable', length: 50, beam: 11, colour: 0xd8d8d0, x: -1090, z: 1510, heading: 160, aim: { y: 11, h: 26 },
+      shapes: [{ at: [0, 18.6, -5], list: ['ball', 'diamond', 'ball'], r: 1.1, gap: 3.1 }],
+      lanterns: allRound(['red', 'white', 'red'], [0, 18.6, -5], 3.1) },
+    { id: 'atlantic', name: 'Atlantic', type: 'cargo', x: -1385, z: 1660, heading: 30, kn: 4, run: 35, aim: { y: 21, h: 40 },
+      shapes: [{ at: [0, 28, 31], list: ['cylinder'], r: 1.7 }],
+      lanterns: [masthead(24, -46.2), masthead(35, 39.6), ...allRound(['red', 'red', 'red'], [0, 31, 31], 4.5), ...sides(8.6, 17, 31), stern(8, 55)] },
+    { id: 'marie', name: 'Marie', type: 'coaster', aground: true, colour: 0x1f4e79, x: -1110, z: 1960, heading: 20, aim: { y: 11, h: 26 },
+      shapes: [{ at: [0, 18.6, -5], list: ['ball', 'ball', 'ball'], r: 1.1, gap: 3.1 }],
+      lanterns: [...coasterAnchor(60), ...allRound(['red', 'red'], [0, 20.4, -5], 3.4)] },
+  ],
+  'slaeb-og-uddybning': [
+    // A tow of more than 200 m from the stern of the tug to the stern of the barge.
+    { id: 'bjoern', name: 'Bjørn', type: 'tug', x: -1250, z: 2290, heading: 270, kn: 2.5, run: 35, towLine: 180, aim: { y: 7.6, h: 21 },
+      shapes: [{ at: [0, 13.4, 3], list: ['diamond'], r: 1 }],
+      lanterns: [masthead(15, -1), masthead(12.8, -1), masthead(10.6, -1), ...sides(3.9, 5.2, -4), stern(3.6, 13), { c: 'yellow', arc: 'stern', at: [0, 6, 13] }] },
+    { id: 'pram', name: 'Pram 7', type: 'barge', x: -1034, z: 2290, heading: 270, kn: 2.5, run: 35, aim: { y: 5, h: 16 },
+      shapes: [{ at: [0, 8.6, 0], list: ['diamond'], r: 1 }],
+      lanterns: [...sides(5.6, 3.2, -20), stern(3.2, 22)] },
+    { id: 'lods', name: 'Argus', type: 'pilot', x: -800, z: 2110, heading: 0, kn: 3, run: 45, aim: { y: 3.5, h: 9 },
+      lanterns: [...allRound(['white', 'red'], [0, 7.4, 0], 1.7), ...sides(1.9, 2.8, -1), stern(1.8, 6)] },
+    // Dredging: the south side (starboard) is free, on the north side lie the pontoon and the pipeline.
+    { id: 'graeveren', name: 'Kolding', type: 'dredger', x: -570, z: 2200, heading: 90, aim: { y: 10.5, h: 26 },
+      shapes: [{ at: [0, 18.8, 6], list: ['ball', 'diamond', 'ball'], r: 1, gap: 2.8 }, { at: [-8, 9.6, 6], list: ['ball', 'ball'], r: 1, gap: 2.8 }, { at: [8, 9.6, 6], list: ['diamond', 'diamond'], r: 1, gap: 2.8 }],
+      lanterns: [...allRound(['red', 'white', 'red'], [0, 18.8, 6], 2.8), ...allRound(['red', 'red'], [-8, 9.6, 6], 2.8), ...allRound(['green', 'green'], [8, 9.6, 6], 2.8)] },
+    // A minesweeper at work must be given 1000 m, so she lies that far away.
+    { id: 'soeloeven', name: 'Søløven', type: 'minesweeper', x: 600, z: 2230, heading: 270, aim: { y: 9, h: 24 },
+      shapes: [{ at: [0, 18, -4], list: ['ball'], r: 1.1 }, { at: [-5.5, 14, -4], list: ['ball'], r: 1.1 }, { at: [5.5, 14, -4], list: ['ball'], r: 1.1 }],
+      lanterns: [masthead(11, -10), ...allRound(['green'], [0, 18, -4], 0), ...allRound(['green'], [-5.5, 14, -4], 0), ...allRound(['green'], [5.5, 14, -4], 0), ...sides(4.2, 6.5, -6), stern(4, 21)] },
+  ],
+};
+
+const SIZES = {
+  cable: { length: 50, beam: 11, draft: 4, airDraft: 20 },
+  tug: { length: 26, beam: 8.4, draft: 3.5, airDraft: 16 },
+  barge: { length: 45, beam: 12, draft: 2.5, airDraft: 9 },
+  pilot: { length: 12, beam: 4, draft: 1.2, airDraft: 7.5 },
+  dredger: { length: 40, beam: 14, draft: 2.5, airDraft: 20 },
+  minesweeper: { length: 43, beam: 9, draft: 2.5, airDraft: 19 },
+};
+const AWAY = 1e6; // where the ships of the other parts wait
+
+/** The same kind of object as createTraffic (js/traffic.js) gives, for the lesson about ships. */
+export function createLessonShips() {
+  const ships = Object.entries(LESSON_SHIPS).flatMap(([part, list]) => list.map((s, i) => ({
+    ...(VESSEL_TYPES[s.type] || SIZES[s.type]), ...s, part, crossings: [], fishing: false, phase: i / list.length, home: { x: s.x, z: s.z }, speed: 0, sailed: 0, awake: false, away: true, x: AWAY, z: AWAY,
+  })));
+  // A tow moves together.
+  const together = { bjoern: ['bjoern', 'pram'] };
+
+  return {
+    ships,
+    /** Puts the ships of these parts (ids) in place, and takes the others away. Those already there stay as they are. */
+    show(parts) {
+      for (const s of ships) {
+        const here = parts.includes(s.part);
+        if (here === !s.away) continue;
+        Object.assign(s, { away: !here, x: here ? s.home.x : AWAY, z: here ? s.home.z : AWAY, speed: 0, sailed: 0, awake: false });
+      }
+    },
+    /** The student is told about this ship: now it sets off. */
+    wake(id) {
+      for (const s of ships) if ((together[id] || [id]).includes(s.id)) s.awake = true;
+    },
+    update(dt) {
+      for (const s of ships) {
+        if (!s.awake || !s.kn || s.away) continue;
+        // Gently up to speed, and gently to a stop at the end.
+        const left = s.run - s.sailed;
+        const target = Math.min(s.kn * KNOT, Math.max(0, left) * 0.25);
+        s.speed += Math.max(-0.5 * dt, Math.min(0.5 * dt, target - s.speed));
+        if (left < 0.2) s.speed = 0;
+        const r = (s.heading * Math.PI) / 180;
+        s.x += Math.sin(r) * s.speed * dt;
+        s.z -= Math.cos(r) * s.speed * dt;
+        s.sailed += s.speed * dt;
+      }
+    },
+    /** The ship the boat touches, or null. */
+    collision(player, playerLength) {
+      return ships.find((s) => {
+        if (s.away) return false;
+        const r = (s.heading * Math.PI) / 180;
+        const dx = player.x - s.x;
+        const dz = player.z - s.z;
+        const along = Math.max(-s.length / 2, Math.min(s.length / 2, dx * Math.sin(r) - dz * Math.cos(r)));
+        return Math.hypot(dx - Math.sin(r) * along, dz + Math.cos(r) * along) < s.beam / 2 + playerLength * 0.25 + 1;
+      }) || null;
+    },
+  };
+}

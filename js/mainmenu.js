@@ -4,6 +4,7 @@
 
 import { drawChart, projectPoint as project, unproject } from './chart.js';
 import { icon } from './toolbar.js';
+import { lessonIcon } from './lesson-icons.js';
 import { t, getLang, onLangChange } from './i18n.js';
 
 const MAP_MARGIN = 170; // m around the outermost places on the small chart
@@ -39,25 +40,28 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
 
   // ---------- Lektioner and Opgaver ----------
   const words = (o) => o[getLang()] || o.da;
-  function row(id, title, help, onClick) {
+  /** picture: SVG text for the left end of the row. */
+  function row(id, title, help, onClick, picture = '') {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mm-row';
-    b.innerHTML = '<span class="mm-text"><b></b><small></small></span><span class="mm-done"></span>';
+    b.innerHTML = '<span class="mm-icon"></span><span class="mm-text"><b></b><small></small></span><span class="mm-done"></span>';
+    if (picture) b.querySelector('.mm-icon').innerHTML = picture;
+    else b.querySelector('.mm-icon').remove();
     b.querySelector('b').textContent = title;
     b.querySelector('small').textContent = help;
     b.querySelector('.mm-done').textContent = isSolved(id) ? `✓ ${t('mm.solved')}` : '';
     b.addEventListener('click', () => onClick(id));
     return b;
   }
-  const taskRow = (task) => row(task.id, words(task).title, words(task).text[0], onTask);
+  const taskRow = (task) => row(task.id, words(task).title, words(task).text[0], onTask, icon('tasks'));
   const partsOf = (n) => lessons.filter((l) => l.lesson === n);
   // A row for each lesson; it opens a page where the lesson is started, or one of its parts is picked.
   function lessonRows() {
     return Object.entries(lessonTitles).map(([n, title]) => {
       const parts = partsOf(n);
       const done = parts.filter((l) => isSolved(l.id)).length;
-      const b = row(null, words(title), `${title.text ? `${words(title.text)} ` : ''}${t('mm.partsDone', { done, n: parts.length })}`, () => { lessonNo = n; renderLesson(); show('lesson'); });
+      const b = row(null, words(title), `${title.text ? `${words(title.text)} ` : ''}${t('mm.partsDone', { done, n: parts.length })}`, () => { lessonNo = n; renderLesson(); show('lesson'); }, lessonIcon(n));
       if (done === parts.length) b.querySelector('.mm-done').textContent = '✓';
       return b;
     });
@@ -69,12 +73,12 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     const next = parts.find((l) => !isSolved(l.id));
     const from = next || parts[0];
     const title = next && next !== parts[0] ? t('mm.lessonGoOn', { n: next.part, title: words(next).title }) : t(next ? 'mm.lessonStart' : 'mm.lessonAgain');
-    const start = row(null, title, t('mm.lessonStartHelp'), () => onLesson(from.id));
+    const start = row(null, title, t('mm.lessonStartHelp'), () => onLesson(from.id), icon('play'));
     start.classList.add('mm-primary');
     const pick = document.createElement('div');
     pick.className = 'mm-label';
     pick.textContent = t('mm.pickPart');
-    $('#mm-lesson').replaceChildren(start, pick, ...parts.map((l) => row(l.id, `${l.part}. ${words(l).title}`, words(l).text, onLesson)));
+    $('#mm-lesson').replaceChildren(start, pick, ...parts.map((l) => row(l.id, `${l.part}. ${words(l).title}`, words(l).text, onLesson, lessonIcon(l.id))));
   }
   function renderTasks() {
     renderLesson();

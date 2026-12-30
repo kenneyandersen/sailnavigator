@@ -20,7 +20,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 
 ## Licens
 
-- Besluttet 2026-12-30: privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale (kenneyandersen@outlook.com). Teksten ligger i `LICENSE.md` og kort i README og under Hjælp i spillet.
+- Besluttet 2026-12-30: privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale (kenneyandersen@outlook.com). Teksten ligger i `LICENSE.md` og kort i README og under "Om spillet" i hovedmenuen.
 
 ## Verden
 
@@ -411,12 +411,18 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
 - **Stor pil, når søjlen er ude af syne** (ønsket 2026-12-30): er den grønne eller gule søjle uden for billedet, står en stor rund pil i den side, man skal dreje til, med afstand og "Bag dig", når man er sejlet forbi. På båkelinjerne, hvor der ingen søjle er, kommer pilen kun, når man er sejlet forbi.
 - **Små bøjer i sideløbene** (2026-12-30): de tre sideløb ved Vestløbet på lektionskortet har små bøjer. Kun Vestre Sideløb, som man sejler om natten, har lys (2 sm); de andre er uoplyste.
 - **Forkert vej:** et trin kan have et `wrong`-sted. Sejler eleven derhen, fortæller en bemærkning, hvad der gik galt, og hvordan man kommer tilbage; lektionen fortsætter.
-- **Skibe: lanterner og dagsignaler** (ønsket 2026-12-30, forslag til opdeling, ikke bygget; VSK lektion 2, s. 6–32). Eleven ligger stille eller sejler langsomt, mens skibe passerer, og skal sige, hvad det er. Hver del viser samme skib om dagen og om natten:
-    1. Lanternernes sektorer: toplys, sidelys og agterlys. Hvilken vej sejler skibet?
-    2. Maskindrevet skib og sejlskib: ét eller to toplys, sejlskib for motor (kegle med spidsen nedad).
-    3. Fiskeskibe og ankerligger.
-    4. Ikke under kommando, begrænset manøvreevne, hæmmet af dybgang og på grund.
-    5. Slæb, lodsskib og uddybning.
+- **Skibe: lanterner og dagsignaler** (ønsket og bygget 2026-12-30; VSK lektion 2, s. 6–32). Fem dele i det åbne vand i den sydlige del af lektionskortet, som blev udvidet til z = 2400. Skibene står i `js/lesson-ships.js`:
+    1. Lanterner: man sejler rundt om et skib om natten og ser toplys, sidelys og agterlys skifte. Hvilken vej sejler skibet?
+    2. Motor eller sejl: ét eller to toplys, sejlskib, sejlskib for motor (kegle med spidsen nedad) og motorbåd under 12 m.
+    3. Fiskeskibe og ankerliggere: trawler, andet fiskeri, to ankerlys (det forreste højest) og ét.
+    4. Skibe, der ikke kan vige: ikke under kommando, begrænset manøvreevne, hæmmet af dybgang og på grund.
+    5. Slæb over 200 m, lodsskib, uddybning (man skal selv sejle forbi på den frie side) og minerydder på 1000 m afstand.
+  - **Dag og nat med samme skib:** et kort kan lade det blive nat eller dag (`night`), og det sker på et par sekunder. Dagsignalerne tages ned om natten.
+  - **Kikkert:** kortene viser skibet i en kikkert. Det er spillets eget billede set fra båden, ikke en tegning, så det passer altid med det, man ser. Om natten er skroget mørkere i kikkerten, så det er lysene, man skal kende.
+  - **Skibene sejler først, når der er svaret:** så afslører bevægelsen ikke svaret, men bekræfter det.
+  - Ikke med: luftpudefartøj og tågesignaler.
+- **Ikoner i menuen** (ønsket og bygget 2026-12-30): hver lektion og hver del har et lille farvet billede på knappen (`js/lesson-icons.js`).
+- **Om spillet** (ønsket og bygget 2026-12-30): hovedmenuen har "Om spillet" med licens og kort om spillet. Hjælpen om styring og knapper findes kun inde i spillet, i menuen ☰ og med tasten H.
 - **Kurser** (ønsket 2026-12-30, forslag til opdeling, ikke bygget; VSK lektion 2, s. 34–73, og lektion 4 om deviationskontrol). Flere lektioner:
     1. Misvisning: retvisende og misvisende nord, Ø = +, V = −.
     2. Deviation: skibets eget felt og deviationstabellen, og deviationskontrol med to båker overet.
@@ -527,7 +533,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
     - ~~**Fyr og fyrkarakterer**~~ færdig 2026-12-30 med 6 dele, se "Lektioner".
-    - **Skibe: lanterner og dagsignaler** og **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
+    - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
+    - **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".

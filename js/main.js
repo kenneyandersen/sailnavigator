@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
 import { LESSON_WORLD, LESSON_FEATURES } from './lesson-world.js';
+import { createLessonShips } from './lesson-ships.js';
+import { createBinoculars } from './binoculars.js';
 import { LESSONS, LESSON_TITLES, findLesson, nextPart, nextLesson } from './lessons.js';
 import { createLesson } from './lesson.js';
 import { createMarkPictures } from './mark-picture.js';
@@ -71,7 +73,8 @@ const landmarks = features ? [...placeLandmarks(terrain, features.landmarks), ..
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
-const traffic = createTraffic(features?.traffic || []);
+const traffic = lessonData ? createLessonShips() : createTraffic(features?.traffic || []);
+if (lessonData) traffic.show([lessonData.id]);
 const tss = features?.tss || [];
 const bridges = (features?.bridges || []).map(createBridge);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
@@ -402,7 +405,7 @@ const bridgeModels = bridges.map((b) => {
 const shipModels = traffic.ships.map((s) => {
   const model = buildShipModel(s);
   model.rotation.order = 'YXZ';
-  model.userData = { item: s };
+  model.userData = { item: s, dayShapes: model.userData.dayShapes };
   scene.add(model);
   pickables.push(model);
   return model;
@@ -421,7 +424,7 @@ const night = createNight({
 });
 night.addVessel({ model: boatModel, lights: 'power', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => !boat.isSailing, own: true });
 if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat.spec.length, beam: boat.spec.beam, getHeading: () => boat.heading, active: () => boat.isSailing, own: true });
-traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, length: s.length, beam: s.beam, airDraft: s.airDraft, getHeading: () => s.heading }));
+traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, lanterns: s.lanterns, length: s.length, beam: s.beam, airDraft: s.airDraft, getHeading: () => s.heading }));
 
 // Time of day in hours. ?time=22 starts at 22:00. Time runs at real speed unless Settings says otherwise.
 const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
@@ -1041,9 +1044,13 @@ if (lessonData) {
   link.dataset.i18n = 'lesson.copyLink'; // follows the language from here on
   link.textContent = t('lesson.copyLink');
 }
+const binoculars = createBinoculars({ renderer, scene, hemi });
+let lessonNight = !!lessonData?.night; // what the lesson last asked for
+let skyTurning = false; // night is falling, or day coming
 const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
+  shipView: (id) => binoculars.look(traffic.ships.find((s) => s.id === id)),
   lightClock: (id) => night.clockOf(id, elapsed),
   inView: (at) => {
     const p = new THREE.Vector3(at.x, 4, at.z).project(camera);
@@ -1120,7 +1127,7 @@ const mainMenu = features ? createMainMenu({
 document.getElementById('btn-mainmenu').classList.toggle('hidden', !mainMenu);
 document.getElementById('btn-mainmenu').addEventListener('click', () => { closeMenu(); mainMenu.open(); });
 document.getElementById('mm-settings').addEventListener('click', () => openSettings());
-document.getElementById('mm-help').addEventListener('click', toggleHelp);
+for (const id of ['mm-about', 'btn-about-close']) document.getElementById(id).addEventListener('click', () => document.getElementById('about').classList.toggle('hidden'));
 document.getElementById('mm-lang').addEventListener('click', toggleLang);
 
 // Click or tap on a mark or landmark in 3D.
@@ -1166,7 +1173,7 @@ function updateCamera(dt, snap) {
 
 // What the lesson is about right now (lesson.focus): the camera turns to it while a card tells about it, and
 // while sailing if the eye button is on (watching).
-const focusItems = new Map([...marks, ...beacons, ...sectorLights, ...landmarks].map((i) => [i.id, i]));
+const focusItems = new Map([...marks, ...beacons, ...sectorLights, ...landmarks, ...(lessonData ? traffic.ships : [])].map((i) => [i.id, i]));
 const watchBtn = document.getElementById('btn-watch');
 let watching = false;
 let turnedByFocus = false; // the view was turned here, so it is also turned back
@@ -1396,7 +1403,21 @@ function step(realDt, draw) {
   if (boat.grounded) groundedSince ??= now;
   else groundedSince = null;
   rescueBtn.classList.toggle('hidden', !(groundedSince !== null && now - groundedSince > 8000));
-  traffic.update(dt, boat, bridges, now);
+  if (lesson) {
+    // The ships of the part under way. The one a card tells about sails on while the card is read.
+    traffic.show(lesson.partsInSight);
+    if (lesson.told) traffic.wake(lesson.told);
+    traffic.update(lesson.paused && !inMenu && menuEl.classList.contains('hidden') ? realDt : dt);
+    // Night falls, or day comes, in a couple of seconds.
+    if (lesson.night !== lessonNight) { lessonNight = lesson.night; skyTurning = true; }
+    if (skyTurning) {
+      const to = lesson.night ? 23 : 12;
+      const wasNight = isNight();
+      hours += Math.sign(to - hours) * Math.min(Math.abs(to - hours), realDt * 5);
+      if (hours === to) skyTurning = false;
+      if (wasNight !== isNight()) renderDayNight();
+    }
+  } else traffic.update(dt, boat, bridges, now);
   // Bridges: lift the leaf, show the signal, and see whether the boat fits.
   bridges.forEach((b, i) => {
     b.update(dt, now);
@@ -1439,7 +1460,10 @@ function step(realDt, draw) {
     model.position.set(s.x, pose.heave, s.z);
     model.rotation.y = (-s.heading * Math.PI) / 180;
     model.rotation.x = pose.pitch;
-    model.rotation.z = (s.sailing ? -0.12 : 0) + pose.roll * 0.6;
+    model.rotation.z = (s.sailing && s.sails !== false ? -0.12 : 0) + pose.roll * 0.6;
+    if (s.aground) { model.position.y = 0.5; model.rotation.x = 0.015; model.rotation.z = 0.05; }
+    model.visible = !s.away;
+    if (model.userData.dayShapes) model.userData.dayShapes.visible = night.lastDark < 0.6; // taken down at sunset
   });
   const hit = traffic.collision(boat, boat.spec.length);
   if (hit && now > collisionQuietUntil) {
@@ -1690,7 +1714,19 @@ function step(realDt, draw) {
     pennant.rotation.y = (-(apparentTo - boat.heading - 180) * Math.PI) / 180;
   }
   plotting.update();
-  if (draw && !chartView.isOpen) renderer.render(scene, camera);
+  if (draw && !chartView.isOpen) {
+    if (binoculars.wanted) {
+      // Seen from on board; the lanterns grow less than the rest, or they would run together.
+      const eye = { x: boat.x, y: 3 + heaveNow(), z: boat.z };
+      // Only the ship the card is about: another one behind it would only confuse.
+      const model = shipModels[traffic.ships.indexOf(binoculars.ship)];
+      const hidden = [boatModel, ...shipModels].filter((m) => m !== model && m.visible);
+      for (const m of hidden) m.visible = false;
+      binoculars.render(eye, night.lastDark, (factor, back) => night.scaleLanterns(model, factor, back));
+      for (const m of hidden) m.visible = true;
+    }
+    renderer.render(scene, camera);
+  }
 }
 if (mainMenu && (!hasStartParams || params.get('view') === 'main')) mainMenu.open();
 else underWay = true;

@@ -380,10 +380,9 @@ export function createDebug(game) {
     freeze: (on = true) => { game.frozen = on; },
     /** Look to the side: degrees from the bow, + to starboard. Stays until look(0). */
     look: (yaw = 0) => game.look(yaw),
-    /** Runs the game this many seconds ahead without drawing (at most an hour at a time). */
+    /** Runs the game this many seconds ahead without drawing (at most an hour at a time). On a lesson card only daylight and its ship move. */
     skip(seconds) {
       if (game.paused()) return 'the main menu is open: sn.play() first';
-      if (game.lesson?.paused) return 'a lesson card is open: sn.card() first';
       const n = Math.round(Math.min(3600, seconds) / 0.05);
       skipping = true;
       try { for (let i = 0; i < n; i++) game.step(0.05); } finally { skipping = false; }

@@ -860,6 +860,51 @@ function hull(L, B, depth, bottom, colour) {
 
 /** Simple vessel models. Origin at the waterline; bow along −z. */
 export function buildShipModel(ship) {
+  const g = buildHullAndHouse(ship);
+  const shapes = new THREE.Group();
+  for (const s of ship.shapes || []) shapes.add(buildDayShapes(s));
+  g.add(shapes);
+  if (g.userData.cones) shapes.add(g.userData.cones);
+  g.userData.dayShapes = shapes;
+  if (ship.anchored) {
+    // The anchor line, from the bow down into the water.
+    const from = new THREE.Vector3(0, ship.length > 20 ? 2.4 : 0.9, -ship.length * 0.49);
+    const line = rope(from, new THREE.Vector3(0, -1, from.z - ship.length * 0.25), ship.length > 20 ? 0.12 : 0.04);
+    g.add(line);
+  }
+  return g;
+}
+
+function rope(a, b, r) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 5), mat(0x333333));
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  return m;
+}
+
+/** Day shapes (signalfigurer), black, one under the other on a thin pole. at: the place of the top one. */
+function buildDayShapes({ at: [x, y, z], list, r, gap = 0 }) {
+  const g = new THREE.Group();
+  const black = mat(BLACK);
+  list.forEach((kind, i) => {
+    const geo = {
+      ball: () => new THREE.SphereGeometry(r, 14, 10),
+      diamond: () => new THREE.OctahedronGeometry(r * 1.25).scale(0.8, 1, 0.8),
+      'cone-down': () => new THREE.ConeGeometry(r, r * 2, 12).rotateX(Math.PI),
+      'cone-up': () => new THREE.ConeGeometry(r, r * 2, 12),
+      cylinder: () => new THREE.CylinderGeometry(r, r, r * 4, 14),
+    }[kind]();
+    const m = new THREE.Mesh(geo, black);
+    m.position.set(x, y - i * gap, z);
+    g.add(m);
+  });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.09, r * 0.11, y + r * 1.6, 6), mat(0x55606a));
+  pole.position.set(x, (y + r * 1.6) / 2, z);
+  g.add(pole);
+  return g;
+}
+
+function buildHullAndHouse(ship) {
   const L = ship.length;
   const B = ship.beam;
   if (ship.type === 'motorboat') return buildBoatModel({ length: L, beam: B });
@@ -883,10 +928,10 @@ export function buildShipModel(ship) {
     bridge.position.set(0, 16.5, L * 0.33);
     const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 6, 10), mat(0x1d3557));
     funnel.position.set(0, 19, L * 0.42);
-    const foremast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 12, 6), mat(0x333333));
-    foremast.position.set(0, 10, -L * 0.42);
-    const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 6, 6), mat(0x333333));
-    mainmast.position.set(0, 23, L * 0.36);
+    const foremast = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 20, 6), mat(0x333333));
+    foremast.position.set(0, 14, -L * 0.42);
+    const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 14, 6), mat(0x333333));
+    mainmast.position.set(0, 27, L * 0.36);
     g.add(house, bridge, funnel, foremast, mainmast);
   } else if (ship.type === 'tanker') {
     // Black hull with a red bottom showing a little, a long flat deck with pipes and a catwalk,
@@ -935,12 +980,14 @@ export function buildShipModel(ship) {
     mast.position.set(0, mastH / 2, -L * 0.1);
     g.add(mast);
     // The lower cone points up and the upper one down, so their points meet at y = meet.
-    const meet = mastH - 3.5;
+    const meet = mastH - (trawler ? 3.5 : 1.8);
+    const cones = ship.lanterns ? g.userData.cones = new THREE.Group() : g; // in the lesson they are taken down at night
+    if (cones !== g) g.add(cones);
     for (const upper of [false, true]) {
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 10), mat(BLACK));
       if (upper) cone.rotation.x = Math.PI;
       cone.position.set(0, meet + (upper ? 0.55 : -0.55), -L * 0.1 + B * 0.1);
-      g.add(cone);
+      cones.add(cone);
     }
     if (trawler) {
       // Gantry over the stern and the warps running aft to the trawl.
@@ -970,8 +1017,16 @@ export function buildShipModel(ship) {
         g.add(pole, flag, float);
       }
     }
-  } else if (ship.type === 'coaster') {
-    g.add(hull(L, B, 6, -3.5, 0x7a1f1f));
+  } else if (WORK_BOATS[ship.type]) {
+    WORK_BOATS[ship.type](g, ship);
+  } else if (ship.type === 'coaster' || ship.type === 'cable') {
+    if (ship.type === 'cable') {
+      // A cable ship: a big drum on deck, and the cable over the stern.
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, B * 0.55, 16).rotateZ(Math.PI / 2), mat(0xd4a017));
+      drum.position.set(0, 5.6, -L * 0.2);
+      g.add(drum, rope(new THREE.Vector3(1.5, 3, L / 2), new THREE.Vector3(1.5, -1, L / 2 + 14), 0.15));
+    }
+    g.add(hull(L, B, 6, -3.5, ship.colour ?? 0x7a1f1f));
     const deck = hull(L * 0.98, B * 0.96, 0.3, 2.5, 0x4a4a46);
     g.add(deck);
     for (const z of [-L * 0.2, 0]) {
@@ -1009,9 +1064,88 @@ export function buildShipModel(ship) {
     const jib = sail([[0, 1.2], [0, 11.5], [-3.6, 1.3]]);
     jib.rotation.y = -Math.PI / 2 + 0.3;
     jib.position.set(0, 0, -L * 0.42);
-    g.add(mast, main, jib);
+    g.add(mast);
+    if (ship.sails === false) {
+      // Sails down: the mainsail lies along the boom.
+      const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 4.2, 6).rotateX(Math.PI / 2), mat(0xf6f4ee));
+      boom.position.set(0, 2, -L * 0.08 + 2.2);
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(B * 0.55, 0.6, L * 0.3), mat(0xe9ecef));
+      cabin.position.set(0, 1.15, 0.2);
+      g.add(boom, cabin);
+    } else {
+      g.add(main);
+      if (ship.jib !== false) g.add(jib);
+    }
   }
   return g;
+}
+
+/** Ships at work, for the lesson about lanterns and day shapes (js/lesson-ships.js). */
+const WORK_BOATS = {
+  tug(g, { length: L, beam: B, towLine }) {
+    const house = box(B * 0.6, 4.4, 7, WHITE, 0, 4, -4);
+    const bridge = box(B * 0.62, 1.1, 5, 0x22313f, 0, 5.4, -4.2);
+    g.add(hull(L, B, 4.6, -2.6, 0x1b1b1b), hull(L * 1.01, B * 1.02, 0.7, 1.4, 0xc0392b), house, bridge);
+    g.add(pole(0, 16, -1, 0.14), pole(0, 6.6, 12.6, 0.12), box(1.6, 3, 1.6, 0xd4a017, 0, 7, 1.2));
+    // The tow line hangs down into the water and comes up again at the barge.
+    const end = L / 2 + towLine;
+    g.add(rope(new THREE.Vector3(0, 2.6, 6), new THREE.Vector3(0, -0.4, 45), 0.12), rope(new THREE.Vector3(0, -0.4, end - 30), new THREE.Vector3(0, 2, end), 0.12));
+  },
+  barge(g, { length: L, beam: B }) {
+    g.add(box(B, 4, L, 0x5b4a3a, 0, 0, 0), box(B * 0.8, 1.6, L * 0.8, 0xa08a5c, 0, 2.6, 0));
+    g.add(pole(-B * 0.46, 3.2, -20, 0.1), pole(B * 0.46, 3.2, -20, 0.1), pole(0, 3.2, 22, 0.1));
+  },
+  pilot(g, { length: L, beam: B }) {
+    g.add(hull(L, B, 2, -0.7, 0xd9480f), box(B * 0.62, 1.9, 4.2, WHITE, 0, 2.2, -0.6), box(B * 0.64, 0.7, 3.4, 0x22313f, 0, 2.7, -0.7), pole(0, 7.5, 0, 0.07));
+    // PILOT on both sides of the hull, drawn here (no texture file).
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#d9480f';
+    ctx.fillRect(0, 0, 256, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 58px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PILOT', 128, 35);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    for (const side of [-1, 1]) {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshLambertMaterial({ map }));
+      sign.position.set(side * (B / 2 + 0.03), 0.75, 1.9);
+      sign.rotation.y = (side * Math.PI) / 2;
+      g.add(sign);
+    }
+  },
+  dredger(g, { length: L, beam: B }) {
+    // A flat pontoon with an excavator forward; pipes lead away from the port side, where nobody can pass.
+    g.add(box(B, 3.4, L, 0xc99a1c, 0, 0, 0), box(6, 4.5, 6, WHITE, 0, 3.9, 12), box(5, 3, 5, 0xe08a1e, 0, 4, -9));
+    const arm = (a, b) => rope(new THREE.Vector3(...a), new THREE.Vector3(...b), 0.45);
+    g.add(arm([0, 5, -10], [0, 13, -18]), arm([0, 13, -18], [0, 1, -26]));
+    g.add(pole(0, 20, 6, 0.16), box(16, 0.25, 0.25, 0x55606a, 0, 3, 6));
+    for (let i = 0; i < 9; i++) {
+      const float = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 5, 8).rotateZ(Math.PI / 2), mat(i % 2 ? 0xd4a017 : 0x55606a));
+      float.position.set(-B / 2 - 3 - i * 5.4, 0.2, 2);
+      g.add(float);
+    }
+  },
+  minesweeper(g, { length: L, beam: B }) {
+    const grey = 0x7d8890;
+    g.add(hull(L, B, 6, -2.5, grey), box(B * 0.7, 4, 14, grey, 0, 5.4, 0), box(B * 0.72, 1, 6, 0x22313f, 0, 6.6, -4.3));
+    g.add(pole(0, 19, -4, 0.16), box(11.4, 0.2, 0.2, 0x55606a, 0, 15.6, -4), pole(0, 11, -10, 0.1));
+  },
+};
+function box(w, h, d, colour, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(colour));
+  m.position.set(x, y, z);
+  return m;
+}
+/** A mast from the waterline to height h. */
+function pole(x, h, z, r) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.2, h, 6), mat(0x55606a));
+  m.position.set(x, h / 2, z);
+  return m;
 }
 
 // ---------- The player's sailboat ----------

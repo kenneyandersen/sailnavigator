@@ -108,12 +108,16 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
   // Lanterns of vessels (own boat and traffic), each seen only inside its sector:
   // masthead 225° ahead, sidelights 112.5° each side (red port, green starboard), stern 135° aft.
   const vessels = [];
-  function addVessel({ model, lights, length, beam, airDraft = 16, getHeading, active = () => true, own = false }) {
+  function addVessel({ model, lights, lanterns: given = null, length, beam, airDraft = 16, getHeading, active = () => true, own = false }) {
     const L = length;
     const B = beam;
     const W = 0xfff6d8;
     let set;
-    if (lights === 'ship') {
+    if (given) {
+      // Placed one by one (js/lesson-ships.js).
+      const hex = { white: W, red: 0xff2a2a, green: 0x22ff66, yellow: 0xffb000 };
+      set = given.map((l) => ({ colour: hex[l.c], arc: l.arc, offset: l.at, size: l.arc === 'masthead' ? 0.024 : 0.021 }));
+    } else if (lights === 'ship') {
       set = [
         // Heights in proportion to the ship (airDraft 16 m for a coaster).
         { colour: W, arc: 'masthead', offset: [0, airDraft * 0.76, -L * 0.3], size: 0.03 },
@@ -156,6 +160,17 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     });
     vessels.push({ model, getHeading, lanterns, active, own });
   }
+  /**
+   * From here on the lanterns of this vessel (its model) are drawn `factor` times as large, and all other
+   * lights are too small to see: for the binoculars. back: true undoes it.
+   */
+  function scaleLanterns(model, factor, back = false) {
+    for (const l of lights) l.sprite.scale.multiplyScalar(back ? 1e6 : 1e-6);
+    for (const v of vessels) {
+      const f = v.model === model ? factor : 1e-6;
+      for (const l of v.lanterns) l.sprite.scale.multiplyScalar(back ? 1 / f : f);
+    }
+  }
   const inArc = (arc, rel) => {
     const a = Math.abs(rel);
     if (arc === 'all') return true;
@@ -171,6 +186,7 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     lastDark: 0,
     /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
     addVessel,
+    scaleLanterns,
     /** The time a light's pattern is counted in: `seconds` moved by its own phase. */
     clockOf: (id, seconds) => seconds + (lights.find((l) => l.item.id === id)?.phase ?? 0),
     /** visibility: how far one can see (m) in fog and rain; lights reach a little further. */
@@ -232,6 +248,8 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
         for (const l of v.lanterns) {
           l.sprite.position.set(...l.offset);
           v.model.localToWorld(l.sprite.position);
+          // The mast a light stands on does not hide it.
+          if (!v.own && camera) l.sprite.position.addScaledVector(toCamera.copy(cam).sub(l.sprite.position).normalize(), 0.8);
           // The own boat's lanterns are seen from close by; others fade with distance and fog.
           const look = v.own || !camera ? { brightness: 1, size: 1 } : lightLook(cam.distanceTo(l.sprite.position), l.range, visibility);
           l.sprite.scale.setScalar(l.size * look.size);

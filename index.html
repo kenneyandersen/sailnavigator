@@ -65,7 +65,7 @@
           <button class="mm-row" type="button" data-goto="free"><span class="mm-icon" data-icon="sail"></span><span class="mm-text"><b data-i18n="mm.free">Sejl frit</b><small data-i18n="mm.freeHelp"></small></span></button>
           <div class="mm-foot">
             <button id="mm-settings" class="btn" type="button" data-i18n="settings">Indstillinger</button>
-            <button id="mm-help" class="btn" type="button" data-i18n="help">Hjælp</button>
+            <button id="mm-about" class="btn" type="button" data-i18n="about">Om spillet</button>
             <button id="mm-lang" class="btn" type="button" data-i18n="switchLang">English</button>
           </div>
           <div class="text-size"><span data-i18n="textSize">Tekststørrelse</span><span role="group" data-i18n-title="textSize"><button class="btn" type="button" data-ts="1" style="font-size:15px" data-i18n-title="textSize1">A</button><button class="btn" type="button" data-ts="1.2" style="font-size:20px" data-i18n-title="textSize2">A</button><button class="btn" type="button" data-ts="1.4" style="font-size:26px" data-i18n-title="textSize3">A</button></span></div>
@@ -401,12 +401,23 @@
       </form>
     </div>
 
+    <div id="about" class="overlay hidden">
+      <div class="dialog panel about">
+        <h2 data-i18n="title">Sail Navigator</h2>
+        <p data-i18n="aboutText"></p>
+        <p data-i18n="aboutApp"></p>
+        <h3 data-i18n="licenceTitle">Licens</h3>
+        <p data-i18n="licenceText"></p>
+        <p><span data-i18n="licenceContact"></span> <a href="mailto:kenneyandersen@outlook.com">kenneyandersen@outlook.com</a></p>
+        <p class="note">© 2026 Kenney Andersen</p>
+        <button id="btn-about-close" class="btn" type="button" data-i18n="close">Luk</button>
+      </div>
+    </div>
     <div id="help" class="overlay hidden">
       <div class="dialog panel">
         <h2 data-i18n="helpTitle">Sådan sejler du</h2>
         <ul data-i18n-list="helpLines"></ul>
         <p class="note" data-i18n="helpNote"></p>
-        <p class="note"><span data-i18n="licence"></span> <a href="mailto:kenneyandersen@outlook.com">kenneyandersen@outlook.com</a></p>
         <button id="btn-help-close" class="btn" type="button" data-i18n="close">Luk</button>
       </div>
     </div>
