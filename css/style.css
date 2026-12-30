@@ -689,9 +689,9 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 .lesson-pics figure { margin: 0; }
 .lesson-pics figcaption { margin-top: 3px; font-size: 13px; text-align: center; color: var(--muted); }
 .lesson-pics:has(figure + figure) canvas { width: 100px; height: 113px; }
-/* Four pictures: two by two, in one row on a phone held upright */
-.lesson-pics:has(figure:nth-child(4)) { display: grid; grid-template-columns: auto auto; align-content: start; }
-.lesson-pics:has(figure:nth-child(4)) canvas { width: 84px; height: 95px; }
+/* Three or four pictures: two by two, in one row on a phone held upright */
+.lesson-pics:has(figure:nth-child(3)) { display: grid; grid-template-columns: auto auto; align-content: start; }
+.lesson-pics:has(figure:nth-child(3)) canvas { width: 84px; height: 95px; }
 .lesson-body { flex: 1; min-width: 0; }
 .lesson-title { margin: 0 0 8px; font-size: 20px; }
 .lesson-text p { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
@@ -709,13 +709,15 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 .lesson-buttons .btn { min-height: 44px; font-size: 16px; padding: 6px 18px; }
 .lesson-card .btn:focus-visible { outline: 2px solid #8fc7e8; outline-offset: 2px; }
 body.sighting .lesson-goal { display: none; }
+/* Below the horizon, so a remark never covers the marks and beacons it is about */
+.in-lesson .remark { top: 38%; }
 @media (max-width: 600px) {
   .lesson-goal { left: calc(var(--gutter) + env(safe-area-inset-left)); transform: none; top: calc(var(--gutter) + env(safe-area-inset-top) + 44px);
     max-width: calc(100vw - var(--minimap) - 3 * var(--gutter)); font-size: 14px; padding: 8px 12px; flex-direction: column; align-items: flex-start; gap: 4px; }
   .lesson-card { flex-direction: column; gap: 12px; padding: 14px 16px; }
   .lesson-pics { justify-content: center; }
-  .lesson-pics:has(figure:nth-child(4)) { grid-template-columns: repeat(4, auto); gap: 6px; }
-  .lesson-pics:has(figure:nth-child(4)) canvas { width: 70px; height: 79px; }
+  .lesson-pics:has(figure:nth-child(3)) { grid-template-columns: none; grid-auto-flow: column; gap: 6px; }
+  .lesson-pics:has(figure:nth-child(3)) canvas { width: 70px; height: 79px; }
 }
 @media (max-height: 500px) {
   .in-lesson #minimap { top: calc(var(--gutter) + env(safe-area-inset-top) + 44px); }

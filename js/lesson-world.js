@@ -7,10 +7,10 @@ export const LESSON_WORLD = {
   seed: 20261230,
   cell: 9.375,
   // The parts lie well apart, like stops on a trip: 1 in the middle, 2 west of it, 3 far out to the west,
-  // 4 down the west side and east along the south. Then the student sees one thing at a time.
-  bounds: { minX: -1500, maxX: 750, minZ: -750, maxZ: 1450 },
+  // 4 down the west side and east along the south, 5 along the coast in the east and back towards 1. Then the student sees one thing at a time.
+  bounds: { minX: -1500, maxX: 1250, minZ: -750, maxZ: 1450 },
   // Open sea about 9 m deep everywhere, except for the land listed here (round, with a natural coast).
-  openSea: { lands: [{ x: 40, z: -900, radius: 640 }, { x: -580, z: -760, radius: 330 }] },
+  openSea: { lands: [{ x: 40, z: -900, radius: 640 }, { x: -580, z: -760, radius: 330 }, { x: 1020, z: 850, radius: 340 }, { x: 900, z: 340, radius: 300 }] },
 };
 
 export const LESSON_FEATURES = {
@@ -28,6 +28,8 @@ export const LESSON_FEATURES = {
     { id: 'sideloeb-1', name: 'Søndre Sideløb', width: 50, depth: 6, markAt: [165, 240], points: [[-500, 400], [-420, 230], [-420, 130]] },
     { id: 'sideloeb-2', name: 'Vestre Sideløb', width: 50, depth: 6, markAt: [165, 220], points: [[-580, 150], [-660, -20], [-660, -70]] },
     { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, depth: 6, markAt: [165, 290], points: [[-500, -100], [-580, -270], [-690, -330]] },
+    // Part 5 (båker): a narrow channel with a bend and no buoys, only a pair of beacons ahead for each leg.
+    { id: 'baakeloebet', name: 'Båkeløbet', width: 40, depth: 6, lateralMarks: false, leadingBeacons: true, points: [[280, 1080], [520, 960], [630, 650]] },
   ],
   // The flats beside the channel show on the chart why the channel is there. They are deep enough for
   // the motorboat (draft 1 m), so passing a buoy on the wrong side gives a remark, not a grounding.
@@ -40,6 +42,14 @@ export const LESSON_FEATURES = {
     { id: 'skille-1', name: 'Søndre Flak', x: -500, z: 215, radius: 100, core: 0.6, depth: 1.8 },
     { id: 'skille-2', name: 'Midterflak', x: -580, z: -35, radius: 100, core: 0.6, depth: 1.8 },
     { id: 'skille-3', name: 'Nordre Flak', x: -500, z: -285, radius: 100, core: 0.6, depth: 1.8 },
+    // Part 5: Båkeflak on both sides of the narrow channel.
+    { id: 'baakeflak-1', name: 'Båkeflak', x: 330, z: 960, radius: 115, core: 0.65, depth: 1.8 },
+    { id: 'baakeflak-2', name: 'Båkeflak', x: 430, z: 890, radius: 115, core: 0.65, depth: 1.8 },
+    { id: 'baakeflak-3', name: 'Båkeflak', x: 400, z: 1130, radius: 115, core: 0.65, depth: 1.8 },
+    { id: 'baakeflak-4', name: 'Båkeflak', x: 540, z: 1070, radius: 110, core: 0.65, depth: 1.8 },
+    { id: 'baakeflak-5', name: 'Båkeflak', x: 660, z: 900, radius: 105, core: 0.65, depth: 1.8 },
+    { id: 'baakeflak-6', name: 'Båkeflak', x: 500, z: 770, radius: 110, core: 0.65, depth: 1.8 },
+    { id: 'baakeflak-7', name: 'Båkeflak', x: 690, z: 760, radius: 95, core: 0.65, depth: 1.8 },
     // Part 3 (kardinalmærker): four shoals along a winding route, each with one cardinal mark straight
     // ahead of the boat, which must choose the right side of it.
     // The second circle of each only makes the shoal larger and less round.
@@ -54,6 +64,18 @@ export const LESSON_FEATURES = {
     // Part 4: a single rock with an isolated danger mark, and a new wreck with its buoy beside it.
     { id: 'stenen', name: 'Stenen', x: -990, z: 1040, radius: 22, depth: 1.5, isolated: true },
     { id: 'vraget', name: 'Vraget', x: -130, z: 1180, radius: 22, core: 0.4, depth: 1.6, wreck: { buoy: [-155, 1160], heading: 60 } },
+  ],
+  // Part 5: a cable from the east coast to Solhavn with a pair of beacons on each shore, and a firing range.
+  cables: [{ id: 'solkablet', name: 'Solkablet', points: [[660, 392], [215, -375]] }],
+  areas: [
+    {
+      id: 'skydeomraade', name: 'Skydeområde Solhavn', type: 'firing',
+      polygon: [[380, -500], [540, -600], [540, -200], [380, -200]],
+      boundaries: [
+        { from: [380, -200], to: [380, -400], side: 'left' },
+        { from: [540, -200], to: [540, -400], side: 'right' },
+      ],
+    },
   ],
   // Skillemærker: 'preferredPort' (green with a red band) has the main channel to port of it,
   // 'preferredStarboard' (red with a green band) to starboard.

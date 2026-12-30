@@ -3,7 +3,7 @@
 // copied before the next frame of the game covers them.
 
 import * as THREE from 'three';
-import { buildMarkModel } from './scene.js';
+import { buildMarkModel, buildBeaconModel } from './scene.js';
 
 const MARKS = {
   port: { kind: 'lateral', type: 'port' },
@@ -19,8 +19,35 @@ const MARKS = {
   special: { kind: 'special' },
   wreck: { kind: 'wreck' },
 };
+// Båker: a pair on land seen from the water. x: how far the front one stands to the right of the rear one.
+const BEACONS = {
+  leadingPair: { type: 'leading', x: 0 },
+  leadingFrontRight: { type: 'leading', x: 6 },
+  leadingFrontLeft: { type: 'leading', x: -6 },
+  cablePair: { type: 'cable', x: 0 },
+  firingPair: { type: 'firing', x: 0 },
+  pipeline: { type: 'pipeline', single: true },
+  reserve: { type: 'reserve', single: true },
+  dredging: { type: 'dredging', single: true },
+};
 const W = 150; // CSS pixels
 const H = 170;
+
+function buildBeacons({ type, x = 0, single }) {
+  const g = new THREE.Group();
+  const line = { dir: { x: 0, z: -1 }, start: { x: 0, z: 0 } };
+  const add = (role, px, pz, pole) => {
+    const m = buildBeaconModel({ type, role, x: 0, z: 0, line }, pole);
+    m.position.set(px, 0.6, pz);
+    g.add(m);
+  };
+  if (!single) add('rear', -x / 2, -8, type === 'cable' ? 13 : 16);
+  add('front', x / 2, 0, 8);
+  const land = new THREE.Mesh(new THREE.BoxGeometry(400, 1.2, 60), new THREE.MeshLambertMaterial({ color: 0x7da35a }));
+  land.position.z = -28;
+  g.add(land);
+  return g;
+}
 
 export function createMarkPictures(renderer) {
   const cache = new Map();
@@ -33,7 +60,7 @@ export function createMarkPictures(renderer) {
     sun.position.set(-4, 6, 6);
     scene.add(sun);
     const sea = new THREE.Mesh(new THREE.CircleGeometry(300, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x2f7397 }));
-    const model = buildMarkModel(MARKS[kind]);
+    const model = BEACONS[kind] ? buildBeacons(BEACONS[kind]) : buildMarkModel(MARKS[kind]);
     scene.add(sea, model);
     const box = new THREE.Box3().setFromObject(model);
     const height = box.max.y;

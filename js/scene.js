@@ -751,6 +751,8 @@ function diamond(r, colour, z) {
  * A båke on a pole. poleHeight in metres. The daymark faces along the line so it is seen from the water.
  * - leading (sejladsbåke): red triangle with a white edge, front pointing up, rear pointing down
  * - firing (skydeområde): triangles with black and yellow horizontal stripes
+ * - pipeline (rørledning): yellow diamond; reserve (fredningsområde) and dredging (gravelinje): yellow and
+ *   white X. Only used for the pictures in the lessons so far.
  * - cable (kabelbåke): front a circle with a red centre; rear a circle above a diamond with a white centre
  */
 export function buildBeaconModel(beacon, poleHeight) {
@@ -785,6 +787,19 @@ export function buildBeaconModel(beacon, poleHeight) {
       circle.position.y = -r;
       dia.position.y = -2 * r - r * 1.2;
       mark.add(circle, dia);
+    }
+    mark.position.y = poleHeight;
+  } else if (beacon.type === 'pipeline') {
+    mark.add(diamond(size * 0.5, YELLOW, 0));
+    mark.position.y = poleHeight;
+  } else if (beacon.type === 'reserve' || beacon.type === 'dredging') {
+    // An X: yellow for a protected area, white for a dredging line.
+    for (const a of [Math.PI / 4, -Math.PI / 4]) {
+      const w = size * 0.13;
+      const l = size * 0.5;
+      const bar = flat(new THREE.Shape([[-w, -l], [w, -l], [w, l], [-w, l]].map(([x, y]) => new THREE.Vector2(x, y))), beacon.type === 'reserve' ? YELLOW : WHITE, 0);
+      bar.rotation.z = a;
+      mark.add(bar);
     }
     mark.position.y = poleHeight;
   } else {

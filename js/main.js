@@ -996,6 +996,7 @@ if (lessonData) {
 const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
+  offLine: (id, b) => leadingStatus(leadingLines.find((l) => l.id === id), b.x, b.z).cross,
   onWrong: (text) => showRemark(text, gameNow(), 9000),
   getNext: nextPart,
   onPart: (part) => {
@@ -1430,7 +1431,7 @@ function step(realDt, draw) {
   }
   if (lesson) {
     if (!paused) lesson.update(boat);
-    const at = lesson.target;
+    const at = lesson.target?.hidden ? null : lesson.target; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at;
     if (at) {
       routeBeam.position.set(at.x, 0, at.z);

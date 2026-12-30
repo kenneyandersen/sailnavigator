@@ -13,13 +13,16 @@
 //                              reaches it. So put it near the end of the part before.
 //   steps: the lesson, one step after the other:
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)
+//                              hidden: true shows no column or arrow (the student steers by something else)
+//     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg)
 //     cards: [...]             shown one at a time while the game stands still (none: sail on)
 //     wrong: { at, da, en }    a remark if the boat gets to `at` instead (a wrong turning)
 //     da/en: { goal }          the task shown at the top while sailing to this step
 //   A card has da/en: { title, text: [paragraphs] } and optionally
 //     marks: ['port', 'starboard']   pictures of these marks; also 'preferredPort' (green with a red
 //                              band), 'preferredStarboard' (red with a green band), 'north', 'east',
-//                              'south', 'west', 'safewater', 'isolated', 'special' and 'wreck'.
+//                              'south', 'west', 'safewater', 'isolated', 'special' and 'wreck', and the
+//                              båker in js/mark-picture.js ('leadingPair', 'cablePair' ...).
 //                              da/en may have captions: [...], a word under each picture
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
@@ -830,6 +833,266 @@ export const LESSONS = [
               'Special mark: something special. Look in the chart or the Notices to Mariners.',
               'Wreck buoy: a new wreck. Keep well clear.',
             ], captions: ['Safe water', 'Isolated', 'Special', 'Wreck'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'baaker',
+    lesson: 1,
+    part: 5,
+    show: ['compass', 'minimap'],
+    start: { x: 95, z: 1135, heading: 50 },
+    da: { title: 'Båker', text: 'Mærker på land, der viser en linje' },
+    en: { title: 'Beacons', text: 'Marks on land that show a line' },
+    steps: [
+      {
+        cards: [
+          {
+            marks: ['leadingPair'],
+            da: { title: 'Mærker på land', text: [
+              'Båker er faste mærker, som regel på land. De står ofte to og to: en forbåke nærmest vandet og en højere bagbåke længere inde.',
+              'Her er det sejladsbåker, som viser vej gennem et smalt løb. Forbåken er en trekant med spidsen op, og bagbåken er en trekant med spidsen ned.',
+            ] },
+            en: { title: 'Marks on land', text: [
+              'Beacons are fixed marks, usually on land. They often stand in pairs: a front beacon nearest the water and a higher rear beacon further in.',
+              'These are leading beacons, which show the way through a narrow channel. The front one is a triangle pointing up, and the rear one is a triangle pointing down.',
+            ] },
+          },
+          {
+            marks: ['leadingPair'],
+            da: { title: 'Båkelinjen', text: [
+              'Når de to båker står lige over hinanden, står de overet. Så er du på båkelinjen.',
+              'Mod øst ligger Båkeløbet. Der er ingen bøjer, så du skal bruge båkerne til at holde dig i det dybe vand.',
+            ] },
+            en: { title: 'The leading line', text: [
+              'When the two beacons stand right above each other, they are in line. Then you are on the leading line.',
+              'To the east is the channel Båkeløbet. It has no buoys, so you must use the beacons to stay in the deep water.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 177, z: 1053, r: 22 },
+        da: { goal: 'Sejl mod øst, til du kan se båkerne på kysten' },
+        en: { goal: 'Sail east until you can see the beacons on the coast' },
+        cards: [
+          {
+            marks: ['leadingFrontRight'],
+            da: { title: 'Ikke på linjen endnu', text: [
+              'Se ind mod kysten. Forbåken står til højre for bagbåken. Det betyder, at du er til venstre for båkelinjen.',
+              'Reglen er: drej hen mod forbåken, den nederste. Står den til højre, drejer du til styrbord. Står den til venstre, drejer du til bagbord.',
+            ] },
+            en: { title: 'Not on the line yet', text: [
+              'Look towards the coast. The front beacon is to the right of the rear one. This means that you are to the left of the leading line.',
+              'The rule is: turn towards the front beacon, the lower one. If it is to the right, turn to starboard. If it is to the left, turn to port.',
+            ] },
+          },
+          {
+            marks: ['leadingFrontLeft'],
+            answer: 0,
+            da: { title: 'Prøv selv', text: [
+              'Hvis du ser båkerne sådan her, hvilken vej skal du så dreje?',
+            ],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Rigtigt. Forbåken står til venstre, så du drejer til bagbord.', 'Nej. Så kommer du længere væk fra linjen. Drej hen mod forbåken, den nederste. Prøv igen.'] },
+            en: { title: 'Try it', text: [
+              'If you see the beacons like this, which way do you turn?',
+            ],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['Correct. The front beacon is to the left, so you turn to port.', 'No. That takes you further away from the line. Turn towards the front beacon, the lower one. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 262, z: 1089, r: 20 },
+        da: { goal: 'Drej til styrbord, og find båkelinjen' },
+        en: { goal: 'Turn to starboard and find the leading line' },
+        cards: [
+          {
+            marks: ['leadingPair'],
+            da: { title: 'Overet', text: [
+              'Nu er du på båkelinjen. Drej op mod båkerne, og hold dem overet hele vejen ind gennem løbet.',
+              'Den grønne søjle er væk nu. Du skal styre efter båkerne.',
+            ] },
+            en: { title: 'In line', text: [
+              'Now you are on the leading line. Turn towards the beacons and keep them in line all the way in through the channel.',
+              'The green column is gone now. Steer by the beacons.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 520, z: 960, r: 30, hidden: true },
+        line: 'baakeloebet-1',
+        da: { goal: 'Hold båkerne overet gennem løbet' },
+        en: { goal: 'Keep the beacons in line through the channel' },
+        cards: [
+          {
+            marks: ['leadingFrontLeft'],
+            da: { title: 'Løbet drejer', text: [
+              'Her knækker løbet mod nord. Derfor står der et nyt par båker på kysten, til venstre for de første.',
+              'Drej til bagbord, til det nye par står overet, og følg så den linje.',
+            ] },
+            en: { title: 'The channel turns', text: [
+              'Here the channel bends to the north. So there is a new pair of beacons on the coast, to the left of the first ones.',
+              'Turn to port until the new pair is in line, and then follow that line.',
+            ] },
+          },
+          {
+            marks: ['leadingFrontRight'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: [
+              'Du drejer lidt for tidligt og ser det nye par sådan her. Hvad gør du?',
+            ],
+              options: ['Drejer til bagbord (venstre)', 'Drejer til styrbord (højre)'],
+              why: ['Nej. Så kommer du længere væk fra linjen. Prøv igen.', 'Rigtigt. Forbåken står til højre, så du drejer til styrbord.'] },
+            en: { title: 'Try it', text: [
+              'You turn a little too early and see the new pair like this. What do you do?',
+            ],
+              options: ['Turn to port (left)', 'Turn to starboard (right)'],
+              why: ['No. That takes you further away from the line. Try again.', 'Correct. The front beacon is to the right, so you turn to starboard.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 630, z: 650, r: 30, hidden: true },
+        line: 'baakeloebet-2',
+        da: { goal: 'Find det næste par båker, og hold dem overet' },
+        en: { goal: 'Find the next pair of beacons and keep them in line' },
+        cards: [
+          {
+            da: { title: 'Flot, du er igennem', text: [
+              'Du har sejlet gennem et smalt løb uden en eneste bøje.',
+              'Læg mærke til, at man ikke må ankre eller fortøje i en båkelinje uden tvingende grund. Andre skal kunne bruge den.',
+              'Båker kan også vise andet end et løb. Sejl mod nordvest, så møder du to andre slags.',
+            ] },
+            en: { title: 'Well done, you are through', text: [
+              'You have sailed through a narrow channel without a single buoy.',
+              'Note that you must not anchor or moor in a leading line unless you have to. Others must be able to use it.',
+              'Beacons can also show other things than a channel. Sail north-west to meet two other kinds.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 585, z: 320, r: 30 },
+        da: { goal: 'Sejl mod nord langs kysten' },
+        en: { goal: 'Sail north along the coast' },
+      },
+      {
+        at: { x: 465, z: -70, r: 26 },
+        da: { goal: 'Sejl videre mod kysten i nord' },
+        en: { goal: 'Sail on towards the coast in the north' },
+        cards: [
+          {
+            marks: ['firingPair'],
+            da: { title: 'Skydeområde', text: [
+              'På kysten forude står to par båker med sorte og gule vandrette striber. De viser grænserne for et militært skydeområde eller forbudsområde.',
+              'Hvert par viser én grænse. Området ligger mellem de to båkelinjer.',
+              'Sejladsbåker må have mange farver, men aldrig sorte og gule vandrette striber.',
+            ] },
+            en: { title: 'Firing range', text: [
+              'On the coast ahead are two pairs of beacons with black and yellow horizontal stripes. They show the limits of a military firing range or prohibited area.',
+              'Each pair shows one limit. The area lies between the two lines.',
+              'Leading beacons may have many colours, but never black and yellow horizontal stripes.',
+            ] },
+          },
+          {
+            marks: ['firingPair'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: [
+              'Du ser et par sort-gule båker overet. Hvor er du?',
+            ],
+              options: ['Midt i et løb', 'På grænsen af et skydeområde', 'Oven på et kabel'],
+              why: ['Nej. Et løb har sejladsbåker, og de er aldrig sort-gule. Prøv igen.', 'Rigtigt. Hold dig uden for området.', 'Nej. Kabelbåker er røde og hvide. Prøv igen.'] },
+            en: { title: 'Try it', text: [
+              'You see a pair of black and yellow beacons in line. Where are you?',
+            ],
+              options: ['In the middle of a channel', 'On the limit of a firing range', 'On top of a cable'],
+              why: ['No. A channel has leading beacons, and they are never black and yellow. Try again.', 'Correct. Stay outside the area.', 'No. Cable beacons are red and white. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 325, z: -225, r: 24 },
+        da: { goal: 'Sejl vest om skydeområdet' },
+        en: { goal: 'Sail round the west side of the firing range' },
+        cards: [
+          {
+            marks: ['cablePair'],
+            da: { title: 'Kabelbåker', text: [
+              'Forude står to røde og hvide båker. Det er kabelbåker, og kablet ligger på bunden på linjen gennem dem og videre ud under vandet.',
+              'Forbåken er en rund skive. Bagbåken har en rund skive over en firkant på spidsen.',
+            ] },
+            en: { title: 'Cable beacons', text: [
+              'Ahead are two red and white beacons. They are cable beacons, and the cable lies on the bottom on the line through them and on out under the water.',
+              'The front one is a round disc. The rear one has a round disc above a square standing on its corner.',
+            ] },
+          },
+          {
+            marks: ['cablePair'],
+            answer: 2,
+            da: { title: 'Prøv selv', text: [
+              'Hvad må du ikke her?',
+            ],
+              options: ['Sejle hen over kablet', 'Dreje mod kysten', 'Ankre inden for 200 m af kablet'],
+              why: ['Nej. Du må gerne sejle over et kabel på bunden. Prøv igen.', 'Nej. Båkerne siger ikke noget om at dreje. Prøv igen.', 'Rigtigt. Ankeret kan ødelægge kablet. Forbuddet gælder 200 m på hver side.'] },
+            en: { title: 'Try it', text: [
+              'What are you not allowed to do here?',
+            ],
+              options: ['Sail across the cable', 'Turn towards the coast', 'Anchor within 200 m of the cable'],
+              why: ['No. You may sail over a cable on the bottom. Try again.', 'No. The beacons say nothing about turning. Try again.', 'Correct. The anchor can damage the cable. The ban covers 200 m on each side.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 340, z: 40, r: 28 },
+        da: { goal: 'Vend om, og sejl mod syd, væk fra kysten' },
+        en: { goal: 'Turn round and sail south, away from the coast' },
+        cards: [
+          {
+            marks: ['pipeline', 'reserve', 'dredging'],
+            da: { title: 'Tre andre slags', text: [
+              'Rørledning: gule firkanter på spidsen.',
+              'Fredningsområde: gule krydser.',
+              'Gravelinje: hvide krydser. De viser kanten af et løb, der er gravet ud.',
+              'Ved dem er forbåke og bagbåke ens.',
+            ], captions: ['Rørledning', 'Fredning', 'Gravelinje'] },
+            en: { title: 'Three other kinds', text: [
+              'Pipeline: yellow squares standing on a corner.',
+              'Protected area: yellow crosses.',
+              'Dredging line: white crosses. They show the edge of a dredged channel.',
+              'With these, the front and the rear beacon are alike.',
+            ], captions: ['Pipeline', 'Protected', 'Dredging'] },
+          },
+          {
+            marks: ['leadingFrontRight'],
+            answer: 1,
+            da: { title: 'Den sidste', text: [
+              'Du sejler ind mod en havn og ser båkerne sådan her. Hvilken vej drejer du?',
+            ],
+              options: ['Bagbord (venstre)', 'Styrbord (højre)'],
+              why: ['Nej. Drej hen mod forbåken, den nederste. Prøv igen.', 'Rigtigt. Forbåken står til højre, så du drejer til styrbord, til de står overet.'] },
+            en: { title: 'The last one', text: [
+              'You are sailing in towards a harbour and see the beacons like this. Which way do you turn?',
+            ],
+              options: ['Port (left)', 'Starboard (right)'],
+              why: ['No. Turn towards the front beacon, the lower one. Try again.', 'Correct. The front beacon is to the right, so you turn to starboard until they are in line.'] },
+          },
+          {
+            marks: ['leadingPair', 'firingPair', 'cablePair'],
+            da: { title: 'Det har du lært', text: [
+              'Forbåke og bagbåke overet: du er på båkelinjen.',
+              'Er du ved siden af, så drej hen mod forbåken.',
+              'Sejladsbåker viser vej. Sort-gule viser et skydeområde. Rød-hvide med skiver viser et kabel, og der må du ikke ankre.',
+            ], captions: ['Sejlads', 'Skydeområde', 'Kabel'] },
+            en: { title: 'What you have learned', text: [
+              'Front and rear beacon in line: you are on the leading line.',
+              'If you are beside it, turn towards the front beacon.',
+              'Leading beacons show the way. Black and yellow ones show a firing range. Red and white ones with discs show a cable, where you must not anchor.',
+            ], captions: ['Leading', 'Firing', 'Cable'] },
           },
         ],
       },

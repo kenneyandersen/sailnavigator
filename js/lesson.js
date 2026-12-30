@@ -5,13 +5,14 @@ import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
+ * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
  * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
  * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, getNext, onPart, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, offLine, getNext, onPart, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -23,6 +24,7 @@ export function createLesson({ lesson: first, picture, getNext, onPart, onWrong,
   let chosen = null; // the option last chosen in a question
   let finished = false; // the part is done
   let astray = false; // the boat is where the step says is wrong (told once per visit)
+  let found = false; // the boat has been on the step's båkelinje (no remark before that)
 
   const cards = () => steps[step]?.cards || [];
   const solved = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
@@ -115,6 +117,7 @@ export function createLesson({ lesson: first, picture, getNext, onPart, onWrong,
     card = -1;
     chosen = null;
     astray = false;
+    found = false;
     if (step < steps.length - 1) step++;
     else finished = true;
     document.activeElement?.blur(); // the arrow keys steer again
@@ -186,6 +189,13 @@ export function createLesson({ lesson: first, picture, getNext, onPart, onWrong,
         if (inside && !astray) onWrong(text(wrong));
         astray = inside;
       }
+      const { line } = steps[step];
+      if (line && !finished) {
+        const m = offLine(line, boat);
+        if (Math.abs(m) < 8) { found = true; astray = false; }
+        else if (found && Math.abs(m) > 16 && !astray) { astray = true; onWrong(t(m > 0 ? 'lesson.offRight' : 'lesson.offLeft')); }
+      }
+      arrow.classList.toggle('hidden', !!at.hidden);
       arrow.style.transform = `rotate(${Math.round((Math.atan2(dx, -dz) * 180) / Math.PI - boat.heading)}deg)`;
       distEl.textContent = `${formatNumber(Math.round(d / 10) * 10, 0)} m`;
     },
