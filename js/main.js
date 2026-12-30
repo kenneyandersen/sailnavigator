@@ -1001,6 +1001,7 @@ if (lessonData) {
 const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
+  lightClock: (id) => night.clockOf(id, elapsed),
   inView: (at) => {
     const p = new THREE.Vector3(at.x, 4, at.z).project(camera);
     return p.z < 1 && Math.abs(p.x) < 0.95;

@@ -6,6 +6,7 @@ import { createLightPicture } from './light-picture.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
+ * lightClock(id) => the seconds that light on the map counts its pattern in.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
  * inView(at) => true if the marker at `at` can be seen on the screen; if not, a big arrow shows which way to turn.
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
@@ -15,7 +16,7 @@ import { createLightPicture } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, offLine, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, lightClock, offLine, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -59,7 +60,7 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
-    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, c.strip !== false))];
+    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, c.strip !== false, c.inStepWith ? () => lightClock(c.inStepWith) : null))];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
       fig.append(pic);

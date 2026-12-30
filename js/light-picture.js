@@ -7,8 +7,11 @@ import { parseLight, isOn, lightColour } from './lights.js';
 const W = 150; // CSS pixels, as js/mark-picture.js
 const H = 170;
 
-/** text: the characteristic, e.g. 'Fl(2)10s'. strip: false leaves the strip out (in questions, where it would tell the answer). */
-export function createLightPicture(text, strip = true) {
+/**
+ * text: the characteristic, e.g. 'Fl(2)10s'. strip: false leaves the strip out (in questions, where it would tell the answer).
+ * clock: () => seconds, to blink in step with a light in the game; otherwise it starts with a flash.
+ */
+export function createLightPicture(text, strip = true, clock = null) {
   const light = parseLight(text);
   const fixed = light.intervals === 'fixed';
   const colour = `#${lightColour(light.colours[0]).toString(16).padStart(6, '0')}`;
@@ -84,9 +87,9 @@ export function createLightPicture(text, strip = true) {
   function frame() {
     if (canvas.isConnected) shown = true;
     else if (shown) return; // the card is gone
-    draw((performance.now() - began) / 1000);
+    draw(clock ? clock() : (performance.now() - began) / 1000);
     requestAnimationFrame(frame);
   }
-  frame();
+  requestAnimationFrame(frame);
   return canvas;
 }

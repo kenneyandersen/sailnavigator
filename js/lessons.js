@@ -32,7 +32,8 @@
 //                              båker in js/mark-picture.js ('leadingPair', 'cablePair' ...).
 //                              da/en may have captions: [...], a word under each picture
 //     lights: ['Fl(2)10s']     living pictures of lights with these fyrkarakterer, with a strip of seconds under
-//                              them (strip: false leaves it out, for questions)
+//                              them (strip: false leaves it out, for questions).
+//                              inStepWith: 'solhavn-fyr' lets them blink together with that light on the map
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -1482,23 +1483,26 @@ export const LESSONS = [
           },
           {
             lights: ['Fl.3s'],
+            inStepWith: 'solhavn-fyr',
             da: { title: 'Blink', text: [
               'Et blink er et kort lys fulgt af et længere mørke. I søkortet skrives det Fl.',
-              'Under fyret kan du følge med sekund for sekund. Dette fyr har en periode på 3 sekunder.',
+              'Tegningen viser Solhavn Fyr, det hvide lys lige forude. De blinker samtidig.',
+              'Under fyret kan du følge med sekund for sekund. Det har en periode på 3 sekunder.',
             ] },
             en: { title: 'Flashing', text: [
               'A flash is a short light followed by a longer darkness. On the chart it is written Fl.',
-              'Under the light you can follow it second by second. This one has a period of 3 seconds.',
+              'The picture shows Solhavn lighthouse, the white light straight ahead. They flash together.',
+              'Under the light you can follow it second by second. It has a period of 3 seconds.',
             ] },
           },
           {
             da: { title: 'Tæl selv', text: [
               'Begynd, når lyset tænder. Tæl "ettusind og en, ettusind og to ...", til det tænder igen.',
-              'Forude ligger Solhavn Fyr. Sejl mod det, og tæl sekunderne på vejen.',
+              'Sejl mod fyret, og tæl med på vejen. Passer det med 3 sekunder?',
             ] },
             en: { title: 'Count for yourself', text: [
               'Start when the light comes on. Count "one thousand and one, one thousand and two ..." until it comes on again.',
-              'Ahead is Solhavn lighthouse. Sail towards it and count the seconds on the way.',
+              'Sail towards the light and count along on the way. Do you get 3 seconds?',
             ] },
           },
         ],
@@ -1509,24 +1513,25 @@ export const LESSONS = [
         en: { goal: 'Sail towards the light ahead and count the seconds' },
         cards: [
           {
-            answer: 1,
+            answer: 0,
             da: { title: 'Hvor lang er perioden?', text: ['Se på fyret forude, og tæl gerne igen. Det bliver ved med at blinke.'],
-              options: ['2 sekunder', '5 sekunder', '10 sekunder'],
-              why: ['Nej, der går længere tid. Tæl fra lyset tænder, til det tænder igen.', 'Rigtigt. Der er et blink hvert 5. sekund.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.'] },
+              options: ['3 sekunder', '5 sekunder', '10 sekunder'],
+              why: ['Rigtigt. Der er et blink hvert 3. sekund.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.'] },
             en: { title: 'How long is the period?', text: ['Look at the light ahead, and count again if you like. It keeps flashing.'],
-              options: ['2 seconds', '5 seconds', '10 seconds'],
-              why: ['No, it takes longer. Count from when the light comes on until it comes on again.', 'Correct. There is one flash every 5 seconds.', 'No, it is not that long. Count from when the light comes on until it comes on again.'] },
+              options: ['3 seconds', '5 seconds', '10 seconds'],
+              why: ['Correct. There is one flash every 3 seconds.', 'No, it is not that long. Count from when the light comes on until it comes on again.', 'No, it is not that long. Count from when the light comes on until it comes on again.'] },
           },
           {
-            lights: ['Fl.5s'],
+            inStepWith: 'solhavn-fyr',
+            lights: ['Fl.3s'],
             da: { title: 'Sådan står det i søkortet', text: [
-              'Solhavn Fyr: Fl.5s 12M',
-              'Fl er blink, og 5s er perioden. 12M betyder, at lyset kan ses 12 sømil væk i klart vejr.',
+              'Solhavn Fyr: Fl.3s 12M',
+              'Fl er blink, og 3s er perioden. 12M betyder, at lyset kan ses 12 sømil væk i klart vejr.',
               'Der står ingen farve, og så er lyset hvidt. Rødt skrives R, grønt G og gult Y.',
             ] },
             en: { title: 'This is how the chart shows it', text: [
-              'Solhavn lighthouse: Fl.5s 12M',
-              'Fl means flashing, and 5s is the period. 12M means that the light can be seen 12 nautical miles away in clear weather.',
+              'Solhavn lighthouse: Fl.3s 12M',
+              'Fl means flashing, and 3s is the period. 12M means that the light can be seen 12 nautical miles away in clear weather.',
               'No colour is given, so the light is white. Red is written R, green G and yellow Y.',
             ] },
           },
@@ -1563,6 +1568,7 @@ export const LESSONS = [
         cards: [
           {
             lights: ['Iso.4s'],
+            inStepWith: 'oestkyst-fyr',
             da: { title: 'Lige meget lys og mørke', text: [
               'Fyret forude blinker ikke. Det er tændt lige så længe, som det er slukket.',
               'Det kaldes isofase og skrives Iso. Iso.4s er 2 sekunder lys og 2 sekunder mørke.',
@@ -1592,6 +1598,7 @@ export const LESSONS = [
         cards: [
           {
             lights: ['Oc.8s'],
+            inStepWith: 'baakeflak-fyr',
             da: { title: 'Formørkelse', text: [
               'Fyret forude lyser næsten hele tiden og slukker kun kort. Det er det modsatte af et blink.',
               'Det kaldes formørkelse og skrives Oc. Dette er Oc.8s: ét kort mørke hvert 8. sekund.',
@@ -1602,7 +1609,7 @@ export const LESSONS = [
             ] },
           },
           {
-            lights: ['Fl.5s', 'Iso.4s', 'Oc.8s', 'F'],
+            lights: ['Fl.3s', 'Iso.4s', 'Oc.8s', 'F'],
             da: { title: 'Hvor meget lys er der?', text: [
               'Blink: mest mørke. Isofase: lige meget. Formørkelse: mest lys.',
               'Fast lys, F, er tændt hele tiden og har ingen periode.',
@@ -1652,6 +1659,7 @@ export const LESSONS = [
         cards: [
           {
             lights: ['Fl(2)10s'],
+            inStepWith: 'holmen-fyr',
             da: { title: 'Du fandt det', text: [
               'Holmen Fyr, Fl(2)10s: to hvide blink hvert 10. sekund.',
               'Sådan bruger du fyr i praksis: tæl karakteren, og find den i søkortet. Så ved du, hvilket fyr du ser.',
@@ -1671,7 +1679,7 @@ export const LESSONS = [
               why: ['Correct. Isophase is equal light and darkness, and the period is both added together.', 'No. 6 seconds is the whole period, both light and darkness. Try again.', 'No. The number of flashes is given in brackets, and Iso is not flashing. Try again.'] },
           },
           {
-            lights: ['Fl.5s', 'Fl(2)10s', 'Iso.4s', 'Oc.8s'],
+            lights: ['Fl.3s', 'Fl(2)10s', 'Iso.4s', 'Oc.8s'],
             da: { title: 'Det har du lært', text: [
               'Kend et fyr på farve, rytme og periode.',
               'Tæl perioden fra mønstret begynder, til det begynder forfra.',

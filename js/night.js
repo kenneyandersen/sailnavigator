@@ -168,6 +168,8 @@ export function createNight({ scene, hemi, sun, items, unlitDaymarks = [] }) {
     lastDark: 0,
     /** camera: the light is moved a little towards it, so a buoy's own topmark never hides its light. */
     addVessel,
+    /** The time a light's pattern is counted in: `seconds` moved by its own phase. */
+    clockOf: (id, seconds) => seconds + (lights.find((l) => l.item.id === id)?.phase ?? 0),
     /** visibility: how far one can see (m) in fog and rain; lights reach a little further. */
     update(hours, seconds, boat, boatModel, camera, level = 'normal', visibility = Infinity) {
       const nightLevel = NIGHT_LEVELS[level] || NIGHT_LEVELS.normal;
