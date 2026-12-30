@@ -7,6 +7,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
  * shipView(id) => a canvas with that ship seen through binoculars, or null; main.js keeps it alive.
+ * shipName(id) => its name. onStudy(on) when the student starts or stops sailing round a ship to look at it.
  * lightClock(id) => the seconds that light on the map counts its pattern in.
  * lineBearing(id) => the direction (degrees) in which that båkelinje is sailed.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
@@ -18,7 +19,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, lightClock, offLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, lightClock, offLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -33,11 +34,18 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
   let held = 0; // seconds the boat has done what the step's `until` asks for
   let chartSeen = false; // the chart has been opened (`until: { chart: true }`)
   let found = false; // the boat has been on the step's båkelinje (no remark before that)
+  let study = null; // sailing round a ship before going on: { id, card (to go on from), night }
   let turned = false; // the bow has pointed along the step's båkelinje (no big arrow after that)
 
   const cards = () => steps[step]?.cards || [];
   const solved = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
   const following = () => (finished ? getNext(lesson) : null);
+  /** The ship to sail round from this card: offered on the last card of the step that shows one. */
+  const studyShip = () => {
+    const c = cards()[card];
+    if (!c.view || c.study === false || cards().slice(card + 1).some((n) => n.view)) return null;
+    return c.study || c.view;
+  };
   const isLast = () => step === steps.length - 1 && card === cards().length - 1;
 
   function button(label, onClick, primary) {
@@ -53,6 +61,13 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
     goalEl.classList.toggle('hidden', card >= 0 || (finished && !following()));
     goalEl.classList.toggle('to-next', finished);
     cardEl.classList.toggle('hidden', card < 0);
+    goalEl.classList.toggle('studying', !!study);
+    goalEl.querySelector('.lesson-study').classList.toggle('hidden', !study);
+    if (study) {
+      goalEl.querySelector('.lesson-goal-text').textContent = t('lesson.studyGoal', { name: shipName(study.id) });
+      document.getElementById('btn-study-light').textContent = t(study.night ? 'lesson.studyDay' : 'lesson.studyNight');
+      return;
+    }
     if (card >= 0) document.getElementById('lesson-turn').classList.add('hidden');
     if (card < 0) {
       const next = following();
@@ -104,6 +119,8 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
       }
     } else if (solved()) {
       if (card > 0) buttons.push(button(t('lesson.back'), back));
+      const ship = studyShip();
+      if (ship) buttons.push(button(t('lesson.study', { name: shipName(ship) }), () => startStudy(ship)));
       const sailing = card === cards().length - 1;
       buttons.push(button(t(sailing ? 'lesson.sail' : 'lesson.next'), next, true));
     }
@@ -130,6 +147,30 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
   function next() {
     if (card < cards().length - 1) { show(card + 1); return; }
     leave();
+  }
+  // The card is put away, and the boat can sail freely with the ship in view until the student goes on.
+  function startStudy(id) {
+    study = { id, card, night: nightAt(card) };
+    card = -1;
+    document.activeElement?.blur();
+    render();
+    onStudy(true);
+  }
+  function endStudy() {
+    card = study.card;
+    study = null;
+    onStudy(false);
+    next();
+  }
+  document.getElementById('btn-study-done').addEventListener('click', endStudy);
+  document.getElementById('btn-study-light').addEventListener('click', (e) => { study.night = !study.night; e.currentTarget.blur(); render(); });
+  /** Is it night when card number `at` of this step is shown (−1: before the first)? */
+  function nightAt(at) {
+    let dark = !!lesson.night;
+    steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
+      if ((i < step || finished || j <= at) && c.night !== undefined) dark = c.night;
+    }));
+    return dark;
   }
   function leave() {
     card = -1;
@@ -164,6 +205,7 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
 
   /** Diagnostics: jumps to the last card of the part under way. Returns where the boat should be: { x, z, heading }. */
   function toEnd() {
+    if (study) { study = null; onStudy(false); }
     step = steps.length - 1;
     finished = false;
     astray = false;
@@ -254,6 +296,7 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
      * the card tells about; while sailing it is what the eye button keeps in view.
      */
     get focus() {
+      if (study) return study.id;
       if (card >= 0) { const c = cards()[card]; return c.look ?? c.view ?? c.inStepWith ?? null; }
       const next = following();
       if (next) return { x: next.start.x, z: next.start.z };
@@ -270,11 +313,7 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
      * Worked out from the card shown, so it is also right after "Tilbage" and after a jump.
      */
     get night() {
-      let dark = !!lesson.night;
-      steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
-        if ((i < step || finished || (card >= 0 && j <= card)) && c.night !== undefined) dark = c.night;
-      }));
-      return dark;
+      return study ? study.night : nightAt(card);
     },
     /** The ids of the parts to be seen: this one, and the next one too when the boat is on its way to it. */
     get partsInSight() {
@@ -283,13 +322,14 @@ export function createLesson({ lesson: first, picture, shipView, lightClock, off
     },
     /** Where to sail now: { x, z, r }, or null; part: the number of the next part, if it is its marker. */
     get target() {
-      if (card >= 0) return null;
+      if (card >= 0 || study) return null;
       const next = following();
       if (next) return { x: next.start.x, z: next.start.z, r: 25, part: next.part };
       return finished ? null : steps[step].at || null;
     },
     /** dt: seconds since the last time; env: { compass: the course it shows, chartOpen, sectorAt(id) => the colour of that vinkelfyr }. */
     update(boat, dt, env) {
+      if (study) { turnEl.classList.add('hidden'); return; }
       if (card < 0 && !finished && steps[step].until) { watch(steps[step].until, boat, dt, env); return; }
       const at = this.target;
       if (!at) { turnEl.classList.add('hidden'); return; }

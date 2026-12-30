@@ -1051,6 +1051,8 @@ const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
   shipView: (id) => binoculars.look(traffic.ships.find((s) => s.id === id)),
+  shipName: (id) => traffic.ships.find((s) => s.id === id).name,
+  onStudy: (on) => setWatching(on),
   lightClock: (id) => night.clockOf(id, elapsed),
   inView: (at) => {
     const p = new THREE.Vector3(at.x, 4, at.z).project(camera);
@@ -1178,8 +1180,10 @@ const watchBtn = document.getElementById('btn-watch');
 let watching = false;
 let turnedByFocus = false; // the view was turned here, so it is also turned back
 function toggleWatch() {
-  if (!lesson?.focus || lesson.paused) return;
-  watching = !watching;
+  if (lesson?.focus && !lesson.paused) setWatching(!watching);
+}
+function setWatching(on) {
+  watching = on;
   lookIdleSince = -Infinity;
   watchBtn.classList.toggle('on', watching);
   watchBtn.setAttribute('aria-pressed', String(watching));

@@ -48,6 +48,8 @@
 //     view: 'frida'            a ship from js/lesson-ships.js seen through binoculars, just as it lies out there; the
 //                              camera turns to it. A ship that is to sail sets off when a card tells about it, and
 //                              when the card is a question, first when it is answered
+//                              The last such card of a step has a button for sailing freely round the ship first;
+//                              study: 'bjoern' picks another ship for it, study: false leaves it out
 //     night: true / false      night falls, or day comes, with this card, and it stays so
 //     drawings: ['ship-sectors', 'lamps:red,white', 'shapes:ball,diamond']   the lanterns of a ship from above,
 //                              lights one above the other, and day shapes one above the other
@@ -3276,6 +3278,7 @@ export const LESSONS = [
           },
           {
             view: 'pram',
+            study: 'bjoern',
             da: { title: 'Prammen er svær at se', text: [
               'Et skib, der slæbes, viser kun sidelys og agterlys. Det har ikke noget toplys.',
               'Ser du to eller tre toplys over hinanden, så led efter det, der kommer bagefter.',
@@ -3376,6 +3379,7 @@ export const LESSONS = [
           },
           {
             view: 'soeloeven',
+            study: false, // she must be given 1000 m
             night: false,
             da: { title: 'Tre kugler i en trekant', text: [
               'Om dagen hænger der tre kugler de samme steder.',

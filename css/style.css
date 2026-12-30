@@ -845,3 +845,9 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
 }
 @media (max-width: 600px) { .lesson-pics.wide canvas { width: 260px; height: 130px; } }
 @media (max-height: 500px) { .lesson-pics.wide canvas { width: 220px; height: 110px; } }
+/* Sailing round a ship to study it: day and night, and a button to go on */
+.lesson-study { display: flex; gap: 8px; flex: none; }
+.lesson-study.hidden, .studying .lesson-way { display: none; }
+.lesson-study .btn { min-height: 44px; font-size: calc(15px * var(--ts)); }
+@media (max-width: 600px) { .lesson-goal.studying { flex-wrap: wrap; justify-content: center; } }
+.lesson-buttons { flex-wrap: wrap; }

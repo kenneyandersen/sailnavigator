@@ -5,6 +5,7 @@
 // Places on board, [x, y, z] in metres from the middle of the ship at the waterline: x to starboard, y up, z aft.
 //   lanterns  what it shows at night: { c: colour, arc, at }. arc: 'masthead', 'port', 'starboard', 'stern', 'all'
 //   shapes    what it shows by day: { at (the top one), list: ['ball', 'diamond', 'cone-down', 'cone-up', 'cylinder'], r, gap }
+//             line: [from, to]: hoisted in a line between these places instead of on a pole
 //   kn, run   the speed and how far it sails (m); none: it lies still
 //   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
 
@@ -17,6 +18,9 @@ const stern = (y, z) => ({ c: 'white', arc: 'stern', at: [0, y, z] });
 const sides = (x, y, z) => [{ c: 'red', arc: 'port', at: [-x, y, z] }, { c: 'green', arc: 'starboard', at: [x, y, z] }];
 /** All-round lights one above the other, the top one first. */
 const allRound = (colours, [x, y, z], gap) => colours.map((c, i) => ({ c, arc: 'all', at: [x, y - i * gap, z] }));
+
+// On the 10 m sailing boats the signal is hoisted in a line from the foredeck to the mast.
+const FORESTAY = [[0, 0.9, -4.7], [0, 12.5, -0.8]];
 
 // A small coaster (45–60 m): sidelights by the bridge, a signal mast amidships.
 const coasterSides = (L) => [...sides(5, 8.6, L * 0.26), stern(4, L / 2)];
@@ -38,7 +42,7 @@ export const LESSON_SHIPS = {
     { id: 'havblik', name: 'Havblik', type: 'sailboat', x: -60, z: 1890, heading: 0, kn: 3, run: 50, aim: { y: 7, h: 18 },
       lanterns: [...sides(1.45, 1.4, -3.5), stern(1.3, 5)] },
     { id: 'solvej', name: 'Solvej', type: 'sailboat', jib: false, x: -190, z: 2040, heading: 180, kn: 3, run: 45, aim: { y: 6.5, h: 16 },
-      shapes: [{ at: [0, 6.2, -3.2], list: ['cone-down'], r: 0.6 }],
+      shapes: [{ at: [0, 6.2, -2.92], list: ['cone-down'], r: 0.6, line: FORESTAY }],
       lanterns: [masthead(8.5, -1.1), ...sides(1.45, 1.4, -3.5), stern(1.3, 5)] },
     // Under 12 m: one white all-round light instead of masthead light and sternlight.
     { id: 'smut', name: 'Smut', type: 'motorboat', x: -350, z: 1890, heading: 90, kn: 2, run: 30, aim: { y: 1.8, h: 8 },
@@ -53,7 +57,7 @@ export const LESSON_SHIPS = {
       shapes: [{ at: [0, 11.2, -24], list: ['ball'], r: 1.3 }],
       lanterns: coasterAnchor(60) },
     { id: 'terna', name: 'Terna', type: 'sailboat', sails: false, anchored: true, x: -865, z: 1850, heading: 60, aim: { y: 6.5, h: 16 },
-      shapes: [{ at: [0, 5, -3.4], list: ['ball'], r: 0.55 }],
+      shapes: [{ at: [0, 5, -3.32], list: ['ball'], r: 0.55, line: FORESTAY }],
       lanterns: allRound(['white'], [0, 14.4, -0.8], 0) },
   ],
   'begraenset-manoevre': [

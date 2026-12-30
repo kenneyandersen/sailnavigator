@@ -5,7 +5,7 @@
 // scripts and styles. So every request here asks the server ('no-cache'; unchanged files are not sent again).
 // Bump CACHE when the list of files changes.
 
-const CACHE = 'sailnavigator-v24';
+const CACHE = 'sailnavigator-v25';
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',

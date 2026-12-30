@@ -420,6 +420,7 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - **Dag og nat med samme skib:** et kort kan lade det blive nat eller dag (`night`), og det sker på et par sekunder. Dagsignalerne tages ned om natten.
   - **Kikkert:** kortene viser skibet i en kikkert. Det er spillets eget billede set fra båden, ikke en tegning, så det passer altid med det, man ser. Om natten er skroget mørkere i kikkerten, så det er lysene, man skal kende.
   - **Skibene sejler først, når der er svaret:** så afslører bevægelsen ikke svaret, men bekræfter det.
+  - **Sejl rundt om skibet** (ønsket og bygget 2026-12-30): på det sidste kort om et skib kan man vælge "Sejl rundt om …". Så sejler man frit, kameraet holder skibet i billedet, og man kan skifte mellem dag og nat. "Videre" fortsætter lektionen. Ved slæbet følger kameraet slæbebåden, så man selv kan finde det gule slæbelys agterfra. Minerydderen har ikke knappen, for den skal have 1000 m plads.
   - Ikke med: luftpudefartøj og tågesignaler.
 - **Ikoner i menuen** (ønsket og bygget 2026-12-30): hver lektion og hver del har et lille farvet billede på knappen (`js/lesson-icons.js`).
 - **Om spillet** (ønsket og bygget 2026-12-30): hovedmenuen har "Om spillet" med licens og kort om spillet. Hjælpen om styring og knapper findes kun inde i spillet, i menuen ☰ og med tasten H.
@@ -534,7 +535,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
     - ~~**Fyr og fyrkarakterer**~~ færdig 2026-12-30 med 6 dele, se "Lektioner".
     - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
-    - **Motortrekantens udseende** (ønsket 2026-12-30, ikke bygget): den sorte kegle med spidsen nedad på sejlbåden for motor (Solvej i "Motor eller sejl") skal se bedre ud. Den er ikke forkert, men det ligner en trekant på en pind, der står på dækket. Forslag: fjern stangen, og hejs keglen i en tynd line mellem fordækket og masten. Det samme gælder ankerkuglen på sejlbåden Terna. Formen bygges i `buildDayShapes` i `js/scene.js`, og stedet og størrelsen står i `js/lesson-ships.js`.
+    - ~~**Motortrekantens udseende**~~ rettet 2026-12-30: keglen på sejlbåden for motor hænger i en line mellem fordækket og masten i stedet for på en pind. Det samme gør ankerkuglen på Terna.
     - **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".

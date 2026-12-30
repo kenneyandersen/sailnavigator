@@ -882,8 +882,8 @@ function rope(a, b, r) {
   return m;
 }
 
-/** Day shapes (signalfigurer), black, one under the other on a thin pole. at: the place of the top one. */
-function buildDayShapes({ at: [x, y, z], list, r, gap = 0 }) {
+/** Day shapes (signalfigurer), black, one under the other on a thin pole, or in a line. at: the place of the top one. */
+function buildDayShapes({ at: [x, y, z], list, r, gap = 0, line }) {
   const g = new THREE.Group();
   const black = mat(BLACK);
   list.forEach((kind, i) => {
@@ -898,6 +898,10 @@ function buildDayShapes({ at: [x, y, z], list, r, gap = 0 }) {
     m.position.set(x, y - i * gap, z);
     g.add(m);
   });
+  if (line) {
+    g.add(rope(new THREE.Vector3(...line[0]), new THREE.Vector3(...line[1]), 0.03));
+    return g;
+  }
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.09, r * 0.11, y + r * 1.6, 6), mat(0x55606a));
   pole.position.set(x, (y + r * 1.6) / 2, z);
   g.add(pole);
