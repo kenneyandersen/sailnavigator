@@ -538,6 +538,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Fyr og fyrkarakterer**~~ færdig 2026-12-30 med 6 dele, se "Lektioner".
     - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
     - ~~**Motortrekantens udseende**~~ rettet 2026-12-30: keglen på sejlbåden for motor hænger i en line mellem fordækket og masten i stedet for på en pind. Det samme gør ankerkuglen på Terna.
+    - **Knapper til bro og sejl på små skærme** (2026-12-30): på en telefon på tværs ligger "Kald broen", speedometeret og knapperne til sejl og reb oven i instrumenterne. Tages, når vi for alvor bygger de dele (broer og sejlbåd).
     - **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
