@@ -442,28 +442,34 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1050, z: -345, r: 24 },
-        da: { goal: 'Sejl videre mod vest til det første kardinalmærke' },
-        en: { goal: 'Sail on west to the first cardinal mark' },
+        // Out to the north first, so the boat then heads straight for the north mark and sees it all the way.
+        at: { x: -1075, z: -510, r: 28 },
+        da: { goal: 'Sejl mod nordvest, så du kommer nord for grunden' },
+        en: { goal: 'Sail north-west, to get north of the shoal' },
+      },
+      {
+        at: { x: -1080, z: -335, r: 24 },
+        da: { goal: 'Drej mod syd, og sejl hen mod det første kardinalmærke' },
+        en: { goal: 'Turn south and sail towards the first cardinal mark' },
         cards: [
           {
             marks: ['north'],
             da: { title: 'Nordkardinalen', text: [
-              'Mod syd, om bagbord, ligger en nordkardinal. Den er sort øverst og gul nederst, og på toppen sidder to sorte kegler, der begge peger op.',
+              'Lige forude ligger en nordkardinal. Den er sort øverst og gul nederst, og på toppen sidder to sorte kegler, der begge peger op.',
               'Mærket har navn efter den side, hvor der er sikkert vand. Ved en nordkardinal er det sikkert nord for mærket. Faren ligger syd for det.',
             ] },
             en: { title: 'The north mark', text: [
-              'To the south, on your port side, is a north cardinal mark. It is black at the top and yellow at the bottom, with two black cones on top, both pointing up.',
+              'Straight ahead is a north cardinal mark. It is black at the top and yellow at the bottom, with two black cones on top, both pointing up.',
               'The mark is named after the side where the water is safe. At a north mark it is safe north of the mark. The danger lies to the south of it.',
             ] },
           },
           {
             marks: ['north'],
             answer: 1,
-            da: { title: 'Prøv selv', text: ['Du er nord for nordkardinalen. Må du dreje mod syd og sejle lige forbi den?'],
+            da: { title: 'Prøv selv', text: ['Du sejler mod syd og har nordkardinalen forude. Må du fortsætte lige forbi den?'],
               options: ['Ja, der er dybt nok', 'Nej, faren ligger syd for mærket'],
               why: ['Nej. Så sejler du ind over grunden. Der er kun sikkert nord for mærket. Prøv igen.', 'Rigtigt. Bliv nord for mærket, og sejl uden om grunden.'] },
-            en: { title: 'Try it', text: ['You are north of the north mark. May you turn south and sail straight past it?'],
+            en: { title: 'Try it', text: ['You are sailing south with the north mark ahead. May you carry on straight past it?'],
               options: ['Yes, it is deep enough', 'No, the danger lies south of the mark'],
               why: ['No. That takes you over the shoal. It is only safe to the north of the mark. Try again.', 'Correct. Stay north of the mark and sail round the shoal.'] },
           },
@@ -472,7 +478,7 @@ export const LESSONS = [
       {
         at: { x: -935, z: -285, r: 22 },
         wrong: WRONG_SHOAL,
-        da: { goal: 'Vend mod øst. Bliv nord for nordkardinalen' },
+        da: { goal: 'Drej mod øst. Bliv nord for nordkardinalen' },
         en: { goal: 'Turn east. Stay north of the north mark' },
         cards: [
           {
