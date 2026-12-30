@@ -499,15 +499,10 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1200, z: -90, r: 24 },
+        at: { x: -1195, z: -75, r: 22 },
         wrong: overShoal(-1295, -180),
         da: { goal: 'Drej mod syd, forbi østkardinalen på den sikre side' },
         en: { goal: 'Turn south, past the east mark on the safe side' },
-      },
-      {
-        at: { x: -1055, z: -28, r: 22 },
-        da: { goal: 'Sejl mod sydøst til det næste mærke' },
-        en: { goal: 'Sail south-east to the next mark' },
         cards: [
           {
             marks: ['west'],
@@ -533,10 +528,10 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -988, z: 90, r: 20 },
-        wrong: overShoal(-900, 10),
-        da: { goal: 'Drej mod syd, forbi vestkardinalen på den sikre side' },
-        en: { goal: 'Turn south, past the west mark on the safe side' },
+        at: { x: -1230, z: 105, r: 20 },
+        wrong: overShoal(-1090, 33),
+        da: { goal: 'Fortsæt mod syd, forbi vestkardinalen på den sikre side' },
+        en: { goal: 'Carry on south, past the west mark on the safe side' },
         cards: [
           {
             marks: ['north'],
@@ -562,10 +557,10 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1105, z: 165, r: 24 },
-        wrong: overShoal(-975, 250),
-        da: { goal: 'Drej mod vest. Bliv på den sikre side af nordkardinalen' },
-        en: { goal: 'Turn west. Stay on the safe side of the north mark' },
+        at: { x: -1115, z: 200, r: 24 },
+        wrong: overShoal(-1251, 260),
+        da: { goal: 'Drej mod øst. Bliv på den sikre side af nordkardinalen' },
+        en: { goal: 'Turn east. Stay on the safe side of the north mark' },
         cards: [
           {
             marks: ['north', 'east', 'south', 'west'],
@@ -622,7 +617,7 @@ export const LESSONS = [
     lesson: 1,
     part: 4,
     show: ['compass', 'minimap'],
-    start: { x: -1150, z: 235, heading: 205 },
+    start: { x: -1090, z: 300, heading: 175 },
     da: { title: 'Fire andre mærker', text: 'Midtfarvand, isoleret fare, specialmærke og vragmærke' },
     en: { title: 'Four other marks', text: 'Safe water, isolated danger, special mark and wreck buoy' },
     steps: [
@@ -641,7 +636,7 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1215, z: 335, r: 22 },
+        at: { x: -1080, z: 395, r: 22 },
         da: { goal: 'Sejl mod syd til den rød-hvide bøje' },
         en: { goal: 'Sail south to the red and white buoy' },
         cards: [
@@ -680,9 +675,9 @@ export const LESSONS = [
         ],
       },
       {
-        at: { x: -1230, z: 570, r: 26 },
+        at: { x: -1095, z: 630, r: 26 },
         wrong: {
-          at: { x: -1158, z: 420, r: 30 },
+          at: { x: -1018, z: 480, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
@@ -690,9 +685,9 @@ export const LESSONS = [
         en: { goal: 'Follow the route south. Keep the buoy to port' },
       },
       {
-        at: { x: -1215, z: 830, r: 26 },
+        at: { x: -1095, z: 890, r: 26 },
         wrong: {
-          at: { x: -1158, z: 730, r: 30 },
+          at: { x: -1028, z: 790, r: 30 },
           da: 'Du er på den forkerte side af midterlinjen. I en rute holder du midtfarvandsmærket om bagbord.',
           en: 'You are on the wrong side of the middle line. In a route you keep the safe water mark to port.',
         },
@@ -700,7 +695,7 @@ export const LESSONS = [
         en: { goal: 'Carry on south. Keep the next buoy to port as well' },
       },
       {
-        at: { x: -1170, z: 950, r: 24 },
+        at: { x: -1080, z: 990, r: 24 },
         da: { goal: 'Sejl mod sydøst til det sort-røde mærke' },
         en: { goal: 'Sail south-east to the black and red mark' },
         cards: [
