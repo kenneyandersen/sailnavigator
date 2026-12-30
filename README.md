@@ -90,3 +90,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 - "Gå til …": hop til et udsigtspunkt, fx Nordløbet med sejladsbåker
 - Sejlbåd: ↑/W sætter mere sejl, ↓/S tager sejl ned (Oppe, 1. reb, 2. reb, Nede), E starter og stopper motoren
 - Mobil og tablet: skyderne for gas og ror
+
+## Licens
+
+Privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale: skriv til [kenneyandersen@outlook.com](mailto:kenneyandersen@outlook.com). Se [LICENSE.md](LICENSE.md).

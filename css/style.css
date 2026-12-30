@@ -829,3 +829,5 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
 /* The eye by the goal: the camera keeps the light or mark of the exercise in view. */
 .watch-btn { flex: none; width: 44px; height: 44px; }
 .watch-btn .menu-icon { display: flex; }
+
+.note a { color: #8fc7e8; }

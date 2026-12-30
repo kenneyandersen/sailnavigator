@@ -18,6 +18,10 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 - **Hosting:** GitHub Pages fra grenen `main`, roden af repoet (https://kenneyandersen.github.io/sailnavigator/). Ingen workflow eller byggetrin. `.nojekyll` sørger for, at filerne serveres, som de er.
 - **Lokal test:** F5 i VS Code (`.vscode/launch.json`) eller `npm start` starter `tools/serve.mjs` på localhost:8080.
 
+## Licens
+
+- Besluttet 2026-12-30: privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale (kenneyandersen@outlook.com). Teksten ligger i `LICENSE.md` og kort i README og under Hjælp i spillet.
+
 ## Verden
 
 - Fantasiområde i skærgårdsstil: mange små øer, sund, bugter, sejlrender, snævre passager og områder med lavt vand. Noget nyt at se for hvert 30.–60. sekunds sejlads.
