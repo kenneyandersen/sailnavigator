@@ -3,6 +3,7 @@
 // moment. 2D canvas only; the on and off times come from js/lights.js.
 
 import { parseLight, isOn, colourAt, lightColour } from './lights.js';
+import { DEVIATION_TABLE } from './nav.js';
 import { t } from './i18n.js';
 
 const W = 150; // CSS pixels, as js/mark-picture.js
@@ -120,7 +121,7 @@ export function createLightPicture(text, { strip = true, buoy = false, clock = n
  * from above; 'sector-red', 'sector-white' and 'sector-green' put a boat in that sector) and 'leading-line',
  * 'leading-right', 'leading-left' (ledefyr: the front light right under, right or left of the rear one).
  * 'ship-sectors' (a ship from above with the sectors of its lanterns), 'lamps:red,white' (lights one above the
- * other) and 'shapes:ball,diamond' (day shapes one above the other: ball, diamond, cone-down, cone-up, cylinder).
+ * other), 'norths:', 'rose:', 'course:' and 'dev-table:' (compass; see js/lessons.js) and 'shapes:ball,diamond' (day shapes one above the other: ball, diamond, cone-down, cone-up, cylinder).
  */
 export function createDrawing(name) {
   const canvas = document.createElement('canvas');
@@ -139,7 +140,12 @@ export function createDrawing(name) {
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
   };
+  const numbers = (name.split(':')[1] || '').split(',').map(Number);
   if (name === 'clock') drawClock(ctx);
+  else if (name.startsWith('norths:')) drawNorths(ctx, ...numbers);
+  else if (name.startsWith('rose:')) drawRose(ctx, ...numbers);
+  else if (name.startsWith('course:')) drawCourse(ctx, ...numbers);
+  else if (name.startsWith('dev-table:')) drawDeviationTable(ctx, ...numbers);
   else if (name === 'ship-sectors') drawShipSectors(ctx);
   else if (name.startsWith('lamps:')) {
     const list = name.slice(6).split(',');
@@ -189,6 +195,130 @@ export function createDrawing(name) {
     glow(W / 2 + dx / 2, 84, 20, '#fff6d8');
   }
   return canvas;
+}
+
+const RAD = Math.PI / 180;
+const NORTHS = { R: '#ffffff', M: '#ff6b70', D: '#f7c948' };
+
+/** An arrow from (x, y) in direction deg (from straight up, clockwise), with a letter at its end. */
+function northArrow(ctx, x, y, deg, length, colour, letter) {
+  const [sx, sy] = [Math.sin(deg * RAD), -Math.cos(deg * RAD)];
+  const [ex, ey] = [x + sx * length, y + sy * length];
+  ctx.strokeStyle = colour;
+  ctx.fillStyle = colour;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(ex - sx * 6, ey - sy * 6);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  for (const s of [1, -1]) ctx.lineTo(ex - sx * 11 + sy * 5 * s, ey - sy * 11 - sx * 5 * s);
+  ctx.fill();
+  if (!letter) return;
+  ctx.font = '700 18px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(letter, x + sx * (length + 13), y + sy * (length + 13));
+}
+
+/** The angle from a to b (degrees from straight up) as an arc with a word outside it. */
+function angleArc(ctx, x, y, r, a, b, colour, word, size = 15) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, r, (Math.min(a, b) - 90) * RAD, (Math.max(a, b) - 90) * RAD);
+  ctx.stroke();
+  const mid = ((a + b) / 2) * RAD;
+  ctx.fillStyle = colour;
+  ctx.font = `700 ${size}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(word, x + Math.sin(mid) * (r + 13), y - Math.cos(mid) * (r + 13));
+}
+
+/** True north (R), magnetic north (M) and, with dv, compass north (D). The angles are drawn as given. */
+function drawNorths(ctx, mv, dv) {
+  const x = dv === undefined ? W / 2 - Math.sign(mv) * 20 : 38;
+  const y = 156;
+  northArrow(ctx, x, y, 0, 118, NORTHS.R, 'R');
+  northArrow(ctx, x, y, mv, 118, NORTHS.M, 'M');
+  angleArc(ctx, x, y, 66, 0, mv, '#cfdbe8', 'mv');
+  if (dv === undefined) return;
+  northArrow(ctx, x, y, mv + dv, 118, NORTHS.D, 'D');
+  angleArc(ctx, x, y, 66, mv, mv + dv, '#cfdbe8', 'dv');
+}
+
+/** The compass rose of a chart: variation (whole degrees E) in a year, and its yearly change in minutes E. */
+function drawRose(ctx, mv, year, change) {
+  ctx.fillStyle = '#f7f9fa';
+  ctx.fillRect(0, 0, W, H);
+  const [x, y, r] = [W / 2, 66, 56];
+  const ink = '#a02c8a'; // compass roses are magenta on a chart
+  ctx.strokeStyle = ink;
+  const ring = (radius, turn) => {
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let d = 0; d < 360; d += 10) {
+      const a = (d + turn) * RAD;
+      const long = d % 30 === 0 ? 8 : 4;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.sin(a) * radius, y - Math.cos(a) * radius);
+      ctx.lineTo(x + Math.sin(a) * (radius - long), y - Math.cos(a) * (radius - long));
+      ctx.stroke();
+    }
+  };
+  ring(r, 0);
+  ring(r - 16, mv);
+  northArrow(ctx, x, y + 34, 0, 88, ink);
+  northArrow(ctx, x, y, mv, 38, ink);
+  ctx.fillStyle = '#5d1650';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 16px system-ui, sans-serif';
+  ctx.fillText(`${mv}°00' ${t('east')} ${year}`, x, 138);
+  ctx.fillText(`(${change}' ${t('east')})`, x, 158);
+}
+
+/** One course measured from true and from magnetic north; the variation is drawn five times too large. */
+function drawCourse(ctx, course, mv) {
+  const [x, y] = [30, 142];
+  const pad = (n) => `${String(n).padStart(3, '0')}°`;
+  northArrow(ctx, x, y, 0, 108, NORTHS.R, 'R');
+  northArrow(ctx, x, y, mv * 5, 108, NORTHS.M, 'M');
+  northArrow(ctx, x, y, course, 112, '#8fc7e8');
+  angleArc(ctx, x, y, 86, 0, course, NORTHS.R, '');
+  angleArc(ctx, x, y, 30, mv * 5, course, NORTHS.M, '');
+  ctx.font = '700 17px system-ui, sans-serif';
+  ctx.fillStyle = NORTHS.R;
+  ctx.fillText(pad(course), x + 92, y - 66);
+  ctx.fillStyle = NORTHS.M;
+  ctx.fillText(pad(course - mv), x + 52, y - 38);
+}
+
+/** Six lines of the deviation table, from the compass course `from`. */
+function drawDeviationTable(ctx, from) {
+  ctx.fillStyle = '#f3eedf';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#1f3b57';
+  ctx.fillRect(0, 0, W, 36);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 14px system-ui, sans-serif';
+  const cols = [27, 75, 123];
+  [['Kurs', 'dv'], ['dv'], ['Kurs', 'mv']].forEach((lines, i) => lines.forEach((s, j) => ctx.fillText(s, cols[i], lines.length > 1 ? 11 + j * 15 : 18)));
+  const first = DEVIATION_TABLE.findIndex(([c]) => c === from);
+  DEVIATION_TABLE.slice(first, first + 6).forEach(([c, d, m], i) => {
+    const y = 47 + i * 22;
+    if (i % 2) { ctx.fillStyle = '#e4dcc6'; ctx.fillRect(0, y - 11, W, 22); }
+    ctx.fillStyle = '#1b1b1b';
+    ctx.font = '600 16px system-ui, sans-serif';
+    const pad = (n) => String(n).padStart(3, '0');
+    [pad(c), d ? `${Math.abs(d)}° ${t(d > 0 ? 'east' : 'west')}` : '0°', pad(m)].forEach((s, j) => ctx.fillText(s, cols[j], y + 1));
+  });
 }
 
 function drawClock(ctx) {

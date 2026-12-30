@@ -22,7 +22,7 @@ import { createSound } from './sound.js';
 import { buildChartRaster, buildSoundings, setChartTextScale } from './chart.js';
 import { createChartView, createMinimap, printChart } from './chart-ui.js';
 import { createInfoPanel, shortName, leadingItem, encounterItem } from './info.js';
-import { courseSchema, compassFromTrue, toLatLon, fromLatLon, degMin } from './nav.js';
+import { courseSchema, compassFromTrue, deviationForCompass, norm360, toLatLon, fromLatLon, degMin } from './nav.js';
 import { createSchemaPanel } from './schema-ui.js';
 import { createPejling } from './pejling.js';
 import { createPlotting } from './plotting.js';
@@ -128,12 +128,13 @@ settings.nightLight = Math.min(4, Math.max(0, Number(settings.nightLight) || 0))
 if (lessonData) {
   Object.assign(settings, {
     timeFlows: false, timeSpeed: 1, windMs: 0, currentKn: 0, bestik: false, seeBottom: true, minimap: 'north',
+    variation: 4, // the lessons count with it in their texts
     fog: 'none', rain: 'none', sky: 'sun', weather: 'static',
   });
 }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
 const mvParam = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(params.get('mv') || '');
-if (mvParam) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
+if (mvParam && !lessonData) settings.variation = Number(mvParam[1]) * (/[WwVv]/.test(mvParam[2]) ? -1 : 1);
 // A task's own settings apply for this visit (they are saved only if the student saves Settings).
 if (task) {
   const m = /^(\d{1,2}(?:\.\d)?)([EeØøWwVv])$/.exec(task.mv || '');
@@ -157,6 +158,8 @@ for (const [wind, current] of [[task?.wind, task?.current], [params.get('wind'),
   const c = readPair(current);
   if (c) [settings.currentTo, settings.currentKn] = c;
 }
+// What the steering compass shows: st.K.dv, or st.K.mv in a lesson that has not come to deviation yet.
+const compassNow = () => (lessonData?.compass === 'mv' ? norm360(boat.heading - settings.variation) : compassFromTrue(boat.heading, settings.variation));
 // The wind this moment: as set in Settings, or from the dynamic weather (with small gusts).
 const weather = createWeather(seed);
 // Weather time in hours (runs PACE times faster than the clock). It starts before a warm front.
@@ -1027,9 +1030,7 @@ document.getElementById('btn-night-done').addEventListener('click', () => nightP
 toolbar = createToolbar(document.getElementById('toolbar'), document.getElementById('menu-toggles'), [
   { id: 'chart', icon: 'chart', phone: true, label: () => t('tb.chart'), onClick: () => { closeMenu(); chartView.toggle(); } },
   { id: 'weather', icon: 'weather', phone: true, label: () => t('tb.weather'), onClick: () => { closeMenu(); openWeatherPicker(); } },
-  { id: 'weatherMap', icon: 'weatherMap', phone: true, label: () => t('tb.weatherMap'), visible: () => settings.weather === 'dynamic', onClick: () => { closeMenu(); openWeatherMap(); } },
   { id: 'markInfo', icon: 'markInfo', phone: true, label: () => t('tb.markInfo'), isOn: () => settings.markInfo, onClick: toggleMarkInfo },
-  { id: 'nightLight', icon: 'sun', phone: !!lessonData, label: () => t('tb.nightLight'), visible: isNight, onClick: () => { closeMenu(); nightPanel.classList.toggle('hidden'); } },
   { id: 'night', icon: 'night', phone: !!lessonData, label: () => t('tb.night'), isOn: isNight, visible: () => !lessonData || skyFree, onClick: toggleDayNight },
   { id: 'seeBottom', icon: 'seeBottom', label: () => t('tb.seeBottom'), isOn: () => settings.seeBottom, onClick: () => { settings.seeBottom = !settings.seeBottom; saveSettings(); } },
   { id: 'current', icon: 'current', label: () => t('tb.current'), isOn: () => settings.showCurrent, onClick: toggleCurrentArrows },
@@ -1038,7 +1039,11 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'sound', icon: 'sound', iconOff: 'soundOff', phone: !!lessonData, label: () => t('tb.sound'), isOn: () => settings.sound, onClick: toggleSound },
   { id: 'fullscreen', icon: 'fullscreen', menuOnly: !!lessonData, label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
     onClick: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); } },
-].filter((b) => !lessonData || ['nightLight', 'night', 'sound', 'fullscreen'].includes(b.id)));
+  // Last the buttons that come and go, so the others stay where they are.
+  { id: 'nightLight', icon: 'sun', phone: !!lessonData, label: () => t('tb.nightLight'), visible: isNight, onClick: () => { closeMenu(); nightPanel.classList.toggle('hidden'); } },
+  { id: 'weatherMap', icon: 'weatherMap', phone: true, label: () => t('tb.weatherMap'), visible: () => settings.weather === 'dynamic', onClick: () => { closeMenu(); openWeatherMap(); } },
+].filter((b) => !lessonData || ['sound', 'night', 'fullscreen', 'nightLight'].includes(b.id))
+  .sort((a, b) => (lessonData ? (b.id === 'sound') - (a.id === 'sound') : 0)));
 document.addEventListener('fullscreenchange', refreshToolbar);
 onLangChange(refreshToolbar);
 if (params.get('view') === 'chart') chartView.open();
@@ -1051,6 +1056,9 @@ if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 // Hides what the part under way does not use.
 function showLessonParts() {
   document.body.classList.toggle('card-above', !!lessonData.cardAbove);
+  const label = document.querySelector('#compass-wrap .compass-label');
+  label.dataset.i18n = lessonData.compass === 'mv' ? 'compassLabelMv' : 'compassLabel'; // follows the language from here on
+  label.textContent = t(label.dataset.i18n);
   for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['sight', '#bearings'], ['compass', '#compass-wrap'], ['minimap', '#minimap'],
     ['chartTools', '.chart-tools'], ['chartTools', '#btn-print'], ['position', '#chart-pos']]) {
     document.querySelector(el).classList.toggle('lesson-off', !shows(id));
@@ -1079,6 +1087,10 @@ const lesson = lessonData ? createLesson({
   },
   lineBearing: (id) => leadingLines.find((l) => l.id === id).bearing,
   offLine: (id, b) => leadingStatus(leadingLines.find((l) => l.id === id), b.x, b.z).cross,
+  pastLine: (id, b) => {
+    const l = leadingLines.find((n) => n.id === id);
+    return leadingStatus(l, b.x, b.z).along - Math.hypot(l.end.x - l.start.x, l.end.z - l.start.z);
+  },
   onWrong: (text) => showRemark(text, gameNow(), 9000),
   getNext: nextPart,
   getNextLesson: nextLesson,
@@ -1563,7 +1575,7 @@ function step(realDt, draw) {
     }
   }
   if (lesson) {
-    if (!paused) lesson.update(boat, dt, { compass: compassFromTrue(boat.heading, settings.variation), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
+    if (!paused) lesson.update(boat, dt, { compass: compassNow(), deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;
     if (at) {
@@ -1639,8 +1651,8 @@ function step(realDt, draw) {
   const schema = courseSchema({ trueHeading: boat.heading, variation: settings.variation, leeway, current });
   schemaPanel.update(schema, settings.schemaDir);
   hud.update(now, boat, terrain.depthAt(boat.x, boat.z), input.state, {
-    card: compassFromTrue(boat.heading, settings.variation),
-    readout: schema.stKdv,
+    card: compassNow(),
+    readout: lessonData?.compass === 'mv' ? schema.stKmv : schema.stKdv,
     topKn: boat.isSailing ? 9 : Math.max(10, boat.spec.maxSpeedKn), // the end of the speedometer's scale
     hideSog: settings.bestik,
     sailing: boat.isSailing,

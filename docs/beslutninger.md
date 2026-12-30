@@ -263,6 +263,7 @@ Bygget i version 5 (del 1):
 - **Tværkanalen** (2026-12-10): en kanal på ca. 275 m, gravet nord–syd gennem øen nordøst for startbassinet (x 295–325). Den er en genvej fra startområdet ud mod nord. Den er bygget med samme system som havnene (`kind: 'canal'`): 30 m bred, 4 m dyb, med kaj langs begge bredder og moler ud i vandet i begge ender. Der er molefyr i begge ender, rødt om bagbord, når man sejler ind fra den ende. Fartbegrænsningen er 5 knob og står på skilte ved fyrene og på søkortet. Når man sejler ind, får man en besked om fartgrænsen og om at holde til styrbord (regel 9). "Gå til" har fået "Tværkanalen (sydindløbet)". Senere kan der komme en bro over kanalen.
 - **Brugerflade** (omlagt 2026-12-08, fordi Indstillinger var blevet for lang):
     - **Topbjælke**: menuknap (☰), titel og en række **ikonknapper** til det, man slår til og fra ofte: søkort, vejrkort (kun ved skiftende vejr), mærkeinfo, nat, se bunden, strøm- og vindpile, kursretteskema, lyd og fuld skærm. En knap, der er slået til, lyser blåt. På telefon vises kun ☰, søkort, vejrkort, mærkeinfo og nat; resten er i menuen.
+    - **Knapper bliver, hvor de er** (besluttet 2026-12-30): en knap, der kommer og går, står sidst i rækken, så de andre ikke hopper. I lektionerne er rækkefølgen lyd, dag/nat og lys om natten. På det store kort står lys om natten og vejrkort sidst.
     - **Menu (☰)** (lavet om 2026-12-30): en rigtig menu midt på skærmen i samme stil som hovedmenuen. Spillet står stille, mens den er åben. Øverst "Sejl videre" og "Hovedmenu", i en lektion også "Start delen forfra" og "Vælg en anden del". Derunder "Gå til", til/fra-knapperne, tekststørrelse, Indstillinger, Hjælp, sprog og kopiering af link. Esc lukker.
     - **Indstillinger i faner**: Navigation (misvisning, retteskemaets retning, eleven regner selv, bestiksejlads), Vejr og strøm (fast/skiftende vejr, vind, strøm, tåge, regn; ved skiftende vejr skjules vind, tåge og regn), Båd og Tid og nat. Til/fra-tingene fra topbjælken er taget ud af Indstillinger.
     - Et tryk på **vind-linjen** i instrumentpanelet åbner Indstillinger på fanen Vejr og strøm. Nat- og vejrkortknapperne er flyttet fra instrumentpanelet til topbjælken.
@@ -426,11 +427,18 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - Ikke med: luftpudefartøj og tågesignaler.
 - **Ikoner i menuen** (ønsket og bygget 2026-12-30): hver lektion og hver del har et lille farvet billede på knappen (`js/lesson-icons.js`).
 - **Om spillet** (ønsket og bygget 2026-12-30): hovedmenuen har "Om spillet" med licens og kort om spillet. Hjælpen om styring og knapper findes kun inde i spillet, i menuen ☰ og med tasten H.
-- **Kurser** (ønsket 2026-12-30, forslag til opdeling, ikke bygget; VSK lektion 2, s. 34–73, og lektion 4 om deviationskontrol). Flere lektioner:
-    1. Misvisning: retvisende og misvisende nord, Ø = +, V = −.
-    2. Deviation: skibets eget felt og deviationstabellen, og deviationskontrol med to båker overet.
-    3. Kursretteskemaet fra søkort til kompas og fra kompas til søkort, først uden strøm og vind.
-    4. Strøm og afdrift: styret, sejlet og beholden kurs, og hele skemaet i brug på en rigtig tur.
+- **Kompas: misvisning og deviation** (ønsket og bygget 2026-12-30; VSK lektion 2, s. 34–54, og lektion 4 om deviationskontrol). Tre dele i den sydøstlige del af lektionskortet:
+    1. Misvisning (`?lesson=misvisning`): retvisende og misvisende nord, Ø + og V −, kompasrosen og misvisningen regnet frem til 2026. Eleven sejler 090° og 135° i søkortet ved selv at rette til 086° og 131°.
+    2. Deviation (`?lesson=deviation`): båden forstyrrer kompasset. Eleven ser dv skifte, når båden drejer, læser et udsnit af deviationstabellen og retter hele vejen fra søkort (234°) til kompas (225°).
+    3. Deviationskontrol (`?lesson=deviationskontrol`): to par båker overet, mod 000° og 220°. Eleven læser kompasset på linjen, regner deviationen ud og sammenligner med tabellen.
+  - **Misvisningen er 4° Ø i alle lektioner**, uanset hvad der er valgt under Indstillinger, så tallene i teksterne passer.
+  - **I del 1 er kompasset uden deviation** og viser st.K.mv (`compass: 'mv'`). Fra del 2 viser det st.K.dv som ellers i spillet.
+  - **Styrer eleven en typisk forkert kurs**, fx uden rettelse eller med forkert fortegn, fortæller en bemærkning, hvad der er regnet forkert (`until.wrong`).
+  - Lektionskortet fik en ny lille ø i sydøst til det ene par båker.
+- **Næste lektioner** (besluttet 2026-12-30): først vigeregler, derefter lydsignaler.
+- **Kursretteskema** (ønsket 2026-12-30, ikke bygget; VSK lektion 2, s. 55–73). Kommer efter vigeregler og lydsignaler:
+    1. Kursretteskemaet fra søkort til kompas og fra kompas til søkort, først uden strøm og vind.
+    2. Strøm og afdrift: styret, sejlet og beholden kurs, og hele skemaet i brug på en rigtig tur.
 - Søkortdelen af VSK lektion 1 (Mercator, sømil, positioner) kan blive en selvstændig lektion senere.
 - **Oplæsning** (idé, venter): browserens indbyggede oplæsning kræver ingen lydfiler, men kvaliteten svinger, og ikke alle enheder har en dansk stemme. Evt. en højttalerknap på kortene, der kun vises, når der er en dansk stemme.
 
@@ -539,7 +547,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
     - ~~**Motortrekantens udseende**~~ rettet 2026-12-30: keglen på sejlbåden for motor hænger i en line mellem fordækket og masten i stedet for på en pind. Det samme gør ankerkuglen på Terna.
     - **Knapper til bro og sejl på små skærme** (2026-12-30): på en telefon på tværs ligger "Kald broen", speedometeret og knapperne til sejl og reb oven i instrumenterne. Tages, når vi for alvor bygger de dele (broer og sejlbåd).
-    - **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
+    - ~~**Misvisning og deviation**~~ bygget 2026-12-30. Næste lektioner: vigeregler, lydsignaler og derefter kursretteskemaet, se "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".

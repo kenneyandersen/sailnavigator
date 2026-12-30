@@ -11,6 +11,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * lightClock(id) => the seconds that light on the map counts its pattern in.
  * lineBearing(id) => the direction (degrees) in which that båkelinje is sailed.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
+ * pastLine(id, boat) => metres past the end of that båkelinje (negative before it).
  * inView(at) => true if the marker at `at` can be seen on the screen; if not, a big arrow shows which way to turn.
  * onWrong(text) when the boat takes the wrong way (a step's `wrong`).
  * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
@@ -19,7 +20,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, lightClock, offLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -31,6 +32,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let chosen = null; // the option last chosen in a question
   let finished = false; // the part is done
   let astray = false; // the boat is where the step says is wrong (told once per visit)
+  let slipFor = 0; // seconds a course from the step's `until.wrong` has been held
   let held = 0; // seconds the boat has done what the step's `until` asks for
   let chartSeen = false; // the chart has been opened (`until: { chart: true }`)
   let found = false; // the boat has been on the step's båkelinje (no remark before that)
@@ -189,6 +191,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     found = false;
     turned = false;
     held = 0;
+    slipFor = 0;
     chartSeen = false;
     if (step < steps.length - 1) step++;
     else finished = true;
@@ -263,7 +266,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     turnText.textContent = t(rel < 0 ? 'lesson.turnPort' : 'lesson.turnStarboard');
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
-  function watch(u, boat, dt, { compass, chartOpen, sectorAt }) {
+  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation }) {
     arrow.classList.add('hidden');
     turnEl.classList.add('hidden');
     if (u.chart) {
@@ -278,10 +281,29 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       if (held >= u.hold) arrive();
       return;
     }
+    if (u.onLine) {
+      const turn = ((lineBearing(u.onLine) - boat.heading + 540) % 360 + 360) % 360 - 180;
+      const m = offLine(u.onLine, boat);
+      const past = pastLine(u.onLine, boat) > 20;
+      if (past && !astray) onWrong(t('lesson.linePast'));
+      else if (!past && turned && Math.abs(m) > 16 && !astray) onWrong(t(m > 0 ? 'lesson.offRight' : 'lesson.offLeft'));
+      astray = past || (turned && Math.abs(m) > (astray ? 8 : 16));
+      if (Math.abs(turn) < 12) turned = true;
+      if (!turned) showLineTurn(turn);
+      held = !past && Math.abs(m) < 6 && Math.abs(turn) < 2.5 && boat.speedKn > 1 ? held + dt : 0;
+      distEl.textContent = held ? `${Math.max(1, Math.ceil(u.hold - held))} s` : '';
+      if (held >= u.hold) arrive();
+      return;
+    }
+    // Another course held steady, which shows how the student has reckoned.
+    const slip = (u.wrong || []).find((w) => Math.abs(((compass - w.course + 540) % 360) - 180) < 1.5 && boat.speedKn > 1);
+    slipFor = slip ? slipFor + dt : 0;
+    if (!slip) astray = false;
+    else if (slipFor > 4 && !astray) { astray = true; onWrong(text(slip)); }
     const off = Math.abs(((compass - u.course + 540) % 360) - 180);
     const doing = u.kn ? boat.speedKn >= u.kn[0] && boat.speedKn <= u.kn[1] : off <= u.within && boat.speedKn > 1;
     held = doing ? held + dt : 0;
-    const now = u.kn ? `${formatNumber(Math.abs(boat.speedKn), 1)} kn` : `${String(Math.round(compass) % 360).padStart(3, '0')}°`;
+    const now = u.kn ? `${formatNumber(Math.abs(boat.speedKn), 1)} kn` : `${String(Math.round(compass) % 360).padStart(3, '0')}°${u.dv ? ` · dv ${Math.abs(Math.round(deviation))}° ${deviation > 0.5 ? t('east') : deviation < -0.5 ? t('west') : ''}` : ''}`;
     distEl.textContent = doing ? `${now} · ${Math.max(1, Math.ceil(u.hold - held))} s` : now;
     if (held >= u.hold) arrive();
   }
@@ -318,7 +340,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       const s = steps[step];
       if (s.look === false) return null;
       const place = s.at && !s.at.hidden && !s.at.chartOnly ? { x: s.at.x, z: s.at.z } : null;
-      return s.look ?? s.sector ?? s.until?.sector ?? (s.line && `${s.line}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
+      return s.look ?? s.sector ?? s.until?.sector ?? ((s.line || s.until?.onLine) && `${s.line || s.until.onLine}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
     },
     /** The id of what the card tells about, once its question (if any) is answered; otherwise null. */
     get told() { return card >= 0 && solved() ? this.focus : null; },

@@ -9,6 +9,7 @@
 //                              'instruments', 'schema', 'sight' (Pejl, bearings), 'markInfo', 'chartTools' (bearing
 //                              lines, waypoints, positions and print on the chart) and 'position'
 //                              (latitude and longitude on the chart)
+//   compass: 'mv'              the compass has no deviation in this part (it shows st.K.mv)
 //   start: { x, z, heading }   where the boat starts. The parts of a lesson hang together: when one is
 //                              done, a yellow marker stands here, and the next part begins when the boat
 //                              reaches it. So put it near the end of the part before.
@@ -23,6 +24,9 @@
 //                              hold: 4          and has done so for 4 seconds
 //                              sector: id, colour: 'W'   that vinkelfyr shows this colour (with hold)
 //                              chart: true      the chart has been opened and closed again
+//                              dv: true         (with course) shows the deviation at the top as well
+//                              wrong: [{ course, da, en }]   (with course) a remark if this course is held instead
+//                              onLine: 'kontrol-nord-1'   the boat sails along this båkelinje towards the båker
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg).
 //                              First a big arrow shows how far to turn, until the bow points along it
 //     sector: id               a remark when a vinkelfyr stops being white on the way
@@ -51,6 +55,9 @@
 //                              The last such card of a step has a button for sailing freely round the ship first;
 //                              study: 'bjoern' picks another ship for it, study: false leaves it out
 //     night: true / false      night falls, or day comes, with this card, and it stays so
+//     drawings: ['norths:22', 'norths:18,20']   true and magnetic north, and compass north: the angles as drawn;
+//                              'rose:4,2020,12' (4° E in 2020, 12' E a year), 'course:90,4' (course and variation)
+//                              and 'dev-table:60' (six lines of the deviation table from 060°)
 //     drawings: ['ship-sectors', 'lamps:red,white', 'shapes:ball,diamond']   the lanterns of a ship from above,
 //                              lights one above the other, and day shapes one above the other
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
@@ -63,6 +70,7 @@ export const LESSON_TITLES = {
   afmaerkning: { da: 'Afmærkning: bøjer og båker', en: 'Buoyage: buoys and beacons' },
   fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics' },
   skibe: { da: 'Skibe: lanterner og dagsignaler', en: 'Ships: lights and day shapes' },
+  'kompas-nord': { da: 'Kompas: misvisning og deviation', en: 'Compass: variation and deviation' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -3422,6 +3430,421 @@ export const LESSONS = [
               'Dredging: pass by the two diamonds or the two green lights.',
               'If you are in doubt about what you see, keep a good distance.',
             ], captions: ['Long tow', 'Long tow', 'Pilot', 'Clear side'] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Kompas: misvisning og deviation ----------
+  // The variation is 4° E in all lessons. The numbers in the texts follow the deviation table in js/nav.js.
+  {
+    id: 'misvisning',
+    lesson: 'kompas-nord',
+    part: 1,
+    show: ['compass', 'minimap'],
+    compass: 'mv', // no deviation yet
+    start: { x: 420, z: 1700, heading: 60 },
+    da: { title: 'Misvisning', text: 'Kompasset og søkortet har ikke samme nord' },
+    en: { title: 'Variation', text: 'The compass and the chart do not have the same north' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['norths:22'],
+            da: { title: 'To slags nord', text: [
+              'Søkortet er tegnet efter den geografiske nordpol. Den retning hedder retvisende nord (R).',
+              'Kompasnålen peger mod den magnetiske nordpol. Den ligger et andet sted, og retningen hedder misvisende nord (M).',
+              'Vinklen mellem dem er misvisningen, som skrives mv. Tegningerne her er overdrevet, så vinklen kan ses.',
+            ] },
+            en: { title: 'Two kinds of north', text: [
+              'The chart is drawn by the geographic north pole. That direction is called true north (R in the drawing).',
+              'The compass needle points to the magnetic north pole. It lies somewhere else, and that direction is called magnetic north (M).',
+              'The angle between them is the variation, written mv in Danish. The drawings here are exaggerated so the angle can be seen.',
+            ] },
+          },
+          {
+            drawings: ['norths:22', 'norths:-22'],
+            da: { title: 'Øst eller vest', text: [
+              'Ligger M øst for R, er misvisningen østlig (Ø). Ligger M vest for R, er den vestlig (V).',
+              'Øst regnes som plus, og vest regnes som minus.',
+              'Misvisningen er forskellig fra sted til sted. I Danmark er den i dag nogle få grader øst.',
+            ], captions: ['Ø +', 'V −'] },
+            en: { title: 'East or west', text: [
+              'If M lies east of R, the variation is easterly (E). If M lies west of R, it is westerly (W).',
+              'East counts as plus and west counts as minus.',
+              'The variation differs from place to place. In Denmark it is a few degrees east today.',
+            ], captions: ['E +', 'W −'] },
+          },
+          {
+            drawings: ['rose:4,2020,12'],
+            da: { title: 'Kompasrosen i søkortet', text: [
+              'I et rigtigt søkort står misvisningen i kompasrosen. Her er den 4°00\' Ø, målt i 2020.',
+              'Den magnetiske nordpol flytter sig, så misvisningen ændrer sig. Tallet i parentes er ændringen pr. år, her 12 minutter mod øst.',
+              'I 2026 er der gået 6 år: 6 × 12\' = 72\' = 1°12\'. Misvisningen er blevet 5°12\' Ø, og det rundes af til 5° Ø.',
+            ] },
+            en: { title: 'The compass rose on the chart', text: [
+              'On a real chart the variation is given in the compass rose. Here it is 4°00\' E, measured in 2020.',
+              'The magnetic north pole moves, so the variation changes. The number in brackets is the change per year, here 12 minutes to the east.',
+              'In 2026, 6 years have passed: 6 × 12\' = 72\' = 1°12\'. The variation has become 5°12\' E, which is rounded to 5° E.',
+            ] },
+          },
+          {
+            drawings: ['rose:3,2020,10'],
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Hvad er misvisningen i 2026 efter denne kompasrose?'],
+              options: ['3° Ø', '4° Ø', '2° Ø', '9° Ø'],
+              why: ['Nej. Det var den i 2020. Læg 6 års ændring til, og prøv igen.', 'Rigtigt. 6 × 10\' = 60\' = 1°, og 3° + 1° = 4° Ø. Den misvisning bruger vi her i lektionen.', 'Nej. Ændringen er mod øst, og så bliver en østlig misvisning større. Prøv igen.', 'Nej. Ændringen er i minutter, og der går 60 minutter på en grad. Prøv igen.'] },
+            en: { title: 'Try it', text: ['What is the variation in 2026 by this compass rose?'],
+              options: ['3° E', '4° E', '2° E', '9° E'],
+              why: ['No. That was in 2020. Add 6 years of change and try again.', 'Correct. 6 × 10\' = 60\' = 1°, and 3° + 1° = 4° E. That is the variation we use in this lesson.', 'No. The change is to the east, and that makes an easterly variation larger. Try again.', 'No. The change is in minutes, and there are 60 minutes in a degree. Try again.'] },
+          },
+          {
+            drawings: ['course:90,4'],
+            da: { title: 'Samme kurs, to tal', text: [
+              'Du vil sejle mod øst, og i søkortet er det 090°. Med 4° Ø misvisning er der kun 086° fra M til din stævn, så kompasset viser 086°.',
+              'Fra søkort til kompas trækkes Ø fra, og V lægges til.',
+              'Fra kompas til søkort er det omvendt: Ø lægges til, og V trækkes fra.',
+            ] },
+            en: { title: 'Same course, two numbers', text: [
+              'You want to sail east, which is 090° on the chart. With a variation of 4° E there are only 086° from M to your bow, so the compass shows 086°.',
+              'From chart to compass, E is subtracted and W is added.',
+              'From compass to chart it is the other way round: E is added and W is subtracted.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 86, within: 2.5, hold: 4, wrong: [
+          { course: 90, da: 'Kompasset viser 090°, og så er kursen i søkortet 094°. Træk misvisningen fra 090°.', en: 'The compass shows 090°, so the course on the chart is 094°. Subtract the variation from 090°.' },
+          { course: 94, da: 'Du har lagt misvisningen til. Fra søkort til kompas trækkes Ø fra.', en: 'You have added the variation. From chart to compass, E is subtracted.' },
+        ] },
+        da: { goal: 'Sejl 090° i søkortet: styr 086° på kompasset' },
+        en: { goal: 'Sail 090° on the chart: steer 086° on the compass' },
+        cards: [
+          {
+            da: { title: 'Lige mod øst', text: [
+              'Kompasset viser 086°, og på minikortet peger pilen lige mod øst, 090°.',
+              'Kursen fra søkortet hedder styret kurs retvisende, st.K.rv. Målt fra misvisende nord hedder den st.K.mv.',
+            ] },
+            en: { title: 'Due east', text: [
+              'The compass shows 086°, and on the small chart the arrow points due east, 090°.',
+              'The heading by the chart is the true heading, st.K.rv in Danish. Measured from magnetic north it is the magnetic heading, st.K.mv.',
+            ] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Fra kompas til søkort', text: ['Kompasset viser 180°. Misvisningen er 4° Ø. Hvad er kursen i søkortet?'],
+              options: ['176°', '180°', '184°'],
+              why: ['Nej. Du går fra kompas til søkort, og så lægges Ø til. Prøv igen.', 'Nej. Kompasset og søkortet har ikke samme nord. Prøv igen.', 'Rigtigt. Fra kompas til søkort lægges Ø til: 180° + 4° = 184°.'] },
+            en: { title: 'From compass to chart', text: ['The compass shows 180°. The variation is 4° E. What is the course on the chart?'],
+              options: ['176°', '180°', '184°'],
+              why: ['No. You are going from compass to chart, so E is added. Try again.', 'No. The compass and the chart do not have the same north. Try again.', 'Correct. From compass to chart, E is added: 180° + 4° = 184°.'] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Og med vestlig misvisning', text: ['Et andet sted i verden er misvisningen 3° V. Du vil sejle 200° i søkortet. Hvad skal kompasset vise?'],
+              options: ['203°', '197°', '200°'],
+              why: ['Rigtigt. Fra søkort til kompas lægges V til: 200° + 3° = 203°.', 'Nej. Fra søkort til kompas lægges V til. Prøv igen.', 'Nej. Du skal rette for misvisningen. Prøv igen.'] },
+            en: { title: 'And with westerly variation', text: ['Elsewhere in the world the variation is 3° W. You want to sail 200° on the chart. What should the compass show?'],
+              options: ['203°', '197°', '200°'],
+              why: ['Correct. From chart to compass, W is added: 200° + 3° = 203°.', 'No. From chart to compass, W is added. Try again.', 'No. You must correct for the variation. Try again.'] },
+          },
+          {
+            da: { title: 'Nu uden hjælp', text: [
+              'Du skal sejle 135° i søkortet. Misvisningen er stadig 4° Ø.',
+              'Regn ud, hvad kompasset skal vise, før du sejler. Styr så den kurs.',
+            ] },
+            en: { title: 'Now without help', text: [
+              'You are to sail 135° on the chart. The variation is still 4° E.',
+              'Work out what the compass should show before you sail. Then steer that course.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 131, within: 2.5, hold: 4, wrong: [
+          { course: 135, da: 'Kompasset viser 135°. Det er kursen i søkortet, du skal styre efter. Husk at rette for misvisningen.', en: 'The compass shows 135°, but 135° is the course on the chart. Remember to correct for the variation.' },
+          { course: 139, da: 'Du har lagt misvisningen til. Fra søkort til kompas trækkes Ø fra.', en: 'You have added the variation. From chart to compass, E is subtracted.' },
+        ] },
+        da: { goal: 'Sejl 135° i søkortet. Misvisningen er 4° Ø' },
+        en: { goal: 'Sail 135° on the chart. The variation is 4° E' },
+        cards: [
+          {
+            drawings: ['course:90,4'],
+            da: { title: 'Det har du lært', text: [
+              '135° − 4° = 131°. Du regnede rigtigt.',
+              'Misvisningen er vinklen mellem retvisende og misvisende nord. Den står i kompasrosen, og den skal regnes frem til i år.',
+              'Fra søkort til kompas: Ø trækkes fra, V lægges til. Fra kompas til søkort er det omvendt.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              '135° − 4° = 131°. You got it right.',
+              'The variation is the angle between true and magnetic north. It is given in the compass rose and must be brought up to this year.',
+              'From chart to compass: subtract E, add W. From compass to chart it is the other way round.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'deviation',
+    lesson: 'kompas-nord',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: 760, z: 1800, heading: 60 },
+    da: { title: 'Deviation', text: 'Båden forstyrrer sit eget kompas' },
+    en: { title: 'Deviation', text: 'The boat disturbs its own compass' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['norths:18,20'],
+            da: { title: 'Båden trækker i nålen', text: [
+              'Motoren, en jernkøl, ankeret og elektriske ledninger er også magnetiske. De trækker kompasnålen lidt væk fra misvisende nord.',
+              'Den retning, nålen så peger, hedder devierende nord (D). Vinklen mellem M og D er deviationen, som skrives dv.',
+              'Ligger D øst for M, er deviationen Ø og plus. Ligger D vest for M, er den V og minus.',
+            ] },
+            en: { title: 'The boat pulls at the needle', text: [
+              'The engine, an iron keel, the anchor and electric cables are magnetic too. They pull the compass needle a little away from magnetic north.',
+              'The direction the needle then points is called compass north (D in the drawing). The angle between M and D is the deviation, written dv.',
+              'If D lies east of M, the deviation is E and plus. If D lies west of M, it is W and minus.',
+            ] },
+          },
+          {
+            da: { title: 'Dit kompas er nu med deviation', text: [
+              'I sidste del lod vi, som om båden ikke forstyrrede kompasset. Det gør den nu, som i en rigtig båd.',
+              'Under kompasset står der st.K.dv. Det er styret kurs devierende, altså det tal, kompasset viser.',
+              'Hold øje med dv øverst på skærmen, mens du drejer.',
+            ] },
+            en: { title: 'Your compass now has deviation', text: [
+              'In the last part we pretended that the boat did not disturb the compass. Now it does, as in a real boat.',
+              'Below the compass it says st.K.dv. That is the compass heading, the number the compass shows.',
+              'Watch dv at the top of the screen while you turn.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 90, within: 5, hold: 4, dv: true },
+        da: { goal: 'Styr 090° på kompasset, og læs deviationen' },
+        en: { goal: 'Steer 090° on the compass and read the deviation' },
+        cards: [
+          {
+            da: { title: '3° V mod øst', text: [
+              'Når du styrer 090°, er deviationen på denne båd 3° V.',
+              'Prøv nu en anden kurs, og se, om den bliver ved med at være det.',
+            ] },
+            en: { title: '3° W going east', text: [
+              'When you steer 090°, the deviation on this boat is 3° W.',
+              'Now try another course and see whether it stays that way.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 180, within: 5, hold: 4, dv: true },
+        da: { goal: 'Drej til 180° på kompasset, og se deviationen skifte' },
+        en: { goal: 'Turn to 180° on the compass and see the deviation change' },
+        cards: [
+          {
+            da: { title: 'Deviationen skifter med kursen', text: [
+              'Nu er deviationen 4° Ø. Når båden drejer, drejer jernet med rundt om kompasset, og så trækker det i nålen fra en anden side.',
+              'Misvisningen er den samme på alle kurser. Deviationen er forskellig fra kurs til kurs og fra båd til båd.',
+            ] },
+            en: { title: 'The deviation changes with the heading', text: [
+              'Now the deviation is 4° E. When the boat turns, its iron turns with it round the compass and pulls at the needle from another side.',
+              'The variation is the same on all headings. The deviation differs from heading to heading and from boat to boat.',
+            ] },
+          },
+          {
+            drawings: ['dev-table:60'],
+            da: { title: 'Deviationstabellen', text: [
+              'Derfor har hver båd sin egen deviationstabel. Her er et udsnit af din.',
+              'Kender du kompassets tal, så slå op under Kurs dv. Kender du den misvisende kurs, så slå op under Kurs mv.',
+              'Brug den linje, der er nærmest.',
+            ] },
+            en: { title: 'The deviation table', text: [
+              'That is why every boat has its own deviation table. Here is a part of yours.',
+              'If you know the number on the compass, look under Kurs dv (compass). If you know the magnetic course, look under Kurs mv (magnetic).',
+              'Use the nearest line.',
+            ] },
+          },
+          {
+            drawings: ['dev-table:200'],
+            answer: 1,
+            da: { title: 'Fra kompas til søkort', text: ['Kompasset viser 230°. Hvad er den misvisende kurs? Fortegnene er de samme som ved misvisning.'],
+              options: ['225°', '235°', '230°'],
+              why: ['Nej. Fra kompas til søkort lægges Ø til. Prøv igen.', 'Rigtigt. Deviationen er 5° Ø, og 230° + 5° = 235°. Det står også i tabellen under Kurs mv.', 'Nej. Find 230° under Kurs dv, og ret med deviationen. Prøv igen.'] },
+            en: { title: 'From compass to chart', text: ['The compass shows 230°. What is the magnetic course? The signs are the same as for variation.'],
+              options: ['225°', '235°', '230°'],
+              why: ['No. From compass to chart, E is added. Try again.', 'Correct. The deviation is 5° E, and 230° + 5° = 235°. It is also in the table under Kurs mv.', 'No. Find 230° under Kurs dv and correct with the deviation. Try again.'] },
+          },
+          {
+            drawings: ['dev-table:120'],
+            answer: 0,
+            da: { title: 'Hele vejen fra søkort til kompas', text: ['Du vil sejle 154° i søkortet. Misvisningen er 4° Ø. Ret først for misvisningen, slå så op under Kurs mv, og ret for deviationen. Hvad skal kompasset vise?'],
+              options: ['148°', '150°', '152°'],
+              why: ['Rigtigt. 154° − 4° = 150° misvisende. Nærmeste linje er 152° med 2° Ø, og 150° − 2° = 148°.', 'Nej. Det er den misvisende kurs. Nu mangler deviationen. Prøv igen.', 'Nej. Deviationen er Ø, så den trækkes fra. Prøv igen.'] },
+            en: { title: 'All the way from chart to compass', text: ['You want to sail 154° on the chart. The variation is 4° E. First correct for the variation, then look under Kurs mv and correct for the deviation. What should the compass show?'],
+              options: ['148°', '150°', '152°'],
+              why: ['Correct. 154° − 4° = 150° magnetic. The nearest line is 152° with 2° E, and 150° − 2° = 148°.', 'No. That is the magnetic course. The deviation is still missing. Try again.', 'No. The deviation is E, so it is subtracted. Try again.'] },
+          },
+          {
+            drawings: ['dev-table:200'],
+            da: { title: 'Nu uden hjælp', text: [
+              'Du skal sejle 234° i søkortet. Misvisningen er 4° Ø, og her er deviationstabellen.',
+              'Regn ud, hvad kompasset skal vise, før du lukker kortet. Styr så den kurs.',
+            ] },
+            en: { title: 'Now without help', text: [
+              'You are to sail 234° on the chart. The variation is 4° E, and here is the deviation table.',
+              'Work out what the compass should show before you close this card. Then steer that course.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 225, within: 2.4, hold: 4, wrong: [
+          { course: 234, da: 'Kompasset viser den kurs, der står i søkortet. Ret først for misvisningen og så for deviationen.', en: 'The compass shows the course from the chart. Correct for the variation first and then for the deviation.' },
+          { course: 230, da: 'Du har rettet for misvisningen. Nu mangler deviationen, 5° Ø.', en: 'You have corrected for the variation. The deviation, 5° E, is still missing.' },
+          { course: 243, da: 'Du har lagt til. Fra søkort til kompas trækkes Ø fra.', en: 'You have added. From chart to compass, E is subtracted.' },
+        ] },
+        da: { goal: 'Sejl 234° i søkortet. mv 4° Ø, dv 5° Ø' },
+        en: { goal: 'Sail 234° on the chart. mv 4° E, dv 5° E' },
+        cards: [
+          {
+            da: { title: 'Det har du lært', text: [
+              '234° − 4° = 230°, og 230° − 5° = 225°. Uden rettelserne var du sejlet 9° forkert.',
+              'Misvisningen kommer fra jorden og står i søkortet. Deviationen kommer fra båden og står i deviationstabellen.',
+              'Læg aldrig en telefon, en højttaler eller værktøj ved kompasset. Så passer tabellen ikke længere.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              '234° − 4° = 230°, and 230° − 5° = 225°. Without the corrections you would have sailed 9° wrong.',
+              'The variation comes from the earth and is given on the chart. The deviation comes from the boat and is given in the deviation table.',
+              'Never put a phone, a loudspeaker or tools near the compass. Then the table is no longer right.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'deviationskontrol',
+    lesson: 'kompas-nord',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: 1060, z: 1760, heading: 45 },
+    da: { title: 'Deviationskontrol', text: 'Find deviationen med to båker overet' },
+    en: { title: 'Checking the deviation', text: 'Find the deviation with two beacons in line' },
+    steps: [
+      {
+        cards: [
+          {
+            marks: ['leadingPair'],
+            da: { title: 'Passer tabellen?', text: [
+              'Deviationen kan ændre sig, fx når du får nyt udstyr om bord. Derfor skal tabellen kontrolleres.',
+              'Du skal bruge en retning, du kender helt sikkert. To båker overet er gode til det, for retningen kan måles i søkortet.',
+              'Sejl lige mod dem, og læs kompasset. Så kan du regne deviationen ud.',
+            ] },
+            en: { title: 'Is the table right?', text: [
+              'The deviation can change, for example when you get new equipment on board. So the table must be checked.',
+              'You need a direction that you know for certain. Two beacons in line are good for that, as the direction can be measured on the chart.',
+              'Sail straight towards them and read the compass. Then you can work out the deviation.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 1120, z: 1590, r: 24 },
+        look: 'kontrol-nord-1-front',
+        da: { goal: 'Sejl til den grønne søjle. Båkerne står på kysten mod nord' },
+        en: { goal: 'Sail to the green column. The beacons stand on the coast to the north' },
+        cards: [
+          {
+            marks: ['leadingPair'],
+            look: 'kontrol-nord-1-front',
+            answer: 0,
+            da: { title: 'Hvad skulle kompasset vise?', text: ['I søkortet er retningen mod de to båker 000°, det samme som 360°. Misvisningen er 4° Ø. Hvad er den misvisende kurs?'],
+              options: ['356°', '004°', '360°'],
+              why: ['Rigtigt. 360° − 4° = 356°. Det ville kompasset vise, hvis der ikke var nogen deviation.', 'Nej. Fra søkort til kompas trækkes Ø fra. Prøv igen.', 'Nej. Du skal rette for misvisningen. Prøv igen.'] },
+            en: { title: 'What should the compass show?', text: ['On the chart the direction to the two beacons is 000°, the same as 360°. The variation is 4° E. What is the magnetic course?'],
+              options: ['356°', '004°', '360°'],
+              why: ['Correct. 360° − 4° = 356°. That is what the compass would show if there were no deviation.', 'No. From chart to compass, E is subtracted. Try again.', 'No. You must correct for the variation. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { onLine: 'kontrol-nord-1', hold: 4 },
+        da: { goal: 'Sejl mod båkerne, hold dem overet, og læs kompasset' },
+        en: { goal: 'Sail towards the beacons, keep them in line and read the compass' },
+        cards: [
+          {
+            answer: 1,
+            da: { title: 'Regn deviationen ud', text: ['Båkerne er overet, og kompasset viser ca. 358°. Den misvisende kurs er 356°. Hvad er deviationen?'],
+              options: ['2° Ø', '2° V', '4° Ø'],
+              why: ['Nej. Kompasset viser for meget, og så er deviationen vestlig. Prøv igen.', 'Rigtigt. Der skal trækkes 2° fra 358° for at få 356°, så deviationen er 2° V.', 'Nej. Det er misvisningen. Sammenlign 358° med 356°, og prøv igen.'] },
+            en: { title: 'Work out the deviation', text: ['The beacons are in line, and the compass shows about 358°. The magnetic course is 356°. What is the deviation?'],
+              options: ['2° E', '2° W', '4° E'],
+              why: ['No. The compass shows too much, and then the deviation is westerly. Try again.', 'Correct. You must subtract 2° from 358° to get 356°, so the deviation is 2° W.', 'No. That is the variation. Compare 358° with 356° and try again.'] },
+          },
+          {
+            drawings: ['dev-table:310'],
+            da: { title: 'Sammenlign med tabellen', text: [
+              'Tabellen siger 2° V ved 360° på kompasset. Det passer.',
+              'Viser kompasset for meget, er deviationen vestlig. Viser det for lidt, er den østlig.',
+              'Én kurs er ikke nok, for deviationen skifter. Derfor kontrollerer du nu en kurs mere, mod sydvest.',
+            ] },
+            en: { title: 'Compare with the table', text: [
+              'The table says 2° W at 360° on the compass. That fits.',
+              'If the compass shows too much, the deviation is westerly. If it shows too little, it is easterly.',
+              'One heading is not enough, as the deviation changes. So now you check one more, to the south-west.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 1050, z: 1322, r: 24 },
+        look: 'kontrol-syd-1-front',
+        da: { goal: 'Sejl til den næste grønne søjle' },
+        en: { goal: 'Sail to the next green column' },
+        cards: [
+          {
+            look: 'kontrol-syd-1-front',
+            answer: 2,
+            da: { title: 'Det næste par', text: ['To båker står på øen mod sydvest. I søkortet er retningen mod dem 220°. Hvad er den misvisende kurs?'],
+              options: ['224°', '220°', '216°'],
+              why: ['Nej. Fra søkort til kompas trækkes Ø fra. Prøv igen.', 'Nej. Du skal rette for misvisningen på 4° Ø. Prøv igen.', 'Rigtigt. 220° − 4° = 216°. Sejl nu mod båkerne, og se, hvad kompasset viser.'] },
+            en: { title: 'The next pair', text: ['Two beacons stand on the island to the south-west. On the chart the direction to them is 220°. What is the magnetic course?'],
+              options: ['224°', '220°', '216°'],
+              why: ['No. From chart to compass, E is subtracted. Try again.', 'No. You must correct for the variation of 4° E. Try again.', 'Correct. 220° − 4° = 216°. Now sail towards the beacons and see what the compass shows.'] },
+          },
+        ],
+      },
+      {
+        until: { onLine: 'kontrol-syd-1', hold: 4 },
+        da: { goal: 'Sejl mod båkerne, hold dem overet, og læs kompasset' },
+        en: { goal: 'Sail towards the beacons, keep them in line and read the compass' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Regn deviationen ud', text: ['Kompasset viser ca. 211°, og den misvisende kurs er 216°. Hvad er deviationen?'],
+              options: ['5° Ø', '5° V', '9° Ø'],
+              why: ['Rigtigt. Kompasset viser 5° for lidt, så deviationen er 5° Ø.', 'Nej. Kompasset viser for lidt, og så er deviationen østlig. Prøv igen.', 'Nej. Det er misvisning og deviation tilsammen. Sammenlign med den misvisende kurs, og prøv igen.'] },
+            en: { title: 'Work out the deviation', text: ['The compass shows about 211°, and the magnetic course is 216°. What is the deviation?'],
+              options: ['5° E', '5° W', '9° E'],
+              why: ['Correct. The compass shows 5° too little, so the deviation is 5° E.', 'No. The compass shows too little, and then the deviation is easterly. Try again.', 'No. That is variation and deviation together. Compare with the magnetic course and try again.'] },
+          },
+          {
+            drawings: ['dev-table:190'],
+            da: { title: 'Tabellen passer', text: [
+              'Tabellen siger også 5° Ø ved 210°. Dit kompas er kontrolleret på to kurser.',
+              'Sådan gør du: sejl mod to båker overet, find retningen i søkortet, ret for misvisningen, og sammenlign med kompasset.',
+              'Passer det ikke, skal båden have en ny deviationstabel.',
+            ] },
+            en: { title: 'The table is right', text: [
+              'The table also says 5° E at 210°. Your compass has been checked on two headings.',
+              'This is how: sail towards two beacons in line, find the direction on the chart, correct for the variation, and compare with the compass.',
+              'If it does not fit, the boat needs a new deviation table.',
+            ] },
           },
         ],
       },

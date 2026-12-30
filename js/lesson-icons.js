@@ -21,6 +21,7 @@ const ICONS = {
   afmaerkning: can(2.500) + cone(13) + sea,
   fyr: shape('M9.500 9h5l1.500 12H8z', W) + box(8.900, 13, 6.400, 3, R) + box(9.500, 5, 5, 3.500, Y) + line('M7 6.500L2.500 5M7 8l-4.500 2M17 6.500L21.500 5M17 8l4.500 2', Y, 1.5),
   skibe: shape('M2.500 15h19l-3 5.500H5.500z', '#8fc7e8') + box(7, 11, 7, 4, W) + line('M16 15V5', W, 1.4) + glow(16, 5, W, 1.7) + glow(9, 9, R, 1.7),
+  'kompas-nord': line('M12 21.5V3M9.500 5.500L12 2.500l2.500 3', W, 1.7) + line('M12 21.5L18.500 4.500M15.500 6.200l3.200-2.200 1 3.700', R, 1.7) + line('M12 9.500q2 0 3.500 1', Y, 1.5),
 
   'gas-ror': line('M7 3.500v17', '#8fc7e8', 4) + dot(7, 8.500, 3.600, W) + line('M13 17.500h8.500M15.500 15l-2.500 2.500 2.500 2.500M19 15l2.500 2.500L19 20M17.200 11V4M14.700 6.500L17.200 4l2.500 2.500', W, 1.5),
   kompas: line('M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', W, 1.6) + shape('M12 4.500l2.800 7.500H9.200z', R) + shape('M12 19.500l2.800-7.500H9.200z', W),
@@ -43,6 +44,10 @@ const ICONS = {
   'fiskeri-og-anker': shape('M6 2.500h12L12 12l6 9.500H6L12 12z', K, rim),
   'begraenset-manoevre': dot(12, 6.500, 4.700, K, rim) + dot(12, 17.500, 4.700, K, rim),
   'slaeb-og-uddybning': shape('M12 1.500l7.500 10.500L12 22.500 4.500 12z', K, rim),
+
+  misvisning: line('M12 21.5V3M9.500 5.500L12 2.500l2.500 3', W, 1.7) + line('M12 21.5L18.500 4.500M15.500 6.200l3.200-2.200 1 3.700', R, 1.7),
+  deviation: line('M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', W, 1.500) + shape('M15.500 5.500L14 13l-4-2z', R) + shape('M8.500 18.500L10 11l4 2z', W) + shape('M17 16h6v6h-6z', Y),
+  deviationskontrol: shape('M8 1.500l4 6.500H4z', '#ff8a4c') + shape('M8 15l4-6.500H4z', '#ff8a4c') + line('M8 15v6.500', W) + line('M14 16l2.500 3 5-7', G, 2.2),
 };
 
 /** The picture of a lesson or a part as SVG text, or '' if it has none. */
