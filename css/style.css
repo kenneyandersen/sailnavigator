@@ -665,7 +665,7 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 }
 
 /* Lektioner: only what the lesson needs is on the screen; cards explain and ask at the bottom. */
-.lesson-off, .in-lesson #toolbar, .in-lesson .menu-goto, .in-lesson #btn-settings { display: none !important; }
+.lesson-off, .in-lesson .menu-goto, .in-lesson #btn-settings { display: none !important; }
 .in-lesson #minimap { top: calc(var(--gutter) + env(safe-area-inset-top)); }
 .in-lesson:has(#instruments:not(.lesson-off)) #minimap { top: calc(var(--gutter) + env(safe-area-inset-top) + var(--instr-h)); }
 .lesson-goal {

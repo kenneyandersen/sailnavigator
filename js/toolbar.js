@@ -18,6 +18,7 @@ const PATHS = {
   wind: 'M2.5 10h14M13.5 7l3 3-3 3M2.5 10l-1.5-2.5M5 10L3.5 7.5M2.5 10L1 12.5M5 10l-1.5 2.5',
   schema: 'M3.5 3.5h13v13h-13zM3.5 8h13M3.5 12.5h13M9 3.5v13',
   sound: 'M3 8h3l4-3.5v11L6 12H3zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5.3a6.5 6.5 0 0 1 0 9.4',
+  soundOff: 'M3 8h3l4-3.5v11L6 12H3zM13 8l4 4M17 8l-4 4',
   fullscreen: 'M3 7.5V3h4.5M12.5 3H17v4.5M17 12.5V17h-4.5M7.5 17H3v-4.5',
   help: 'M10 10m-7.5 0a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0M7.8 7.8a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.6M10 14.3v.4',
   settings: 'M10 10m-2.8 0a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5M4.7 4.7l1.8 1.8M13.5 13.5l1.8 1.8M4.7 15.3l1.8-1.8M13.5 6.5l1.8-1.8',
@@ -38,7 +39,8 @@ export function icon(name) {
 
 /**
  * items: [{ id, icon, label: () => text, isOn?: () => bool (a switch), onClick, visible?: () => bool,
- * phone?: true (also in the top bar on a phone) }].
+ * phone?: true (also in the top bar on a phone), menuOnly?: true (not in the top bar),
+ * iconOff?: the icon while the switch is off }].
  * bar: element for the icon buttons; list: element in the menu for the rows with text.
  */
 export function createToolbar(bar, list, items) {
@@ -48,7 +50,7 @@ export function createToolbar(bar, list, items) {
     b.className = `icon-btn${item.phone ? ' phone' : ''}`;
     b.innerHTML = icon(item.icon);
     b.addEventListener('click', () => { item.onClick(); refresh(); });
-    bar.append(b);
+    if (!item.menuOnly) bar.append(b);
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'menu-row';
@@ -68,6 +70,7 @@ export function createToolbar(bar, list, items) {
       row.querySelector('.menu-label').textContent = label;
       if (item.isOn) {
         const on = item.isOn();
+        if (item.iconOff) for (const el of [b, row]) el.querySelector('.icon').outerHTML = icon(on ? item.icon : item.iconOff);
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
         row.classList.toggle('on', on);

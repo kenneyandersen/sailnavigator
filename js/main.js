@@ -218,6 +218,16 @@ function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* storage unavailable */ }
 }
 
+function toggleSound() {
+  settings.sound = !settings.sound;
+  sound.setEnabled(settings.sound);
+  if (!lessonData) { saveSettings(); return; }
+  // The one choice a lesson remembers; the student's other settings stay as they were.
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'), sound: settings.sound }));
+  } catch { /* storage unavailable */ }
+}
+
 // ---------- 3D scene ----------
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -945,8 +955,8 @@ toolbar = createToolbar(document.getElementById('toolbar'), document.getElementB
   { id: 'current', icon: 'current', label: () => t('tb.current'), isOn: () => settings.showCurrent, onClick: toggleCurrentArrows },
   { id: 'wind', icon: 'wind', label: () => t('tb.wind'), isOn: () => settings.showWind, onClick: toggleWindArrows },
   { id: 'schema', icon: 'schema', label: () => t('tb.schema'), isOn: () => settings.schemaShow, onClick: () => { settings.schemaShow = !settings.schemaShow; saveSettings(); renderSchemaShown(); } },
-  { id: 'sound', icon: 'sound', label: () => t('tb.sound'), isOn: () => settings.sound, onClick: () => { settings.sound = !settings.sound; saveSettings(); sound.setEnabled(settings.sound); } },
-  { id: 'fullscreen', icon: 'fullscreen', label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
+  { id: 'sound', icon: 'sound', iconOff: 'soundOff', phone: !!lessonData, label: () => t('tb.sound'), isOn: () => settings.sound, onClick: toggleSound },
+  { id: 'fullscreen', icon: 'fullscreen', menuOnly: !!lessonData, label: () => t('tb.fullscreen'), isOn: () => !!document.fullscreenElement, visible: () => !!document.fullscreenEnabled,
     onClick: () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); } },
 ].filter((b) => !lessonData || ['sound', 'fullscreen'].includes(b.id)));
 document.addEventListener('fullscreenchange', refreshToolbar);

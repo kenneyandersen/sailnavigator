@@ -339,6 +339,7 @@ Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæ
 - **Kun det nødvendige på skærmen:** båd, gas og ror, kompas og minikort. Hver lektion bestemmer selv, hvad der vises (`show`), så instrumenter, kursretteskema, pejling og mærkeinfo kan komme til, når de er gennemgået. Ingen andre skibe.
 - **Søkortet i en lektion** er kun til at se på: zoom, flyt, "Båden i midten" og "Luk". Værktøjerne (pejlelinje, waypoint, observeret og gisset sted, strøm/vind, udskriv) kommer til med `chartTools` og bredde/længde med `position`, når en lektion har gennemgået dem. "Teleportér hertil" findes i en lektion kun med `?debug=1` (besluttet 2026-12-30).
 - **Kort (dialoger):** når båden når den grønne søjle, stopper spillet, og et kort forklarer med få sætninger og et billede af mærket (taget af spillets egen 3D-model, så der ikke er billedfiler). Derefter evt. et spørgsmål: et forkert svar giver en forklaring og et nyt forsøg. Øverst står, hvad man skal, med pil og afstand.
+- **Lyd til/fra** (2026-12-30): en højttalerknap ved siden af menuen, også på telefon. Valget huskes til næste lektion og gælder også uden for lektionerne; ellers gemmer en lektion ingen indstillinger.
 - **Eget vejr:** en lektion starter altid i dagslys, sol og stille vejr med motorbåd. Elevens egne indstillinger røres ikke.
 - **Teksterne** står i `js/lessons.js` på dansk og engelsk, så underviseren kan rette dem ét sted. `js/lesson.js` viser dem.
 - **Link til eleverne:** `?lesson=roed-groen`. Gennemførte lektioner får ✓ i menuen.
