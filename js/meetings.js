@@ -1,0 +1,115 @@
+// Meetings with another ship in the lesson about the vigeregler (js/lessons.js): the ship is placed in front of
+// the boat as the lesson wants it, sails so that the two would collide, and it is judged what the student does.
+// Pure logic, no graphics. The ships are in js/lesson-ships.js, each with a plan:
+//   'cross'    crosses the boat's course; the student must keep clear and not pass ahead of it
+//   'pass'     crosses well ahead, without danger
+//   'yield'    crosses, and gives way itself; the student must keep course and speed
+//   'headon'   comes right towards the boat; both turn to starboard
+//   'slow'     sails the same way, slower; the student overtakes
+//   'overtake' comes up from astern and overtakes; the student must keep course and speed
+
+const KNOT = 1852 / 3600;
+const RAD = Math.PI / 180;
+const START = 4 * KNOT; // the ship sets off when the boat is under way
+const turnOf = (a, b) => ((b - a + 540) % 360) - 180;
+const dirOf = (deg) => ({ x: Math.sin(deg * RAD), z: -Math.cos(deg * RAD) });
+
+/** Puts the ship where the meeting begins: ship.meet = { plan, rel, dist, course, kn: [from, to] }, angles from the boat's bow. */
+export function placeMeeting(ship, boat) {
+  const { rel, dist, course } = ship.meet;
+  const d = dirOf(boat.heading + rel);
+  Object.assign(ship, {
+    away: false, x: boat.x + d.x * dist, z: boat.z + d.z * dist, heading: (boat.heading + course + 360) % 360, speed: 0,
+    meeting: { state: 'wait', heading: boat.heading, t: 0, near: Infinity, top: 0, acted: false, ahead: false, moved: false, result: null },
+  });
+  ship.meeting.course = ship.heading;
+}
+
+/** Is there deep water for the whole meeting: along the boat's course, the ship's, and to the sides where they turn? */
+export function roomForMeeting(ship, boat, depthAt) {
+  const { rel, dist, course } = ship.meet;
+  const from = dirOf(boat.heading + rel);
+  const tracks = [
+    [boat.x, boat.z, boat.heading, 600], [boat.x, boat.z, boat.heading + 35, 450], [boat.x, boat.z, boat.heading - 35, 450],
+    [boat.x + from.x * dist, boat.z + from.z * dist, boat.heading + course, 600],
+  ];
+  return tracks.every(([x, z, deg, length]) => {
+    const d = dirOf(deg);
+    for (let s = 0; s <= length; s += 15) if (depthAt(x + d.x * s, z + d.z * s) < 3.5) return false;
+    return true;
+  });
+}
+
+/** Moves the ship. The result is in ship.meeting.result: 'ok', 'close', 'ahead', 'port', 'moved' or 'slow' (never got past). */
+export function updateMeeting(ship, boat, dt) {
+  const m = ship.meeting;
+  const { plan, kn } = ship.meet;
+  const [slowest, fastest] = kn.map((k) => k * KNOT);
+  if (m.state === 'wait') {
+    if (boat.speed < START) return;
+    // The student has turned before setting off: begin from the new heading.
+    if (Math.abs(turnOf(m.heading, boat.heading)) > 8) placeMeeting(ship, boat);
+    ship.meeting.state = 'run';
+    ship.speed = slowest;
+    return;
+  }
+  const u = dirOf(ship.heading);
+  const b = dirOf(boat.heading);
+  const dx = boat.x - ship.x;
+  const dz = boat.z - ship.z;
+  const range = Math.hypot(dx, dz);
+  const along = dx * u.x + dz * u.z; // the boat seen from the ship: ahead of it ...
+  const cross = dx * -u.z + dz * u.x; // ... and to starboard of it
+  let speed = Math.max(slowest, ship.speed);
+  let heading = m.course;
+
+  if (m.state === 'run') {
+    m.t += dt;
+    m.top = Math.max(m.top, boat.speed);
+    const turned = turnOf(m.heading, boat.heading);
+    if (Math.abs(turned) > 12 || boat.speed < m.top * 0.65) m.acted = true;
+    if (Math.abs(turned) > 18 || boat.speed < m.top * 0.6) m.moved = true;
+    if (range < m.near) { m.near = range; m.side = cross; }
+    if (plan === 'cross' && m.last !== undefined && m.last * cross < 0 && along > 0 && along < 250) m.ahead = true;
+    m.last = cross;
+  }
+  if (['cross', 'pass', 'yield'].includes(plan)) {
+    const det = b.x * u.z - b.z * u.x;
+    // Metres to the point where the courses cross, for the boat and for the ship.
+    const own = Math.abs(det) < 0.2 ? 0 : (-dx * u.z + dz * u.x) / det;
+    const other = Math.abs(det) < 0.2 ? 0 : (-dx * b.z + dz * b.x) / det;
+    // Until the student acts, both reach it at the same time (or the ship when the boat is 130 m from it).
+    const lead = plan === 'pass' ? 130 : 0;
+    if (!m.acted && !m.yielding && own > lead + 15 && other > 15) speed = (other / (own - lead)) * Math.max(boat.speed, START);
+    if (plan === 'yield' && m.state === 'run') {
+      if (range < 200) m.yielding = true;
+      if (m.yielding && cross * (m.side0 ??= cross) > 0) heading = m.course + 75; // astern of the boat
+    }
+  } else if (plan === 'headon') {
+    if (range < 190 && along > 0) heading = m.course + 25;
+  } else if (plan === 'overtake') {
+    speed = Math.max(slowest, boat.speed + 3);
+    if (Math.abs(cross) < 40 && along > -60) heading = m.course - (range < 150 ? 25 : 0);
+  }
+  speed = Math.min(fastest, Math.max(slowest, speed));
+  ship.speed += Math.max(-0.8 * dt, Math.min(0.8 * dt, speed - ship.speed));
+  const left = turnOf(ship.heading, (heading + 360) % 360);
+  ship.heading = (ship.heading + Math.max(-9 * dt, Math.min(9 * dt, left)) + 360) % 360;
+  ship.x += dirOf(ship.heading).x * ship.speed * dt;
+  ship.z += dirOf(ship.heading).z * ship.speed * dt;
+  if (m.state !== 'run') return;
+
+  const past = plan === 'slow' ? along > ship.length / 2 + 25 : plan === 'overtake' ? along < -ship.length / 2 - 25 : range > m.near + 45 && m.t > 4;
+  if (past) {
+    m.state = 'over';
+    const room = ship.length / 2 + 18;
+    m.result = 'ok';
+    if (plan === 'cross') m.result = m.ahead ? 'ahead' : m.near < room ? 'close' : 'ok';
+    if (plan === 'headon') m.result = m.side > 0 ? 'port' : m.near < room ? 'close' : 'ok';
+    if (plan === 'slow') m.result = m.near < 20 ? 'close' : 'ok';
+    if ((plan === 'yield' || plan === 'overtake') && m.moved) m.result = 'moved';
+  } else if (m.t > 150 || range > 600) {
+    m.state = 'over';
+    m.result = 'slow';
+  }
+}

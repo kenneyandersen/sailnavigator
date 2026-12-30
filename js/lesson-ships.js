@@ -7,9 +7,11 @@
 //   shapes    what it shows by day: { at (the top one), list: ['ball', 'diamond', 'cone-down', 'cone-up', 'cylinder'], r, gap }
 //             line: [from, to]: hoisted in a line between these places instead of on a pole
 //   kn, run   the speed and how far it sails (m); none: it lies still
+//   meet      it is met by the boat (js/meetings.js), so it has no place of its own
 //   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
 
 import { VESSEL_TYPES } from './traffic.js';
+import { placeMeeting, roomForMeeting, updateMeeting } from './meetings.js';
 
 const KNOT = 1852 / 3600;
 
@@ -26,7 +28,27 @@ const FORESTAY = [[0, 0.9, -4.7], [0, 12.5, -0.8]];
 const coasterSides = (L) => [...sides(5, 8.6, L * 0.26), stern(4, L / 2)];
 const coasterAnchor = (L) => [...allRound(['white'], [0, 13.4, -L * 0.3], 0), ...allRound(['white'], [0, 6.6, L * 0.47], 0)];
 
+const coaster = (id, name, colour, meet) => ({ id, name, type: 'coaster', length: 45, beam: 10, colour, meet, aim: { y: 7, h: 24 }, lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] });
+const FROM_STARBOARD = { plan: 'cross', rel: 40, dist: 300, course: 270, kn: [3, 16] };
+
 export const LESSON_SHIPS = {
+  fare: [
+    coaster('mette', 'Mette', 0x7a3b2e, { ...FROM_STARBOARD, plan: 'pass', kn: [3, 20] }),
+    coaster('karen', 'Karen', 0x1f4e79, FROM_STARBOARD),
+  ],
+  'motor-mod-motor': [
+    coaster('anton', 'Anton', 0x2e5d3a, { plan: 'headon', rel: 0, dist: 430, course: 180, kn: [8, 8] }),
+    coaster('bodil', 'Bodil', 0x7a3b2e, FROM_STARBOARD),
+    coaster('clara', 'Clara', 0x1f4e79, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16] }),
+  ],
+  rangorden: [
+    coaster('dagmar', 'Dagmar', 0x5a4a7a, { plan: 'slow', rel: 0, dist: 120, course: 0, kn: [4, 4] }),
+    coaster('elin', 'Elin', 0x2e5d3a, { plan: 'overtake', rel: 176, dist: 170, course: 0, kn: [6, 22] }),
+    { id: 'freja', name: 'Freja', type: 'sailboat', aim: { y: 7, h: 18 }, meet: { plan: 'cross', rel: -30, dist: 240, course: 90, kn: [2, 9] },
+      lanterns: [...sides(1.45, 1.4, -3.5), stern(1.3, 5)] },
+    { id: 'gerda', name: 'Gerda', type: 'trawler', aim: { y: 7, h: 16 }, meet: { plan: 'cross', rel: -28, dist: 260, course: 90, kn: [2, 9] },
+      lanterns: [...allRound(['green', 'white'], [0, 13, -2.2], 2.2), ...sides(3.1, 4.8, -3.3), stern(3, 11)] },
+  ],
   lanterner: [
     // Under 50 m: one masthead light. She lies stopped, but not at anchor, so she shows the same lights as when sailing.
     { id: 'frida', name: 'Frida', type: 'coaster', length: 45, beam: 10, x: 800, z: 1900, heading: 90, aim: { y: 7, h: 24 },
@@ -120,6 +142,10 @@ export function createLessonShips() {
     show(parts) {
       for (const s of ships) {
         const here = parts.includes(s.part);
+        if (s.meet) {
+          if (!here && !s.away) Object.assign(s, { away: true, x: AWAY, z: AWAY, meeting: null });
+          continue;
+        }
         if (here === !s.away) continue;
         Object.assign(s, { away: !here, x: here ? s.home.x : AWAY, z: here ? s.home.z : AWAY, speed: 0, sailed: 0, awake: false });
       }
@@ -128,8 +154,22 @@ export function createLessonShips() {
     wake(id) {
       for (const s of ships) if ((together[id] || [id]).includes(s.id)) s.awake = true;
     },
-    update(dt) {
+    /** Puts a ship with `meet` in front of the boat, and takes away those met before. */
+    place(id, boat) {
+      for (const s of ships) if (s.meet && s.id !== id && !s.away) Object.assign(s, { away: true, x: AWAY, z: AWAY, meeting: null });
+      placeMeeting(ships.find((s) => s.id === id), boat);
+    },
+    hasRoom: (id, boat, depthAt) => roomForMeeting(ships.find((s) => s.id === id), boat, depthAt),
+    /** How the meeting with this ship goes: { result, bearing (true), range }. */
+    meeting(id, boat) {
+      const s = ships.find((n) => n.id === id);
+      if (!s.meeting) placeMeeting(s, boat);
+      return { result: s.meeting.result, started: s.meeting.state !== 'wait', range: Math.hypot(s.x - boat.x, s.z - boat.z), bearing: ((Math.atan2(s.x - boat.x, boat.z - s.z) * 180) / Math.PI + 360) % 360 };
+    },
+    /** boat: given while the student sails, so ships that are met only move then. */
+    update(dt, boat = null) {
       for (const s of ships) {
+        if (s.meeting && boat) { updateMeeting(s, boat, dt); continue; }
         if (!s.awake || !s.kn || s.away) continue;
         // Gently up to speed, and gently to a stop at the end.
         const left = s.run - s.sailed;

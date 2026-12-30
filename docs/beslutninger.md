@@ -435,7 +435,15 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - **I del 1 er kompasset uden deviation** og viser st.K.mv (`compass: 'mv'`). Fra del 2 viser det st.K.dv som ellers i spillet.
   - **Styrer eleven en typisk forkert kurs**, fx uden rettelse eller med forkert fortegn, fortæller en bemærkning, hvad der er regnet forkert (`until.wrong`).
   - Lektionskortet fik en ny lille ø i sydøst til det ene par båker.
-- **Næste lektioner** (besluttet 2026-12-30): først vigeregler, derefter lydsignaler.
+- **Vigeregler** (ønsket og bygget 2026-12-30; VSK lektion 3). Fire dele i det åbne vand mod syd:
+  - **Del 1, er der fare?** (`?lesson=fare`): udkig, sikker fart, og at samme pejling med mindre afstand betyder fare. Mette går klar foran om, Karen skal man vige for.
+  - **Del 2, to motorskibe** (`?lesson=motor-mod-motor`): modsatte kurser (Anton), fra styrbord (Bodil), fra bagbord (Clara, som selv viger), og hvad man gør, hvis den anden ikke viger.
+  - **Del 3, overhaling og rangorden** (`?lesson=rangorden`): overhale (Dagmar), blive overhalet (Elin), sejlbåd (Freja) og fiskeskib (Gerda), rangordenen, snævert løb og trafikseparering.
+  - **Del 4, to sejlbåde, og prøv selv** (`?lesson=hvem-viger`): halse, luv og læ, og otte spørgsmål med tegninger set ovenfra. Man sejler ikke i denne del.
+  - **Møderne** (`js/meetings.js`): skibet sættes foran båden, hvor den end er, og tilpasser sin fart, så der er fare, indtil eleven gør noget. Går det galt (for tæt på, foran om, drejet til bagbord, ikke holdt kurs og fart), siger en bemærkning hvorfor, og skibet kommer igen. Er der for lidt plads til land, flyttes båden tilbage til delens start.
+  - Pejlingen til skibet vises løbende og er misvisende, som med et håndpejlekompas.
+  - "Store skibe først" og "lyst viger for brød" er kun gode råd, ikke regler, og står derfor ikke i lektionen.
+- **Næste lektion** (besluttet 2026-12-30): lydsignaler.
 - **Kursretteskema** (ønsket 2026-12-30, ikke bygget; VSK lektion 2, s. 55–73). Kommer efter vigeregler og lydsignaler:
     1. Kursretteskemaet fra søkort til kompas og fra kompas til søkort, først uden strøm og vind.
     2. Strøm og afdrift: styret, sejlet og beholden kurs, og hele skemaet i brug på en rigtig tur.
@@ -547,7 +555,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
     - ~~**Motortrekantens udseende**~~ rettet 2026-12-30: keglen på sejlbåden for motor hænger i en line mellem fordækket og masten i stedet for på en pind. Det samme gør ankerkuglen på Terna.
     - **Knapper til bro og sejl på små skærme** (2026-12-30): på en telefon på tværs ligger "Kald broen", speedometeret og knapperne til sejl og reb oven i instrumenterne. Tages, når vi for alvor bygger de dele (broer og sejlbåd).
-    - ~~**Misvisning og deviation**~~ bygget 2026-12-30. Næste lektioner: vigeregler, lydsignaler og derefter kursretteskemaet, se "Lektioner".
+    - ~~**Misvisning og deviation**~~ bygget 2026-12-30. Se "Lektioner".
+    - ~~**Vigeregler**~~ bygget 2026-12-30 med 4 dele. Næste lektioner: lydsignaler og derefter kursretteskemaet, se "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".

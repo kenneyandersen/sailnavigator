@@ -44,7 +44,8 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/world-data.js` | Håndplacerede ting til det faste seed: sejlrende, grund, kendetegn, start |
 | `js/lessons.js` | Lektionerne: trin, tekster og spørgsmål på dansk og engelsk |
 | `js/lesson-world.js` | Lektionskortet: et lille kort med åbent vand (ingen grafik) |
-| `js/lesson-ships.js` | Skibene i lektionen om lanterner og dagsignaler (ingen grafik) |
+| `js/lesson-ships.js` | Skibene i lektionerne om lanterner og dagsignaler og om vigeregler (ingen grafik) |
+| `js/meetings.js` | Møder med andre skibe i lektionen om vigeregler: hvordan skibet sejler, og om eleven gjorde det rigtige (ingen grafik) |
 | `js/lesson-icons.js` | Små billeder til lektionerne i hovedmenuen |
 | `js/binoculars.js` | Kikkerten på lektionskortene |
 | `js/lesson.js` | Viser lektionens kort, spørgsmål og mål |

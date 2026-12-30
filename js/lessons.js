@@ -26,6 +26,8 @@
 //                              chart: true      the chart has been opened and closed again
 //                              dv: true         (with course) shows the deviation at the top as well
 //                              wrong: [{ course, da, en }]   (with course) a remark if this course is held instead
+//                              meet: 'karen'    the boat has met this ship (js/meetings.js) as the rules say; otherwise a
+//                                               remark tells what went wrong, and the ship comes again
 //                              onLine: 'kontrol-nord-1'   the boat sails along this båkelinje towards the båker
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg).
 //                              First a big arrow shows how far to turn, until the bow points along it
@@ -54,9 +56,12 @@
 //                              when the card is a question, first when it is answered
 //                              The last such card of a step has a button for sailing freely round the ship first;
 //                              study: 'bjoern' picks another ship for it, study: false leaves it out
+//     meet: 'karen'            this ship is put in front of the boat, ready to be met in the next step (until.meet)
 //     night: true / false      night falls, or day comes, with this card, and it stays so
 //     drawings: ['norths:22', 'norths:18,20']   true and magnetic north, and compass north: the angles as drawn;
 //                              'rose:4,2020,12' (4° E in 2020, 12' E a year), 'course:90,4' (course and variation)
+//                              'meet:motor,sail,-42,90,60' (two vessels from above: own, other, where it is and its
+//                              heading, seen from the own bow, and where the wind comes from), 'ranks' (who gives way)
 //                              and 'dev-table:60' (six lines of the deviation table from 060°)
 //     drawings: ['ship-sectors', 'lamps:red,white', 'shapes:ball,diamond']   the lanterns of a ship from above,
 //                              lights one above the other, and day shapes one above the other
@@ -71,6 +76,7 @@ export const LESSON_TITLES = {
   fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics' },
   skibe: { da: 'Skibe: lanterner og dagsignaler', en: 'Ships: lights and day shapes' },
   'kompas-nord': { da: 'Kompas: misvisning og deviation', en: 'Compass: variation and deviation' },
+  vigeregler: { da: 'Vigeregler', en: 'Rules for giving way' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -3844,6 +3850,480 @@ export const LESSONS = [
               'The table also says 5° E at 210°. Your compass has been checked on two headings.',
               'This is how: sail towards two beacons in line, find the direction on the chart, correct for the variation, and compare with the compass.',
               'If it does not fit, the boat needs a new deviation table.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Vigeregler ----------
+  // The ships are placed in front of the boat by js/meetings.js, wherever the boat is, so the meetings need open water only.
+  {
+    id: 'fare',
+    lesson: 'vigeregler',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: -200, z: 1950, heading: 0 },
+    da: { title: 'Er der fare?', text: 'Udkig, sikker fart og pejling til et andet skib' },
+    en: { title: 'Is there a risk?', text: 'Look-out, safe speed and the bearing to another ship' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Hold udkig', text: [
+              'Der skal altid holdes udkig, med øjne og ører. Husk også at se agterud.',
+              'Sejl altid med sikker fart. Du skal kunne nå at vige eller stoppe i tide.',
+              'Jo dårligere sigt og jo flere skibe, jo lavere fart.',
+            ] },
+            en: { title: 'Keep a look-out', text: [
+              'A look-out must always be kept, by sight and hearing. Remember to look astern too.',
+              'Always sail at a safe speed. You must have time to give way or stop.',
+              'The poorer the visibility and the more ships, the lower the speed.',
+            ] },
+          },
+          {
+            meet: 'mette',
+            view: 'mette',
+            study: false,
+            da: { title: 'Et skib om styrbord', text: [
+              'Mette sejler på en kurs, der krydser din. Er der fare for sammenstød? Det kan du se på pejlingen.',
+              'Pejlingen er retningen til skibet. Den står på skærmen, mens du sejler.',
+              'Giv gas, og sejl lige ud. Hold øje med, om pejlingen ændrer sig.',
+            ] },
+            en: { title: 'A ship to starboard', text: [
+              'Mette is on a course that crosses yours. Is there a risk of collision? The bearing tells you.',
+              'The bearing is the direction to the ship. It is shown on the screen while you sail.',
+              'Give throttle and sail straight ahead. Watch whether the bearing changes.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'mette' },
+        da: { goal: 'Sejl lige ud, og hold øje med pejlingen til Mette' },
+        en: { goal: 'Sail straight ahead and watch the bearing to Mette' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Pejlingen ændrede sig', text: ['Tallet blev mindre og mindre, og Mette gik klar foran om dig. Hvad ville det betyde, hvis pejlingen ikke havde ændret sig?'],
+              options: ['I ville støde sammen', 'Mette ville gå klar agten om'],
+              why: ['Rigtigt. Er pejlingen den samme, mens afstanden bliver mindre, er der fare for sammenstød.', 'Nej. Så ville pejlingen være blevet større. Prøv igen.'] },
+            en: { title: 'The bearing changed', text: ['The number became smaller and smaller, and Mette passed clear ahead of you. What would it mean if the bearing had not changed?'],
+              options: ['You would collide', 'Mette would pass clear astern'],
+              why: ['Correct. If the bearing stays the same while the distance gets smaller, there is a risk of collision.', 'No. Then the bearing would have become larger. Try again.'] },
+          },
+          {
+            meet: 'karen',
+            view: 'karen',
+            study: false,
+            da: { title: 'Og nu Karen', text: [
+              'Karen kommer også fra styrbord. Hold igen øje med pejlingen.',
+              'Ændrer den sig ikke, så er der fare. Her er det dig, der skal vige.',
+              'Drej tydeligt til styrbord, så du går agten om Karen. Vent ikke til sidste øjeblik.',
+            ] },
+            en: { title: 'And now Karen', text: [
+              'Karen also comes from starboard. Watch the bearing again.',
+              'If it does not change, there is a risk. Here it is you who must give way.',
+              'Turn clearly to starboard so that you pass astern of Karen. Do not wait until the last moment.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'karen' },
+        da: { goal: 'Se på pejlingen, og drej til styrbord agten om Karen' },
+        en: { goal: 'Watch the bearing and turn to starboard, astern of Karen' },
+        cards: [
+          {
+            da: { title: 'Det har du lært', text: [
+              'Pejlingen er den samme, og afstanden bliver mindre: fare for sammenstød. Er du i tvivl, så regn med, at der er fare.',
+              'Skal du vige, så gør det i god tid, og drej så meget, at det andet skib kan se det. Undgå mange små drej.',
+              'Hold øje med skibet, til det er helt passeret.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'The bearing stays the same and the distance gets smaller: risk of collision. If you are in doubt, assume there is a risk.',
+              'If you must give way, do it in good time and turn so much that the other ship can see it. Avoid many small turns.',
+              'Watch the ship until it is well past.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'motor-mod-motor',
+    lesson: 'vigeregler',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: -200, z: 1560, heading: 180 },
+    da: { title: 'To motorskibe', text: 'Modsatte kurser og skærende kurser' },
+    en: { title: 'Two power-driven vessels', text: 'Head-on and crossing' },
+    steps: [
+      {
+        cards: [
+          {
+            meet: 'anton',
+            view: 'anton',
+            study: false,
+            answer: 1,
+            da: { title: 'Lige imod dig', text: ['Anton kommer lige imod dig. I sejler begge for motor. Hvem viger?'],
+              options: ['Det mindste skib', 'Begge drejer til styrbord', 'Begge drejer til bagbord'],
+              why: ['Nej. Størrelsen er uden betydning her. Prøv igen.', 'Rigtigt. På modsatte kurser drejer begge til styrbord, så I passerer bagbord mod bagbord.', 'Nej. Det er den anden vej. Prøv igen.'] },
+            en: { title: 'Right towards you', text: ['Anton is coming right towards you. You are both under power. Who gives way?'],
+              options: ['The smaller vessel', 'Both turn to starboard', 'Both turn to port'],
+              why: ['No. Size does not matter here. Try again.', 'Correct. When meeting head-on, both turn to starboard, so you pass port to port.', 'No. It is the other way. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'anton' },
+        da: { goal: 'Sejl frem, og drej til styrbord i god tid for Anton' },
+        en: { goal: 'Go ahead and turn to starboard in good time for Anton' },
+        cards: [
+          {
+            da: { title: 'Bagbord mod bagbord', text: [
+              'I passerede hinanden med bagbord side mod bagbord side.',
+              'Er du i tvivl, om kurserne er helt modsatte, så gå ud fra, at de er det, og drej til styrbord.',
+              'Om natten ser du et skib lige forfra, når både det røde og det grønne sidelys er tændt på samme tid.',
+            ] },
+            en: { title: 'Port to port', text: [
+              'You passed each other port side to port side.',
+              'If you are in doubt whether you are meeting head-on, assume that you are, and turn to starboard.',
+              'At night you see a ship right from ahead when both the red and the green sidelight show at the same time.',
+            ] },
+          },
+          {
+            meet: 'bodil',
+            view: 'bodil',
+            study: false,
+            answer: 0,
+            da: { title: 'Fra styrbord', text: ['Bodil kommer fra styrbord, og jeres kurser skærer hinanden. Hvem viger?'],
+              options: ['Det gør jeg', 'Det gør Bodil', 'Begge'],
+              why: ['Rigtigt. Den, der har det andet skib om styrbord, viger, og går helst ikke foran om det.', 'Nej. Du har Bodil på din styrbord side. Prøv igen.', 'Nej. Det gælder kun på modsatte kurser. Prøv igen.'] },
+            en: { title: 'From starboard', text: ['Bodil is coming from starboard, and your courses cross. Who gives way?'],
+              options: ['I do', 'Bodil does', 'Both'],
+              why: ['Correct. The vessel that has the other on her own starboard side gives way, and avoids passing ahead of her.', 'No. You have Bodil on your starboard side. Try again.', 'No. That is only when meeting head-on. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'bodil' },
+        da: { goal: 'Vig for Bodil: drej til styrbord, eller sæt farten ned' },
+        en: { goal: 'Give way to Bodil: turn to starboard or slow down' },
+        cards: [
+          {
+            meet: 'clara',
+            view: 'clara',
+            study: false,
+            answer: 1,
+            da: { title: 'Fra bagbord', text: ['Clara kommer fra bagbord. Hvad gør du?'],
+              options: ['Jeg viger', 'Jeg holder kurs og fart', 'Jeg sejler hurtigere'],
+              why: ['Nej. Clara har dig om styrbord, så hun skal vige. Prøv igen.', 'Rigtigt. Clara skal vige. Du holder kurs og fart, så hun ved, hvor du er.', 'Nej. Så ved Clara ikke, hvor du er henne. Prøv igen.'] },
+            en: { title: 'From port', text: ['Clara is coming from port. What do you do?'],
+              options: ['I give way', 'I keep my course and speed', 'I speed up'],
+              why: ['No. Clara has you on her starboard side, so she must give way. Try again.', 'Correct. Clara must give way. You keep your course and speed so that she knows where you will be.', 'No. Then Clara does not know where you will be. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'clara' },
+        da: { goal: 'Hold kurs og fart, og hold øje med Clara' },
+        en: { goal: 'Keep your course and speed, and watch Clara' },
+        cards: [
+          {
+            da: { title: 'Hvis den anden ikke viger', text: [
+              'Clara drejede agten om dig. Men hvad nu, hvis hun ikke havde gjort det?',
+              'Giv mindst fem korte toner. Det betyder: jeg er i tvivl om, hvad du gør.',
+              'Du må så selv vige, når det er klart, at den anden ikke gør det. Kan et sammenstød ikke undgås på anden måde, skal du. Drej helst ikke til bagbord for et skib på din bagbord side.',
+            ] },
+            en: { title: 'If the other does not give way', text: [
+              'Clara turned astern of you. But what if she had not?',
+              'Give at least five short blasts. That means: I am in doubt about what you are doing.',
+              'You may then give way yourself, once it is clear that the other does not. If a collision cannot be avoided in any other way, you must. Avoid turning to port for a vessel on your port side.',
+            ] },
+          },
+          {
+            drawings: ['meet:motor,motor,0,180', 'meet:motor,motor,42,270', 'meet:motor,motor,-42,90'],
+            da: { title: 'Det har du lært', text: [
+              'Modsatte kurser: begge drejer til styrbord.',
+              'Skærende kurser: den, der har det andet skib om styrbord, viger.',
+              'Den anden holder kurs og fart.',
+            ], captions: ['Begge viger', 'Du viger', 'Hold kurs'] },
+            en: { title: 'What you have learned', text: [
+              'Head-on: both turn to starboard.',
+              'Crossing: the vessel that has the other on her starboard side gives way.',
+              'The other keeps her course and speed.',
+            ], captions: ['Both', 'You give way', 'Stand on'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rangorden',
+    lesson: 'vigeregler',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -250, z: 1960, heading: 0 },
+    da: { title: 'Overhaling og rangorden', text: 'Overhaling, sejlbåd og fiskeskib' },
+    en: { title: 'Overtaking and priority', text: 'Overtaking, a sailing vessel and a fishing vessel' },
+    steps: [
+      {
+        cards: [
+          {
+            meet: 'dagmar',
+            view: 'dagmar',
+            study: false,
+            answer: 0,
+            da: { title: 'Du er hurtigst', text: ['Dagmar sejler samme vej som dig, men langsommere. Du vil forbi. Hvem viger?'],
+              options: ['Jeg viger, for jeg overhaler', 'Dagmar viger, for hun er langsomst', 'Det afhænger af siden'],
+              why: ['Rigtigt. Den, der overhaler, viger altid. Det gælder alle skibe, også sejlbåde.', 'Nej. Dagmar holder kurs og fart. Prøv igen.', 'Nej. Du må vælge side, men reglen er den samme. Prøv igen.'] },
+            en: { title: 'You are faster', text: ['Dagmar is sailing the same way as you, but more slowly. You want to get past. Who gives way?'],
+              options: ['I do, because I am overtaking', 'Dagmar does, because she is slower', 'It depends on the side'],
+              why: ['Correct. The one overtaking always gives way. That goes for all vessels, sailing vessels too.', 'No. Dagmar keeps her course and speed. Try again.', 'No. You may choose the side, but the rule is the same. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'dagmar' },
+        da: { goal: 'Overhal Dagmar med god afstand til siden' },
+        en: { goal: 'Overtake Dagmar with plenty of room to the side' },
+        cards: [
+          {
+            da: { title: 'Hvornår overhaler man?', text: [
+              'Du overhaler, når du kommer op fra mere end 22,5° agten for tværs. Om natten ser du kun agterlyset, ikke sidelysene.',
+              'Er du i tvivl, så gå ud fra, at du overhaler.',
+              'Du har vigepligten, til du er helt forbi og klar.',
+            ] },
+            en: { title: 'When are you overtaking?', text: [
+              'You are overtaking when you come up from more than 22.5° abaft the beam. At night you see only the sternlight, not the sidelights.',
+              'If you are in doubt, assume that you are overtaking.',
+              'You must keep clear until you are well past.',
+            ] },
+          },
+          {
+            meet: 'elin',
+            view: 'elin',
+            study: false,
+            da: { title: 'Nu bliver du overhalet', text: [
+              'Elin kommer op agten for dig og er hurtigere. Så er det hende, der skal vige.',
+              'Sejl lige ud, og hold samme fart, til hun er forbi.',
+            ] },
+            en: { title: 'Now you are being overtaken', text: [
+              'Elin is coming up astern of you and is faster. So it is she who must give way.',
+              'Sail straight ahead and keep the same speed until she is past.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'elin' },
+        da: { goal: 'Hold kurs og fart, til Elin er forbi' },
+        en: { goal: 'Keep your course and speed until Elin is past' },
+        cards: [
+          {
+            meet: 'freja',
+            view: 'freja',
+            study: false,
+            answer: 0,
+            da: { title: 'En sejlbåd fra bagbord', text: ['Freja sejler for sejl og kommer fra bagbord. Du sejler for motor. Hvem viger?'],
+              options: ['Det gør jeg', 'Det gør Freja'],
+              why: ['Rigtigt. Motor viger for sejl, uanset hvilken side sejlbåden kommer fra.', 'Nej. Reglen om styrbord gælder kun mellem to motorskibe. Prøv igen.'] },
+            en: { title: 'A sailing vessel from port', text: ['Freja is under sail and comes from port. You are under power. Who gives way?'],
+              options: ['I do', 'Freja does'],
+              why: ['Correct. Power gives way to sail, whichever side the sailing vessel comes from.', 'No. The starboard rule only applies between two power-driven vessels. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'freja' },
+        da: { goal: 'Vig for Freja: gå agten om, eller sæt farten ned' },
+        en: { goal: 'Give way to Freja: pass astern or slow down' },
+        cards: [
+          {
+            da: { title: 'Sejl med motor', text: [
+              'Du viger ved at dreje hen mod det sted, Freja kommer fra, så du går agten om hende.',
+              'Har en sejlbåd motoren i gang, regnes den for et motorskib, også selv om sejlene er oppe. Så gælder reglerne for to motorskibe.',
+            ] },
+            en: { title: 'Sail with an engine', text: [
+              'You give way by turning towards where Freja comes from, so that you pass astern of her.',
+              'A sailing vessel with her engine running counts as a power-driven vessel, even with her sails up. Then the rules for two power-driven vessels apply.',
+            ] },
+          },
+          {
+            meet: 'gerda',
+            view: 'gerda',
+            study: false,
+            answer: 2,
+            da: { title: 'To kegler', text: ['Gerda kommer også fra bagbord og har to kegler med spidserne mod hinanden. Hvad gør du?'],
+              options: ['Holder kurs og fart', 'Venter på, at Gerda viger', 'Viger'],
+              why: ['Nej. Se på signalet: Gerda fisker. Prøv igen.', 'Nej. Et skib, der fisker, er svært at manøvrere med. Prøv igen.', 'Rigtigt. Gerda fisker, og både motorskibe og sejlskibe viger for et skib, der fisker.'] },
+            en: { title: 'Two cones', text: ['Gerda also comes from port and has two cones with their points together. What do you do?'],
+              options: ['Keep my course and speed', 'Wait for Gerda to give way', 'Give way'],
+              why: ['No. Look at the signal: Gerda is fishing. Try again.', 'No. A vessel engaged in fishing is hard to manoeuvre. Try again.', 'Correct. Gerda is fishing, and both power-driven and sailing vessels give way to a vessel engaged in fishing.'] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'gerda' },
+        da: { goal: 'Vig for Gerda' },
+        en: { goal: 'Give way to Gerda' },
+        cards: [
+          {
+            drawings: ['ranks'],
+            da: { title: 'Rangordenen', text: [
+              'Et skib viger for dem, der står under det på listen.',
+              'De nederste er skibe, der ikke er under kommando, eller som er begrænset i deres evne til at manøvrere.',
+              'Et skib, der er hæmmet af sin dybgang, skal du også give god plads.',
+            ] },
+            en: { title: 'The order of priority', text: [
+              'A vessel gives way to those below her on the list.',
+              'At the bottom are vessels not under command and vessels restricted in their ability to manoeuvre.',
+              'You must also leave plenty of room for a vessel constrained by her draught.',
+            ] },
+          },
+          {
+            da: { title: 'Tre ting går forud', text: [
+              'Overhaling: den, der overhaler, viger altid, også en sejlbåd, der overhaler et motorskib.',
+              'Snævert løb: hold dig til styrbord. Er din båd under 20 m, eller sejler du for sejl, må du ikke være i vejen for et skib, der kun kan sejle i løbet.',
+              'Trafikseparering: her må du heller ikke være i vejen for skibene i ruten.',
+            ] },
+            en: { title: 'Three things come first', text: [
+              'Overtaking: the one overtaking always gives way, even a sailing vessel overtaking a power-driven vessel.',
+              'Narrow channel: keep to starboard. If your boat is under 20 m or under sail, you must not be in the way of a vessel that can only navigate in the channel.',
+              'Traffic separation: here too you must not be in the way of the vessels in the lane.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hvem-viger',
+    lesson: 'vigeregler',
+    part: 4,
+    show: ['compass', 'minimap'],
+    start: { x: -200, z: 1560, heading: 180 },
+    da: { title: 'To sejlbåde, og prøv selv', text: 'Halse, luv og læ, og otte spørgsmål' },
+    en: { title: 'Two sailing vessels, and try it', text: 'Tacks, windward and leeward, and eight questions' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['meet:sail,sail,38,270,-50'],
+            da: { title: 'Vinden fra hver sin side', text: [
+              'Her er to sejlbåde set ovenfra. Den hvide er dig, og pilen viser vinden.',
+              'Har de vinden ind fra hver sin side, viger den, der har vinden ind om bagbord. Man siger, at den sejler for bagbord halse.',
+              'Her har du vinden om bagbord, så du viger.',
+            ] },
+            en: { title: 'The wind on different sides', text: [
+              'Here are two sailing vessels from above. The white one is you, and the arrow shows the wind.',
+              'If they have the wind on different sides, the one with the wind on her port side gives way. She is said to be on the port tack.',
+              'Here you have the wind on your port side, so you give way.',
+            ] },
+          },
+          {
+            drawings: ['meet:sail,sail,48,318,75'],
+            da: { title: 'Vinden fra samme side', text: [
+              'Har begge vinden ind fra samme side, viger den, der er i luv. Luv er den side, vinden kommer fra. Læ er den anden.',
+              'Her er den orange båd i luv, så den viger. Du er i læ og holder kurs og fart.',
+              'Har du vinden om bagbord og kan ikke se, hvilken side en sejlbåd i luv har vinden på, så vig.',
+            ] },
+            en: { title: 'The wind on the same side', text: [
+              'If both have the wind on the same side, the one to windward gives way. Windward is the side the wind comes from. Leeward is the other.',
+              'Here the orange boat is to windward, so she gives way. You are to leeward and keep your course and speed.',
+              'If you have the wind on your port side and cannot see which side a sailing vessel to windward has it on, give way.',
+            ] },
+          },
+          {
+            drawings: ['meet:sail,sail,-38,90,50'],
+            answer: 1,
+            da: { title: '1. Hvem viger?', text: ['Begge sejler for sejl. Du er den hvide.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Nej. Se, hvilken side vinden kommer ind fra på hver båd. Prøv igen.', 'Rigtigt. Du har vinden om styrbord, og den orange har den om bagbord.'] },
+            en: { title: '1. Who gives way?', text: ['Both are under sail. You are the white one.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['No. See which side the wind is on for each boat. Try again.', 'Correct. You have the wind on your starboard side, and the orange one has it on her port side.'] },
+          },
+          {
+            drawings: ['meet:sail,sail,-48,42,75'],
+            answer: 0,
+            da: { title: '2. Hvem viger?', text: ['Begge sejler for sejl og har vinden om styrbord.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Rigtigt. Du er i luv, og luv viger for læ.', 'Nej. Find ud af, hvem der er nærmest vinden. Prøv igen.'] },
+            en: { title: '2. Who gives way?', text: ['Both are under sail with the wind on their starboard side.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['Correct. You are to windward, and windward gives way to leeward.', 'No. Work out who is closest to the wind. Try again.'] },
+          },
+          {
+            drawings: ['meet:motor,motor,-42,90'],
+            answer: 1,
+            da: { title: '3. Hvem viger?', text: ['To motorskibe på skærende kurser.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Nej. Du har den orange om bagbord. Prøv igen.', 'Rigtigt. Den orange har dig om styrbord og viger.'] },
+            en: { title: '3. Who gives way?', text: ['Two power-driven vessels crossing.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['No. You have the orange one to port. Try again.', 'Correct. The orange one has you to starboard and gives way.'] },
+          },
+          {
+            drawings: ['meet:sail,motor,42,270,-60'],
+            answer: 1,
+            da: { title: '4. Hvem viger?', text: ['Du sejler for sejl, uden motor. Den orange sejler for motor.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Nej. I er ikke to motorskibe. Prøv igen.', 'Rigtigt. Motor viger for sejl, også når sejlbåden kommer fra bagbord.'] },
+            en: { title: '4. Who gives way?', text: ['You are under sail with no engine running. The orange one is under power.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['No. You are not two power-driven vessels. Try again.', 'Correct. Power gives way to sail, also when the sailing vessel comes from port.'] },
+          },
+          {
+            drawings: ['meet:sail,motor,0,0,140'],
+            answer: 0,
+            da: { title: '5. Hvem viger?', text: ['Du sejler for sejl og er hurtigere end motorskibet foran dig.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Rigtigt. Du overhaler, og den, der overhaler, viger altid.', 'Nej. Overhaling går forud for motor og sejl. Prøv igen.'] },
+            en: { title: '5. Who gives way?', text: ['You are under sail and faster than the power-driven vessel ahead of you.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['Correct. You are overtaking, and the one overtaking always gives way.', 'No. Overtaking comes before power and sail. Try again.'] },
+          },
+          {
+            drawings: ['meet:sail,fisher,-42,90,60'],
+            answer: 0,
+            da: { title: '6. Hvem viger?', text: ['Du sejler for sejl. Den orange fisker og viser to kegler.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Rigtigt. Også sejlskibe viger for et skib, der fisker.', 'Nej. Tænk på rangordenen. Prøv igen.'] },
+            en: { title: '6. Who gives way?', text: ['You are under sail. The orange one is fishing and shows two cones.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['Correct. Sailing vessels too give way to a vessel engaged in fishing.', 'No. Think of the order of priority. Try again.'] },
+          },
+          {
+            drawings: ['meet:motor,sailmotor,-42,90,60'],
+            answer: 1,
+            da: { title: '7. Hvem viger?', text: ['Du sejler for motor. Den orange har sejlene oppe, men viser en kegle med spidsen nedad.'],
+              options: ['Jeg viger', 'Den orange viger'],
+              why: ['Nej. Keglen betyder, at motoren er i gang. Prøv igen.', 'Rigtigt. Den regnes for et motorskib og har dig om styrbord.'] },
+            en: { title: '7. Who gives way?', text: ['You are under power. The orange one has her sails up but shows a cone with its point down.'],
+              options: ['I give way', 'The orange one gives way'],
+              why: ['No. The cone means that her engine is running. Try again.', 'Correct. She counts as a power-driven vessel and has you to starboard.'] },
+          },
+          {
+            answer: 2,
+            da: { title: '8. Den anden viger ikke', text: ['Du skal holde kurs og fart, men det andet skib viger ikke. Hvad gør du først?'],
+              options: ['Drejer straks til bagbord', 'Sejler hurtigere', 'Giver mindst fem korte toner'],
+              why: ['Nej. Det kan blive værre, især hvis skibet er på din bagbord side. Prøv igen.', 'Nej. Så ved den anden ikke, hvor du er henne. Prøv igen.', 'Rigtigt. Gør dig klar til selv at vige, hvis det ikke hjælper.'] },
+            en: { title: '8. The other does not give way', text: ['You are to keep your course and speed, but the other vessel does not give way. What do you do first?'],
+              options: ['Turn to port at once', 'Speed up', 'Give at least five short blasts'],
+              why: ['No. That can make it worse, especially if the vessel is on your port side. Try again.', 'No. Then the other does not know where you will be. Try again.', 'Correct. Be ready to give way yourself if it does not help.'] },
+          },
+          {
+            da: { title: 'Sådan finder du ud af det', text: [
+              'Er der fare? Overhaler nogen? Er I i et snævert løb? Er I to forskellige slags skibe? Er I ens, så brug reglerne for to motorskibe eller to sejlbåde.',
+              'Reglerne gælder kun skibe, der kan se hinanden. I tåge skal alle sætte farten ned og passe på.',
+              'Og husk: du må aldrig sejle ind i nogen, bare fordi du har retten på din side.',
+            ] },
+            en: { title: 'How to work it out', text: [
+              'Is there a risk? Is anyone overtaking? Are you in a narrow channel? Are you two different kinds of vessel? If you are the same, use the rules for two power-driven or two sailing vessels.',
+              'The rules only apply to vessels that can see each other. In fog everyone must slow down and take care.',
+              'And remember: you must never run into anyone just because you are in the right.',
             ] },
           },
         ],

@@ -8,6 +8,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
  * shipView(id) => a canvas with that ship seen through binoculars, or null; main.js keeps it alive.
  * shipName(id) => its name. onStudy(on) when the student starts or stops sailing round a ship to look at it.
+ * placeShip(id) puts that ship in front of the boat, for a card with `meet`; true if the boat had to be moved to open water first.
  * lightClock(id) => the seconds that light on the map counts its pattern in.
  * lineBearing(id) => the direction (degrees) in which that båkelinje is sailed.
  * offLine(id, boat) => metres to the right (+) or left (−) of that båkelinje, for steps with `line`.
@@ -20,7 +21,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -141,6 +142,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     card = i;
     sky = null;
     if (steps.slice(0, step + 1).some((s, j) => (s.cards || []).some((c, k) => (j < step || k <= i) && c.night !== undefined && c.night !== !!lesson.night))) skyFree = true;
+    if (cards()[card].meet && placeShip(cards()[card].meet)) onWrong(t('lesson.movedBack'));
     // Going back to a question that has been answered shows the answer.
     chosen = null;
     if (isLast() && !finished) onDone(lesson);
@@ -266,7 +268,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     turnText.textContent = t(rel < 0 ? 'lesson.turnPort' : 'lesson.turnStarboard');
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
-  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation }) {
+  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, variation }) {
     arrow.classList.add('hidden');
     turnEl.classList.add('hidden');
     if (u.chart) {
@@ -279,6 +281,14 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       held = sectorAt(u.sector) === u.colour ? held + dt : 0;
       distEl.textContent = held ? `${Math.max(1, Math.ceil(u.hold - held))} s` : ''; // the student looks at the light, not here
       if (held >= u.hold) arrive();
+      return;
+    }
+    if (u.meet) {
+      const { result, bearing, range, started } = meeting(u.meet);
+      // Taken with the hand compass, so it is misvisende.
+      distEl.textContent = started ? t('lesson.bearing', { bearing: String(Math.round(bearing - variation + 360) % 360).padStart(3, '0'), range: Math.round(range / 10) * 10 }) : '';
+      if (result === 'ok') arrive();
+      else if (result) { const moved = placeShip(u.meet); onWrong(`${t(`lesson.meet.${result}`)}${moved ? ` ${t('lesson.movedBack')}` : ''}`); }
       return;
     }
     if (u.onLine) {
@@ -340,7 +350,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       const s = steps[step];
       if (s.look === false) return null;
       const place = s.at && !s.at.hidden && !s.at.chartOnly ? { x: s.at.x, z: s.at.z } : null;
-      return s.look ?? s.sector ?? s.until?.sector ?? ((s.line || s.until?.onLine) && `${s.line || s.until.onLine}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
+      return s.look ?? s.until?.meet ?? s.sector ?? s.until?.sector ?? ((s.line || s.until?.onLine) && `${s.line || s.until.onLine}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
     },
     /** The id of what the card tells about, once its question (if any) is answered; otherwise null. */
     get told() { return card >= 0 && solved() ? this.focus : null; },

@@ -1080,6 +1080,13 @@ const lesson = lessonData ? createLesson({
   shipView: (id) => binoculars.look(traffic.ships.find((s) => s.id === id)),
   shipName: (id) => traffic.ships.find((s) => s.id === id).name,
   onStudy: (on) => setWatching(on),
+  // Too close to land for the meeting: back to where the part began. Returns true then.
+  placeShip: (id) => {
+    const room = traffic.hasRoom(id, boat, terrain.depthAt);
+    if (!room) teleport(lessonData.start);
+    traffic.place(id, boat);
+    return !room;
+  },
   lightClock: (id) => night.clockOf(id, elapsed),
   inView: (at) => {
     const p = new THREE.Vector3(at.x, 4, at.z).project(camera);
@@ -1442,7 +1449,7 @@ function step(realDt, draw) {
     // The ships of the part under way. The one a card tells about sails on while the card is read.
     traffic.show(lesson.partsInSight);
     if (lesson.told) traffic.wake(lesson.told);
-    traffic.update(lesson.paused && !inMenu && menuEl.classList.contains('hidden') ? realDt : dt);
+    traffic.update(lesson.paused && !inMenu && menuEl.classList.contains('hidden') ? realDt : dt, lesson.paused ? null : boat);
     if (lesson.skyFree !== skyFree) { skyFree = lesson.skyFree; refreshToolbar(); }
     // Night falls, or day comes, in a couple of seconds.
     if (lesson.night !== lessonNight) { lessonNight = lesson.night; skyTurning = true; }
@@ -1575,7 +1582,7 @@ function step(realDt, draw) {
     }
   }
   if (lesson) {
-    if (!paused) lesson.update(boat, dt, { compass: compassNow(), deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
+    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;
     if (at) {

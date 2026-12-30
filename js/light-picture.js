@@ -142,6 +142,8 @@ export function createDrawing(name) {
   };
   const numbers = (name.split(':')[1] || '').split(',').map(Number);
   if (name === 'clock') drawClock(ctx);
+  else if (name === 'ranks') drawRanks(ctx);
+  else if (name.startsWith('meet:')) drawMeeting(ctx, ...name.slice(5).split(','));
   else if (name.startsWith('norths:')) drawNorths(ctx, ...numbers);
   else if (name.startsWith('rose:')) drawRose(ctx, ...numbers);
   else if (name.startsWith('course:')) drawCourse(ctx, ...numbers);
@@ -318,6 +320,103 @@ function drawDeviationTable(ctx, from) {
     ctx.font = '600 16px system-ui, sans-serif';
     const pad = (n) => String(n).padStart(3, '0');
     [pad(c), d ? `${Math.abs(d)}° ${t(d > 0 ? 'east' : 'west')}` : '0°', pad(m)].forEach((s, j) => ctx.fillText(s, cols[j], y + 1));
+  });
+}
+
+/** A vessel from above at (x, y), heading deg. wind: where it comes from, for the sails. */
+function drawVessel(ctx, kind, x, y, deg, colour, wind) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(deg * RAD);
+  ctx.fillStyle = colour;
+  ctx.strokeStyle = '#0a1424';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -17);
+  ctx.quadraticCurveTo(9, -5, 7, 14);
+  ctx.lineTo(-7, 14);
+  ctx.quadraticCurveTo(-9, -5, 0, -17);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#0a1424';
+  if (kind === 'motor') ctx.fillRect(-4, -2, 8, 10);
+  if (kind === 'fisher') {
+    ctx.beginPath(); // two cones, points together
+    for (const [px, py] of [[-5, -7], [5, -7], [-5, 9], [5, 9]]) ctx.lineTo(px, py);
+    ctx.fill();
+  }
+  if (kind.startsWith('sail')) {
+    // The boom swings to leeward, further out the more the wind comes from astern.
+    const rel = ((wind - deg + 540) % 360) - 180;
+    const out = -Math.sign(rel) * Math.min(80, Math.max(12, Math.abs(rel) * 0.5)) * RAD;
+    ctx.strokeStyle = '#d6336c';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(Math.sin(out) * 25, -8 + Math.cos(out) * 25);
+    ctx.stroke();
+  }
+  ctx.restore();
+  if (kind !== 'sailmotor') return;
+  ctx.fillStyle = '#111111';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y - 33);
+  ctx.lineTo(x + 8, y - 33);
+  ctx.lineTo(x, y - 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+/** Two vessels that meet, from above: the own one white, bow up. rel, course, wind: degrees from its bow. */
+function drawMeeting(ctx, own, other, rel, course, wind) {
+  ctx.fillStyle = '#17466a';
+  ctx.fillRect(0, 0, W, H);
+  const side = Math.sin(rel * RAD);
+  const a = { x: W / 2 - side * 48, y: 138 };
+  const b = { x: W / 2 + side * 62, y: Number(rel) === 0 ? 40 : a.y - 82 };
+  // Where they are going.
+  ctx.setLineDash([5, 5]);
+  ctx.lineWidth = 2;
+  for (const [p, deg, colour, length] of [[a, 0, '#ffffff', 95], [b, Number(course), '#ff9d4d', Number(rel) === 0 ? 50 : 105]]) {
+    ctx.strokeStyle = colour;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + Math.sin(deg * RAD) * length, p.y - Math.cos(deg * RAD) * length);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  drawVessel(ctx, own, a.x, a.y, 0, '#ffffff', Number(wind));
+  drawVessel(ctx, other, b.x, b.y, Number(course), '#ff9d4d', Number(wind));
+  if (wind === undefined) return;
+  // The wind: an arrow in the corner it comes from.
+  const d = { x: Math.sin(wind * RAD), y: -Math.cos(wind * RAD) };
+  const c = { x: d.x > 0 ? W - 24 : 24, y: d.y > 0 ? H - 24 : 24 };
+  if (Math.hypot(c.x - b.x, c.y - b.y) < 45) c.y = H - 24;
+  northArrow(ctx, c.x + d.x * 16, c.y + d.y * 16, Number(wind) + 180, 34, '#9fe0ff');
+}
+
+/** Who gives way to whom: each to those below. */
+function drawRanks(ctx) {
+  const rows = t('lesson.ranks').split('|');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  rows.forEach((row, i) => {
+    const y = 4 + i * 42;
+    ctx.fillStyle = ['#2b6ea0', '#2a8577', '#8a6d1f', '#8f2430'][i];
+    ctx.fillRect(6, y, W - 12, 32);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 15px system-ui, sans-serif';
+    const lines = row.split('/');
+    lines.forEach((s, j) => { ctx.font = `700 ${lines.length > 1 ? 11.5 : 16}px system-ui, sans-serif`; ctx.fillText(s, W / 2, y + 16.5 + (j - (lines.length - 1) / 2) * 14); });
+    if (i === 3) return;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - 6, y + 34);
+    ctx.lineTo(W / 2 + 6, y + 34);
+    ctx.lineTo(W / 2, y + 41);
+    ctx.fill();
   });
 }
 
