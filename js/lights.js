@@ -135,18 +135,24 @@ export function lanternRange(length, arc) {
 
 /**
  * How a light looks from distance d (m), with nominal range rangeNm and the visibility (sigt, m) in fog
- * and rain. Returns { brightness 0..1, size factor }. A light is at full strength out to about a seventh of its
- * range and fades towards the edge of it; fog shortens the range (a strong light reaches a little
- * further through fog than a weak one). Close lights look larger (glare), far ones are small points.
+ * and rain. Returns { brightness 0..1, size factor }. The light that reaches the eye follows the strength of
+ * the lamp (which grows steeply with the nominal range: a 12 M lighthouse is a couple of hundred times
+ * stronger than a 3 M buoy) divided by the distance squared, and the eye takes it in on a logarithmic scale.
+ * So a buoy is bright close by and a faint point half a mile off, while a lighthouse still stands out.
+ * At the edge of its range it fades away; fog shortens the range (a strong light reaches a little further
+ * through fog than a weak one).
  */
 export function lightLook(d, rangeNm, visibility = Infinity) {
   const nominal = rangeNm * NM;
   const reach = Math.min(nominal, visibility * (1.2 + rangeNm * 0.08));
   const q = d / reach;
   const fade = q >= 1.1 ? 0 : q <= 0.85 ? 1 : 1 - (q - 0.85) / 0.25;
-  const brightness = Math.min(1, Math.pow((reach * 0.15) / Math.max(d, 1), 0.75)) * fade;
-  const size = Math.min(1.6, Math.max(0.45, Math.sqrt(300 / Math.max(d, 1)))) * Math.pow(rangeNm / 3, 0.25);
-  return { brightness, size };
+  const strength = rangeNm ** 2 * Math.exp(0.3 * rangeNm); // Allard's law for ordinary clear weather
+  const eye = 1 + 0.38 * (Math.log10(strength / Math.max(d, 1) ** 2) + 2.7); // full at about 100 m for a 3 M buoy
+  const level = Math.min(1, Math.max(0.1, eye));
+  // In fog the light also weakens on the way, not only at the edge.
+  const haze = reach < nominal ? 1 - 0.5 * Math.min(1, q) : 1;
+  return { brightness: level * haze * fade, size: 0.35 + 0.85 * level + (d < 100 ? 0.4 * (1 - d / 100) : 0) };
 }
 
 /**

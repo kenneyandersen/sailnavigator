@@ -25,9 +25,10 @@ export const LESSON_FEATURES = {
     // bears off to port, then to starboard twice; the last side channel leads out to the open sea in the west. The
     // pairs are placed by hand (markAt), well clear of the forks, where the skillemærker stand (marks).
     { id: 'vestloebet', name: 'Vestløbet', width: 50, depth: 6, markAt: [25, 130, 414, 489, 679, 754, 949, 1024, 1099], points: [[-350, 570], [-485, 480], [-500, 400], [-580, 230], [-580, 150], [-500, -20], [-500, -100], [-420, -270], [-420, -360], [-450, -430]] },
-    { id: 'sideloeb-1', name: 'Søndre Sideløb', width: 50, depth: 6, markAt: [165, 240], points: [[-500, 400], [-420, 230], [-420, 130]] },
-    { id: 'sideloeb-2', name: 'Vestre Sideløb', width: 50, depth: 6, markAt: [165, 220], points: [[-580, 150], [-660, -20], [-660, -70]] },
-    { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, depth: 6, markAt: [165, 290], points: [[-500, -100], [-580, -270], [-690, -330]] },
+    // The side channels have small buoys. Only the one sailed at night (Fyr og fyrkarakterer, part 2) has lights, and weak ones.
+    { id: 'sideloeb-1', name: 'Søndre Sideløb', width: 50, markSize: 'small', depth: 6, markAt: [165, 240], points: [[-500, 400], [-420, 230], [-420, 130]] },
+    { id: 'sideloeb-2', name: 'Vestre Sideløb', width: 50, markSize: 'small', lit: true, depth: 6, markAt: [165, 220], points: [[-580, 150], [-660, -20], [-660, -70]] },
+    { id: 'sideloeb-3', name: 'Nordre Sideløb', width: 50, markSize: 'small', depth: 6, markAt: [165, 290], points: [[-500, -100], [-580, -270], [-690, -330]] },
     // Part 5 (båker): a narrow channel with a bend and no buoys, only a pair of beacons ahead for each leg.
     { id: 'baakeloebet', name: 'Båkeløbet', width: 40, depth: 6, lateralMarks: false, leadingBeacons: true, points: [[280, 1080], [520, 960], [630, 650]] },
   ],
