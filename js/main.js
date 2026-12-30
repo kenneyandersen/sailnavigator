@@ -1442,7 +1442,7 @@ function step(realDt, draw) {
   }
   if (lesson) {
     if (!paused) lesson.update(boat, dt, { compass: compassFromTrue(boat.heading, settings.variation), chartOpen: chartView.isOpen });
-    const at = lesson.target?.hidden ? null : lesson.target; // hidden: the student finds the way by the båker
+    const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;
     if (at) {
       routeBeam.position.set(at.x, 0, at.z);

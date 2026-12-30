@@ -334,13 +334,13 @@ export const LESSONS = [
           },
           {
             da: { title: 'Sejl efter kortet', text: [
-              'Nu er der et grønt mærke, som kun kan ses på kortet. Der er ingen søjle på vandet.',
-              'Find mærket på minikortet eller i det store søkort. Se, hvilken retning det ligger i, og styr den vej efter kompasset.',
+              'Der er nu et grønt mærke på minikortet øverst til højre. Det findes kun på kortet, så der er ingen søjle på vandet.',
+              'Når du sejler videre, kan du også åbne det store søkort. Se, hvilken retning mærket ligger i, og styr den vej efter kompasset.',
               'Den røde pil på kortet viser, om du er på vej.',
             ] },
             en: { title: 'Sail by the chart', text: [
-              'Now there is a green mark that can only be seen on the chart. There is no column on the water.',
-              'Find the mark on the small chart or the full chart. See which direction it lies in, and steer that way by the compass.',
+              'There is now a green mark on the small chart at the top right. It is only on the chart, so there is no column on the water.',
+              'Once you sail on, you can also open the full chart. See which direction the mark lies in, and steer that way by the compass.',
               'The red arrow on the chart shows whether you are on your way.',
             ] },
           },

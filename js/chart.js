@@ -741,7 +741,9 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       // The text only when zoomed in, so it does not crowd the chart.
       if (view.scale > 1.3) {
         ctx.fillStyle = 'rgb(150, 20, 115)';
-        ctx.fillText(`${lights.join(' / ')} ${lightRange(it)}M`, p[0] + 10 * k, p[1] + 9 * k);
+        // A landmark has its name there already, so the light goes on the line below it.
+        const named = it.kind === 'landmark' && !it.type.startsWith('molelight');
+        ctx.fillText(`${lights.join(' / ')} ${lightRange(it)}M`, p[0] + (named ? 12 : 10) * k, p[1] + (named ? 10 * k + 14 : 9 * k));
       }
     }
     ctx.restore();
@@ -760,7 +762,8 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       const pts = data.marks.filter((o) => o.name === m.name).map((o) => project(view, o.x, o.z));
       const right = Math.max(...pts.map((p) => p[0]));
       const midY = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-      if (visible([right, midY])) ctx.fillText(m.name, right + 12, midY);
+      // The name of a single mark is lifted a little, clear of its fyrkarakter below.
+      if (visible([right, midY])) ctx.fillText(m.name, right + 12, midY - (pts.length === 1 ? 6 : 0));
     }
   }
 

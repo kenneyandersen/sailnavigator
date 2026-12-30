@@ -355,7 +355,7 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
 | 3 | Søkortet (`?lesson=kort`) | Åbner kortet, finder Holmen Fyr og sejler til et mærke, der kun ses på kortet | bygget 2026-12-30 |
 
 - **Ét instrument ad gangen:** i del 1 er der kun gas og ror på skærmen, i del 2 kommer kompasset, og i del 3 minikortet.
-- **Opgaver uden sted:** et trin kan have `until` i stedet for `at`: en fart, en kurs på kompasset, der skal holdes nogle sekunder, eller at søkortet har været åbnet. Øverst vises fart eller kurs og de sekunder, der mangler. `chartOnly` viser målet på kortet, men ikke på vandet.
+- **Opgaver uden sted:** et trin kan have `until` i stedet for `at`: en fart, en kurs på kompasset, der skal holdes nogle sekunder, eller at søkortet har været åbnet. Øverst vises fart eller kurs og de sekunder, der mangler. `chartOnly` viser målet på kortet, men ikke på vandet; mærket er der allerede, mens kortet (dialogen) fortæller om det.
 - Området er det dybe, tomme vand syd for Solrenden. Lektionen slutter, hvor Afmærkning begynder.
 - **Næste lektion:** når sidste del af en lektion er færdig, fører en knap direkte til den næste lektion.
 

@@ -219,6 +219,15 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
     toEnd,
     get paused() { return card >= 0; },
     get state() { return { id: lesson.id, step, steps: steps.length, card, finished }; },
+    /**
+     * What to mark on the chart: the target, and for a chartOnly step also while the last card before it is
+     * shown, so the mark is there when the card tells about it.
+     */
+    get chartTarget() {
+      const next = steps[step + 1]?.at;
+      if (card >= 0 && card === cards().length - 1 && next?.chartOnly) return next;
+      return this.target;
+    },
     /** Where to sail now: { x, z, r }, or null; part: the number of the next part, if it is its marker. */
     get target() {
       if (card >= 0) return null;
