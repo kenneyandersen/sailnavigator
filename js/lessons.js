@@ -1938,6 +1938,32 @@ export const LESSONS = [
               'North: flashes all the time without a pause.',
             ] },
           },
+          {
+            lights: ['Q(3)10s', 'Q(9)15s'],
+            buoy: true,
+            da: { title: 'Øst og vest', text: [
+              'Se, hvordan de blinker, og tæl med. Øst giver 3 hurtige blink og holder så pause. Vest giver 9 og holder så pause.',
+              'På søkortet står der Q(3)10s: 3 hurtige blink, og mønstret begynder forfra hvert 10. sekund. Ved vest står der Q(9)15s.',
+            ], captions: ['Øst: 3 blink', 'Vest: 9 blink'] },
+            en: { title: 'East and west', text: [
+              'See how they flash, and count along. East gives 3 quick flashes and then pauses. West gives 9 and then pauses.',
+              'The chart says Q(3)10s: 3 quick flashes, and the pattern starts again every 10 seconds. For west it says Q(9)15s.',
+            ], captions: ['East: 3 flashes', 'West: 9 flashes'] },
+          },
+          {
+            lights: ['Q(6)+LFl.15s', 'Q'],
+            buoy: true,
+            da: { title: 'Syd og nord', text: [
+              'Syd giver 6 hurtige blink og så ét langt. Det lange blink er der, så man ikke forveksler syd med øst eller vest, hvis man tæller forkert.',
+              'På søkortet står der Q(6)+LFl.15s. LFl betyder et langt blink.',
+              'Nord blinker hurtigt hele tiden uden pause. Der står bare Q.',
+            ], captions: ['Syd: 6 + ét langt', 'Nord: uden pause'] },
+            en: { title: 'South and north', text: [
+              'South gives 6 quick flashes and then a long one. The long flash is there so that south is not mistaken for east or west if you miscount.',
+              'The chart says Q(6)+LFl.15s. LFl means a long flash.',
+              'North flashes quickly all the time without a pause. The chart just says Q.',
+            ], captions: ['South: 6 + a long', 'North: no pause'] },
+          },
         ],
       },
       {
@@ -1947,14 +1973,15 @@ export const LESSONS = [
         cards: [
           {
             lights: ['Q(6)+LFl.15s'],
+            drawings: ['clock'],
             strip: false,
             buoy: true,
             inStepWith: 'sydgrund-S',
             answer: 2,
-            da: { title: 'Hvilket mærke er det?', text: ['Mod nordvest er et hvidt lys. Tegningen blinker i takt med det. Tæl blinkene.'],
+            da: { title: 'Hvilket mærke er det?', text: ['Mod nordvest er et hvidt lys. Tegningen blinker i takt med det. Tæl blinkene, og find tallet på urskiven.'],
               options: ['Nord', 'Øst', 'Syd', 'Vest'],
               why: ['Nej. Nord har ingen pause. Vent på pausen, og tæl igen.', 'Nej. Øst har kun 3 blink. Tæl igen.', 'Rigtigt. 6 blink og ét langt: syd.', 'Nej. Vest har 9 blink og ikke noget langt. Tæl igen.'] },
-            en: { title: 'Which mark is it?', text: ['There is a white light to the north-west. The picture flashes in step with it. Count the flashes.'],
+            en: { title: 'Which mark is it?', text: ['There is a white light to the north-west. The picture flashes in step with it. Count the flashes and find the number on the clock.'],
               options: ['North', 'East', 'South', 'West'],
               why: ['No. North has no pause. Wait for the pause and count again.', 'No. East has only 3 flashes. Count again.', 'Correct. 6 flashes and a long one: south.', 'No. West has 9 flashes and no long one. Count again.'] },
           },
