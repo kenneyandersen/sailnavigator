@@ -13,6 +13,14 @@
         "uriFormat": "%s",
         "action": "openExternally"
       }
+    },
+    {
+      "name": "Sail Navigator (diagnose)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/tools/probe.mjs",
+      "args": ["open"],
+      "console": "internalConsole"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-30 (VR i planen).
+Sidst opdateret: 2026-12-30 (diagnose).
 
 ## Formål
 
@@ -331,6 +331,16 @@ Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-
 - Menuen åbnes igen med ☰ → Hovedmenu. Spillet står på pause, mens den er åben, og **Fortsæt** (eller Esc) går tilbage.
 - Links med adresseparametre (opgave, position, vejr osv.) springer menuen over, så links til eleverne virker som før.
 
+## Diagnose (kun til udvikling)
+
+Bygget 2026-12-30, så Claude kan se og styre spillet under test, og læreren kan pege på ting, der skal ændres. Slås til med `?debug=1` og er ikke tænkt til eleverne: der er ingen knap til det, og koden (`js/debug.js`) hentes kun, når det er slået til. Spillet er stadig en ren statisk side.
+
+- **`window.sn`** i spillet: status (båd, dybde, vejr, tid, de nærmeste skibe med afstand og nærmeste passage, fps, tegnekald, fejl), en log over bemærkninger og lydsignaler, og kommandoer (teleportér, gas og ror, vejr, tid, frys, kig til siden, skift båd, start opgave). `sn.skip(60)` spoler spillet 60 sekunder frem. `sn.help()` viser alle.
+- **`tools/probe.mjs`** kalder `window.sn` udefra over Chromes fjernstyring, læser konsollen og tager skærmbilleder. Den bruger enten en usynlig Chrome eller lærerens vindue. Der skal ikke installeres noget.
+- **Lærerens vindue:** F5 med "Sail Navigator (diagnose)" i VS Code, eller `npm run debug`. Chrome åbner med sin egen profil, fordi Chrome kun tillader fjernstyring af en separat profil. Fjernstyringen kan kun nås fra computeren selv.
+- **Kommentarer på kortet:** højreklik (eller langt tryk) i søkortet og vælg "Kommentér her", "træk en cirkel" eller "træk en linje". Kommentarerne vises som nummererede nåle; tryk på en nål for at rette eller slette den. De gemmes i browseren og kan kopieres som tekst med koordinater. Claude læser dem med `node tools/probe.mjs notes`, også når vinduet er lukket (`--headless --profile`). De hører til adressen `localhost:8080` i diagnosevinduet; kommentarer lavet på GitHub Pages eller en telefon skal kopieres.
+- I lærerens vindue læser Claude kun, medmindre læreren har bedt om andet, så spillet ikke ændrer sig under læreren.
+
 ## Opgaver og links
 
 - Opgaverne står i `js/tasks.js` med tekst på dansk og engelsk. Det er en bevidst undtagelse fra reglen om, at al tekst står i `js/i18n.js`, så underviseren kan tilføje og rette opgaver ét sted.
@@ -420,12 +430,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - **Diagnoseforbindelse til test** (ønsket 2026-12-10, tages som noget af det første): en måde, så Claude kan spørge spillet om status og styre det under test, uden at spillet får brug for en server. To dele:
-        - `window.sn` i spillet, kun med `?debug=1`: status (position, kurs, fart, dybde, vejr, tid, skibe med afstand og kurs, fps, sidste fejl i konsollen) og kommandoer (teleportér, sæt vejr og tid, spol tiden frem, skift båd, start opgave).
-        - `tools/probe.mjs`: et lille Node-script, der forbinder til Chrome over Chromes fjernstyring (`--remote-debugging-port`) og kalder `window.sn`, læser konsollen og tager skærmbilleder. Det virker både med usynlig Chrome og med et almindeligt Chrome-vindue, som læreren selv spiller i, så Claude kan se præcis den situation, hvor en fejl opstår. Node har det nødvendige indbygget, så der skal ikke installeres noget.
-        - Det løser også, at spillets ur står stille i usynlig Chrome, fordi scriptet selv kan spole tiden frem (fx for at se blink eller trafik).
-        - Bruges kun til udvikling, så spillet er stadig en ren statisk side.
-        - **Kommentarer på kortet** (ønsket 2026-12-10): med `?debug=1` kan læreren i søkortet højreklikke (eller trykke længe) og vælge "Kommentér her", eventuelt trække en cirkel eller linje over et område, og skrive en kommentar, fx "havnen er for lille" eller "kanalen er for smal her". Kommentarerne vises som nåle på kortet, gemmes i browseren og kan kopieres som tekst (med koordinater i meter) og sættes ind i chatten. Med `tools/probe.mjs` kan Claude også læse dem direkte (`window.sn.notes()`). Så ved Claude præcis, hvilket sted og hvilken ting der menes, og kan rette i `js/world-data.js`.
+    - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".
     - **Fejl: fem korte toner uden grund** (meldt 2026-12-10): store skibe giver nogle gange fem korte tone-stød, selvom man ikke er på kollisionskurs, men ligger ved siden af deres rute. Årsag (`js/traffic.js`): et skib på 40 m eller mere advarer, når båden er inden for ±30° af skibets kurs og nærmere end 2 × skibets længde + 250 m. Ved et tankskib er det op til ca. 610 m frem, og 30° til siden er der ca. 300 m ved siden af kurslinjen. Det ser heller ikke på, hvor båden sejler hen. Rettelse: advar kun, når båden ligger i (eller er på vej ind i) skibets kurslinje, fx når nærmeste passage (CPA) ud fra begge fartøjers kurs og fart er under ca. skibets bredde + 50 m inden for 2–3 minutter, eller båden ligger stille tæt på kurslinjen foran skibet.
     - **Fejl: spøjse artefakter i vejret** (meldt 2026-12-10): vejret har nogle gange mærkelige artefakter. Mangler et skærmbillede og en beskrivelse af, hvornår det sker (vejrtype, tid på døgnet, hvor man kigger hen). Mulige kilder: det store stratuslag og cirruslaget (flade planer med kanter, der kan skæres af kameraets tegneafstand), skyer, der dukker op eller forsvinder i kanten af skyfeltet, regnens streger, himmelkuplen og tågens farve, der ikke passer sammen, eller vandets spejling af himlen.
     - **Fejl: store skibe ruller for meget** (meldt 2026-12-10): de store skibe ruller nogle gange meget i bølger, der ikke ser store ud. Sandsynlig årsag: rulningen regnes kun ud fra bølgehøjden ved de to sider (`floatPose` i `js/waves.js` måler over skibets bredde), så korte bølger giver en stor hældning, selvom bølgerne er små i forhold til skibet. Skibene har heller ikke den udglatning, som egen båd har. Forslag: mål over en større bredde eller gennemsnit over flere punkter langs skibet, dæmp rulningen efter skibets størrelse (et stort skib ruller langsomt og lidt), og udglat den over tid ligesom for egen båd.
@@ -479,6 +484,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
 - `?place=broen`: sejl frit fra et sted i `viewpoints`.
 - `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
+- `?debug=1`: diagnose til udvikling (se "Diagnose").
 - `?clouds=cu|cb|st|ci`: viser kun én slags skyer (test).
 - `?sky=sun|cloudy|overcast|storm`: himlen ved fast vejr. `?view=wxpick` åbner vejrvælgeren.
 - `?mv=3W` eller `?mv=4E`: misvisning for besøget (Ø eller V kan også bruges).

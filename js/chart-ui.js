@@ -50,8 +50,9 @@ export function printChart(data, bounds, geoFns, extraOpts = {}) {
 /**
  * onContext(x, z, sx, sy): right click, or a long press on a touch screen, at world (x, z) and screen
  * point (sx, sy) within the canvas; used for "Teleportér hertil".
+ * onDraw(ctx, view) draws on top; onTap(view, sx, sy) returns true when it has used the tap (js/debug.js).
  */
-export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer, onContext }) {
+export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer, onContext, onDraw, onTap }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
   let open = false;
   let pickHandler = null; // set while the student picks the object for a pejlelinje
@@ -74,6 +75,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     drawChart(ctx, view, data, getBoat(), { soundings: true, names: true, formatBearing, labels: { cable: t('chart.cable'), firing: t('chart.firing'), facit: t('facitLabel'), bridge: (b) => t('chart.bridge', { name: b.name, m: b.clearance }), harbourSpeed: (h) => t('harbourChart', { kn: h.speedKn }) }, ...(drawOpts ? drawOpts() : {}) });
     if (geoFns) drawGraticule(ctx, { ...view, geo: geoFns.geo }, geoFns);
     drawChartFurniture(ctx, view, furnitureLabels);
+    if (onDraw) onDraw(ctx, view);
   }
 
   function zoomAt(sx, sy, factor) {
@@ -132,7 +134,7 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
     if (downAt && pointers.size === 0) {
       const item = pickAt(view, data, downAt[0], downAt[1]);
       if (placeHandler) placeHandler(...unproject(view, downAt[0], downAt[1]));
-      else if (item) (pickHandler || onPick)(item);
+      else if (!pickHandler && onTap?.(view, downAt[0], downAt[1])) { /* used */ } else if (item) (pickHandler || onPick)(item);
     }
     downAt = null;
   };
@@ -160,6 +162,8 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
 
   return {
     get isOpen() { return open; },
+    /** World [x, z] at a point in the canvas. */
+    worldAt: (sx, sy) => unproject(view, sx, sy),
     open() {
       open = true;
       overlay.classList.remove('hidden');

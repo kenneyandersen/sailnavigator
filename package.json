@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Simpelt 3D-sejlspil til undervisning i sejladsteori og navigation. Statisk webside uden backend.",
   "scripts": {
-    "start": "node tools/serve.mjs"
+    "start": "node tools/serve.mjs",
+    "debug": "node tools/probe.mjs open"
   }
 }

@@ -41,7 +41,17 @@ initI18n(params.get('lang'));
 // ---------- World ----------
 // The hand-placed features belong to the default seed; another seed gives a map without them.
 // Anything but the language in the address asks for something particular: then the main menu is skipped.
-const hasStartParams = [...params.keys()].some((k) => k !== 'lang');
+const hasStartParams = [...params.keys()].some((k) => k !== 'lang' && k !== 'debug');
+// ?debug=1: diagnostics for development (js/debug.js). It stays on when the page loads again.
+const debugOn = params.get('debug') === '1';
+let debug = null;
+function loadPage(q) {
+  if (debugOn) q.set('debug', '1');
+  location.search = q.toString();
+}
+// The clock for remarks, signals etc. (ms): real time, plus what the diagnostics have skipped.
+let skippedMs = 0;
+const gameNow = () => performance.now() + skippedMs;
 const features = seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ ...WORLD, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
@@ -381,6 +391,7 @@ function showRemark(text, now, ms = 5000) {
   remarkEl.textContent = text;
   remarkEl.classList.remove('hidden');
   remarkUntil = now + ms;
+  debug?.remark(text);
 }
 
 const helpEl = document.getElementById('help');
@@ -411,7 +422,7 @@ function toggleMarkInfo() {
 }
 
 function pick(item) {
-  if (settings.markInfo) infoPanel.pin(item, performance.now());
+  if (settings.markInfo) infoPanel.pin(item, gameNow());
 }
 
 // Charts
@@ -491,8 +502,11 @@ const chartView = createChartView({
   onPointer: (x, z) => { cursorPos = [x, z]; },
   onPick: pick,
   onContext: (x, z, sx, sy) => openChartMenu(x, z, sx, sy),
+  onDraw: (ctx, view) => debug?.drawChart(ctx, view),
+  onTap: (view, sx, sy) => debug?.chartTap(view, sx, sy),
   onOpenChange: (open) => {
     if (open) infoPanel.clear(); // nearby-mark info is not shown over the chart
+    else debug?.chartClosed();
     if (pejling) pejling.chartOpened(open);
     if (plotting) plotting.chartOpened(open);
   },
@@ -811,7 +825,7 @@ document.getElementById('settings-form').addEventListener('submit', (e) => {
     q.delete('boat');
     // Free sailing starts again at the same place; from the main menu, the menu comes back.
     if (!mainMenu?.isOpen && !task && !q.has('start')) q.set('place', lastPlace);
-    location.search = q.toString();
+    loadPage(q);
     return;
   }
   settings.schemaDir = document.getElementById('set-schema-dir').value;
@@ -839,7 +853,7 @@ function renderGoto() {
 gotoEl.addEventListener('change', () => {
   if (gotoEl.value.startsWith('task:')) {
     const q = new URLSearchParams({ task: gotoEl.value.slice(5), lang: getLang() });
-    location.search = q.toString();
+    loadPage(q);
     return;
   }
   const vp = (features?.viewpoints || []).find((v) => v.id === gotoEl.value);
@@ -932,7 +946,7 @@ const mainMenu = features ? createMainMenu({
   isSolved: (id) => !!progress[id],
   getBoatKind: () => settings.boat,
   canContinue: () => underWay,
-  onTask: (id) => { location.search = new URLSearchParams({ task: id, lang: getLang() }).toString(); },
+  onTask: (id) => loadPage(new URLSearchParams({ task: id, lang: getLang() })),
   onSail: (vp, boatKind) => {
     // Same boat and no task or special address: just move the boat. Otherwise load the page again.
     if (!hasStartParams && boatKind === settings.boat) {
@@ -946,7 +960,7 @@ const mainMenu = features ? createMainMenu({
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...saved, boat: boatKind }));
     } catch { /* storage unavailable */ }
-    location.search = new URLSearchParams({ place: vp.id, boat: boatKind === 'sailboat' ? 'sail' : 'motor', lang: getLang() }).toString();
+    loadPage(new URLSearchParams({ place: vp.id, boat: boatKind === 'sailboat' ? 'sail' : 'motor', lang: getLang() }));
   },
   onOpen: () => {
     closeMenu();
@@ -1020,9 +1034,9 @@ canvas.addEventListener('pointermove', (e) => {
   if (!lookDrag || lookDrag.id !== e.pointerId) return;
   lookYaw = (((lookYaw + (e.clientX - lookDrag.x) * 0.35) + 540) % 360) - 180;
   lookDrag.x = e.clientX;
-  lookIdleSince = performance.now();
+  lookIdleSince = gameNow();
 });
-const endLook = () => { lookDrag = null; lookIdleSince = performance.now(); };
+const endLook = () => { lookDrag = null; lookIdleSince = gameNow(); };
 canvas.addEventListener('pointerup', endLook);
 canvas.addEventListener('pointercancel', endLook);
 
@@ -1034,8 +1048,8 @@ let nearestBridge = null;
 const bridgeBtn = document.getElementById('btn-bridge');
 function callBridge() {
   if (!nearestBridge) return;
-  nearestBridge.request(nearestBridge.sideOf(boat.z), performance.now());
-  showRemark(t('bridgeCalled', { name: nearestBridge.name }), performance.now(), 3500);
+  nearestBridge.request(nearestBridge.sideOf(boat.z), gameNow());
+  showRemark(t('bridgeCalled', { name: nearestBridge.name }), gameNow(), 3500);
 }
 bridgeBtn.addEventListener('click', callBridge);
 // "Red mig": after some seconds aground, a tow can pull the boat out to deep water. The track and log
@@ -1044,7 +1058,7 @@ const rescueBtn = document.getElementById('btn-rescue');
 let groundedSince = null;
 function rescue() {
   const p = rescuePosition(terrain, boat);
-  const now = performance.now();
+  const now = gameNow();
   if (!p) { showRemark(t('rescueNone'), now, 6000); return; }
   boat.x = p.x;
   boat.z = p.z;
@@ -1077,9 +1091,10 @@ const chartCtxEl = document.getElementById('chart-ctx');
 let chartCtxAt = null;
 function openChartMenu(x, z, sx, sy) {
   chartCtxAt = [x, z];
-  chartCtxEl.style.left = `${Math.min(sx, window.innerWidth - 180)}px`;
-  chartCtxEl.style.top = `${Math.min(sy, window.innerHeight - 60)}px`;
+  debug?.chartMenuAt(x, z);
   chartCtxEl.classList.remove('hidden');
+  chartCtxEl.style.left = `${Math.max(0, Math.min(sx, window.innerWidth - chartCtxEl.offsetWidth - 8))}px`;
+  chartCtxEl.style.top = `${Math.max(0, Math.min(sy, window.innerHeight - chartCtxEl.offsetHeight - 8))}px`;
 }
 const closeChartMenu = () => chartCtxEl.classList.add('hidden');
 document.getElementById('chart-canvas').addEventListener('pointerdown', closeChartMenu);
@@ -1171,12 +1186,18 @@ function shipSignals(now, fogLevel) {
   }
 }
 
+let frozen = false; // set by the diagnostics
 function frame() {
-  const realDt = Math.min(0.05, clock.getDelta());
+  const dt = Math.min(0.05, clock.getDelta());
+  step(frozen ? 0 : dt, true);
+  requestAnimationFrame(frame);
+}
+// One step of the game. draw is false when the diagnostics run it ahead without showing it.
+function step(realDt, draw) {
   // Paused behind the main menu: the sea still moves, but boats and clock stand still.
   const paused = !!mainMenu?.isOpen;
   const dt = paused ? 0 : realDt;
-  const now = performance.now();
+  const now = gameNow();
   elapsed += realDt;
 
   if (settings.timeFlows) {
@@ -1389,8 +1410,8 @@ function frame() {
     sailing: boat.isSailing,
     sailLabel: sailLabel(),
   });
-  minimap.render(now);
-  if (chartView.isOpen) {
+  if (draw) minimap.render(now);
+  if (draw && chartView.isOpen) {
     chartView.render();
     renderChartPos();
   }
@@ -1481,9 +1502,31 @@ function frame() {
     pennant.rotation.y = (-(apparentTo - boat.heading - 180) * Math.PI) / 180;
   }
   plotting.update();
-  if (!chartView.isOpen) renderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  if (draw && !chartView.isOpen) renderer.render(scene, camera);
 }
 if (mainMenu && (!hasStartParams || params.get('view') === 'main')) mainMenu.open();
 else underWay = true;
+if (debugOn) {
+  const { createDebug } = await import('./debug.js');
+  debug = createDebug({
+    boat, traffic, terrain, marks, features, settings, sound, renderer, task,
+    input: input.state,
+    wind: windNow,
+    wx: () => wx,
+    elapsed: () => elapsed,
+    get hours() { return hours; },
+    set hours(h) { hours = ((h % 24) + 24) % 24; renderDayNight(); },
+    get frozen() { return frozen; },
+    set frozen(on) { frozen = on; },
+    paused: () => !!mainMenu?.isOpen,
+    closeMainMenu: () => { if (mainMenu?.isOpen) mainMenu.close(); },
+    step: (dt) => { skippedMs += dt * 1000; step(dt, false); },
+    look: (yaw) => { lookYaw = yaw; lookIdleSince = yaw ? Infinity : gameNow(); },
+    teleport,
+    chooseWeather,
+    closeChartMenu,
+    openChart: (open) => { if (open !== chartView.isOpen) chartView.toggle(); },
+    chartPoint: (sx, sy) => chartView.worldAt(sx, sy),
+  });
+}
 requestAnimationFrame(frame);

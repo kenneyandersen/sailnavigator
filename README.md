@@ -6,6 +6,7 @@ Et simpelt 3D-sejlspil til undervisning i sejladsteori og navigation. Spillet er
 
 - **VS Code:** tryk F5. Der startes en lille server på http://localhost:8080, og browseren åbnes.
 - **Terminal:** `npm start` eller `node tools/serve.mjs`.
+- **Med diagnose:** vælg "Sail Navigator (diagnose)" i VS Code og tryk F5, eller `npm run debug`.
 
 Siden skal hentes via en webserver (ikke åbnes som fil), fordi den bruger JavaScript-moduler.
 
@@ -24,6 +25,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 - `?start=x,z,kurs`: startposition, fx `?start=-60,260,180`.
 - `?place=broen`: sejl frit fra et af stederne i `viewpoints` i `js/world-data.js`.
 - `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
+- `?debug=1`: diagnose til udvikling (`window.sn` og kommentarer på kortet). Springer ikke hovedmenuen over.
 - Uden parametre (eller kun med `?lang=`) starter spillet i hovedmenuen. Alle andre parametre springer den over.
 - `?mv=3W` / `?mv=4E`: misvisning.
 - `?time=22`: start kl. 22.
@@ -43,6 +45,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |
 | `js/chart-ui.js` | Fuldt søkort og minikort (zoom, flyt, nord op / kurs op) |
 | `js/mainmenu.js` | Hovedmenuen: lektioner, opgaver og sejl frit |
+| `js/debug.js` | Diagnose til udvikling, kun med `?debug=1`: `window.sn` og kommentarer på kortet |
 | `js/info.js` | Mærkeinfo |
 | `js/nav.js` | Misvisning, deviationstabel og kursretteskema (ingen grafik) |
 | `js/schema-ui.js` | Kursretteskemaet på skærmen |
@@ -64,6 +67,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/input.js` | Tastatur, mus og touch |
 | `js/i18n.js` | Al tekst på dansk og engelsk |
 | `tools/serve.mjs` | Lille lokal server, kun til udvikling |
+| `tools/probe.mjs` | Diagnose fra kommandolinjen: status, kommentarer, skærmbilleder, spol frem |
 | `sw.js`, `manifest.webmanifest` | Webapp: virker uden net, installation og ikoner |
 | `tools/icons.mjs` | Laver app-ikonerne i `icons/` |
 | `tools/mapimage.mjs` | Tegner kortet oppefra som PNG med koordinatnet, til at placere ting i world-data.js |
