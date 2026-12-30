@@ -20,7 +20,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
   const pages = [...root.querySelectorAll('.mm-page')];
   const canvas = $('#mm-map');
   let page = 'home';
-  let lessonNo = 1; // the lesson shown on the page 'lesson'
+  let lessonNo = Object.keys(lessonTitles)[0]; // the lesson shown on the page 'lesson'
   let placeId = places[0]?.id;
   let boatKind = 'motorboat';
   let view = null;
@@ -55,9 +55,9 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
   // A row for each lesson; it opens a page where the lesson is started, or one of its parts is picked.
   function lessonRows() {
     return Object.entries(lessonTitles).map(([n, title]) => {
-      const parts = partsOf(Number(n));
+      const parts = partsOf(n);
       const done = parts.filter((l) => isSolved(l.id)).length;
-      const b = row(null, words(title), t('mm.partsDone', { done, n: parts.length }), () => { lessonNo = Number(n); renderLesson(); show('lesson'); });
+      const b = row(null, words(title), t('mm.partsDone', { done, n: parts.length }), () => { lessonNo = n; renderLesson(); show('lesson'); });
       if (done === parts.length) b.querySelector('.mm-done').textContent = '✓';
       return b;
     });
@@ -65,6 +65,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
   function renderLesson() {
     const parts = partsOf(lessonNo);
     $('#mm-lesson-title').textContent = words(lessonTitles[lessonNo]);
+    $('#mm-more-parts').classList.toggle('hidden', !lessonTitles[lessonNo].more);
     const next = parts.find((l) => !isSolved(l.id));
     const from = next || parts[0];
     const title = next && next !== parts[0] ? t('mm.lessonGoOn', { n: next.part, title: words(next).title }) : t(next ? 'mm.lessonStart' : 'mm.lessonAgain');

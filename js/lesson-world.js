@@ -10,7 +10,7 @@ export const LESSON_WORLD = {
   // 4 down the west side and east along the south, 5 along the coast in the east and back towards 1. Then the student sees one thing at a time.
   bounds: { minX: -1500, maxX: 1250, minZ: -750, maxZ: 1450 },
   // Open sea about 9 m deep everywhere, except for the land listed here (round, with a natural coast).
-  openSea: { lands: [{ x: 40, z: -900, radius: 640 }, { x: -580, z: -760, radius: 330 }, { x: 1020, z: 850, radius: 340 }, { x: 900, z: 340, radius: 300 }] },
+  openSea: { lands: [{ x: 40, z: -900, radius: 640 }, { x: -580, z: -760, radius: 330 }, { x: 1020, z: 850, radius: 340 }, { x: 900, z: 340, radius: 300 }, { x: 60, z: 850, radius: 45 }] },
 };
 
 export const LESSON_FEATURES = {
@@ -108,5 +108,12 @@ export const LESSON_FEATURES = {
     },
   ],
   towns: [{ name: 'Solhavn', x: 30, z: -480, radius: 140 }, { name: 'Vesthavn', x: -450, z: -640, radius: 110 }],
-  landmarks: [{ id: 'solhavn-kirke', type: 'church', name: 'Solhavn Kirke', x: 110, z: -500 }],
+  landmarks: [
+    { id: 'solhavn-kirke', type: 'church', name: 'Solhavn Kirke', x: 110, z: -500 },
+    // Fyr og fyrkarakterer, part 1: four lighthouses round the water in the east, each with its own rhythm.
+    { id: 'solhavn-fyr', type: 'lighthouse', name: 'Solhavn Fyr', x: 325, z: -500, light: 'Fl.5s', range: 12 },
+    { id: 'oestkyst-fyr', type: 'lighthouse', name: 'Østkyst Fyr', x: 695, z: 150, light: 'Iso.4s', range: 10 },
+    { id: 'baakeflak-fyr', type: 'lighthouse', name: 'Båkeflak Fyr', x: 712, z: 715, light: 'Oc.8s', range: 10 },
+    { id: 'holmen-fyr', type: 'lighthouse', name: 'Holmen Fyr', x: 60, z: 850, light: 'Fl(2)10s', range: 8 },
+  ],
 };

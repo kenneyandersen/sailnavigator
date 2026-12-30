@@ -3,7 +3,8 @@
 // js/lesson.js shows them.
 //
 // Fields:
-//   lesson, part               which lesson and part it is (the order in the menu)
+//   lesson, part               which lesson (a key of LESSON_TITLES) and which part of it
+//   night: true                it is dark (all parts of a lesson should be alike)
 //   show: ['compass', 'minimap']  what is on the screen besides throttle and rudder. Also possible:
 //                              'instruments', 'schema', 'sight' (Pejl, bearings), 'markInfo', 'chartTools' (bearing
 //                              lines, waypoints, positions and print on the chart) and 'position'
@@ -16,7 +17,7 @@
 //                              hidden: true shows no column or arrow (the student steers by something else)
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg)
 //     cards: [...]             shown one at a time while the game stands still (none: sail on)
-//     wrong: { at, da, en }    a remark if the boat gets to `at` instead (a wrong turning)
+//     wrong: { at, da, en }    a remark if the boat gets to `at` instead (a wrong turning), or a list of them
 //     da/en: { goal }          the task shown at the top while sailing to this step
 //   A card has da/en: { title, text: [paragraphs] } and optionally
 //     marks: ['port', 'starboard']   pictures of these marks; also 'preferredPort' (green with a red
@@ -24,12 +25,16 @@
 //                              'south', 'west', 'safewater', 'isolated', 'special' and 'wreck', and the
 //                              båker in js/mark-picture.js ('leadingPair', 'cablePair' ...).
 //                              da/en may have captions: [...], a word under each picture
+//     lights: ['Fl(2)10s']     living pictures of lights with these fyrkarakterer, with a strip of seconds under
+//                              them (strip: false leaves it out, for questions)
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
-/** Headings in the menu, by lesson number. */
+/** The lessons in the menu, in this order. They are named after what they are about, not numbered.
+ * more: true says in the menu that more parts are on the way. */
 export const LESSON_TITLES = {
-  1: { da: 'Lektion 1: Bøjer, båker og fyr', en: 'Lesson 1: Buoys, beacons and lights' },
+  afmaerkning: { da: 'Afmærkning: bøjer og båker', en: 'Buoyage: buoys and beacons' },
+  fyr: { da: 'Fyr og fyrkarakterer', en: 'Lights and their characteristics', more: true },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -42,7 +47,7 @@ const overShoal = (x, z) => ({
 export const LESSONS = [
   {
     id: 'roed-groen',
-    lesson: 1,
+    lesson: 'afmaerkning',
     part: 1,
     show: ['compass', 'minimap'],
     start: { x: 0, z: 490, heading: 0 },
@@ -220,7 +225,7 @@ export const LESSONS = [
   },
   {
     id: 'skillemaerker',
-    lesson: 1,
+    lesson: 'afmaerkning',
     part: 2,
     show: ['compass', 'minimap'],
     start: { x: -130, z: 455, heading: 240 },
@@ -395,7 +400,7 @@ export const LESSONS = [
   },
   {
     id: 'kardinalmaerker',
-    lesson: 1,
+    lesson: 'afmaerkning',
     part: 3,
     show: ['compass', 'minimap'],
     start: { x: -740, z: -345, heading: 270 },
@@ -623,7 +628,7 @@ export const LESSONS = [
   },
   {
     id: 'andre-maerker',
-    lesson: 1,
+    lesson: 'afmaerkning',
     part: 4,
     show: ['compass', 'minimap'],
     start: { x: -1080, z: 375, heading: 178 },
@@ -846,7 +851,7 @@ export const LESSONS = [
   },
   {
     id: 'baaker',
-    lesson: 1,
+    lesson: 'afmaerkning',
     part: 5,
     show: ['compass', 'minimap'],
     start: { x: 95, z: 1135, heading: 50 },
@@ -1099,6 +1104,247 @@ export const LESSONS = [
               'If you are beside it, turn towards the front beacon.',
               'Leading beacons show the way. Black and yellow ones show a firing range. Red and white ones with discs show a cable, where you must not anchor.',
             ], captions: ['Leading', 'Firing', 'Cable'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'fyrkarakterer',
+    lesson: 'fyr',
+    part: 1,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: 340, z: 40, heading: 358 },
+    da: { title: 'Læs en fyrkarakter', text: 'Farve, rytme og periode: kend et fyr på dets lys' },
+    en: { title: 'Read a light', text: 'Colour, rhythm and period: know a light by how it shines' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Det er blevet mørkt', text: [
+              'Om natten kan du hverken se fyrtårnene eller bøjernes form. Du ser kun lys.',
+              'Hvert fyr lyser på sin egen måde. Det kaldes fyrets karakter, og den står i søkortet.',
+            ] },
+            en: { title: 'Night has fallen', text: [
+              'At night you can see neither the lighthouses nor the shape of the buoys. You only see lights.',
+              'Each light shines in its own way. This is called its characteristic, and it is given on the chart.',
+            ] },
+          },
+          {
+            da: { title: 'Se efter tre ting', text: [
+              'Farven: hvid, rød, grøn eller gul.',
+              'Rytmen: hvordan lys og mørke skifter.',
+              'Perioden: hvor mange sekunder der går, før mønstret begynder forfra.',
+            ] },
+            en: { title: 'Look for three things', text: [
+              'The colour: white, red, green or yellow.',
+              'The rhythm: how light and darkness alternate.',
+              'The period: how many seconds pass before the pattern starts again.',
+            ] },
+          },
+          {
+            lights: ['Fl.3s'],
+            da: { title: 'Blink', text: [
+              'Et blink er et kort lys fulgt af et længere mørke. I søkortet skrives det Fl.',
+              'Under fyret kan du følge med sekund for sekund. Dette fyr har en periode på 3 sekunder.',
+            ] },
+            en: { title: 'Flashing', text: [
+              'A flash is a short light followed by a longer darkness. On the chart it is written Fl.',
+              'Under the light you can follow it second by second. This one has a period of 3 seconds.',
+            ] },
+          },
+          {
+            da: { title: 'Tæl selv', text: [
+              'Begynd, når lyset tænder. Tæl "ettusind og en, ettusind og to ...", til det tænder igen.',
+              'Forude ligger Solhavn Fyr. Sejl mod det, og tæl sekunderne på vejen.',
+            ] },
+            en: { title: 'Count for yourself', text: [
+              'Start when the light comes on. Count "one thousand and one, one thousand and two ..." until it comes on again.',
+              'Ahead is Solhavn lighthouse. Sail towards it and count the seconds on the way.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 300, z: -140, r: 26 },
+        da: { goal: 'Sejl mod fyret forude, og tæl sekunderne' },
+        en: { goal: 'Sail towards the light ahead and count the seconds' },
+        cards: [
+          {
+            answer: 1,
+            da: { title: 'Hvor lang er perioden?', text: ['Se på fyret forude, og tæl gerne igen. Det bliver ved med at blinke.'],
+              options: ['2 sekunder', '5 sekunder', '10 sekunder'],
+              why: ['Nej, der går længere tid. Tæl fra lyset tænder, til det tænder igen.', 'Rigtigt. Der er et blink hvert 5. sekund.', 'Nej, så længe går der ikke. Tæl fra lyset tænder, til det tænder igen.'] },
+            en: { title: 'How long is the period?', text: ['Look at the light ahead, and count again if you like. It keeps flashing.'],
+              options: ['2 seconds', '5 seconds', '10 seconds'],
+              why: ['No, it takes longer. Count from when the light comes on until it comes on again.', 'Correct. There is one flash every 5 seconds.', 'No, it is not that long. Count from when the light comes on until it comes on again.'] },
+          },
+          {
+            lights: ['Fl.5s'],
+            da: { title: 'Sådan står det i søkortet', text: [
+              'Solhavn Fyr: Fl.5s 12M',
+              'Fl er blink, og 5s er perioden. 12M betyder, at lyset kan ses 12 sømil væk i klart vejr.',
+              'Der står ingen farve, og så er lyset hvidt. Rødt skrives R, grønt G og gult Y.',
+            ] },
+            en: { title: 'This is how the chart shows it', text: [
+              'Solhavn lighthouse: Fl.5s 12M',
+              'Fl means flashing, and 5s is the period. 12M means that the light can be seen 12 nautical miles away in clear weather.',
+              'No colour is given, so the light is white. Red is written R, green G and yellow Y.',
+            ] },
+          },
+          {
+            lights: ['Fl(3)G.10s'],
+            da: { title: 'Gruppeblink', text: [
+              'Nogle fyr blinker flere gange lige efter hinanden og holder så en længere pause. Antallet står i parentes.',
+              'Dette er Fl(3)G.10s: tre grønne blink hvert 10. sekund.',
+              'Perioden tælles fra det første blink i en gruppe til det første blink i den næste.',
+            ] },
+            en: { title: 'Group flashing', text: [
+              'Some lights flash several times in a row and then make a longer pause. The number is given in brackets.',
+              'This is Fl(3)G.10s: three green flashes every 10 seconds.',
+              'The period is counted from the first flash of one group to the first flash of the next.',
+            ] },
+          },
+          {
+            lights: ['Fl(2)R.6s'],
+            strip: false,
+            answer: 2,
+            da: { title: 'Prøv selv', text: ['Hvad står der i søkortet ved dette fyr?'],
+              options: ['Fl.R.6s', 'Fl(2)G.6s', 'Fl(2)R.6s', 'Fl(3)R.6s'],
+              why: ['Nej. Fl.R.6s er kun ét blink ad gangen. Tæl blinkene i gruppen.', 'Nej. G er grøn. Se på farven.', 'Rigtigt. To røde blink hvert 6. sekund.', 'Nej. Tæl blinkene i gruppen en gang til.'] },
+            en: { title: 'Try it', text: ['What does the chart say at this light?'],
+              options: ['Fl.R.6s', 'Fl(2)G.6s', 'Fl(2)R.6s', 'Fl(3)R.6s'],
+              why: ['No. Fl.R.6s is only one flash at a time. Count the flashes in the group.', 'No. G is green. Look at the colour.', 'Correct. Two red flashes every 6 seconds.', 'No. Count the flashes in the group once more.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 470, z: 20, r: 26 },
+        da: { goal: 'Drej til styrbord, og sejl mod fyret på østkysten' },
+        en: { goal: 'Turn to starboard and sail towards the light on the east coast' },
+        cards: [
+          {
+            lights: ['Iso.4s'],
+            da: { title: 'Lige meget lys og mørke', text: [
+              'Fyret forude blinker ikke. Det er tændt lige så længe, som det er slukket.',
+              'Det kaldes isofase og skrives Iso. Iso.4s er 2 sekunder lys og 2 sekunder mørke.',
+              'Perioden er altid lys og mørke lagt sammen.',
+            ] },
+            en: { title: 'Equal light and darkness', text: [
+              'The light ahead is not flashing. It is on for as long as it is off.',
+              'This is called isophase and is written Iso. Iso.4s is 2 seconds of light and 2 seconds of darkness.',
+              'The period is always light and darkness added together.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Prøv selv', text: ['Et fyr er Iso.8s. Hvor længe er det tændt ad gangen?'],
+              options: ['2 sekunder', '4 sekunder', '8 sekunder'],
+              why: ['Nej. Lys og mørke er lige lange og varer 8 sekunder tilsammen. Prøv igen.', 'Rigtigt. 4 sekunder lys og 4 sekunder mørke.', 'Nej. 8 sekunder er hele perioden, både lys og mørke. Prøv igen.'] },
+            en: { title: 'Try it', text: ['A light is Iso.8s. How long is it on each time?'],
+              options: ['2 seconds', '4 seconds', '8 seconds'],
+              why: ['No. Light and darkness are equally long and last 8 seconds together. Try again.', 'Correct. 4 seconds of light and 4 seconds of darkness.', 'No. 8 seconds is the whole period, both light and darkness. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 545, z: 250, r: 24 },
+        da: { goal: 'Sejl mod syd langs kysten til det næste fyr' },
+        en: { goal: 'Sail south along the coast to the next light' },
+        cards: [
+          {
+            lights: ['Oc.8s'],
+            da: { title: 'Formørkelse', text: [
+              'Fyret forude lyser næsten hele tiden og slukker kun kort. Det er det modsatte af et blink.',
+              'Det kaldes formørkelse og skrives Oc. Dette er Oc.8s: ét kort mørke hvert 8. sekund.',
+            ] },
+            en: { title: 'Occulting', text: [
+              'The light ahead is on nearly all the time and only goes out briefly. It is the opposite of a flash.',
+              'This is called occulting and is written Oc. This is Oc.8s: one short darkness every 8 seconds.',
+            ] },
+          },
+          {
+            lights: ['Fl.5s', 'Iso.4s', 'Oc.8s', 'F'],
+            da: { title: 'Hvor meget lys er der?', text: [
+              'Blink: mest mørke. Isofase: lige meget. Formørkelse: mest lys.',
+              'Fast lys, F, er tændt hele tiden og har ingen periode.',
+            ], captions: ['Fl', 'Iso', 'Oc', 'F'] },
+            en: { title: 'How much light is there?', text: [
+              'Flashing: mostly dark. Isophase: equal. Occulting: mostly light.',
+              'A fixed light, F, is on all the time and has no period.',
+            ], captions: ['Fl', 'Iso', 'Oc', 'F'] },
+          },
+          {
+            lights: ['Oc.R.6s'],
+            strip: false,
+            answer: 2,
+            da: { title: 'Prøv selv', text: ['Hvilken karakter har dette fyr?'],
+              options: ['Fl.R.6s', 'Iso.R.6s', 'Oc.R.6s', 'F.R'],
+              why: ['Nej. Ved Fl er der mest mørke. Se, hvad der varer længst.', 'Nej. Ved Iso er lys og mørke lige lange. Se, hvad der varer længst.', 'Rigtigt. Der er mest lys og kun et kort mørke.', 'Nej. Fast lys slukker aldrig. Vent lidt, og se igen.'] },
+            en: { title: 'Try it', text: ['Which characteristic does this light have?'],
+              options: ['Fl.R.6s', 'Iso.R.6s', 'Oc.R.6s', 'F.R'],
+              why: ['No. With Fl it is mostly dark. See which lasts longest.', 'No. With Iso light and darkness are equally long. See which lasts longest.', 'Correct. It is mostly light with only a short darkness.', 'No. A fixed light never goes out. Wait a little and look again.'] },
+          },
+          {
+            da: { title: 'Find det rigtige fyr', text: [
+              'Nu får du ingen grøn søjle. Du skal finde Holmen Fyr, som i søkortet har karakteren Fl(2)10s.',
+              'Drej båden rundt, og se på hvert hvidt lys, til du finder det rigtige. Sejl så lige mod det.',
+              'Du kan trykke på minikortet for at åbne søkortet.',
+            ] },
+            en: { title: 'Find the right light', text: [
+              'This time there is no green column. Find Holmen lighthouse, which has the characteristic Fl(2)10s on the chart.',
+              'Turn the boat round and look at each white light until you find the right one. Then sail straight towards it.',
+              'You can tap the small chart to open the chart.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 270, z: 605, r: 60, hidden: true },
+        wrong: [
+          { at: { x: 500, z: 115, r: 60 },
+            da: 'Du sejler væk fra Holmen Fyr. Find et hvidt lys, der blinker to gange og så er mørkt, hvert 10. sekund.',
+            en: 'You are sailing away from Holmen lighthouse. Find a white light that flashes twice and is then dark, every 10 seconds.' },
+          { at: { x: 605, z: 440, r: 60 },
+            da: 'Dette fyr er tændt næsten hele tiden, så det er en formørkelse. Du skal finde to blink hvert 10. sekund.',
+            en: 'This light is on nearly all the time, so it is occulting. You are looking for two flashes every 10 seconds.' },
+        ],
+        da: { goal: 'Find fyret med karakteren Fl(2)10s, og sejl mod det' },
+        en: { goal: 'Find the light with the characteristic Fl(2)10s and sail towards it' },
+        cards: [
+          {
+            lights: ['Fl(2)10s'],
+            da: { title: 'Du fandt det', text: [
+              'Holmen Fyr, Fl(2)10s: to hvide blink hvert 10. sekund.',
+              'Sådan bruger du fyr i praksis: tæl karakteren, og find den i søkortet. Så ved du, hvilket fyr du ser.',
+            ] },
+            en: { title: 'You found it', text: [
+              'Holmen lighthouse, Fl(2)10s: two white flashes every 10 seconds.',
+              'This is how you use lights in practice: time the characteristic and find it on the chart. Then you know which light you see.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Den sidste', text: ['Hvad betyder Iso.G.6s?'],
+              options: ['Grønt, 3 sekunder lys og 3 sekunder mørke', 'Grønt, 6 sekunder lys og 6 sekunder mørke', 'Grønt, seks blink i træk'],
+              why: ['Rigtigt. Isofase er lige meget lys og mørke, og perioden er begge dele tilsammen.', 'Nej. 6 sekunder er hele perioden, både lys og mørke. Prøv igen.', 'Nej. Antal blink står i parentes, og Iso er ikke et blink. Prøv igen.'] },
+            en: { title: 'The last one', text: ['What does Iso.G.6s mean?'],
+              options: ['Green, 3 seconds of light and 3 seconds of darkness', 'Green, 6 seconds of light and 6 seconds of darkness', 'Green, six flashes in a row'],
+              why: ['Correct. Isophase is equal light and darkness, and the period is both added together.', 'No. 6 seconds is the whole period, both light and darkness. Try again.', 'No. The number of flashes is given in brackets, and Iso is not flashing. Try again.'] },
+          },
+          {
+            lights: ['Fl.5s', 'Fl(2)10s', 'Iso.4s', 'Oc.8s'],
+            da: { title: 'Det har du lært', text: [
+              'Kend et fyr på farve, rytme og periode.',
+              'Tæl perioden fra mønstret begynder, til det begynder forfra.',
+              'Ingen farve i søkortet betyder hvidt lys.',
+            ], captions: ['Blink', 'Gruppe', 'Isofase', 'Formørk.'] },
+            en: { title: 'What you have learned', text: [
+              'Know a light by its colour, rhythm and period.',
+              'Count the period from when the pattern starts until it starts again.',
+              'No colour on the chart means a white light.',
+            ], captions: ['Flashing', 'Group', 'Isophase', 'Occulting'] },
           },
         ],
       },

@@ -619,7 +619,7 @@ export function buildLandmarkModel(lm) {
     gallery.position.y = 14.15;
     const lantern = new THREE.Mesh(
       new THREE.CylinderGeometry(1.1, 1.1, 1.6, 12),
-      new THREE.MeshLambertMaterial({ color: 0xfff3b0, emissive: 0x665a20 }),
+      mat(0xfff3b0), // no glow of its own: at night the light in js/night.js goes on and off
     );
     lantern.position.y = 15.1;
     const cap = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.2, 12), mat(RED));

@@ -2,6 +2,7 @@
 // The game stands still while a card is shown. DOM only; the 3D and the boat belong to main.js.
 
 import { t, getLang, onLangChange, formatNumber } from './i18n.js';
+import { createLightPicture } from './light-picture.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
@@ -55,9 +56,10 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
-    $('.lesson-pics').replaceChildren(...(c.marks || []).map((kind, i) => {
+    const pics = [...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, c.strip !== false))];
+    $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
-      fig.append(picture(kind));
+      fig.append(pic);
       if (words.captions) {
         const cap = document.createElement('figcaption');
         cap.textContent = words.captions[i];
@@ -205,9 +207,9 @@ export function createLesson({ lesson: first, picture, offLine, inView, getNext,
       if (d < at.r) { arrive(); return; }
       const { wrong } = steps[step];
       if (wrong && !finished) {
-        const inside = Math.hypot(wrong.at.x - boat.x, wrong.at.z - boat.z) < wrong.at.r;
-        if (inside && !astray) onWrong(text(wrong));
-        astray = inside;
+        const inside = [].concat(wrong).find((w) => Math.hypot(w.at.x - boat.x, w.at.z - boat.z) < w.at.r);
+        if (inside && !astray) onWrong(text(inside));
+        astray = !!inside;
       }
       const { line } = steps[step];
       if (line && !finished) {

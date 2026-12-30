@@ -45,6 +45,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/lessons.js` | Lektionerne: trin, tekster og spørgsmål på dansk og engelsk |
 | `js/lesson-world.js` | Lektionskortet: et lille kort med åbent vand (ingen grafik) |
 | `js/lesson.js` | Viser lektionens kort, spørgsmål og mål |
+| `js/light-picture.js` | Blinkende tegninger af fyr med tidslinje til lektionerne |
 | `js/mark-picture.js` | Små billeder af mærkerne til lektionerne, taget af 3D-modellerne |
 | `js/marks.js` | Regler for placering af mærker, bemærkning ved usikker side |
 | `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |

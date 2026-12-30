@@ -333,20 +333,20 @@ Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-
 
 ## Lektioner
 
-Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæk Sejlklubs navigationsundervisning (VSK), så lektion 1 i spillet svarer til lektion 1 i undervisningen. Eleven bliver guidet stille og roligt igennem, ét emne ad gangen.
+Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter indhold, ikke efter lektionsnumrene i undervisningen** (ændret 2026-12-30; før fulgte de numrene i Vallensbæk Sejlklubs navigationsundervisning, VSK). Så kan de bruges i den rækkefølge, der passer til holdet, og holder, selv om slides ændres. Hvor stoffet hører til i VSK, står kun her i dokumentet. Eleven bliver guidet stille og roligt igennem, ét emne ad gangen.
 
 - **Eget lektionskort** (`js/lesson-world.js`): et eget kort med stort set åbent vand og en kyst med havnen Solhavn mod nord. Her kan mærkerne ligge i den rækkefølge, de undervises, og det store kort kan ændres uden at ødelægge lektionerne. Samme format og samme motor som det store kort. Se det oppefra med `node tools/mapimage.mjs kort.png --lesson`.
 - **Kun det nødvendige på skærmen:** båd, gas og ror, kompas og minikort. Hver lektion bestemmer selv, hvad der vises (`show`), så instrumenter, kursretteskema, pejling og mærkeinfo kan komme til, når de er gennemgået. Ingen andre skibe.
 - **Søkortet i en lektion** er kun til at se på: zoom, flyt, "Båden i midten" og "Luk". Værktøjerne (pejlelinje, waypoint, observeret og gisset sted, strøm/vind, udskriv) kommer til med `chartTools` og bredde/længde med `position`, når en lektion har gennemgået dem. "Teleportér hertil" findes i en lektion kun med `?debug=1` (besluttet 2026-12-30).
 - **Kort (dialoger):** når båden når den grønne søjle, stopper spillet, og et kort forklarer med få sætninger og et billede af mærket (taget af spillets egen 3D-model, så der ikke er billedfiler). Derefter evt. et spørgsmål: et forkert svar giver en forklaring og et nyt forsøg. Øverst står, hvad man skal, med pil og afstand.
 - **Lyd til/fra** (2026-12-30): en højttalerknap ved siden af menuen, også på telefon. Valget huskes til næste lektion og gælder også uden for lektionerne; ellers gemmer en lektion ingen indstillinger.
-- **Eget vejr:** en lektion starter altid i dagslys, sol og stille vejr med motorbåd. Elevens egne indstillinger røres ikke.
+- **Eget vejr:** en lektion starter altid i sol og stille vejr med motorbåd, i dagslys eller om natten (`night: true`, kl. 23). Elevens egne indstillinger røres ikke.
 - **Teksterne** står i `js/lessons.js` på dansk og engelsk, så underviseren kan rette dem ét sted. `js/lesson.js` viser dem.
 - **Sammenhængende forløb** (ønsket og bygget 2026-12-30): delene i en lektion hænger sammen. Når en del er færdig, står en **gul søjle** ved starten af den næste; sejler eleven derhen, begynder den uden genindlæsning og uden om menuen. Hver del skal derfor slutte tæt på, hvor den næste starter (`start` i `js/lessons.js`). Grøn søjle = næste punkt i delen, gul søjle = næste del.
-- **Menuen:** Lektioner viser én linje pr. lektion ("Lektion 1: Bøjer, båker og fyr"). Den åbner en side, hvor man starter eller fortsætter ved den første del, man mangler, eller vælger en bestemt del.
+- **Menuen:** Lektioner viser én linje pr. lektion ("Afmærkning: bøjer og båker", "Fyr og fyrkarakterer"). Den åbner en side, hvor man starter eller fortsætter ved den første del, man mangler, eller vælger en bestemt del.
 - **Link til eleverne:** `?lesson=roed-groen`. Gennemførte lektioner får ✓ i menuen.
 
-**Lektion 1: Bøjer, båker og fyr** (rækkefølgen følger slides i VSK lektion 1):
+**Afmærkning: bøjer og båker** (VSK lektion 1, rækkefølgen følger slides):
 
 | Del | Indhold | Eleven gør | Status |
 | --- | --- | --- | --- |
@@ -355,16 +355,29 @@ Besluttet og påbegyndt 2026-12-30. Lektionerne følger lektionerne i Vallensbæ
 | 3 | Kardinalmærker, ét ad gangen | Sejler forbi fire grunde og vælger den sikre side hver gang | bygget 2026-12-30 |
 | 4 | Midtfarvand, isoleret fare, special, vrag | Følger en rute mod syd og møder dem enkeltvis mod øst | bygget 2026-12-30 |
 | 5 | Båker | Sejler gennem et løb uden bøjer med for- og bagbåke overet og møder skydeområde og kabel | bygget 2026-12-30 |
-| 6 | Fyr og fyrkarakterer, om natten | Tæller blink og genkender fyr og bøjer | |
 
-- **Del 2, skillemærker** (`?lesson=skillemaerker`): Vestløbet mod Vesthavn i vestsiden af lektionskortet deler sig tre gange. Reglen læres i to trin: grundfarven gælder i hovedløbet som på en almindelig bøje, og bæltets farve viser, hvor hovedløbet ligger (og gælder, når man skal ad sideløbet). Lysene (Fl(2+1)) gemmes til del 6. Lektionerne siger "skillemærke" som i undervisningen; det store kort siger stadig "afgreningsmærke".
-- **Del 3, kardinalmærker** (`?lesson=kardinalmaerker`): først kompasset (hvilken side er nord på?), så de fire mærker ét ad gangen. De står ikke i en cirkel om én grund, men på fire grunde langs en bugtet rute (ønsket 2026-12-30): eleven har hvert mærke lige forude og skal selv vælge den rigtige side. Rækkefølgen er syd, øst, vest og nord efter underviserens rute på kortet, og grundene er store og uregelmæssige, så det er tydeligt, hvad mærket advarer om. Til sidst sejler eleven ud mellem to grunde, forbi endnu en vestkardinal og en østkardinal, uden ny forklaring. Regler, der læres: mærket har navn efter den sikre side, og keglernes spidser peger mod det sorte. Lyskaraktererne og urskiven gemmes til del 6.
+**Fyr og fyrkarakterer** (også VSK lektion 1, s. 33–40; samme kort, men om natten):
+
+| Del | Indhold | Eleven gør | Status |
+| --- | --- | --- | --- |
+| 1 | Læs en fyrkarakter: farve, rytme, periode, Fl, gruppeblink, Iso, Oc og F | Tæller sekunder på tre fyr og finder selv det fjerde ud fra karakteren | bygget 2026-12-30 |
+| 2 | Bøjer om natten: rød, grøn og skillemærker (Fl(2+1)) | | |
+| 3 | Kardinalmærker om natten (urskiven) og de øvrige mærker | | |
+| 4 | Vinkelfyr | | |
+| 5 | Ledefyr overet | | |
+
+- **Del 1, læs en fyrkarakter** (`?lesson=fyrkarakterer`): begynder syd for Solhavn, hvor Afmærkning slutter. Fire fyr på lektionskortet: Solhavn Fyr Fl.5s 12M, Østkyst Fyr Iso.4s 10M, Båkeflak Fyr Oc.8s 10M og Holmen Fyr Fl(2)10s 8M på en ny lille ø syd for Solrenden. Karaktererne skrives som i søkortet, uden W ved hvidt lys. Fyrene bliver ved med at blinke, mens et kort er åbent, så eleven kan tælle i ro. Til sidst er der ingen grøn søjle: eleven skal selv finde fyret med Fl(2)10s, og en bemærkning hjælper, hvis man sejler mod et forkert.
+- **Levende tegninger af lys** (`js/light-picture.js`): et kort kan have `lights: ['Fl(2)10s']`, som viser et blinkende fyr og en tidslinje med to perioder. I spørgsmål skjules tidslinjen med `strip: false`.
+
+- **Del 2, skillemærker** (`?lesson=skillemaerker`): Vestløbet mod Vesthavn i vestsiden af lektionskortet deler sig tre gange. Reglen læres i to trin: grundfarven gælder i hovedløbet som på en almindelig bøje, og bæltets farve viser, hvor hovedløbet ligger (og gælder, når man skal ad sideløbet). Lysene (Fl(2+1)) gemmes til Fyr og fyrkarakterer. Lektionerne siger "skillemærke" som i undervisningen; det store kort siger stadig "afgreningsmærke".
+- **Del 3, kardinalmærker** (`?lesson=kardinalmaerker`): først kompasset (hvilken side er nord på?), så de fire mærker ét ad gangen. De står ikke i en cirkel om én grund, men på fire grunde langs en bugtet rute (ønsket 2026-12-30): eleven har hvert mærke lige forude og skal selv vælge den rigtige side. Rækkefølgen er syd, øst, vest og nord efter underviserens rute på kortet, og grundene er store og uregelmæssige, så det er tydeligt, hvad mærket advarer om. Til sidst sejler eleven ud mellem to grunde, forbi endnu en vestkardinal og en østkardinal, uden ny forklaring. Regler, der læres: mærket har navn efter den sikre side, og keglernes spidser peger mod det sorte. Lyskaraktererne og urskiven gemmes til Fyr og fyrkarakterer.
 - **Del 4, fire andre mærker** (`?lesson=andre-maerker`): to midtfarvandsmærker midt i en rute (holdes om bagbord), en sten med isoleret faremærke (mindst 50 m afstand), et forbudt område med fire gule bøjer og et nyt vrag med vragmærke.
-- **Del 5, båker** (`?lesson=baaker`): Båkeløbet ved østkysten har to ben og ingen bøjer. Reglen, der læres (VSK L1 s. 30–31): drej hen mod forbåken; står den til højre, drejes til styrbord. I løbet er der ingen grøn søjle, så eleven må styre efter båkerne, og kommer båden mere end 16 m fra linjen, fortæller en bemærkning, hvilken vej man skal dreje (`line` og `hidden` i et trin). Derefter skydeområde (sort-gule) og kabelbåker (200 m ankringsforbud). Rørledning, fredningsområde og gravelinje vises kun som billeder. Delen slutter syd for Solhavn, hvor del 6 kan begynde.
+- **Del 5, båker** (`?lesson=baaker`): Båkeløbet ved østkysten har to ben og ingen bøjer. Reglen, der læres (VSK L1 s. 30–31): drej hen mod forbåken; står den til højre, drejes til styrbord. I løbet er der ingen grøn søjle, så eleven må styre efter båkerne, og kommer båden mere end 16 m fra linjen, fortæller en bemærkning, hvilken vej man skal dreje (`line` og `hidden` i et trin). Derefter skydeområde (sort-gule) og kabelbåker (200 m ankringsforbud). Rørledning, fredningsområde og gravelinje vises kun som billeder. Delen slutter syd for Solhavn, hvor Fyr og fyrkarakterer begynder.
 - **IALA A** (ønsket 2026-12-30): del 1 har et kort om, at Danmark hører til IALA region A, og at kun rød og grøn er byttet om i region B.
 - **God plads mellem områderne** (ønsket 2026-12-30): hver del har sit eget område, og man sejler fra det ene til det næste, så eleven kun har få bøjer at overskue ad gangen. Del 1 ligger midt på kortet, del 2 vest for, del 3 i åbent hav længst mod vest, og del 4 går mod syd og øst. Vestløbets indsejling blev samtidig trukket tættere på slutningen af del 1. Del 5 begynder i sydøst, hvor del 4 slutter.
 - **Stor pil, når søjlen er ude af syne** (ønsket 2026-12-30): er den grønne eller gule søjle uden for billedet, står en stor rund pil i den side, man skal dreje til, med afstand og "Bag dig", når man er sejlet forbi. På båkelinjerne, hvor der ingen søjle er, kommer pilen kun, når man er sejlet forbi.
 - **Forkert vej:** et trin kan have et `wrong`-sted. Sejler eleven derhen, fortæller en bemærkning, hvad der gik galt, og hvordan man kommer tilbage; lektionen fortsætter.
+- **Introlektion "Kom godt i gang"** (idé fra læreren 2026-12-30, ikke bygget): en frivillig, meget enkel lektion før de andre om gas og ror, kompas og kompasretninger samt minikort og søkort.
 - Søkortdelen af VSK lektion 1 (Mercator, sømil, positioner) kan blive en selvstændig lektion senere.
 - **Oplæsning** (idé, venter): browserens indbyggede oplæsning kræver ingen lydfiler, men kvaliteten svinger, og ikke alle enheder har en dansk stemme. Evt. en højttalerknap på kortene, der kun vises, når der er en dansk stemme.
 
@@ -469,7 +482,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
-    - **Lektion 1, del 6** (i gang 2026-12-30): se "Lektioner". Del 1–5 er bygget; næste er del 6, fyr og fyrkarakterer om natten.
+    - **Fyr og fyrkarakterer, del 2** (i gang 2026-12-30): se "Lektioner". Afmærkning (5 dele) og del 1 om fyrkarakterer er bygget; næste er bøjer om natten.
+    - **Introlektion "Kom godt i gang"** (idé 2026-12-30): styring, gashåndtag, kompas og kort for dem, der har brug for det.
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".
     - **Fejl: fem korte toner uden grund** (meldt 2026-12-10): store skibe giver nogle gange fem korte tone-stød, selvom man ikke er på kollisionskurs, men ligger ved siden af deres rute. Årsag (`js/traffic.js`): et skib på 40 m eller mere advarer, når båden er inden for ±30° af skibets kurs og nærmere end 2 × skibets længde + 250 m. Ved et tankskib er det op til ca. 610 m frem, og 30° til siden er der ca. 300 m ved siden af kurslinjen. Det ser heller ikke på, hvor båden sejler hen. Rettelse: advar kun, når båden ligger i (eller er på vej ind i) skibets kurslinje, fx når nærmeste passage (CPA) ud fra begge fartøjers kurs og fart er under ca. skibets bredde + 50 m inden for 2–3 minutter, eller båden ligger stille tæt på kurslinjen foran skibet.
     - **Fejl: spøjse artefakter i vejret** (meldt 2026-12-10): vejret har nogle gange mærkelige artefakter. Mangler et skærmbillede og en beskrivelse af, hvornår det sker (vejrtype, tid på døgnet, hvor man kigger hen). Mulige kilder: det store stratuslag og cirruslaget (flade planer med kanter, der kan skæres af kameraets tegneafstand), skyer, der dukker op eller forsvinder i kanten af skyfeltet, regnens streger, himmelkuplen og tågens farve, der ikke passer sammen, eller vandets spejling af himlen.

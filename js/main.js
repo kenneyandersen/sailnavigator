@@ -115,7 +115,7 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '
 // Older saved settings had one switch for both arrows.
 if (settings.showFlow === false) { settings.showCurrent = false; settings.showWind = false; }
 delete settings.showFlow;
-// A lesson starts from calm, clear weather by day, whatever the student has set for free sailing
+// A lesson starts from calm, clear weather (at noon, or in the dark with `night`), whatever the student has set for free sailing
 // (saveSettings does nothing in a lesson, so those settings are still there afterwards).
 if (lessonData) {
   Object.assign(settings, {
@@ -403,7 +403,7 @@ traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: 
 
 // Time of day in hours. ?time=22 starts at 22:00. Time runs at real speed unless Settings says otherwise.
 const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
-let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : task?.time ?? 12;
+let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : task?.time ?? (lessonData?.night ? 23 : 12);
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
 let camDistance = 22;
