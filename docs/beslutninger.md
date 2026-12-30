@@ -31,7 +31,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 
 ## Både
 
-- Første båd: motorbåd, dybgang 1 m, gas og ror.
+- Første båd: motorbåd, dybgang 1 m, gas og ror. Topfart 20 knob (sat op fra 16 den 2026-12-30), 4 knob bak.
 - Både beskrives som data (dybgang, fart, drejeevne), så en ny båd kun kræver nye tal og en simpel form.
 - Senere: flere motorbåde med anden dybgang.
 - **Sejlbåd** (bygget i version 8):

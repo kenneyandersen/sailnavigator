@@ -18,7 +18,7 @@ export const BOATS = {
     length: 8,         // m
     beam: 2.8,         // m
     draft: 1.0,        // m, dybgang
-    maxSpeedKn: 16,    // knots ahead at full throttle
+    maxSpeedKn: 20,    // knots ahead at full throttle
     reverseMaxKn: 4,   // knots astern at full reverse
     accelKn: 1.5,      // knots per second
     turnRate: 24,      // degrees per second at full rudder and speed
