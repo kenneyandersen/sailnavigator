@@ -45,10 +45,10 @@ export const LESSON_FEATURES = {
     // The second circle of each only makes the shoal larger and less round.
     { id: 'sydgrund', name: 'Sydgrund', x: -1010, z: -402, radius: 120, core: 0.65, depth: 1.8, cardinals: ['S'] },
     { id: 'sydgrund-2', name: 'Sydgrund', x: -1105, z: -425, radius: 110, core: 0.65, depth: 1.8 },
-    { id: 'vestgrund', name: 'Vestgrund', x: -875, z: -125, radius: 120, core: 0.65, depth: 1.8, cardinals: ['W'] },
-    { id: 'vestgrund-2', name: 'Vestgrund', x: -855, z: -35, radius: 105, core: 0.65, depth: 1.8 },
-    { id: 'oestgrund', name: 'Østgrund', x: -1155, z: 14, radius: 120, core: 0.65, depth: 1.8, cardinals: ['E'] },
-    { id: 'oestgrund-2', name: 'Østgrund', x: -1200, z: -75, radius: 110, core: 0.65, depth: 1.8 },
+    { id: 'vestgrund', name: 'Vestgrund', x: -856, z: 10, radius: 120, core: 0.65, depth: 1.8, cardinals: ['W'] },
+    { id: 'vestgrund-2', name: 'Vestgrund', x: -840, z: -78, radius: 105, core: 0.65, depth: 1.8 },
+    { id: 'oestgrund', name: 'Østgrund', x: -1334, z: -180, radius: 120, core: 0.65, depth: 1.8, cardinals: ['E'] },
+    { id: 'oestgrund-2', name: 'Østgrund', x: -1365, z: -85, radius: 110, core: 0.65, depth: 1.8 },
     { id: 'nordgrund', name: 'Nordgrund', x: -975, z: 291, radius: 120, core: 0.65, depth: 1.8, cardinals: ['N'] },
     { id: 'nordgrund-2', name: 'Nordgrund', x: -890, z: 335, radius: 115, core: 0.65, depth: 1.8 },
     // Part 4: a single rock with an isolated danger mark, and a new wreck with its buoy beside it.
