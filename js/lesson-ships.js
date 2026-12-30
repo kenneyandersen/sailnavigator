@@ -8,6 +8,7 @@
 //             line: [from, to]: hoisted in a line between these places instead of on a pole
 //   kn, run   the speed and how far it sails (m); none: it lies still
 //   meet      it is met by the boat (js/meetings.js), so it has no place of its own
+//   fogSignal what it sounds in fog, if it is not a power-driven vessel ('lss', see js/sound.js)
 //   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
 
 import { VESSEL_TYPES } from './traffic.js';
@@ -40,6 +41,15 @@ export const LESSON_SHIPS = {
     coaster('anton', 'Anton', 0x2e5d3a, { plan: 'headon', rel: 0, dist: 430, course: 180, kn: [8, 8] }),
     coaster('bodil', 'Bodil', 0x7a3b2e, FROM_STARBOARD),
     coaster('clara', 'Clara', 0x1f4e79, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16] }),
+  ],
+  manoevresignaler: [
+    coaster('poul', 'Poul', 0x1f4e79, { plan: 'headon', rel: 0, dist: 430, course: 180, kn: [8, 8] }),
+    coaster('rita', 'Rita', 0x7a3b2e, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16] }),
+  ],
+  // Close by: in thick fog a ship is seen at 200 m.
+  taagesignaler: [
+    { id: 'vera', name: 'Vera', type: 'trawler', aim: { y: 7, h: 16 }, fogSignal: 'lss', meet: { plan: 'cross', rel: -28, dist: 170, course: 90, kn: [2, 9] },
+      lanterns: [...allRound(['green', 'white'], [0, 13, -2.2], 2.2), ...sides(3.1, 4.8, -3.3), stern(3, 11)] },
   ],
   rangorden: [
     coaster('dagmar', 'Dagmar', 0x5a4a7a, { plan: 'slow', rel: 0, dist: 120, course: 0, kn: [4, 4] }),

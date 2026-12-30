@@ -4,8 +4,11 @@
 
 const SPEED_OF_SOUND = 343; // m/s: a far ship's signal is heard a little after it is given
 
-/** Seconds a blast lasts: short (kort tone-stød) about 1 s, prolonged (langt tone-stød) 4–6 s. */
-const BLAST = { s: 1.0, l: 4.5 };
+/**
+ * Seconds a sign lasts: s short blast (kort tone) about 1 s, l prolonged (lang tone) 4–6 s, b rapid ringing of
+ * the bell and g of the gong about 5 s, k one stroke on the bell.
+ */
+const BLAST = { s: 1.0, l: 4.5, b: 5, g: 5, k: 0.4 };
 const GAP = 1.0; // s between blasts in a signal
 
 /**
@@ -18,7 +21,80 @@ function whistleNotes(length) {
   return [392, 523];
 }
 
+/** When each sign of a signal sounds: { signs: [{ sign, from, length }], total } in seconds. */
+export function signalTimes(pattern) {
+  let at = 0;
+  const signs = [...pattern].map((sign) => {
+    const s = { sign, from: at, length: BLAST[sign] ?? 1 };
+    // Two prolonged blasts in fog have about 2 s between them (regel 35 b).
+    at += s.length + (pattern === 'll' ? 2 : GAP);
+    return s;
+  });
+  return { signs, total: at - GAP };
+}
+
+/** One stroke on a bell or gong at time t: partials that are not in tune with each other, dying away. */
+function strike(ctx, out, t, vol, gong) {
+  const [base, last] = gong ? [150, 2.5] : [820, 0.9];
+  for (const [ratio, part] of [[1, 1], [2.02, 0.5], [2.76, 0.4], [5.4, 0.2]]) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.value = base * ratio;
+    g.gain.setValueAtTime(vol * part, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + last / Math.sqrt(ratio));
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + last);
+  }
+}
+
+/** Plans a signal in ctx, sent to out, beginning at time t. */
+function sound(ctx, out, pattern, t, vol, length, cutoff) {
+  const { signs, total } = signalTimes(pattern);
+  for (const { sign, from } of signs) {
+    if (sign === 'k') strike(ctx, out, t + from, vol, false);
+    if (sign === 'b') for (let s = 0; s < 5; s += 0.22) strike(ctx, out, t + from + s, vol * 0.7, false);
+    if (sign === 'g') for (let s = 0; s < 5; s += 0.4) strike(ctx, out, t + from + s, vol * 0.8, true);
+  }
+  const blasts = signs.filter((s) => s.sign === 's' || s.sign === 'l');
+  if (!blasts.length) return;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, ctx.currentTime);
+  for (const b of blasts) {
+    const at = t + b.from;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.06);
+    g.gain.setValueAtTime(vol, at + b.length - 0.08);
+    g.gain.linearRampToValueAtTime(0, at + b.length);
+  }
+  whistle(ctx, g, length, cutoff, t, t + total);
+  g.connect(out);
+}
+
+/** The whistle itself, into out, from one time to another (none: until stopped). */
+function whistle(ctx, out, length, cutoff, from, to) {
+  const f = ctx.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = cutoff;
+  f.connect(out);
+  return whistleNotes(length).map((hz) => {
+    const o = ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = hz;
+    o.connect(f);
+    o.start(from);
+    if (to !== undefined) o.stop(to);
+    return o;
+  });
+}
+
 export function createSound() {
+  // The signals the student asks to hear on a card, and the student's own horn. They have their own output, since they
+  // also sound when the sound of the game is off.
+  let demo = null;
+  let demoOut = null; // the signal being played
+  let horn = null;
   let ctx = null;
   let master = null;
   let engine = null;
@@ -117,6 +193,18 @@ export function createSound() {
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', unlock);
 
+  function openDemo() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    demo ??= new AC();
+    if (demo.state === 'suspended') demo.resume();
+    return true;
+  }
+  function hush() {
+    demoOut?.disconnect();
+    demoOut = null;
+  }
+
   const live = () => ctx && enabled && ctx.state === 'running';
 
   return {
@@ -160,32 +248,36 @@ export function createSound() {
       if (!live()) return;
       const vol = 0.28 / (1 + distance / 250);
       if (vol < 0.01) return;
-      let t = ctx.currentTime + 0.05 + distance / SPEED_OF_SOUND;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0, t);
-      const start = t;
-      for (const c of pattern) {
-        const len = BLAST[c] ?? 1;
-        g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vol, t + 0.06);
-        g.gain.setValueAtTime(vol, t + len - 0.08);
-        g.gain.linearRampToValueAtTime(0, t + len);
-        t += len + GAP;
-      }
       // Far away the high notes are lost: a darker sound.
-      const f = ctx.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.value = Math.max(500, 2200 - distance);
-      for (const hz of whistleNotes(length)) {
-        const o = ctx.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.value = hz;
-        o.connect(f);
-        o.start(start);
-        o.stop(t);
+      sound(ctx, master, pattern, ctx.currentTime + 0.05 + distance / SPEED_OF_SOUND, vol, length, Math.max(500, 2200 - distance));
+    },
+
+    /** A signal the student asks to hear; it stops the one before. Also with the sound of the game off. */
+    play(pattern, length = 45) {
+      if (!openDemo()) return;
+      hush();
+      demoOut = demo.createGain();
+      demoOut.connect(demo.destination);
+      sound(demo, demoOut, pattern, demo.currentTime + 0.05, 0.2, length, 2000);
+    },
+    hush,
+
+    /** The student's own horn, as long as it is held. */
+    horn(on) {
+      if (!openDemo()) return;
+      if (horn) {
+        const { gain, notes } = horn;
+        gain.gain.setTargetAtTime(0, demo.currentTime, 0.02);
+        for (const o of notes) o.stop(demo.currentTime + 0.2);
+        horn = null;
       }
-      f.connect(g);
-      g.connect(master);
+      if (!on) return;
+      hush();
+      const gain = demo.createGain();
+      gain.gain.setValueAtTime(0, demo.currentTime);
+      gain.gain.linearRampToValueAtTime(0.16, demo.currentTime + 0.05);
+      gain.connect(demo.destination);
+      horn = { gain, notes: whistle(demo, gain, 12, 2200, demo.currentTime) };
     },
   };
 }

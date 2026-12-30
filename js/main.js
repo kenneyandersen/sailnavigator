@@ -1080,6 +1080,7 @@ const lesson = lessonData ? createLesson({
   shipView: (id) => binoculars.look(traffic.ships.find((s) => s.id === id)),
   shipName: (id) => traffic.ships.find((s) => s.id === id).name,
   onStudy: (on) => setWatching(on),
+  sound,
   // Too close to land for the meeting: back to where the part began. Returns true then.
   placeShip: (id) => {
     const room = traffic.hasRoom(id, boat, terrain.depthAt);
@@ -1385,13 +1386,15 @@ function signalRemark(key, name, now) {
 }
 function shipSignals(now, fogLevel) {
   for (const s of traffic.ships) {
+    if (s.away) { s.nextFogSignal = undefined; s.wasAvoiding = false; continue; }
     const dist = Math.hypot(s.x - boat.x, s.z - boat.z);
     // In sight of each other (not in thick fog), a ship turning to starboard to keep clear gives one
     // short blast (regel 34 a).
-    const turning = (s.avoid || 0) > 0;
+    const turning = (s.avoid || 0) > 0 || !!s.meeting?.turning;
     if (turning && !s.wasAvoiding && fogLevel !== 'thick' && dist < 1000) {
       sound.signal('s', dist, s.length);
-      if (dist < 700) signalRemark('shipStarboard', s.name, now);
+      if (s.meet) showRemark(t('shipStarboard', { name: s.name }), now, 6000);
+      else if (dist < 700) signalRemark('shipStarboard', s.name, now);
     }
     s.wasAvoiding = turning;
     // In fog (nedsat sigtbarhed), at most every 2 minutes: one prolonged blast from a power-driven
@@ -1400,9 +1403,9 @@ function shipSignals(now, fogLevel) {
     s.nextFogSignal ??= now + 3000 + s.phase * 9000;
     if (now > s.nextFogSignal) {
       s.nextFogSignal = now + 120000;
-      const pattern = s.sailing ? 'lss' : 'l';
+      const pattern = s.fogSignal || (s.sailing ? 'lss' : 'l');
       sound.signal(pattern, dist, s.length);
-      if (dist < 1500) signalRemark(s.sailing ? 'shipFogSail' : 'shipFogPower', s.name, now);
+      if (dist < 1500 && !s.meet) signalRemark(s.sailing ? 'shipFogSail' : 'shipFogPower', s.name, now);
     }
   }
 }
@@ -1452,6 +1455,7 @@ function step(realDt, draw) {
     traffic.update(lesson.paused && !inMenu && menuEl.classList.contains('hidden') ? realDt : dt, lesson.paused ? null : boat);
     if (lesson.skyFree !== skyFree) { skyFree = lesson.skyFree; refreshToolbar(); }
     // Night falls, or day comes, in a couple of seconds.
+    settings.fog = lesson.fog;
     if (lesson.night !== lessonNight) { lessonNight = lesson.night; skyTurning = true; }
     if (skyTurning) {
       const to = lesson.night ? 23 : 12;

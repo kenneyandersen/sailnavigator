@@ -2,6 +2,7 @@
 // The game stands still while a card is shown. DOM only; the 3D and the boat belong to main.js.
 
 import { t, getLang, onLangChange, formatNumber } from './i18n.js';
+import { createSignalPicture, createHorn } from './signals.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
@@ -21,7 +22,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -31,6 +32,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let step = 0; // the step the boat is on its way to, or whose cards are shown
   let card = -1; // the card shown, −1 while sailing
   let chosen = null; // the option last chosen in a question
+  let blown = false; // the signal the card asks for has been given on the horn
   let finished = false; // the part is done
   let astray = false; // the boat is where the step says is wrong (told once per visit)
   let slipFor = 0; // seconds a course from the step's `until.wrong` has been held
@@ -43,7 +45,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let turned = false; // the bow has pointed along the step's båkelinje (no big arrow after that)
 
   const cards = () => steps[step]?.cards || [];
-  const solved = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
+  const solved = () => (cards()[card].blow ? blown : solvedQuestion());
+  const solvedQuestion = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
   const following = () => (finished ? getNext(lesson) : null);
   /** The ship to sail round from this card: offered on the last card of the step that shows one. */
   const studyShip = () => {
@@ -84,7 +87,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     const words = text(c);
     $('.lesson-title').textContent = words.title;
     const pics = [...(c.view ? [shipView(c.view)] : []), ...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
-      ...(c.drawings || []).map(createDrawing)];
+      ...(c.drawings || []).map(createDrawing),
+      ...(c.signals || []).map((s) => createSignalPicture(s, (p) => sound.play(p)))];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
       fig.append(pic);
@@ -111,7 +115,16 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     }));
     const reply = $('.lesson-reply');
     reply.textContent = chosen === null ? '' : words.why[chosen];
-    reply.classList.toggle('right', chosen !== null && solved());
+    if (c.blow) {
+      reply.textContent = blown ? words.right : '';
+      if (!blown) optionsEl.replaceChildren(createHorn((on) => { if (on) reply.textContent = ''; sound.horn(on); }, (given) => {
+        // Five short blasts are the fewest: more is right too.
+        blown = c.blow === 'sssss' ? /^s{5,}$/.test(given) : given === c.blow;
+        if (blown) render(true);
+        else reply.textContent = given.includes('?') ? t('lesson.hornBetween') : t('lesson.hornWrong', { given: [...given].map((g) => t(g === 'l' ? 'lesson.long' : 'lesson.short')).join(', ') });
+      }));
+    }
+    reply.classList.toggle('right', c.blow ? blown : chosen !== null && solved());
     const buttons = [];
     if (isLast()) {
       const toMenu = () => { next(); onMenu(); };
@@ -145,12 +158,15 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (cards()[card].meet && placeShip(cards()[card].meet)) onWrong(t('lesson.movedBack'));
     // Going back to a question that has been answered shows the answer.
     chosen = null;
+    blown = false;
+    sound.hush();
     if (isLast() && !finished) onDone(lesson);
     render(true);
   }
   function back() {
     show(card - 1);
     if (cards()[card].answer !== undefined) { chosen = cards()[card].answer; render(true); }
+    if (cards()[card].blow) { blown = true; render(true); }
   }
   function next() {
     if (card < cards().length - 1) { show(card + 1); return; }
@@ -186,7 +202,16 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     }));
     return dark;
   }
+  /** The fog now: what the last card that says something about it has brought. */
+  function fogNow() {
+    let fog = lesson.fog || 'none';
+    steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
+      if ((i < step || finished || j <= card) && c.fog) ({ fog } = c);
+    }));
+    return fog;
+  }
   function leave() {
+    sound.hush();
     card = -1;
     chosen = null;
     astray = false;
@@ -235,6 +260,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   // While a card is shown the keys belong to it: no steering, and Enter and Space press the button.
   window.addEventListener('keydown', (e) => {
     if (card < 0 || blocked()) return;
+    if (e.target.classList?.contains('horn-btn')) return; // it handles its own keys (js/signals.js)
     e.stopPropagation();
     if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault(); // a key held down from steering
   }, true);
@@ -353,6 +379,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       return s.look ?? s.until?.meet ?? s.sector ?? s.until?.sector ?? ((s.line || s.until?.onLine) && `${s.line || s.until.onLine}-front`) ?? (s.cards || []).find((c) => c.inStepWith)?.inStepWith ?? place;
     },
     /** The id of what the card tells about, once its question (if any) is answered; otherwise null. */
+    get fog() { return fogNow(); },
     get told() { return card >= 0 && solved() ? this.focus : null; },
     /**
      * Is it night? As the part says, until a card changes it (`night`: true or false); then it stays so.

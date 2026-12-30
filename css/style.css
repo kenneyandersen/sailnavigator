@@ -728,6 +728,15 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 .lesson-pics:empty { display: none; }
 .lesson-pics canvas { width: 130px; height: 147px; border-radius: 8px; display: block; }
 .lesson-pics figure { margin: 0; }
+.signal-play { display: block; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.signal-play:hover canvas { filter: brightness(1.15); }
+.signal-play:focus-visible { outline: 2px solid #8fc7e8; outline-offset: 2px; }
+.horn { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; min-height: 60px; }
+.horn-btn { flex: none; min-height: 60px !important; padding: 6px 20px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.horn-btn.on { background: #b8922b !important; }
+.horn-given { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.horn-given span { height: 16px; border-radius: 4px; background: #fff; }
+.horn-given span.long { background: #f7c948; }
 .lesson-pics figcaption { margin-top: 3px; font-size: calc(13px * var(--ts)); text-align: center; color: var(--muted); }
 .lesson-pics:has(figure + figure) canvas { width: 100px; height: 113px; }
 /* Three or four pictures: two by two, in one row on a phone held upright */

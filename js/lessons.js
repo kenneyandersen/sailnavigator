@@ -57,6 +57,10 @@
 //                              The last such card of a step has a button for sailing freely round the ship first;
 //                              study: 'bjoern' picks another ship for it, study: false leaves it out
 //     meet: 'karen'            this ship is put in front of the boat, ready to be met in the next step (until.meet)
+//     fog: 'thick'             fog comes with this card, and it stays so; 'light' or 'none' (a part can have it too)
+//     signals: ['s', 'lss']    sound signals to look at and press to hear: s short, l prolonged, b bell, g gong,
+//                              k one stroke on the bell
+//     blow: 'sssss'            the student gives this signal on the horn; da/en has right: the reply when it is right
 //     night: true / false      night falls, or day comes, with this card, and it stays so
 //     drawings: ['norths:22', 'norths:18,20']   true and magnetic north, and compass north: the angles as drawn;
 //                              'rose:4,2020,12' (4° E in 2020, 12' E a year), 'course:90,4' (course and variation)
@@ -77,6 +81,7 @@ export const LESSON_TITLES = {
   skibe: { da: 'Skibe: lanterner og dagsignaler', en: 'Ships: lights and day shapes' },
   'kompas-nord': { da: 'Kompas: misvisning og deviation', en: 'Compass: variation and deviation' },
   vigeregler: { da: 'Vigeregler', en: 'Rules for giving way' },
+  lydsignaler: { da: 'Lydsignaler', en: 'Sound signals' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -4324,6 +4329,347 @@ export const LESSONS = [
               'Is there a risk? Is anyone overtaking? Are you in a narrow channel? Are you two different kinds of vessel? If you are the same, use the rules for two power-driven or two sailing vessels.',
               'The rules only apply to vessels that can see each other. In fog everyone must slow down and take care.',
               'And remember: you must never run into anyone just because you are in the right.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Lydsignaler ----------
+  {
+    id: 'manoevresignaler',
+    lesson: 'lydsignaler',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: -200, z: 1950, heading: 0 },
+    da: { title: 'Når I kan se hinanden', text: 'Signaler for manøvrer, tvivl og overhaling' },
+    en: { title: 'When you can see each other', text: 'Signals for manoeuvres, doubt and overtaking' },
+    steps: [
+      {
+        cards: [
+          {
+            signals: ['s', 'l'],
+            da: { title: 'Kort og lang tone', text: [
+              'Skibe taler sammen med hornet. Der er kun to slags toner: en kort på ca. 1 sekund og en lang på 4 til 6 sekunder.',
+              'Tryk på et billede for at høre signalet. Det kan du også, når lyden i spillet er slået fra.',
+            ], captions: ['Kort', 'Lang'] },
+            en: { title: 'Short and prolonged blasts', text: [
+              'Ships talk to each other with the horn. There are only two kinds of blast: a short one of about 1 second and a prolonged one of 4 to 6 seconds.',
+              'Press a picture to hear the signal. You can do so even when the sound of the game is off.',
+            ], captions: ['Short', 'Prolonged'] },
+          },
+          {
+            signals: ['s', 'ss', 'sss'],
+            da: { title: 'Tre manøvrer', text: [
+              'Én kort: jeg drejer til styrbord. To korte: jeg drejer til bagbord. Tre korte: min maskine går bak.',
+              'Et motorskib giver signalet, når det kan se et andet skib og manøvrerer for det. Det gælder også en sejlbåd, der går for motor.',
+              'Ved tre korte kan skibet stadig have fart fremad.',
+            ], captions: ['Styrbord', 'Bagbord', 'Bakker'] },
+            en: { title: 'Three manoeuvres', text: [
+              'One short: I am turning to starboard. Two short: I am turning to port. Three short: my engine is going astern.',
+              'A power-driven vessel gives the signal when she can see another vessel and manoeuvres for her. That includes a sailing vessel using her engine.',
+              'With three short blasts the ship may still be moving ahead.',
+            ], captions: ['Starboard', 'Port', 'Astern'] },
+          },
+          {
+            meet: 'poul',
+            view: 'poul',
+            study: false,
+            blow: 's',
+            da: { title: 'Giv signalet', text: ['Poul kommer lige imod dig, så I skal begge dreje til styrbord. Fortæl det med hornet.'],
+              right: 'Rigtigt. Én kort tone: jeg drejer til styrbord.' },
+            en: { title: 'Give the signal', text: ['Poul is coming right towards you, so you must both turn to starboard. Say so with the horn.'],
+              right: 'Correct. One short blast: I am turning to starboard.' },
+          },
+        ],
+      },
+      {
+        until: { meet: 'poul' },
+        da: { goal: 'Drej til styrbord for Poul, og lyt efter svaret' },
+        en: { goal: 'Turn to starboard for Poul and listen for the reply' },
+        cards: [
+          {
+            meet: 'rita',
+            view: 'rita',
+            study: false,
+            da: { title: 'Rita skal vige', text: [
+              'Poul gav også én kort tone, da han drejede til styrbord.',
+              'Nu kommer Rita fra bagbord. Hun skal vige for dig. Hold kurs og fart, og læg mærke til hendes signal.',
+            ] },
+            en: { title: 'Rita must give way', text: [
+              'Poul also gave one short blast when he turned to starboard.',
+              'Now Rita is coming from port. She must give way to you. Keep your course and speed, and notice her signal.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'rita' },
+        da: { goal: 'Hold kurs og fart, og lyt efter Ritas signal' },
+        en: { goal: 'Keep your course and speed, and listen for Rita\'s signal' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Hvad sagde Rita?', text: ['Rita gav én kort tone. Hvad gjorde hun?'],
+              options: ['Drejede til styrbord', 'Drejede til bagbord', 'Bakkede'],
+              why: ['Rigtigt. Så ved du, at hun har set dig og viger.', 'Nej. Det er to korte. Prøv igen.', 'Nej. Det er tre korte. Prøv igen.'] },
+            en: { title: 'What did Rita say?', text: ['Rita gave one short blast. What did she do?'],
+              options: ['Turned to starboard', 'Turned to port', 'Went astern'],
+              why: ['Correct. So you know that she has seen you and is giving way.', 'No. That is two short. Try again.', 'No. That is three short. Try again.'] },
+          },
+          {
+            blow: 'sssss',
+            da: { title: 'Hvis hun ikke viger', text: ['Tænk dig, at Rita bare sejlede videre. Så giver du mindst fem korte og hurtige toner. De betyder: jeg er i tvivl om, hvad du gør.', 'Prøv det med hornet.'],
+              right: 'Rigtigt. Alle skibe må give det signal, også sejlbåde.' },
+            en: { title: 'If she does not give way', text: ['Imagine that Rita just sailed on. Then you give at least five short, rapid blasts. They mean: I am in doubt about what you are doing.', 'Try it with the horn.'],
+              right: 'Correct. Any vessel may give that signal, sailing vessels too.' },
+          },
+          {
+            signals: ['l'],
+            da: { title: 'Hvor du ikke kan se om hjørnet', text: [
+              'Før et sving i et løb, hvor et andet skib kan være skjult, giver du én lang tone.',
+              'Et skib på den anden side, der hører den, svarer med én lang tone.',
+            ] },
+            en: { title: 'Where you cannot see round the corner', text: [
+              'Before a bend in a channel, where another ship may be hidden, you give one prolonged blast.',
+              'A ship on the other side that hears it answers with one prolonged blast.',
+            ] },
+          },
+          {
+            signals: ['lls', 'llss', 'lsls'],
+            da: { title: 'Overhaling i et snævert løb', text: [
+              'Skal skibet foran give plads, spørger du først. To lange og én kort: jeg vil overhale på din styrbord side. To lange og to korte: på din bagbord side.',
+              'Er det i orden, svarer det lang, kort, lang, kort. Er det i tvivl, svarer det med mindst fem korte.',
+            ], captions: ['Styrbord', 'Bagbord', 'I orden'] },
+            en: { title: 'Overtaking in a narrow channel', text: [
+              'If the ship ahead has to make room, you ask first. Two prolonged and one short: I want to overtake on your starboard side. Two prolonged and two short: on your port side.',
+              'If she agrees, she answers prolonged, short, prolonged, short. If she is in doubt, she answers with at least five short blasts.',
+            ], captions: ['Starboard', 'Port', 'Agreed'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'taagesignaler',
+    lesson: 'lydsignaler',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: -200, z: 1560, heading: 180 },
+    da: { title: 'I tåge', text: 'Sejlads i tåge og signalerne, der hører til' },
+    en: { title: 'In fog', text: 'Sailing in fog and its signals' },
+    steps: [
+      {
+        cards: [
+          {
+            fog: 'thick',
+            da: { title: 'Tågen kommer', text: [
+              'Nu kan du kun se et par hundrede meter. Sæt farten ned, og hav motoren klar, så du hurtigt kan stoppe.',
+              'Tænd lanternerne, også om dagen. Hold udkig, og lyt.',
+              'Når skibe ikke kan se hinanden, gælder de almindelige vigeregler ikke. Så skal alle passe på.',
+            ] },
+            en: { title: 'The fog comes', text: [
+              'Now you can only see a couple of hundred metres. Slow down and have the engine ready so that you can stop quickly.',
+              'Switch on the navigation lights, also by day. Keep a look-out and listen.',
+              'When ships cannot see each other, the usual rules for giving way do not apply. Then everyone must take care.',
+            ] },
+          },
+          {
+            signals: ['l', 'll', 'lss'],
+            da: { title: 'Tågesignaler', text: [
+              'Signalet gives mindst hvert andet minut. Én lang: motorskib, der gør fart. To lange: motorskib, der er stoppet, men ikke ligger for anker.',
+              'Én lang og to korte: skib, der ikke bare kan vige. Det er sejlskibe, skibe der fisker eller slæber, og skibe der er begrænset i deres evne til at manøvrere, ikke er under kommando eller er hæmmet af dybgangen.',
+            ], captions: ['Gør fart', 'Stoppet', 'Sejl, fisk, slæb'] },
+            en: { title: 'Fog signals', text: [
+              'The signal is given at least every two minutes. One prolonged: power-driven vessel making way. Two prolonged: power-driven vessel that has stopped but is not at anchor.',
+              'One prolonged and two short: a vessel that cannot easily give way. That is sailing vessels, vessels fishing or towing, and vessels restricted in their ability to manoeuvre, not under command or constrained by their draught.',
+            ], captions: ['Making way', 'Stopped', 'Sail, fish, tow'] },
+          },
+          {
+            blow: 'l',
+            da: { title: 'Dit eget signal', text: ['Du sejler for motor og gør fart. Giv dit tågesignal.', 'En båd under 12 m må nøjes med en anden kraftig lyd, men den skal også høres mindst hvert andet minut.'],
+              right: 'Rigtigt. Én lang tone.' },
+            en: { title: 'Your own signal', text: ['You are under power and making way. Give your fog signal.', 'A boat under 12 m may use another loud sound instead, but it too must be heard at least every two minutes.'],
+              right: 'Correct. One prolonged blast.' },
+          },
+        ],
+      },
+      {
+        until: { kn: [1, 5], hold: 8 },
+        da: { goal: 'Sejl langsomt frem: under 5 knob' },
+        en: { goal: 'Go slowly ahead: under 5 knots' },
+        cards: [
+          {
+            signals: ['lss'],
+            answer: 1,
+            da: { title: 'Et signal foran dig', text: ['Du hører det her signal et sted foran dig. Hvad kan det være?'],
+              options: ['Et motorskib, der gør fart', 'Et skib, der fisker', 'Et skib for anker'],
+              why: ['Nej. Det giver kun én lang tone. Prøv igen.', 'Rigtigt. Det kan også være et sejlskib eller et skib, der slæber.', 'Nej. Det ringer med klokken. Prøv igen.'] },
+            en: { title: 'A signal ahead of you', text: ['You hear this signal somewhere ahead of you. What could it be?'],
+              options: ['A power-driven vessel making way', 'A vessel engaged in fishing', 'A vessel at anchor'],
+              why: ['No. She gives only one prolonged blast. Try again.', 'Correct. It could also be a sailing vessel or a vessel towing.', 'No. She rings her bell. Try again.'] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Hvad gør du?', text: ['Signalet kommer et sted forfra, men du kan ikke se skibet.'],
+              options: ['Sætter farten helt ned og lytter', 'Drejer til bagbord', 'Holder kurs og fart'],
+              why: ['Rigtigt. Sejl kun så hurtigt, at du kan styre, og stop, hvis det er nødvendigt.', 'Nej. Du ved ikke, hvor skibet er, og bagbord skal du helst undgå. Prøv igen.', 'Nej. Den regel gælder kun, når I kan se hinanden. Prøv igen.'] },
+            en: { title: 'What do you do?', text: ['The signal comes from somewhere ahead, but you cannot see the ship.'],
+              options: ['Slow right down and listen', 'Turn to port', 'Keep my course and speed'],
+              why: ['Correct. Go only as fast as you need to steer, and stop if necessary.', 'No. You do not know where the ship is, and turning to port should be avoided. Try again.', 'No. That rule only applies when you can see each other. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { kn: [-1, 2], hold: 4 },
+        da: { goal: 'Sæt farten ned til under 2 knob, og lyt' },
+        en: { goal: 'Slow down to under 2 knots and listen' },
+        cards: [
+          {
+            meet: 'vera',
+            view: 'vera',
+            study: false,
+            da: { title: 'Der er hun', text: [
+              'Vera dukker op af tågen om bagbord. Hun fisker, og derfor gav hun én lang og to korte.',
+              'Nu kan I se hinanden, så vigereglerne gælder igen: du viger for et skib, der fisker.',
+            ] },
+            en: { title: 'There she is', text: [
+              'Vera appears out of the fog to port. She is fishing, and that is why she gave one prolonged and two short blasts.',
+              'Now you can see each other, so the rules for giving way apply again: you give way to a vessel engaged in fishing.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { meet: 'vera' },
+        da: { goal: 'Vig for Vera, og gå agten om hende' },
+        en: { goal: 'Give way to Vera and pass astern of her' },
+        cards: [
+          {
+            signals: ['b', 'bg', 'kkkbkkk'],
+            da: { title: 'Skibe, der ligger stille', text: [
+              'Et skib for anker ringer hurtigt med klokken i ca. 5 sekunder, mindst hvert minut. Er det 100 m eller længere, ringer klokken forude, og derefter lyder en gong agter.',
+              'Et skib på grund gør det samme, men med tre tydelige slag på klokken før og efter.',
+            ], captions: ['Anker', '100 m+', 'På grund'] },
+            en: { title: 'Ships that lie still', text: [
+              'A vessel at anchor rings her bell rapidly for about 5 seconds, at least every minute. If she is 100 m or longer, the bell rings forward and then a gong sounds aft.',
+              'A vessel aground does the same, but with three distinct strokes on the bell before and after.',
+            ], captions: ['Anchor', '100 m+', 'Aground'] },
+          },
+          {
+            signals: ['lsss', 'lssss'],
+            da: { title: 'To mere', text: [
+              'Et skib, der bliver slæbt og har folk om bord, giver én lang og tre korte, lige efter slæbebådens signal.',
+              'En lodsbåd kan give fire korte efter sit almindelige signal.',
+              'Hører du et tågehorn, der lyder uden ophold, er det et nødsignal.',
+            ], captions: ['Slæbes', 'Lodsbåd'] },
+            en: { title: 'Two more', text: [
+              'A vessel being towed with people on board gives one prolonged and three short, right after the tug\'s signal.',
+              'A pilot vessel may give four short blasts after her usual signal.',
+              'If you hear a foghorn sounding without a break, it is a distress signal.',
+            ], captions: ['Towed', 'Pilot vessel'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hvad-hoerer-du',
+    lesson: 'lydsignaler',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -200, z: 1950, heading: 0 },
+    da: { title: 'Hvad hører du?', text: 'Otte signaler at lytte til og svare på' },
+    en: { title: 'What do you hear?', text: 'Eight signals to listen to and answer' },
+    steps: [
+      {
+        cards: [
+          {
+            signals: ['ss'],
+            answer: 1,
+            da: { title: '1. I klart vejr', text: ['Et motorskib i nærheden giver det her signal. Hvad gør det?'],
+              options: ['Drejer til styrbord', 'Drejer til bagbord', 'Bakker'],
+              why: ['Nej. Det er én kort. Prøv igen.', 'Rigtigt. To korte er bagbord.', 'Nej. Det er tre korte. Prøv igen.'] },
+            en: { title: '1. In clear weather', text: ['A power-driven vessel nearby gives this signal. What is she doing?'],
+              options: ['Turning to starboard', 'Turning to port', 'Going astern'],
+              why: ['No. That is one short. Try again.', 'Correct. Two short is port.', 'No. That is three short. Try again.'] },
+          },
+          {
+            signals: ['sssss'],
+            answer: 2,
+            da: { title: '2. I klart vejr', text: ['Du er på vej tæt ind foran en coaster, og den giver det her signal. Hvad mener den?'],
+              options: ['God tur', 'Jeg stopper', 'Jeg er i tvivl om, hvad du gør'],
+              why: ['Nej. Det er en advarsel. Prøv igen.', 'Nej. Prøv igen.', 'Rigtigt. Gør noget tydeligt med det samme.'] },
+            en: { title: '2. In clear weather', text: ['You are heading close in front of a coaster, and she gives this signal. What does she mean?'],
+              options: ['Have a nice trip', 'I am stopping', 'I am in doubt about what you are doing'],
+              why: ['No. It is a warning. Try again.', 'No. Try again.', 'Correct. Do something clear at once.'] },
+          },
+          {
+            signals: ['lls'],
+            answer: 0,
+            da: { title: '3. I et snævert løb', text: ['Et skib agten for dig giver det her signal. Hvad vil det?'],
+              options: ['Overhale på min styrbord side', 'Overhale på min bagbord side', 'Have mig til at stoppe'],
+              why: ['Rigtigt. Den sidste korte tone er som ved et drej: én er styrbord.', 'Nej. Det er to lange og to korte. Prøv igen.', 'Nej. Prøv igen.'] },
+            en: { title: '3. In a narrow channel', text: ['A ship astern of you gives this signal. What does she want?'],
+              options: ['To overtake on my starboard side', 'To overtake on my port side', 'Me to stop'],
+              why: ['Correct. The last short blast is as for a turn: one is starboard.', 'No. That is two prolonged and two short. Try again.', 'No. Try again.'] },
+          },
+          {
+            fog: 'thick',
+            signals: ['ll'],
+            answer: 1,
+            da: { title: '4. I tåge', text: ['Hvad hører du?'],
+              options: ['Motorskib, der gør fart', 'Motorskib, der er stoppet', 'Skib for anker'],
+              why: ['Nej. Det er én lang. Prøv igen.', 'Rigtigt. Det ligger stille, men ikke for anker.', 'Nej. Det bruger klokken. Prøv igen.'] },
+            en: { title: '4. In fog', text: ['What do you hear?'],
+              options: ['Power-driven vessel making way', 'Power-driven vessel, stopped', 'Vessel at anchor'],
+              why: ['No. That is one prolonged. Try again.', 'Correct. She lies still, but not at anchor.', 'No. She uses her bell. Try again.'] },
+          },
+          {
+            signals: ['b'],
+            answer: 2,
+            da: { title: '5. I tåge', text: ['Hvad hører du?'],
+              options: ['Skib på grund', 'Skib, der slæbes', 'Skib for anker'],
+              why: ['Nej. Så er der tre slag før og efter. Prøv igen.', 'Nej. Det giver én lang og tre korte. Prøv igen.', 'Rigtigt. Det er under 100 m, for der er ingen gong.'] },
+            en: { title: '5. In fog', text: ['What do you hear?'],
+              options: ['Vessel aground', 'Vessel being towed', 'Vessel at anchor'],
+              why: ['No. Then there are three strokes before and after. Try again.', 'No. She gives one prolonged and three short. Try again.', 'Correct. She is under 100 m, because there is no gong.'] },
+          },
+          {
+            signals: ['lss', 'lsss'],
+            answer: 0,
+            da: { title: '6. I tåge', text: ['Først hører du det ene signal og lige efter det andet. Hvad er det?'],
+              options: ['Et slæb', 'To sejlbåde', 'En lodsbåd'],
+              why: ['Rigtigt. Først slæbebåden, så skibet, der slæbes. Hold dig langt væk, der er en slæbeline imellem dem.', 'Nej. De giver begge én lang og to korte. Prøv igen.', 'Nej. Den kan give fire korte til sidst. Prøv igen.'], captions: ['Først', 'Så'] },
+            en: { title: '6. In fog', text: ['First you hear one signal and right after it the other. What is it?'],
+              options: ['A tow', 'Two sailing vessels', 'A pilot vessel'],
+              why: ['Correct. First the tug, then the vessel being towed. Keep well away, there is a towline between them.', 'No. They both give one prolonged and two short. Try again.', 'No. She may give four short at the end. Try again.'], captions: ['First', 'Then'] },
+          },
+          {
+            blow: 'l',
+            da: { title: '7. Din tur', text: ['Du er i en sejlbåd på 13 m i tåge. Sejlene er oppe, og motoren trækker båden frem. Hvilket signal giver du?'],
+              right: 'Rigtigt. Når motoren er i brug, er du et motorskib: én lang.' },
+            en: { title: '7. Your turn', text: ['You are in a 13 m sailing boat in fog. The sails are up, and the engine is driving the boat ahead. Which signal do you give?'],
+              right: 'Correct. With the engine in use you are a power-driven vessel: one prolonged.' },
+          },
+          {
+            blow: 'lss',
+            da: { title: '8. Din tur', text: ['Nu slukker du motoren og sejler for sejl alene, stadig i tåge. Hvilket signal giver du?'],
+              right: 'Rigtigt. Én lang og to korte.' },
+            en: { title: '8. Your turn', text: ['Now you switch off the engine and use only the sails, still in fog. Which signal do you give?'],
+              right: 'Correct. One prolonged and two short.' },
+          },
+          {
+            fog: 'none',
+            da: { title: 'Det har du lært', text: [
+              'I klart vejr: én kort er styrbord, to er bagbord, tre er bak, og mindst fem er tvivl.',
+              'I tåge: én lang er motorskib med fart, to lange er stoppet, én lang og to korte er blandt andet sejl og fiskeri. Klokke er anker eller grund.',
+              'Og i tåge: sæt farten ned, lyt, og vær klar til at stoppe.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'In clear weather: one short is starboard, two is port, three is astern, and at least five is doubt.',
+              'In fog: one prolonged is a power-driven vessel making way, two prolonged is stopped, one prolonged and two short is among others sail and fishing. A bell is anchor or aground.',
+              'And in fog: slow down, listen and be ready to stop.',
             ] },
           },
         ],

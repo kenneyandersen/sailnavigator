@@ -40,7 +40,7 @@ export function roomForMeeting(ship, boat, depthAt) {
   });
 }
 
-/** Moves the ship. The result is in ship.meeting.result: 'ok', 'close', 'ahead', 'port', 'moved' or 'slow' (never got past). */
+/** Moves the ship. ship.meeting.turning: it has begun to turn to starboard to keep clear. The result is in ship.meeting.result: 'ok', 'close', 'ahead', 'port', 'moved' or 'slow' (never got past). */
 export function updateMeeting(ship, boat, dt) {
   const m = ship.meeting;
   const { plan, kn } = ship.meet;
@@ -83,10 +83,11 @@ export function updateMeeting(ship, boat, dt) {
     if (!m.acted && !m.yielding && own > lead + 15 && other > 15) speed = (other / (own - lead)) * Math.max(boat.speed, START);
     if (plan === 'yield' && m.state === 'run') {
       if (range < 200) m.yielding = true;
+      if (m.yielding) m.turning = true;
       if (m.yielding && cross * (m.side0 ??= cross) > 0) heading = m.course + 75; // astern of the boat
     }
   } else if (plan === 'headon') {
-    if (range < 190 && along > 0) heading = m.course + 25;
+    if (range < 190 && along > 0) { heading = m.course + 25; m.turning = true; }
   } else if (plan === 'overtake') {
     speed = Math.max(slowest, boat.speed + 3);
     if (Math.abs(cross) < 40 && along > -60) heading = m.course - (range < 150 ? 25 : 0);

@@ -443,7 +443,16 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - **Møderne** (`js/meetings.js`): skibet sættes foran båden, hvor den end er, og tilpasser sin fart, så der er fare, indtil eleven gør noget. Går det galt (for tæt på, foran om, drejet til bagbord, ikke holdt kurs og fart), siger en bemærkning hvorfor, og skibet kommer igen. Er der for lidt plads til land, flyttes båden tilbage til delens start.
   - Pejlingen til skibet vises løbende og er misvisende, som med et håndpejlekompas.
   - "Store skibe først" og "lyst viger for brød" er kun gode råd, ikke regler, og står derfor ikke i lektionen.
-- **Næste lektion** (besluttet 2026-12-30): lydsignaler.
+- **Lydsignaler** (ønsket og bygget 2026-12-30; VSK lektion 3, s. 53–71). Tre dele samme sted:
+  - **Del 1, når I kan se hinanden** (`?lesson=manoevresignaler`): kort og lang tone, én, to og tre korte, fem korte, sving og overhaling i snævert løb. Poul og Rita giver selv én kort tone, når de drejer til styrbord.
+  - **Del 2, i tåge** (`?lesson=taagesignaler`): tågen falder på. Sejl langsomt, lyt, stop, og vig for fiskeskibet Vera, når hun kommer til syne. Tågesignaler, klokke og gong.
+  - **Del 3, hvad hører du?** (`?lesson=hvad-hoerer-du`): otte signaler. Man sejler ikke i denne del.
+  - **Hør signalet:** billedet af et signal afspilles, når man trykker på det, også når spillets lyd er slået fra. Tegnene lyser op, mens de lyder.
+  - **Hornet:** på nogle kort skal eleven selv give signalet ved at holde en knap nede (mus, finger, mellemrum eller Enter). Under 2 sekunder tæller som kort og over 3,5 som lang; midt imellem skal man prøve igen.
+  - Et kort kan bestemme tågen (`fog`), ligesom det kan bestemme dag og nat.
+  - I teksterne hedder det "kort tone" og "lang tone" som i søvejsreglerne, ikke "tone-stød".
+  - Nødsignaler nævnes kun kort (tågehorn uden ophold) og kan blive en lektion for sig.
+- **Næste lektion:** kursretteskemaet, se nedenfor.
 - **Kursretteskema** (ønsket 2026-12-30, ikke bygget; VSK lektion 2, s. 55–73). Kommer efter vigeregler og lydsignaler:
     1. Kursretteskemaet fra søkort til kompas og fra kompas til søkort, først uden strøm og vind.
     2. Strøm og afdrift: styret, sejlet og beholden kurs, og hele skemaet i brug på en rigtig tur.
@@ -556,7 +565,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Motortrekantens udseende**~~ rettet 2026-12-30: keglen på sejlbåden for motor hænger i en line mellem fordækket og masten i stedet for på en pind. Det samme gør ankerkuglen på Terna.
     - **Knapper til bro og sejl på små skærme** (2026-12-30): på en telefon på tværs ligger "Kald broen", speedometeret og knapperne til sejl og reb oven i instrumenterne. Tages, når vi for alvor bygger de dele (broer og sejlbåd).
     - ~~**Misvisning og deviation**~~ bygget 2026-12-30. Se "Lektioner".
-    - ~~**Vigeregler**~~ bygget 2026-12-30 med 4 dele. Næste lektioner: lydsignaler og derefter kursretteskemaet, se "Lektioner".
+    - ~~**Vigeregler**~~ bygget 2026-12-30 med 4 dele. Se "Lektioner".
+    - ~~**Lydsignaler**~~ bygget 2026-12-30 med 3 dele. Næste lektion: kursretteskemaet, se "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".
