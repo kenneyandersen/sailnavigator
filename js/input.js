@@ -15,8 +15,10 @@ function makeSlider(el, axis, onValue, onRelease) {
 
   function valueFrom(e) {
     const r = track.getBoundingClientRect();
-    if (axis === 'y') return clamp(1 - (2 * (e.clientY - r.top)) / r.height, -1, 1);
-    return clamp((2 * (e.clientX - r.left)) / r.width - 1, -1, 1);
+    // The knob stays inside the track (see SLIDER_INSET in hud.js), so full travel ends half a track width from each end.
+    const inset = Math.min(r.width, r.height) / 2;
+    if (axis === 'y') return clamp(1 - (2 * (e.clientY - r.top - inset)) / (r.height - 2 * inset), -1, 1);
+    return clamp((2 * (e.clientX - r.left - inset)) / (r.width - 2 * inset) - 1, -1, 1);
   }
 
   track.addEventListener('pointerdown', (e) => {

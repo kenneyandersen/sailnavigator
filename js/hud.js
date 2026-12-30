@@ -80,6 +80,14 @@ function drawCompass(ctx, w, heading, cardinals) {
   ctx.fill();
 }
 
+// Half the inner width of a slider track: the knob stops here, so it never covers the texts at the ends.
+const SLIDER_INSET = 21;
+
+/** CSS position of a slider knob; f runs from 0 to 1 along the track. */
+function knobPosition(f) {
+  return `calc(${SLIDER_INSET}px + (100% - ${2 * SLIDER_INSET}px) * ${f})`;
+}
+
 export function createHud() {
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -126,8 +134,8 @@ export function createHud() {
   /** compass: { card: compass course for the card (degrees), readout: st.K.dv in whole degrees } */
   function update(now, boat, depth, input, compass) {
     // Knobs follow the controls every frame.
-    el.throttleKnob.style.top = `${(1 - (input.throttle + 1) / 2) * 100}%`;
-    el.rudderKnob.style.left = `${((input.rudder + 1) / 2) * 100}%`;
+    el.throttleKnob.style.top = knobPosition((1 - input.throttle) / 2);
+    el.rudderKnob.style.left = knobPosition((input.rudder + 1) / 2);
 
     const h = compass.card;
     // The compass is hidden in the sighting view; redraw at the right size when it is shown again.
