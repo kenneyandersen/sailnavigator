@@ -534,7 +534,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
     - ~~**Fyr og fyrkarakterer**~~ færdig 2026-12-30 med 6 dele, se "Lektioner".
     - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
-    - **Motortrekantens udseende** (ønsket 2026-12-30, ikke bygget): den sorte kegle med spidsen nedad på sejlbåden for motor (Solvej i "Motor eller sejl") skal se bedre ud. Nu sidder den på en tynd stang foran masten. Formen bygges i `buildDayShapes` i `js/scene.js`, og stedet og størrelsen står i `js/lesson-ships.js`.
+    - **Motortrekantens udseende** (ønsket 2026-12-30, ikke bygget): den sorte kegle med spidsen nedad på sejlbåden for motor (Solvej i "Motor eller sejl") skal se bedre ud. Den er ikke forkert, men det ligner en trekant på en pind, der står på dækket. Forslag: fjern stangen, og hejs keglen i en tynd line mellem fordækket og masten. Det samme gælder ankerkuglen på sejlbåden Terna. Formen bygges i `buildDayShapes` i `js/scene.js`, og stedet og størrelsen står i `js/lesson-ships.js`.
     - **Kurser** (ønsket 2026-12-30): forslag til opdeling under "Lektioner".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
