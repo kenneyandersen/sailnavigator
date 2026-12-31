@@ -897,3 +897,16 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
   .with-schema .lesson-pics, .with-schema .lesson-pics:has(figure:nth-child(3)) { gap: 6px; }
   .with-schema .lesson-pics canvas, .with-schema .lesson-pics:has(figure + figure) canvas { width: 106px; height: 120px; }
 }
+
+/* ---------- Load screen (index.html). The boat rocks only when loading is slow: moving it takes time from building the game ---------- */
+#loading {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 24px; text-align: center; background: #0f1720; transition: opacity 0.35s;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+#loading b { font-size: 24px; }
+#loading p { margin: 0; color: var(--muted); font-size: 16px; }
+.load-boat { transform-origin: 60px 66px; animation: load-rock 2.4s ease-in-out 3s infinite alternate; }
+@keyframes load-rock { 0% { transform: none; } 30% { transform: rotate(-5deg); } 100% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .load-boat { animation: none; } }

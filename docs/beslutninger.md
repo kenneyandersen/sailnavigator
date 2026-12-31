@@ -20,7 +20,7 @@ Et simpelt 3D-spil i browseren, hvor elever i sejladsteori og navigation frit ka
 
 ## Licens
 
-- Besluttet 2026-12-30: privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale (kenneyandersen@outlook.com). Teksten ligger i `LICENSE.md` og kort i README og under "Om spillet" i hovedmenuen.
+- Besluttet 2026-12-30: privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale (sailnavigator@outlook.com; kontaktadressen er ændret 2026-12-31). Teksten ligger i `LICENSE.md` og kort i README og under "Om spillet" i hovedmenuen.
 
 ## Verden
 
@@ -511,6 +511,7 @@ Spor på søkortet, dødregning/bestik, tåge, nat med fyrkarakterer, vinkelfyr,
 - **Højdekurver på land** på søkortet.
 - **Kig til siden** (bygget i trin 9): træk i 3D-billedet for at se rundt om båden; blikket glider tilbage til ligeud efter 2,5 s uden træk.
 - **PWA** (bygget i trin 14): `manifest.webmanifest` (fuld skærm, ikoner i `icons/`, laves med `node tools/icons.mjs`) og `sw.js`, en service worker der henter nyt fra nettet først og kun bruger den gemte kopi uden net. Eleverne får derfor altid den nyeste version, når de er online. Listen over filer og versionen (`CACHE`) i `sw.js` skal opdateres, når der kommer nye filer.
+- **Indlæsning** (2026-12-31): en enkel load-skærm (båd, navn og "Indlæser …") dækker alt, til spillet har tegnet sit første billede, så man ikke ser menuer og instrumenter ligge løst imens. Går indlæsningen galt, eller tager den over 20 sekunder, kommer der en besked og knappen "Prøv igen". Båden gynger først efter 3 sekunder, for bevægelsen tager regnekraft fra selve indlæsningen. Der indlæses kun det, der skal bruges: lektionernes filer hentes først i en lektion (og teksterne, når hovedmenuen er åben), søkort og dybdetal tegnes, første gang et kort vises, og skyerne bygges, når vejret viser dem. Målt på samme computer uden grafikkort: fra ca. 2,5 til ca. 1,7 sekunder.
 
 ## Gå til
 
@@ -573,6 +574,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Misvisning og deviation**~~ bygget 2026-12-30. Se "Lektioner".
     - ~~**Vigeregler**~~ bygget 2026-12-30 med 4 dele. Se "Lektioner".
     - ~~**Lydsignaler**~~ bygget 2026-12-30 med 3 dele. Kursretteskemaet er bygget 2026-12-31 med 4 dele.
+    - ~~**Load-skærm og hurtigere indlæsning**~~ bygget 2026-12-31, se "Indlæsning" under "Ekstra features".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".

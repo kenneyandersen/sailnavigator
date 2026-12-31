@@ -11,7 +11,7 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 
 - Static site only: no backend, no build step, must run from any plain web host. Plain JavaScript ES modules + HTML/CSS. Three.js comes from jsDelivr via the importmap in `index.html`.
 - Keep it small: no model, texture or audio files. Build geometry from primitives in code and compute as much as possible in the browser.
-- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files. Exception: exercise texts live in `js/tasks.js` and lesson texts in `js/lessons.js` (both languages) so the teacher edits them in one place.
+- Danish first, English optional: all visible text goes in `js/i18n.js` (both languages), never hard-coded in other files. Exception: exercise texts live in `js/tasks.js` and lesson texts in `js/lessons.js` (both languages) so the teacher edits them in one place. The load screen's few texts are in `index.html`, as it shows before any script has loaded.
 - Must work on desktop, phone and tablet (touch controls, responsive HUD).
 - Use the teaching terms and conventions from `docs/beslutninger.md` exactly (e.g. beh.K.rv, sejl.K.rv, st.K.rv, st.K.mv, st.K.dv; signs v+ ø−, BB− SB+; IALA region A).
 
@@ -19,6 +19,7 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 
 - World units are metres. x = east, z = south (north is −z), y up, sea level 0. Headings are degrees true, clockwise from north.
 - Pure logic (`terrain.js`, `boat.js`, `marks.js`, `nav.js`, `lights.js`, `traffic.js`, `colregs.js`, `bridge.js`, `noise.js`, `config.js`, `world-data.js`, `lesson-world.js`, `lesson-ships.js`, `meetings.js`, `lessons.js`) has no Three.js or DOM imports, so it can be tested with Node.
+- Load only what is needed at once: files only lessons use are imported in `lessonCode` in `js/main.js` (and preloaded from `index.html`; keep the two lists the same), and heavy things (chart raster, clouds) are built the first time they are shown.
 - Buttons must not jump about: one that comes and goes stands last in its row.
 - Boats are data in `js/config.js`.
 - Hand-placed map features for the default seed live in `js/world-data.js`; marks are placed from them by rules in `js/marks.js`. Use `node tools/mapimage.mjs out.png` (or `--raw`) to see the map from above with a 100 m grid before placing things.

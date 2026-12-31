@@ -99,4 +99,4 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 
 ## Licens
 
-Privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale: skriv til [kenneyandersen@outlook.com](mailto:kenneyandersen@outlook.com). Se [LICENSE.md](LICENSE.md).
+Privat brug og brug til sejladsundervisning i sejlklubber er tilladt. Kommerciel brug, for eksempel i kommercielle sejlskoler, kræver en aftale: skriv til [sailnavigator@outlook.com](mailto:sailnavigator@outlook.com). Se [LICENSE.md](LICENSE.md).

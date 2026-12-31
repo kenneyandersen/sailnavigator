@@ -12,16 +12,18 @@ const MAP_MARGIN = 170; // m around the outermost places on the small chart
 /**
  * places: [{ id, label, x, z }] (viewpoints from js/world-data.js), tasks: TASKS from js/tasks.js
  * (kind: 'lesson' puts one under Lektioner, the rest are under Opgaver).
- * lessons: LESSONS and lessonTitles: LESSON_TITLES from js/lessons.js.
+ * loadLessons() => js/lessons.js (or a promise of it). It is big, so it is not loaded before the menu is open.
  * getChartData() => chart data of the main map, asked for the first time the small chart is drawn.
  * isSolved(id), getBoatKind() => 'motorboat' | 'sailboat', canContinue() => a game is under way.
  */
-export function createMainMenu({ root, places, tasks, lessons, lessonTitles, getChartData, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
+export function createMainMenu({ root, places, tasks, loadLessons, getChartData, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
   const $ = (sel) => root.querySelector(sel);
   const pages = [...root.querySelectorAll('.mm-page')];
   const canvas = $('#mm-map');
   let page = 'home';
-  let lessonNo = Object.keys(lessonTitles)[0]; // the lesson shown on the page 'lesson'
+  let lessons = null; // LESSONS and LESSON_TITLES, once loaded
+  let lessonTitles = null;
+  let lessonNo = null; // the lesson shown on the page 'lesson'
   let placeId = places[0]?.id;
   let boatKind = 'motorboat';
   let view = null;
@@ -35,6 +37,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     $('.mm-panel').classList.toggle('wide', page === 'free');
     $('.mm-panel').scrollTop = 0;
     if (page === 'free') renderFree();
+    if (page === 'lessons') needLessons(); // again, if the network failed the first time
     $('.mm-panel').focus({ preventScroll: true }); // Tab goes on from here
   }
 
@@ -55,6 +58,19 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     return b;
   }
   const taskRow = (task) => row(task.id, words(task).title, words(task).text[0], onTask, icon('tasks'));
+  let asking = false;
+  async function needLessons() {
+    if (lessons || asking) return;
+    asking = true;
+    try {
+      const code = await loadLessons();
+      lessons = code.LESSONS;
+      lessonTitles = code.LESSON_TITLES;
+      lessonNo ??= Object.keys(lessonTitles)[0];
+      renderTasks();
+    } catch (e) { console.warn('The lessons could not be loaded', e); }
+    asking = false;
+  }
   const partsOf = (n) => lessons.filter((l) => l.lesson === n);
   // A row for each lesson; it opens a page where the lesson is started, or one of its parts is picked.
   function lessonRows() {
@@ -80,12 +96,18 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     pick.textContent = t('mm.pickPart');
     $('#mm-lesson').replaceChildren(start, pick, ...parts.map((l) => row(l.id, `${l.part}. ${words(l).title}`, words(l).text, onLesson, lessonIcon(l.id))));
   }
+  function loadingNote() {
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = t('mm.loading');
+    return p;
+  }
   function renderTasks() {
-    renderLesson();
+    if (lessons) renderLesson();
     const review = document.createElement('div');
     review.className = 'mm-label';
     review.textContent = t('mm.review');
-    $('#mm-lessons').replaceChildren(...lessonRows(), review, ...tasks.filter((k) => k.kind === 'lesson').map(taskRow));
+    $('#mm-lessons').replaceChildren(...(lessons ? lessonRows() : [loadingNote()]), review, ...tasks.filter((k) => k.kind === 'lesson').map(taskRow));
     $('#mm-tasks').replaceChildren(...tasks.filter((k) => k.kind !== 'lesson').map(taskRow));
   }
 
@@ -188,6 +210,7 @@ export function createMainMenu({ root, places, tasks, lessons, lessonTitles, get
     root.classList.remove('hidden');
     document.body.classList.add('in-mainmenu');
     show(at);
+    needLessons();
     onOpen();
   }
   function close() {

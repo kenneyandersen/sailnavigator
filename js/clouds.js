@@ -136,43 +136,46 @@ export function buildClouds(seed = 1) {
   };
 
   // Each cloud: a fixed place on the tile (u, v), its own size; shown when its rank < amount × count.
+  // Its shape (from its own seed) is built the first time it is shown, so the game loads faster.
   const cumulus = [];
   for (let i = 0; i < CU_COUNT; i++) {
-    const size = 70 + rand() * 110;
-    const mesh = new THREE.Mesh(clump(rand, cumulusParts(rand, size)), cloudMat());
-    mesh.rotation.y = rand() * Math.PI * 2;
-    group.add(mesh);
-    cumulus.push({ mesh, u: rand() * TILE, v: rand() * TILE, y: CU_BASE + rand() * 80, rank: rand(), grow: 0 });
+    cumulus.push({ mesh: null, seed: rand() * 2 ** 32, u: rand() * TILE, v: rand() * TILE, y: CU_BASE + rand() * 80, rank: rand(), grow: 0 });
+  }
+  function buildCumulus(c) {
+    const r = mulberry32(c.seed);
+    c.mesh = new THREE.Mesh(clump(r, cumulusParts(r, 70 + r() * 110)), cloudMat());
+    c.mesh.rotation.y = r() * Math.PI * 2;
+    group.add(c.mesh);
   }
   const cb = [];
   const shaftMat = new THREE.MeshBasicMaterial({ color: 0x6f7a85, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
   for (let i = 0; i < CB_COUNT; i++) {
-    const size = 260 + rand() * 120;
-    const mesh = new THREE.Mesh(clump(rand, cumulonimbusParts(rand, size), 0xf4f6f8, 0x5d6772), cloudMat());
+    cb.push({ mesh: null, seed: rand() * 2 ** 32, u: rand() * TILE, v: rand() * TILE, size: 260 + rand() * 120, rank: (i + rand()) / CB_COUNT, grow: 0, x: 0, z: 0 });
+  }
+  function buildCumulonimbus(c) {
+    const r = mulberry32(c.seed);
+    c.mesh = new THREE.Mesh(clump(r, cumulonimbusParts(r, c.size), 0xf4f6f8, 0x5d6772), cloudMat());
     // The rain shaft: a cone from the cloud base down to the sea, wider at the bottom.
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.75, size * 1.0, CU_BASE, 20, 1, true), shaftMat);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(c.size * 0.75, c.size * 1.0, CU_BASE, 20, 1, true), shaftMat);
     shaft.position.y = -CU_BASE / 2;
-    mesh.add(shaft);
-    group.add(mesh);
-    cb.push({ mesh, u: rand() * TILE, v: rand() * TILE, size, rank: (i + rand()) / CB_COUNT, grow: 0, x: 0, z: 0 });
+    c.mesh.add(shaft);
+    group.add(c.mesh);
   }
 
   // Stratus: one large layer just under the cumulus base; cirrus: one high, thin, streaky layer.
-  const stTex = noiseTexture(seed + 1, 1, 0.75);
-  stTex.repeat.set(10, 10);
-  const stratus = new THREE.Mesh(
-    new THREE.PlaneGeometry(12000, 12000).rotateX(Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xb2bac2, alphaMap: stTex, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide }),
-  );
-  stratus.position.y = ST_HEIGHT;
-  const ciTex = noiseTexture(seed + 2, 4, 0.45);
-  ciTex.repeat.set(5, 5);
-  const cirrus = new THREE.Mesh(
-    new THREE.PlaneGeometry(16000, 16000).rotateX(Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, alphaMap: ciTex, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide }),
-  );
-  cirrus.position.y = CI_HEIGHT;
-  group.add(stratus, cirrus);
+  // Both are made the first time they are seen: the patterns take a while to work out.
+  function layer(size, height, repeat, color, texture) {
+    texture.repeat.set(repeat, repeat);
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(size, size).rotateX(Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color, alphaMap: texture, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide }),
+    );
+    mesh.position.y = height;
+    group.add(mesh);
+    return mesh;
+  }
+  let stratus = null;
+  let cirrus = null;
 
   let started = false;
   let driftX = 0;
@@ -199,8 +202,15 @@ export function buildClouds(seed = 1) {
     // Clouds grow and shrink slowly when the weather changes, instead of popping in and out
     // (but the first time, the sky is drawn as it is).
     const ease = started ? Math.min(1, dt * 0.2) : 1;
+    // All the clouds of the first sky at once; later, only a few new shapes in each frame.
+    let toBuild = started ? 2 : Infinity;
     started = true;
     for (const c of cumulus) {
+      if (!c.mesh) {
+        if (c.rank >= mix.cu || toBuild <= 0) continue;
+        buildCumulus(c);
+        toBuild--;
+      }
       c.grow += ((c.rank < mix.cu ? 1 : 0) - c.grow) * ease;
       c.mesh.visible = c.grow > 0.02;
       if (!c.mesh.visible) continue;
@@ -209,6 +219,11 @@ export function buildClouds(seed = 1) {
       c.mesh.material.opacity = fade(c.mesh.position.x, c.mesh.position.z, cx, cz, vis);
     }
     for (const c of cb) {
+      if (!c.mesh) {
+        if (c.rank >= mix.cb || toBuild <= 0) continue;
+        buildCumulonimbus(c);
+        toBuild--;
+      }
       c.grow += ((c.rank < mix.cb ? 1 : 0) - c.grow) * (started && ease < 1 ? ease * 0.5 : 1);
       c.mesh.visible = c.grow > 0.02;
       c.x = wrap(c.u + driftX, cx);
@@ -220,16 +235,25 @@ export function buildClouds(seed = 1) {
       // A shower cloud shows below a grey layer too (it reaches down through it).
       c.mesh.material.opacity = fade(c.x, c.z, cx, cz, visibility);
     }
-    stratus.position.x = cx;
-    stratus.position.z = cz;
-    stTex.offset.set(-driftX / 1200, driftZ / 1200);
-    stratus.material.opacity = Math.min(0.97, mix.st * 1.05);
-    // Unlit (seen from below it would be in its own shadow); darker at night.
-    stratus.material.color.setHex(0xb2bac2).multiplyScalar(1 - dark * 0.9);
-    cirrus.position.x = cx;
-    cirrus.position.z = cz;
-    ciTex.offset.set(-driftX / 6000, driftZ / 6000);
-    cirrus.material.opacity = mix.ci * 0.55 * (1 - dark);
+    if (mix.st > 0) stratus ??= layer(12000, ST_HEIGHT, 10, 0xb2bac2, noiseTexture(seed + 1, 1, 0.75));
+    if (stratus) {
+      stratus.visible = mix.st > 0;
+      stratus.position.x = cx;
+      stratus.position.z = cz;
+      stratus.material.alphaMap.offset.set(-driftX / 1200, driftZ / 1200);
+      stratus.material.opacity = Math.min(0.97, mix.st * 1.05);
+      // Unlit (seen from below it would be in its own shadow); darker at night.
+      stratus.material.color.setHex(0xb2bac2).multiplyScalar(1 - dark * 0.9);
+    }
+    const thin = mix.ci * 0.55 * (1 - dark);
+    if (thin > 0) cirrus ??= layer(16000, CI_HEIGHT, 5, 0xffffff, noiseTexture(seed + 2, 4, 0.45));
+    if (cirrus) {
+      cirrus.visible = thin > 0;
+      cirrus.position.x = cx;
+      cirrus.position.z = cz;
+      cirrus.material.alphaMap.offset.set(-driftX / 6000, driftZ / 6000);
+      cirrus.material.opacity = thin;
+    }
   };
 
   /** How hard it rains at (x, z) from the cumulonimbus clouds: 0..1. */

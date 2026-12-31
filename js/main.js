@@ -1,12 +1,6 @@
 import * as THREE from 'three';
 import { WORLD, BOATS } from './config.js';
 import { WORLD_FEATURES } from './world-data.js';
-import { LESSON_WORLD, LESSON_FEATURES } from './lesson-world.js';
-import { createLessonShips } from './lesson-ships.js';
-import { createBinoculars } from './binoculars.js';
-import { LESSONS, LESSON_TITLES, findLesson, nextPart, nextLesson } from './lessons.js';
-import { createLesson } from './lesson.js';
-import { createMarkPictures } from './mark-picture.js';
 import { generateTerrain, findStart } from './terrain.js';
 import { tssAt, tssRemark } from './marks.js';
 import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
@@ -43,8 +37,12 @@ import { waveAmp, waveField, floatPose } from './waves.js';
 
 const params = new URLSearchParams(location.search);
 // ?lesson=<id> opens a lesson (js/lessons.js) on the lesson map, a small world of its own.
-let lessonData = findLesson(params.get('lesson'));
-const world = lessonData ? LESSON_WORLD : WORLD;
+// What only lessons use is loaded only then; index.html asks for the same files early.
+const lessonCode = params.get('lesson')
+  ? Object.assign({}, ...await Promise.all([import('./lessons.js'), import('./lesson-world.js'), import('./lesson-ships.js'), import('./lesson.js'), import('./mark-picture.js'), import('./binoculars.js')]))
+  : null;
+let lessonData = lessonCode?.findLesson(params.get('lesson')) || null;
+const world = lessonData ? lessonCode.LESSON_WORLD : WORLD;
 const seed = (!lessonData && Number.parseInt(params.get('seed'), 10)) || world.seed;
 // It changes when the student sails on into the next part.
 // What a lesson shows on the screen ('compass', 'minimap' ...); everything outside a lesson.
@@ -65,7 +63,7 @@ function loadPage(q) {
 // The clock for remarks, signals etc. (ms): real time, plus what the diagnostics have skipped.
 let skippedMs = 0;
 const gameNow = () => performance.now() + skippedMs;
-const features = lessonData ? LESSON_FEATURES : seed === WORLD.seed ? WORLD_FEATURES : null;
+const features = lessonData ? lessonCode.LESSON_FEATURES : seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ ...world, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 // Mole lights stand where js/harbour.js puts them (on the head of each mole), so they are not moved.
@@ -73,7 +71,7 @@ const landmarks = features ? [...placeLandmarks(terrain, features.landmarks), ..
 const { beacons, lines: leadingLines } = features ? placeBeacons(terrain, features) : { beacons: [], lines: [] };
 const areas = features?.areas || [];
 const sectorLights = features ? placeSectorLights(terrain, features) : [];
-const traffic = lessonData ? createLessonShips() : createTraffic(features?.traffic || []);
+const traffic = lessonData ? lessonCode.createLessonShips() : createTraffic(features?.traffic || []);
 if (lessonData) traffic.show([lessonData.id]);
 const tss = features?.tss || [];
 const bridges = (features?.bridges || []).map(createBridge);
@@ -509,9 +507,12 @@ function pick(item) {
 }
 
 // Charts
+let chartRaster = null;
+let chartSoundings = null;
 const chartData = {
-  raster: buildChartRaster(terrain, 1.75),
-  soundings: buildSoundings(terrain, marks, seed),
+  // The map and the depth figures are made the first time a chart is drawn.
+  get raster() { return (chartRaster ??= buildChartRaster(terrain, 1.75)); },
+  get soundings() { return (chartSoundings ??= buildSoundings(terrain, marks, seed)); },
   marks,
   landmarks,
   harbours: terrain.harbours,
@@ -1074,14 +1075,14 @@ if (lessonData) {
   link.dataset.i18n = 'lesson.copyLink'; // follows the language from here on
   link.textContent = t('lesson.copyLink');
 }
-const binoculars = createBinoculars({ renderer, scene, hemi });
+const binoculars = lessonData ? lessonCode.createBinoculars({ renderer, scene, hemi }) : null;
 let lessonNight = !!lessonData?.night; // what the lesson last asked for
 let skyTurning = false; // night is falling, or day coming
 // Aground, or almost at the edge of the map.
 const noRoom = () => boat.grounded || terrain.toEdge(boat.x, boat.z) < 100;
-const lesson = lessonData ? createLesson({
+const lesson = lessonData ? lessonCode.createLesson({
   lesson: lessonData,
-  picture: createMarkPictures(renderer),
+  picture: lessonCode.createMarkPictures(renderer),
   shipView: (id) => binoculars.look(traffic.ships.find((s) => s.id === id)),
   shipName: (id) => traffic.ships.find((s) => s.id === id).name,
   onStudy: (on) => setWatching(on),
@@ -1105,8 +1106,8 @@ const lesson = lessonData ? createLesson({
     return leadingStatus(l, b.x, b.z).along - Math.hypot(l.end.x - l.start.x, l.end.z - l.start.z);
   },
   onWrong: (text) => showRemark(text, gameNow(), 9000),
-  getNext: nextPart,
-  getNextLesson: nextLesson,
+  getNext: lessonCode.nextPart,
+  getNextLesson: lessonCode.nextLesson,
   onLesson: (id) => loadPage(new URLSearchParams({ lesson: id, lang: getLang() })),
   onPart: (part) => {
     lessonData = part;
@@ -1135,8 +1136,7 @@ const mainMenu = features ? createMainMenu({
   root: document.getElementById('mainmenu'),
   places: WORLD_FEATURES.viewpoints,
   tasks: TASKS,
-  lessons: LESSONS,
-  lessonTitles: LESSON_TITLES,
+  loadLessons: () => lessonCode || import('./lessons.js'),
   getChartData: lessonData ? mainMapChart : () => chartData,
   isSolved: (id) => !!progress[id],
   getBoatKind: () => settings.boat,
@@ -1417,7 +1417,9 @@ function shipSignals(now, fogLevel) {
 }
 
 let frozen = false; // set by the diagnostics
+let framesLeft = 2; // the load screen (index.html) goes when the first picture is on the screen
 function frame() {
+  if (framesLeft && !--framesLeft) window.loadingDone();
   const dt = Math.min(0.05, clock.getDelta());
   step(frozen ? 0 : dt, true);
   requestAnimationFrame(frame);
@@ -1694,7 +1696,7 @@ function step(realDt, draw) {
     sailing: boat.isSailing,
     sailLabel: sailLabel(),
   });
-  if (draw) minimap.render(now);
+  if (draw && !inMenu && shows('minimap')) minimap.render(now);
   if (draw && chartView.isOpen) {
     chartView.render();
     renderChartPos();
@@ -1787,7 +1789,7 @@ function step(realDt, draw) {
   }
   plotting.update();
   if (draw && !chartView.isOpen) {
-    if (binoculars.wanted) {
+    if (binoculars?.wanted) {
       // Seen from on board; the lanterns grow less than the rest, or they would run together.
       const eye = { x: boat.x, y: 3 + heaveNow(), z: boat.z };
       // Only the ship the card is about: another one behind it would only confuse.

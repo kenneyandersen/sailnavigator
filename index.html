@@ -14,8 +14,60 @@
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
   </script>
+  <!-- Asked for at once, so they do not wait for main.js to be read first. -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+  <link rel="modulepreload" href="js/main.js">
+  <script>
+    // In a lesson: also the files only lessons use (the same as lessonCode in js/main.js).
+    if (/[?&]lesson=/.test(location.search)) for (const f of ['lessons', 'lesson-world', 'lesson-ships', 'lesson', 'mark-picture', 'binoculars']) {
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: 'js/' + f + '.js' }));
+    }
+  </script>
 </head>
 <body>
+  <!-- Load screen: covers everything until the game has drawn its first picture (loadingDone, called
+       from js/main.js). Its texts are here, as js/i18n.js is not loaded yet. -->
+  <div id="loading" role="status">
+    <svg viewBox="0 0 120 80" width="150" aria-hidden="true">
+      <g class="load-boat">
+        <path d="M58 8V54H26Z" fill="#eef3f7"/><path d="M63 16V54H88Z" fill="#9fb0bf"/>
+        <path d="M22 58H98L88 70H32Z" fill="#e63946"/>
+      </g>
+      <path d="M2 74q7-6 14.5 0t14.5 0 14.5 0 14.5 0 14.5 0 14.5 0 14.5 0 14.5 0" fill="none" stroke="#2a6f97" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <b>Sail Navigator</b>
+    <p id="loading-text">Indlæser …</p>
+    <button id="loading-retry" class="btn" type="button" hidden>Prøv igen</button>
+  </div>
+  <script>
+    (() => {
+      const el = document.getElementById('loading');
+      const text = document.getElementById('loading-text');
+      const retry = document.getElementById('loading-retry');
+      let lang = new URLSearchParams(location.search).get('lang');
+      try { lang = lang || localStorage.getItem('sailnavigator.lang'); } catch { /* storage unavailable */ }
+      const en = lang === 'en';
+      if (en) { text.textContent = 'Loading …'; retry.textContent = 'Try again'; }
+      retry.addEventListener('click', () => location.reload());
+      let done = false;
+      const trouble = (da, english) => {
+        if (done) return;
+        text.textContent = en ? english : da;
+        retry.hidden = false;
+      };
+      const failed = () => trouble('Spillet kunne ikke indlæses. Tjek forbindelsen, og prøv igen.', 'The game could not be loaded. Check the connection and try again.');
+      window.addEventListener('error', failed);
+      window.addEventListener('unhandledrejection', failed);
+      window.loadingFailed = failed;
+      const slow = setTimeout(() => trouble('Det tager længere tid end normalt …', 'This is taking longer than usual …'), 20000);
+      window.loadingDone = () => {
+        done = true;
+        clearTimeout(slow);
+        el.classList.add('done');
+        setTimeout(() => el.remove(), 400);
+      };
+    })();
+  </script>
   <canvas id="scene"></canvas>
 
   <div id="hud">
@@ -413,7 +465,7 @@
         <p data-i18n="aboutApp"></p>
         <h3 data-i18n="licenceTitle">Licens</h3>
         <p data-i18n="licenceText"></p>
-        <p><span data-i18n="licenceContact"></span> <a href="mailto:kenneyandersen@outlook.com">kenneyandersen@outlook.com</a></p>
+        <p><span data-i18n="licenceContact"></span> <a href="mailto:sailnavigator@outlook.com">sailnavigator@outlook.com</a></p>
         <p class="note">© 2026 Kenney Andersen</p>
         <button id="btn-about-close" class="btn" type="button" data-i18n="close">Luk</button>
       </div>
@@ -428,7 +480,7 @@
     </div>
   </div>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js" onerror="loadingFailed()"></script>
   <script>
     // Installable web app that also works without a network (sw.js).
     if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
