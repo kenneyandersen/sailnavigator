@@ -36,10 +36,14 @@
 //                              bearing: ['oestmoellen']   bearings have been taken of these with the hand compass
 //                              plot: ['oestmoellen']      and drawn on the chart as Pejl.rv; a wrong line is removed again
 //                              fix: 45          an observed position is marked on the chart within 45 m of the boat
+//                              bridge: 'oestersundsbroen'   the boat has gone through that bridge
 //                              onLine: 'kontrol-nord-1'   the boat sails along this båkelinje towards the båker
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg).
 //                              First a big arrow shows how far to turn, until the bow points along it
 //     sector: id               a remark when a vinkelfyr stops being white on the way
+//     keep: { starboard: 'vestersund' }   a remark when the boat is on the port side of that channel on the way, or
+//           { lane: 'cross' }  in a trafikseparering: when it does not cross the lanes at right angles; 'follow': when it does
+//                              not go with the eastbound traffic; 'leave': crosses the westbound lane, free in the other
 //     look: 'solhavn-fyr'      what the eye button keeps in view on the way (the id of a mark, light or båke).
 //                              Otherwise the vinkelfyr, the front båke, the light the cards tell about (inStepWith)
 //                              or the column; false: no button (the student must find it)
@@ -69,6 +73,9 @@
 //     signals: ['s', 'lss']    sound signals to look at and press to hear: s short, l prolonged, b bell, g gong,
 //                              k one stroke on the bell
 //     blow: 'sssss'            the student gives this signal on the horn; da/en has right: the reply when it is right
+//     reply: 'l'               and this signal is heard from a ship further away afterwards
+//     callBridge: 'oestersundsbroen'   that bridge is asked to open when the cards are read; from then on the student has
+//                              the button for it too
 //     night: true / false      night falls, or day comes, with this card, and it stays so
 //     drawings: ['norths:22', 'norths:18,20']   true and magnetic north, and compass north: the angles as drawn;
 //                              'rose:4,2020,12' (4° E in 2020, 12' E a year), 'course:90,4' (course and variation)
@@ -91,7 +98,7 @@
 //     horizon: { flame: 17, eye: 2 }   the student drags a boat until the light comes up over the horizon; da/en has
 //                              under, over and right: the replies. Heights in metres (js/lesson-horizon.js)
 //     drawings: ['lines:transit']   stedlinjer: also 'lines:bearing', 'lines:distance', 'lines:cross,84' (two bearings with
-//                              that angle), 'lines:three'; and 'kiming-table'
+//                              that angle), 'lines:three'; 'kiming-table'; and 'routes:channel', 'routes:tss', 'routes:cross', 'routes:join'
 //     In the texts {pmv} and {prv} are the student's last bearing, and {off} the metres from the boat to the place marked
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
@@ -108,6 +115,7 @@ export const LESSON_TITLES = {
   lydsignaler: { da: 'Lydsignaler', en: 'Sound signals' },
   kursretteskema: { da: 'Kursretteskemaet', en: 'The course correction table' },
   pejling: { da: 'Pejling og stedbestemmelse', en: 'Bearings and finding your position', map: 'coast' },
+  'snaevre-loeb': { da: 'Snævre løb, trafikruter og broer', en: 'Channels, traffic lanes and bridges', map: 'coast' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -5728,6 +5736,427 @@ export const LESSONS = [
               'Two position lines that cross give an observed position. A transit is best, then a bearing, and last a distance.',
               'Pejl.mv is corrected with the variation to Pejl.rv: east plus and west minus.',
               'Choose things that are close and lines that cross at about 90°. Always check the position in another way.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'snaevert-loeb',
+    lesson: 'snaevre-loeb',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: -270, z: 60, heading: 195 },
+    maxKn: 10,
+    da: { title: 'Snævre løb', text: 'Hold til styrbord, og sejl gennem Vestersund.' },
+    en: { title: 'Narrow channels', text: 'Keep to starboard and sail through Vestersund.' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['routes:channel'],
+            da: { title: 'Hold til styrbord', text: [
+              'Foran dig ligger Vestersund, et snævert løb mellem to øer.',
+              'I et snævert løb holder du dig så langt ude i løbets styrbord side, som det er sikkert. Så passerer man hinanden bagbord mod bagbord.',
+            ] },
+            en: { title: 'Keep to starboard', text: [
+              'Ahead of you is Vestersund, a narrow channel between two islands.',
+              'In a narrow channel you keep as far out towards its starboard side as is safe. Then boats pass each other port to port.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Bøjerne på vej ud', text: ['Du sejler ud mod havet. Hvilke bøjer skal du have tæt på om styrbord?'],
+              options: ['De grønne', 'De røde'],
+              why: ['Nej. Grønne bøjer har du om styrbord, når du er for indgående. Prøv igen.', 'Rigtigt. Du er for udgående, så de røde bøjer er på din styrbord side.'] },
+            en: { title: 'The buoys on the way out', text: ['You are sailing out to sea. Which buoys should be close by on your starboard side?'],
+              options: ['The green ones', 'The red ones'],
+              why: ['No. Green buoys are to starboard when you are coming in from the sea. Try again.', 'Correct. You are going out, so the red buoys are on your starboard side.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -318, z: 235, r: 28 },
+        look: false,
+        da: { goal: 'Sejl hen til indsejlingen til Vestersund' },
+        en: { goal: 'Sail to the entrance to Vestersund' },
+        cards: [
+          {
+            signals: ['l'],
+            da: { title: 'Et sving forude', text: [
+              'Løbet drejer længere fremme, og et andet skib kan være skjult bag øen.',
+              'Før sådan et sving giver du én lang tone. Et skib på den anden side svarer med én lang tone.',
+            ] },
+            en: { title: 'A bend ahead', text: [
+              'The channel turns further on, and another ship may be hidden behind the island.',
+              'Before such a bend you give one prolonged blast. A ship on the other side answers with one prolonged blast.',
+            ] },
+          },
+          {
+            blow: 'l',
+            reply: 'l',
+            da: { title: 'Giv signalet', text: ['Fortæl med hornet, at du nærmer dig svinget.'],
+              right: 'Rigtigt. Nogen svarer med én lang tone, så der er et skib på vej imod dig.' },
+            en: { title: 'Give the signal', text: ['Use the horn to tell others that you are approaching the bend.'],
+              right: 'Correct. Someone answers with one prolonged blast, so a ship is coming towards you.' },
+          },
+          {
+            view: 'thea',
+            study: false,
+            da: { title: 'Thea er på vej ind', text: [
+              'Thea er 45 m lang og kan kun sejle sikkert i selve løbet.',
+              'Din båd er under 20 m. Du må ikke gøre det svært for hende at komme igennem. Det gælder også sejlbåde og skibe, der fisker.',
+            ] },
+            en: { title: 'Thea is on her way in', text: [
+              'Thea is 45 m long and can only sail safely in the channel itself.',
+              'Your boat is under 20 m. You must not make it hard for her to get through. This also applies to sailing boats and vessels fishing.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -352, z: 720, r: 30 },
+        look: false,
+        keep: { starboard: 'vestersund' },
+        da: { goal: 'Hold dig i løbets styrbord side, og mød Thea bagbord mod bagbord' },
+        en: { goal: 'Keep to the starboard side of the channel and meet Thea port to port' },
+        cards: [
+          {
+            answer: 2,
+            da: { title: 'Et endnu smallere løb', text: ['To skibe mødes, hvor løbet er så smalt, at de ikke kan passere hinanden sikkert. Hvem venter efter den danske regel?'],
+              options: ['Det mindste skib', 'Det udgående skib', 'Det indgående skib'],
+              why: ['Nej. Størrelsen afgør det ikke. Prøv igen.', 'Nej, det er omvendt. Prøv igen.', 'Rigtigt. Det indgående skib venter, medmindre der gælder en anden regel på stedet.'] },
+            en: { title: 'An even narrower channel', text: ['Two ships meet where the channel is so narrow that they cannot pass each other safely. Which one waits under the Danish rule?'],
+              options: ['The smaller ship', 'The outbound ship', 'The inbound ship'],
+              why: ['No. Size does not decide it. Try again.', 'No, it is the other way round. Try again.', 'Correct. The inbound ship waits, unless another rule applies in that place.'] },
+          },
+          {
+            signals: ['lls', 'llss', 'lsls'],
+            da: { title: 'Overhaling i et snævert løb', text: [
+              'Skal skibet foran give plads, før du kan overhale, spørger du med hornet:',
+              'To lange og én kort: jeg vil overhale på din styrbord side. To lange og to korte: på din bagbord side.',
+              'Lang, kort, lang, kort er svaret ja. Mindst fem korte betyder tvivl. Den, der overhaler, skal stadig holde af vejen.',
+            ] },
+            en: { title: 'Overtaking in a narrow channel', text: [
+              'If the ship ahead must make room before you can overtake, you ask with the horn:',
+              'Two prolonged and one short: I intend to overtake on your starboard side. Two prolonged and two short: on your port side.',
+              'Prolonged, short, prolonged, short is the answer yes. At least five short mean doubt. The one overtaking must still keep clear.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Tid til frokost?', text: ['Du vil gerne holde en pause midt i løbet. Må du ankre her?'],
+              options: ['Nej, find et sted uden for løbet', 'Ja, når jeg viser en sort kugle'],
+              why: ['Rigtigt. Undgå så vidt muligt at ankre i et snævert løb.', 'Nej. Kuglen viser, at du ligger for anker, men du ligger stadig i vejen. Prøv igen.'] },
+            en: { title: 'Time for lunch?', text: ['You would like a break in the middle of the channel. May you anchor here?'],
+              options: ['No, find a place outside the channel', 'Yes, if I show a black ball'],
+              why: ['Correct. Avoid anchoring in a narrow channel if you possibly can.', 'No. The ball shows that you are at anchor, but you are still in the way. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -345, z: 960, r: 30 },
+        look: false,
+        keep: { starboard: 'vestersund' },
+        da: { goal: 'Sejl ud af løbet, stadig i styrbord side' },
+        en: { goal: 'Sail out of the channel, still on the starboard side' },
+        cards: [
+          {
+            da: { title: 'Ude af løbet', text: [
+              'Hold til styrbord, giv plads til skibe, der kun kan sejle i løbet, og giv én lang tone før et sving.',
+              'Du må heller ikke krydse løbet, hvis du kommer i vejen for sådan et skib.',
+            ] },
+            en: { title: 'Out of the channel', text: [
+              'Keep to starboard, make room for ships that can only sail in the channel, and give one prolonged blast before a bend.',
+              'You must not cross the channel either if that puts you in the way of such a ship.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kryds-trafikrute',
+    lesson: 'snaevre-loeb',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: -340, z: 1040, heading: 180 },
+    maxKn: 12,
+    da: { title: 'Kryds en trafikseparering', text: 'Læs den i søkortet, og kom sikkert over.' },
+    en: { title: 'Crossing a separation scheme', text: 'Read it on the chart and get across safely.' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['routes:tss'],
+            da: { title: 'Trafikseparering', text: [
+              'Hvor der er mange store skibe, deler man trafikken op, som på en motorvej. Pilene i søkortet viser retningen i hver trafikrute.',
+              'Mellem ruterne ligger skillezonen. Den holder man sig ude af, medmindre man krydser.',
+              'Mellem kysten og ruterne ligger kysttrafikzonen. Den må du bruge, når båden er under 20 m. Det samme må sejlskibe og skibe, der fisker.',
+            ] },
+            en: { title: 'Separation schemes', text: [
+              'Where there are many large ships, the traffic is divided as on a motorway. The arrows on the chart show the direction in each traffic lane.',
+              'Between the lanes is the separation zone. You keep out of it unless you are crossing.',
+              'Between the coast and the lanes is the inshore traffic zone. You may use it when your boat is under 20 m. So may sailing vessels and vessels fishing.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { chart: true },
+        da: { goal: 'Find trafiksepareringen i søkortet syd for øerne, og luk kortet igen' },
+        en: { goal: 'Find the separation scheme on the chart south of the islands, then close the chart' },
+        cards: [
+          {
+            answer: 1,
+            da: { title: 'Hvilken vej sejler de?', text: ['Du skal mod syd. Hvor kommer skibene fra i den første trafikrute, du møder?'],
+              options: ['Fra styrbord, altså fra vest', 'Fra bagbord, altså fra øst'],
+              why: ['Nej. Se på pilene i den nordlige rute. Prøv igen.', 'Rigtigt. I den nordlige rute sejler de mod vest. I den sydlige rute kommer de fra din styrbord side.'] },
+            en: { title: 'Which way do they go?', text: ['You are heading south. Where do the ships come from in the first lane you meet?'],
+              options: ['From starboard, that is from the west', 'From port, that is from the east'],
+              why: ['No. Look at the arrows in the northern lane. Try again.', 'Correct. In the northern lane they go west. In the southern lane they come from your starboard side.'] },
+          },
+          {
+            drawings: ['routes:cross'],
+            da: { title: 'Vinkelret over', text: [
+              'Undgå at krydse, hvis du kan. Skal du over, så hold stævnen så vinkelret på trafikken som muligt. Her er det styret kurs, der tæller, også når strømmen sætter.',
+              'Så er du hurtigst ude igen, og skibene kan tydeligt se, hvad du gør.',
+              'Du er under 20 m og må ikke være til gene for skibene i ruten. Vent, til der er et godt hul.',
+            ] },
+            en: { title: 'Straight across', text: [
+              'Avoid crossing if you can. If you must cross, point the bow as nearly at right angles to the traffic as you can. It is the heading that counts, even when there is a current.',
+              'That gets you out again fastest, and the ships can clearly see what you are doing.',
+              'You are under 20 m and must not impede the ships in the lane. Wait until there is a good gap.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -340, z: 1450, r: 45 },
+        look: false,
+        keep: { lane: 'cross' },
+        da: { goal: 'Vent på et hul mellem skibene, og sejl lige over' },
+        en: { goal: 'Wait for a gap between the ships and sail straight across' },
+        cards: [
+          {
+            answer: 2,
+            da: { title: 'Strøm på tværs', text: ['Du krydser mod syd, og strømmen sætter dig mod øst. Hvad gør du?'],
+              options: ['Styrer mod vest for at holde en ret linje over bunden', 'Drejer med strømmen', 'Bliver ved med at styre lige på tværs'],
+              why: ['Nej. Så er stævnen ikke vinkelret på trafikken, og du er længere tid i ruten. Prøv igen.', 'Nej. Så sejler du skråt gennem ruten. Prøv igen.', 'Rigtigt. Du driver lidt mod øst, men kommer hurtigst over.'] },
+            en: { title: 'A current across', text: ['You are crossing southwards, and the current sets you to the east. What do you do?'],
+              options: ['Steer to the west to keep a straight line over the ground', 'Turn with the current', 'Keep steering straight across'],
+              why: ['No. Then the bow is not at right angles to the traffic, and you are in the lane for longer. Try again.', 'No. Then you go through the lane at a slant. Try again.', 'Correct. You drift a little to the east but get across fastest.'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'i-trafikruten',
+    lesson: 'snaevre-loeb',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -290, z: 1450, heading: 80 },
+    maxKn: 12,
+    da: { title: 'Sejl i en trafikrute', text: 'Ind under en lille vinkel, med trafikken og ud igen.' },
+    en: { title: 'Sailing in a traffic lane', text: 'In at a small angle, with the traffic, and out again.' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['routes:join'],
+            da: { title: 'Ind i ruten', text: [
+              'Du må gerne sejle i trafikruten, når du ikke er i vejen. Så sejler du samme vej som pilene.',
+              'Normalt sejler man ind og ud ved rutens ender. Gør du det fra siden, skal det være under en så lille vinkel som muligt.',
+              'Den nærmeste rute går mod øst. Hold til i dens sydlige kant, så de store skibe har plads.',
+            ] },
+            en: { title: 'Into the lane', text: [
+              'You may sail in the traffic lane when you are not in the way. Then you go the same way as the arrows.',
+              'Normally you join and leave at the ends of the lane. If you join from the side, do it at as small an angle as you can.',
+              'The nearest lane goes east. Keep near its southern edge so the large ships have room.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 20, z: 1356, r: 22 },
+        look: false,
+        keep: { lane: 'follow' },
+        da: { goal: 'Sejl skråt ind i den østgående rute under en lille vinkel' },
+        en: { goal: 'Join the eastbound lane at a small angle' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Et skib agterfra', text: ['Et stort skib kommer op bag dig i ruten. Hvad gælder?'],
+              options: ['Jeg må ikke være til gene for det, og det skal holde af vejen, når det overhaler', 'Jeg skal altid sejle ud i skillezonen', 'Det må ikke overhale i en trafikrute'],
+              why: ['Rigtigt. Begge dele gælder. Hold til siden i god tid, og hold en rolig kurs.', 'Nej. Skillezonen skal du holde dig ude af. Prøv igen.', 'Nej, det må det gerne. Prøv igen.'] },
+            en: { title: 'A ship from astern', text: ['A large ship is coming up behind you in the lane. What applies?'],
+              options: ['I must not impede it, and it must keep clear when it overtakes', 'I must always go out into the separation zone', 'It may not overtake in a traffic lane'],
+              why: ['Correct. Both apply. Keep to the side in good time and hold a steady course.', 'No. You must keep out of the separation zone. Try again.', 'No, it may. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 310, z: 1356, r: 24 },
+        look: false,
+        keep: { lane: 'follow' },
+        da: { goal: 'Følg trafikken mod øst i rutens sydlige kant' },
+        en: { goal: 'Follow the traffic east along the southern edge of the lane' },
+        cards: [
+          {
+            drawings: ['routes:cross'],
+            da: { title: 'Over mod Østersund', text: [
+              'Du skal nordpå til Østersund. Det er på tværs af begge ruter, så nu gælder reglen om at krydse.',
+              'Se til begge sider. Drej, når der er plads, og sejl lige mod nord.',
+            ] },
+            en: { title: 'Across towards Østersund', text: [
+              'You are going north to Østersund. That is across both lanes, so now the rule for crossing applies.',
+              'Look both ways. Turn when there is room, and sail due north.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 340, z: 1080, r: 40 },
+        look: false,
+        keep: { lane: 'leave' },
+        da: { goal: 'Kryds vinkelret mod nord, når der er plads' },
+        en: { goal: 'Cross at right angles to the north when there is room' },
+        cards: [
+          {
+            answer: 1,
+            da: { title: 'Langs kysten', text: ['Næste gang skal du bare mod øst langs øerne. Hvor sejler du med din båd på under 20 m?'],
+              options: ['I skillezonen, for der er ingen skibe', 'I kysttrafikzonen', 'Mod øst i den nordlige trafikrute'],
+              why: ['Nej. Skillezonen skal du holde dig ude af. Prøv igen.', 'Rigtigt. Der er du fri af de store skibe.', 'Nej. Der sejler skibene mod vest. Prøv igen.'] },
+            en: { title: 'Along the coast', text: ['Next time you are just going east along the islands. Where do you sail in your boat of under 20 m?'],
+              options: ['In the separation zone, as there are no ships there', 'In the inshore traffic zone', 'Eastwards in the northern lane'],
+              why: ['No. You must keep out of the separation zone. Try again.', 'Correct. There you are clear of the large ships.', 'No. The ships go west there. Try again.'] },
+          },
+          {
+            da: { title: 'Dybvandsruter', text: [
+              'I søkortet kan der også stå DW ved en rute. Det er en dybvandsrute til store skibe, der stikker dybt.',
+              'De kan ikke sejle udenom. Hold dig væk fra ruten, hvis du kan.',
+            ] },
+            en: { title: 'Deep-water routes', text: [
+              'On the chart a route may also be marked DW. It is a deep-water route for large ships with a deep draught.',
+              'They cannot go round. Keep away from the route if you can.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'broer',
+    lesson: 'snaevre-loeb',
+    part: 4,
+    show: ['compass', 'minimap'],
+    start: { x: 345, z: 1010, heading: 0 },
+    maxKn: 8,
+    da: { title: 'Passage af broer', text: 'Kald broen, vent på signalet, og sejl igennem.' },
+    en: { title: 'Passing bridges', text: 'Call the bridge, wait for the signal and go through.' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Kan du komme under?', text: [
+              'Over Østersund går en klapbro. I søkortet står dens frihøjde: højden fra vandet op til broen.',
+              'Kend din båds højde over vandet. På en sejlbåd er det hele masten med antenne og lys på toppen.',
+              'Vandstanden ændrer sig, så regn med lidt ekstra plads.',
+            ] },
+            en: { title: 'Can you get under it?', text: [
+              'An opening bridge crosses Østersund. The chart gives its clearance: the height from the water up to the bridge.',
+              'Know the height of your boat above the water. On a sailing boat that is the whole mast, with the aerial and light on top.',
+              'The water level changes, so allow some extra room.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Østersundsbroen', text: ['Broens frihøjde er 3 m. Din båd er 3,5 m høj. Hvad gør du?'],
+              options: ['Sejler langsomt under broen', 'Beder om at få broen åbnet'],
+              why: ['Nej. Båden er en halv meter for høj. Prøv igen.', 'Rigtigt. Kan du komme under, eventuelt med masten nede, kan du ikke kræve, at broen åbner.'] },
+            en: { title: 'Østersundsbroen', text: ['The bridge has a clearance of 3 m. Your boat is 3.5 m high. What do you do?'],
+              options: ['Go slowly under the bridge', 'Ask for the bridge to be opened'],
+              why: ['No. The boat is half a metre too high. Try again.', 'Correct. If you can get under, perhaps with the mast lowered, you cannot demand that the bridge opens.'] },
+          },
+        ],
+      },
+      {
+        at: { x: 345, z: 800, r: 26 },
+        look: false,
+        keep: { starboard: 'oestersund' },
+        da: { goal: 'Sejl mod broen i løbets styrbord side' },
+        en: { goal: 'Sail towards the bridge on the starboard side of the channel' },
+        cards: [
+          {
+            da: { title: 'Kald broen', text: [
+              'Om dagen hejser du flag N, eller nationalflaget, på halv højde og giver én lang og én kort tone. Om natten viser du et hvidt lys forude i stedet for flaget.',
+              'Gør det i god tid, mindst 0,5 sømil før broen. Her på det lille kort er du tættere på.',
+              'Mange broer kaldes i dag på VHF eller telefon, og nogle åbner kun på faste tider. Slå broen op, før du sejler.',
+            ] },
+            en: { title: 'Calling the bridge', text: [
+              'By day you hoist flag N, or the national flag, at half height and give one prolonged and one short blast. At night you show a white light forward instead of the flag.',
+              'Do it in good time, at least 0.5 nautical miles before the bridge. On this small map you are closer.',
+              'Many bridges are now called by VHF or telephone, and some open only at fixed times. Look the bridge up before you sail.',
+            ] },
+          },
+          {
+            drawings: ['lamps:red', 'lamps:red,red', 'lamps:red,red,red'],
+            da: { title: 'Broens lys', captions: ['Forbudt', 'Fra nord eller øst', 'Fra syd eller vest'], text: [
+              'Ét rødt lys: gennemsejling er forbudt.',
+              'To eller tre røde lys, der blinker: broen er ved at åbne. Vent.',
+              'To eller tre faste røde lys: nu må du sejle. To gælder skibe fra nord eller øst, og tre gælder skibe fra syd eller vest.',
+            ] },
+            en: { title: 'The lights on the bridge', captions: ['Prohibited', 'From north or east', 'From south or west'], text: [
+              'One red light: passage is prohibited.',
+              'Two or three flashing red lights: the bridge is about to open. Wait.',
+              'Two or three fixed red lights: now you may go. Two are for ships from the north or east, and three for ships from the south or west.',
+            ] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Dit signal', text: ['Du kommer fra syd. Hvornår må du sejle igennem?'],
+              options: ['Når to faste røde lys er tændt', 'Når tre røde lys blinker', 'Når tre faste røde lys er tændt'],
+              why: ['Nej. To lys gælder dem, der kommer fra nord eller øst. Prøv igen.', 'Nej. Når de blinker, er broen kun ved at åbne. Prøv igen.', 'Rigtigt. Tre faste røde lys gælder skibe fra syd eller vest.'] },
+            en: { title: 'Your signal', text: ['You are coming from the south. When may you go through?'],
+              options: ['When two fixed red lights are on', 'When three red lights are flashing', 'When three fixed red lights are on'],
+              why: ['No. Two lights are for those coming from the north or east. Try again.', 'No. While they flash the bridge is only about to open. Try again.', 'Correct. Three fixed red lights are for ships from the south or west.'] },
+          },
+          {
+            blow: 'ls',
+            callBridge: 'oestersundsbroen',
+            da: { title: 'Bed om at få broen åbnet', text: ['Giv signalet med hornet. Hold derefter god afstand til broen, og vent.'],
+              right: 'Rigtigt. Én lang og én kort. Var svaret én lang tone, kunne broen ikke åbnes.' },
+            en: { title: 'Ask for the bridge to open', text: ['Give the signal with the horn. Then keep well away from the bridge and wait.'],
+              right: 'Correct. One prolonged and one short. If the answer were one prolonged blast, the bridge could not open.' },
+          },
+        ],
+      },
+      {
+        until: { bridge: 'oestersundsbroen' },
+        da: { goal: 'Vent på tre faste røde lys, og sejl så gennem broen' },
+        en: { goal: 'Wait for three fixed red lights, then go through the bridge' },
+        cards: [
+          {
+            answer: 0,
+            da: { title: 'Gennem åbningen', text: ['Åbningen er mærket for indgående. Hvad ser du på hver side, når du kommer fra havet?'],
+              options: ['Rød firkant om bagbord og grøn trekant om styrbord', 'Grøn trekant om bagbord og rød firkant om styrbord'],
+              why: ['Rigtigt. Det er samme farver og former som på bøjerne. Om natten er der et rødt og et grønt lys.', 'Nej. Tænk på bøjerne i en rende. Prøv igen.'] },
+            en: { title: 'Through the opening', text: ['The opening is marked for ships coming in. What do you see on each side when you come from the sea?'],
+              options: ['A red square to port and a green triangle to starboard', 'A green triangle to port and a red square to starboard'],
+              why: ['Correct. The same colours and shapes as on the buoys. At night there is a red light and a green light.', 'No. Think of the buoys in a channel. Try again.'] },
+          },
+          {
+            da: { title: 'Det har du lært', text: [
+              'I et snævert løb holder du til styrbord og giver plads til skibe, der kun kan sejle der.',
+              'En trafikrute følger du i pilenes retning, eller du krydser den vinkelret.',
+              'Ved en bro kender du din højde, kalder i god tid og venter på to eller tre faste røde lys. Inden for 250 m følger du brovagtens anvisninger.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'In a narrow channel you keep to starboard and make room for ships that can only sail there.',
+              'You follow a traffic lane the way the arrows point, or cross it at right angles.',
+              'At a bridge you know your height, call in good time and wait for two or three fixed red lights. Within 250 m you follow the instructions of the bridge guard.',
             ] },
           },
         ],

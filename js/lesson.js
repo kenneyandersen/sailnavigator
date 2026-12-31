@@ -23,11 +23,12 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
  * getNextLesson(lesson) => the first part of the next lesson, or null; onLesson(id) opens it.
  * place(id) => where that mark or landmark stands. moveBoat({ x, z, heading }) for a card with `move`.
+ * askBridge(id) asks that bridge to open, after a card with `callBridge`.
  * onArrive() when the boat reaches the place it sails to, or has done what the step asks.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked, place, moveBoat }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked, place, moveBoat, askBridge }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const sumEl = document.getElementById('lesson-sum');
@@ -50,6 +51,11 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let lastTaken = null; // the last of them: { reading, prv }
   let offBy = 0; // metres from the boat to the observed place the student has marked
   let seenCount = null; // how many bearings and marks there were when the step began
+  let badFor = 0; // seconds the boat has been on the wrong side, or on the wrong course in a traffic lane
+  let bridgeSide = null; // the side of the bridge the boat came from, for a step with `until.bridge`
+  let bridgeMoved = false; // and that it has begun to open
+  let warned = false; // and has been told so
+  let blocking = null; // the ship the boat was in the way of last
   let ready = false; // the work on the chart is right; the step goes on when the chart is closed
   let spotted = false; // the boat has come near a place that is hidden until then (at.near)
   let nearest = Infinity; // how near the boat has been to such a place
@@ -160,7 +166,10 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       if (!blown) optionsEl.replaceChildren(createHorn((on) => { if (on) reply.textContent = ''; sound.horn(on); }, (given) => {
         // Five short blasts are the fewest: more is right too.
         blown = c.blow === 'sssss' ? /^s{5,}$/.test(given) : given === c.blow;
-        if (blown) render(true);
+        if (blown) {
+          render(true);
+          if (c.reply) setTimeout(() => sound.signal(c.reply, 350, 45), 1500); // the answer from a ship further away
+        }
         else reply.textContent = given.includes('?') ? t('lesson.hornBetween') : t('lesson.hornWrong', { given: [...given].map((g) => t(g === 'l' ? 'lesson.long' : 'lesson.short')).join(', ') });
       }));
     }
@@ -274,6 +283,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   }
   function leave() {
     sound.hush();
+    const { callBridge } = cards().find((c) => c.callBridge) || {};
+    if (callBridge) askBridge(callBridge);
     sum = cards().filter((c) => c.schema?.ask).at(-1)?.schema || sum;
     card = -1;
     chosen = null;
@@ -288,6 +299,10 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     rise = null;
     seenCount = null;
     ready = false;
+    badFor = 0;
+    bridgeSide = null;
+    bridgeMoved = false;
+    warned = false;
     spotted = false;
     nearest = Infinity;
     if (step < steps.length - 1) step++;
@@ -367,7 +382,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     turnText.textContent = t(rel < 0 ? 'lesson.turnPort' : 'lesson.turnStarboard');
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
-  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, noRoom, variation, bearings, chart }) {
+  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, noRoom, variation, bearings, chart, bridge }) {
     arrow.classList.add('hidden');
     turnEl.classList.add('hidden');
     if (u.transit) {
@@ -379,6 +394,16 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       return;
     }
     if (u.bearing || u.plot || u.fix) { chartWork(u, boat, { chartOpen, variation, bearings, chart }); return; }
+    if (u.bridge) {
+      const b = bridge(u.bridge);
+      const side = b.sideOf(boat.z);
+      bridgeSide ??= side;
+      if (b.state !== 'closed') bridgeMoved = true;
+      else if (bridgeMoved && side === bridgeSide) { bridgeMoved = false; onWrong(t('lesson.bridgeClosed')); }
+      distEl.textContent = '';
+      if (side !== bridgeSide && Math.abs(boat.z - b.z) > 25) arrive();
+      return;
+    }
     if (u.chart) {
       distEl.textContent = '';
       if (chartOpen) chartSeen = true;
@@ -489,6 +514,31 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (offBy <= u.fix) { ready = true; onWrong(t('lesson.fixRight', { m: offBy })); } else onWrong(t('lesson.fixWrong', { m: Math.round(offBy / 10) * 10 }));
   }
 
+  /** Rules that are watched while the boat sails to a step: `keep` and never being in the way of a ship. */
+  function rules(boat, dt, { fromMiddle, tssAt, impeded }) {
+    const ship = impeded(boat);
+    if (ship && ship !== blocking) onWrong(t('lesson.impede', { name: ship.name }));
+    blocking = ship;
+    const { keep } = steps[step];
+    if (!keep || finished) return;
+    let wrong = null;
+    if (keep.starboard) {
+      // Metres to starboard of the middle of the channel, for a boat going the way this one does.
+      const off = fromMiddle(keep.starboard, boat);
+      if (off !== null && off < -2) wrong = 'lesson.keepStarboard';
+    } else {
+      const at = tssAt(boat.x, boat.z);
+      if (at?.lane && boat.speedKn > 1) {
+        const turn = Math.abs(((boat.heading - at.lane.dir + 540) % 360) - 180);
+        if ((keep.lane === 'cross' || (keep.lane === 'leave' && at.lane.dir === 270)) && Math.abs(turn - 90) > 20) wrong = 'lesson.crossSquare';
+        if (keep.lane === 'follow' && at.lane.dir === 90 && turn > 30) wrong = 'lesson.followLane';
+      }
+    }
+    badFor = wrong ? badFor + dt : 0;
+    if (!wrong) warned = false;
+    else if (badFor > 1.5 && !warned) { warned = true; onWrong(t(wrong)); }
+  }
+
   if (!steps[0].at) arrive();
   else render();
 
@@ -542,6 +592,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       }));
       return blind;
     },
+    /** The student has learned to call the bridge, so the button for it may show. */
+    get mayCallBridge() { return steps.slice(0, finished ? steps.length : step).some((s) => (s.cards || []).some((c) => c.callBridge)); },
     /** The most the boat can do in this part, or null for no limit. */
     get maxKn() { return (!finished && lesson.maxKn) || null; },
     get told() { return card >= 0 && solved() ? this.focus : null; },
@@ -583,6 +635,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
         nearest = Math.min(nearest, d);
         if (!spotted && !astray && nearest < 250 && d > nearest + 40) { astray = true; spotted = true; onWrong(text(steps[step]).miss); }
       }
+      rules(boat, dt, env);
       const { wrong } = steps[step];
       if (wrong && !finished) {
         const inside = [].concat(wrong).find((w) => Math.hypot(w.at.x - boat.x, w.at.z - boat.z) < w.at.r);

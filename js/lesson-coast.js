@@ -35,7 +35,22 @@ export const COAST_FEATURES = {
   shoals: [],
   cables: [],
   areas: [],
-  bridges: [],
+  bridges: [
+    // Frihøjde 3 m: too low for the student's boat (3.5 m).
+    { id: 'oestersundsbroen', name: 'Østersundsbroen', x1: 205, x2: 405, z: 520, openFrom: 304, openTo: 356, clearance: 3, hold: 120 },
+  ],
+  // A straight scheme with traffic keeping to the right: west in the northern lane, east in the southern.
+  // North of it, along the islands, is the kysttrafikzone.
+  tss: [
+    {
+      id: 'tss-kyst', name: 'Trafiksepareringen', buoyage: 90, label: [0, 1268],
+      lanes: [
+        { points: [[1300, 1200], [-1300, 1200]], width: 80 },
+        { points: [[-1300, 1330], [1300, 1330]], width: 80 },
+      ],
+      zones: [[[-1300, 1240], [1300, 1240], [1300, 1290], [-1300, 1290]]],
+    },
+  ],
   marks: [],
   harbours: [],
   towns: [{ name: 'Bugtby', x: -260, z: -850, radius: 130 }],

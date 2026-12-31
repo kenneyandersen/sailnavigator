@@ -147,6 +147,7 @@ export function createDrawing(name) {
   else if (name === 'three-courses') drawThreeCourses(ctx);
   else if (name.startsWith('drift:')) drawDrift(ctx, ...name.slice(6).split(','));
   else if (name.startsWith('lines:')) drawLines(ctx, ...name.slice(6).split(','));
+  else if (name.startsWith('routes:')) drawRoutes(ctx, name.slice(7));
   else if (name === 'kiming-table') drawHorizonTable(ctx);
   else if (name.startsWith('norths:')) drawNorths(ctx, ...numbers);
   else if (name.startsWith('rose:')) drawRose(ctx, ...numbers);
@@ -528,6 +529,59 @@ function drawLines(ctx, kind, angle = 90) {
     return;
   }
   drawVessel(ctx, 'motor', boat.x, boat.y, 0, '#ffffff');
+}
+
+/** From above: 'channel' (two boats keeping to starboard), 'tss' (the parts of a trafikseparering), 'cross' and 'join' (right ways through it). */
+function drawRoutes(ctx, kind) {
+  ctx.fillStyle = '#17466a';
+  ctx.fillRect(0, 0, W, H);
+  if (kind === 'channel') {
+    ctx.fillStyle = '#d9c68a';
+    ctx.fillRect(0, 0, 26, H);
+    ctx.fillRect(W - 26, 0, 26, H);
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = '#8fb8d6';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 0);
+    ctx.lineTo(W / 2, H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    drawVessel(ctx, 'motor', W - 48, 118, 0, '#ffffff');
+    drawVessel(ctx, 'motor', 48, 52, 180, '#ff9d4d');
+    northArrow(ctx, W - 48, 94, 0, 34, '#ffffff');
+    northArrow(ctx, 48, 76, 180, 34, '#ff9d4d');
+    return;
+  }
+  ctx.fillStyle = '#d9c68a';
+  ctx.fillRect(0, 0, W, 16);
+  // The lanes at 54 and 122, with the zone between them.
+  ctx.fillStyle = 'rgba(224, 90, 190, 0.55)';
+  ctx.fillRect(0, 78, W, 20);
+  ctx.strokeStyle = '#e88fd0';
+  ctx.setLineDash([7, 5]);
+  ctx.lineWidth = 1.5;
+  for (const y of [42, 134]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.setLineDash([]);
+  for (const x of [22, 92]) { northArrow(ctx, x + 36, 60, 270, 36, '#f3b6e2'); northArrow(ctx, x, 116, 90, 36, '#f3b6e2'); }
+  if (kind === 'tss') {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    t('routes.names').split('|').forEach((word, i) => ctx.fillText(word, W / 2, [30, 88][i]));
+  }
+  if (kind === 'cross') { northArrow(ctx, W / 2, 150, 0, 122, '#ffffff'); drawVessel(ctx, 'motor', W / 2, 146, 0, '#ffffff'); }
+  if (kind === 'join') {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(14, 160);
+    ctx.quadraticCurveTo(62, 118, 100, 117);
+    ctx.stroke();
+    northArrow(ctx, 98, 117, 90, 36, '#ffffff');
+    drawVessel(ctx, 'motor', 22, 152, 62, '#ffffff');
+  }
 }
 
 /** A few lines of the kimingstabel: height in metres and distance in sømil. */

@@ -1,6 +1,8 @@
 // Afmærkning (IALA region A) placed by rules from the hand-made features in world-data.js.
 // Pure logic: no graphics, so it can be tested with Node.
 
+import { distToPolyline } from './terrain.js';
+
 const STEP = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 // The unsafe side of each cardinal mark: a North cardinal has danger to the south, etc.
 const CARDINAL_UNSAFE = { N: [0, 1], E: [-1, 0], S: [0, -1], W: [1, 0] };
@@ -542,7 +544,14 @@ export function laneEdges(lane, extra = 0) {
 export function tssRemark(schemes, x, z, course) {
   const at = tssAt(schemes, x, z);
   if (!at) return null;
-  if (at.separation) return { key: 'tssSeparation', tss: at.tss };
+  if (at.separation) {
+    // Crossing it at about right angles is allowed: seen against the lane nearest to the boat.
+    const [lane] = at.tss.lanes.map((l) => ({ l, d: distToPolyline(x, z, l.points) })).sort((a, b) => a.d - b.d);
+    const edge = lane.l.points.slice(1).map((p, i) => [lane.l.points[i], p]).sort((a, b) => distToPolyline(x, z, a) - distToPolyline(x, z, b))[0];
+    const dir = (Math.atan2(edge[1][0] - edge[0][0], edge[0][1] - edge[1][1]) * 180) / Math.PI;
+    const across = Math.abs(Math.sin(((course - dir) * Math.PI) / 180)) > Math.sin(Math.PI / 3);
+    return across ? null : { key: 'tssSeparation', tss: at.tss };
+  }
   const off = Math.abs(((course - at.lane.dir + 540) % 360) - 180);
   if (off > 120) return { key: 'tssAgainst', tss: at.tss };
   return null;

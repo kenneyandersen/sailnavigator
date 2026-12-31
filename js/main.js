@@ -658,7 +658,7 @@ let skyFree = false; // in a lesson: may the student choose day or night?
 if (lessonData) {
   const needs = { KeyI: 'markInfo', KeyK: 'schema', KeyP: 'sight' };
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'KeyB' || (e.code === 'KeyN' && !skyFree) || (needs[e.code] && !shows(needs[e.code]))) e.stopPropagation();
+    if ((e.code === 'KeyB' && !lesson?.mayCallBridge) || (e.code === 'KeyN' && !skyFree) || (needs[e.code] && !shows(needs[e.code]))) e.stopPropagation();
   }, true);
 }
 const input = createInput({
@@ -1087,6 +1087,21 @@ const binoculars = lessonData ? lessonCode.createBinoculars({ renderer, scene, h
 let lessonNight = !!lessonData?.night; // what the lesson last asked for
 let skyTurning = false; // night is falling, or day coming
 // Aground, or almost at the edge of the map.
+// Metres to starboard (+) or port (−) of the middle of that channel, the way the boat is going; null outside it.
+function fromMiddle(id, b) {
+  const { points, width } = features.channels.find((c) => c.id === id);
+  let best = null;
+  for (let i = 0; i < points.length - 1; i++) {
+    const [[ax, az], [bx, bz]] = [points[i], points[i + 1]];
+    const d = distToPolyline(b.x, b.z, [points[i], points[i + 1]]);
+    if (best && d >= best.d) continue;
+    const l = Math.hypot(bx - ax, bz - az);
+    const right = ((b.x - ax) * -(bz - az) + (b.z - az) * (bx - ax)) / l;
+    const r = (b.heading * Math.PI) / 180;
+    best = { d, off: right * Math.sign((bx - ax) * Math.sin(r) - (bz - az) * Math.cos(r)) };
+  }
+  return best.d > width / 2 + 5 ? null : best.off;
+}
 const noRoom = () => boat.grounded || terrain.toEdge(boat.x, boat.z) < 100;
 const lesson = lessonData ? lessonCode.createLesson({
   lesson: lessonData,
@@ -1129,6 +1144,7 @@ const lesson = lessonData ? lessonCode.createLesson({
   onArrive: () => { remarkEl.classList.add('hidden'); setTurbo(false); pejling.close(); },
   place: (id) => focusItems.get(id),
   moveBoat: teleport,
+  askBridge: (id) => { const b = bridges.find((n) => n.id === id); b.request(b.sideOf(boat.z), gameNow()); },
   onDone: (part) => markSolved(part.id),
   onMenu: () => mainMenu.open('lesson', lessonData.lesson),
   blocked: () => !!document.querySelector('.overlay:not(.hidden)'),
@@ -1495,6 +1511,8 @@ function step(realDt, draw) {
     const sig = b.signal();
     const lit = !sig.flashing || Math.floor(elapsed * 1.5) % 2 === 0;
     m.signal.forEach((lamp, j) => lamp.material.color.setHex(j < sig.count && lit ? 0xff2020 : 0x3a0a0a));
+    // Which side it came from, so that it does not count as coming the wrong way once it is past the middle.
+    if (!b.inOpening(boat.x, boat.z, 8)) b.boatFrom = b.sideOf(boat.z);
     const result = b.check(boat.x, boat.z, boat.spec.airDraft ?? 3.5);
     if (result !== 'ok') {
       boat.speed = Math.min(0, boat.speed);
@@ -1506,7 +1524,7 @@ function step(realDt, draw) {
       // Back out of the bridge line
       const back = b.sideOf(boat.z) === 'north' ? -1 : 1;
       boat.z = b.z + back * 5.2;
-    } else if (b.inOpening(boat.x, boat.z, 8) && b.state === 'open' && !b.mayPass(b.sideOf(boat.z)) && now > bridgeQuietUntil) {
+    } else if (b.inOpening(boat.x, boat.z, 8) && b.state === 'open' && !b.mayPass(b.boatFrom ?? b.sideOf(boat.z)) && now > bridgeQuietUntil) {
       showRemark(t('bridgeWrongWay', { name: b.name }), now, 4000);
       bridgeQuietUntil = now + 6000;
     }
@@ -1514,7 +1532,7 @@ function step(realDt, draw) {
   // The call button shows when a boat that is too tall for the bridge is near it.
   const nearBridge = bridges.find((b) => (boat.spec.airDraft ?? 3.5) > b.clearance
     && Math.abs(boat.z - b.z) < 500 && boat.x > b.x1 - 100 && boat.x < b.x2 + 100);
-  bridgeBtn.classList.toggle('hidden', !nearBridge);
+  bridgeBtn.classList.toggle('hidden', !nearBridge || (!!lesson && !lesson.mayCallBridge));
   nearestBridge = nearBridge || null;
   // Waves: everything afloat rides on the same waves the water surface is drawn with (js/waves.js).
   // Waves travel with the wind; with no wind a gentle swell from the south-west.
@@ -1625,7 +1643,7 @@ function step(realDt, draw) {
       cruiseSpec = lesson.maxKn ? { ...normalSpec, maxSpeedKn: lesson.maxKn } : normalSpec;
       if (boat.spec === old) boat.spec = cruiseSpec;
     }
-    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), noRoom: noRoom(), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, bearings: pejling.bearings, chart: chartData, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
+    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), noRoom: noRoom(), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, bearings: pejling.bearings, chart: chartData, fromMiddle, bridge: (id) => bridges.find((b) => b.id === id), tssAt: (x, z) => tssAt(tss, x, z), impeded: traffic.impeded, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
     lessonBlind = lesson.blind;
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;

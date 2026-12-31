@@ -7,6 +7,8 @@
 //   shapes    what it shows by day: { at (the top one), list: ['ball', 'diamond', 'cone-down', 'cone-up', 'cylinder'], r, gap }
 //             line: [from, to]: hoisted in a line between these places instead of on a pole
 //   kn, run   the speed and how far it sails (m); none: it lies still
+//   track     [[x, z], ...] it sails along these points at kn, from the metre `from`; loop: begins again at the end, and
+//             sails from the start (otherwise first when a card tells about it)
 //   meet      it is met by the boat (js/meetings.js), so it has no place of its own
 //   fogSignal what it sounds in fog, if it is not a power-driven vessel ('lss', see js/sound.js)
 //   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
@@ -32,7 +34,23 @@ const coasterAnchor = (L) => [...allRound(['white'], [0, 13.4, -L * 0.3], 0), ..
 const coaster = (id, name, colour, meet) => ({ id, name, type: 'coaster', length: 45, beam: 10, colour, meet, aim: { y: 7, h: 24 }, lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] });
 const FROM_STARBOARD = { plan: 'cross', rel: 40, dist: 300, course: 270, kn: [3, 16], cruise: 9 };
 
+// Through traffic in the trafikseparering on the coast map (js/lesson-coast.js), two ships in each lane.
+const LANE_WEST = [[1290, 1200], [-1290, 1200]];
+const LANE_EAST = [[-1290, 1330], [1290, 1330]];
+const through = (id, name, colour, track, from) => ({ ...coaster(id, name, colour), length: 60, track, from, loop: true, kn: 13, lanterns: [masthead(12.8, -13.5), ...coasterSides(60)] });
+
 export const LESSON_SHIPS = {
+  'snaevert-loeb': [
+    { ...coaster('thea', 'Thea', 0x2e5d3a), track: [[-312, 880], [-312, 742], [-367, 563], [-327, 357], [-283, 200], [-190, 20], [-100, -300]], kn: 6 },
+  ],
+  'kryds-trafikrute': [
+    through('atlas-w', 'Nordlys', 0x1f4e79, LANE_WEST, 1350), through('boreas', 'Boreas', 0x7a3b2e, LANE_WEST, 100),
+    through('castor', 'Castor', 0x2e5d3a, LANE_EAST, 300), through('delta', 'Delta', 0x5a4a7a, LANE_EAST, 1600),
+  ],
+  'i-trafikruten': [
+    through('ella', 'Ella', 0x1f4e79, LANE_WEST, 700), through('fortuna', 'Fortuna', 0x7a3b2e, LANE_WEST, 1950),
+    through('gudrun', 'Gudrun', 0x2e5d3a, LANE_EAST, 100), through('hera', 'Hera', 0x5a4a7a, LANE_EAST, 1450),
+  ],
   fare: [
     coaster('mette', 'Mette', 0x7a3b2e, { ...FROM_STARBOARD, plan: 'pass', kn: [3, 20], cruise: 9 }),
     coaster('karen', 'Karen', 0x1f4e79, FROM_STARBOARD),
@@ -142,6 +160,18 @@ const SIZES = {
 const AWAY = 1e6; // where the ships of the other parts wait
 
 /** The same kind of object as createTraffic (js/traffic.js) gives, for the lesson about ships. */
+/** The place and direction `s` metres along a track. */
+function along(track, s) {
+  for (let i = 0; i < track.length - 1; i++) {
+    const [[ax, az], [bx, bz]] = [track[i], track[i + 1]];
+    const l = Math.hypot(bx - ax, bz - az);
+    if (s <= l || i === track.length - 2) return { x: ax + ((bx - ax) * s) / l, z: az + ((bz - az) * s) / l, heading: ((Math.atan2(bx - ax, az - bz) * 180) / Math.PI + 360) % 360 };
+    s -= l;
+  }
+  return null;
+}
+const lengthOf = (track) => track.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - track[i][0], z - track[i][1]), 0);
+
 export function createLessonShips() {
   const ships = Object.entries(LESSON_SHIPS).flatMap(([part, list]) => list.map((s, i) => ({
     ...(VESSEL_TYPES[s.type] || SIZES[s.type]), ...s, part, crossings: [], fishing: false, phase: i / list.length, home: { x: s.x, z: s.z }, speed: 0, sailed: 0, awake: false, away: true, x: AWAY, z: AWAY,
@@ -160,6 +190,11 @@ export function createLessonShips() {
           continue;
         }
         if (here === !s.away) continue;
+        if (s.track) {
+          Object.assign(s, { away: !here, x: AWAY, z: AWAY, sailed: s.from || 0, awake: here && !!s.loop, speed: s.loop ? s.kn * KNOT : 0 });
+          if (here) Object.assign(s, along(s.track, s.sailed));
+          continue;
+        }
         Object.assign(s, { away: !here, x: here ? s.home.x : AWAY, z: here ? s.home.z : AWAY, speed: 0, sailed: 0, awake: false });
       }
     },
@@ -184,6 +219,17 @@ export function createLessonShips() {
       for (const s of ships) {
         if (s.meeting && boat) { updateMeeting(s, boat, dt); continue; }
         if (!s.awake || !s.kn || s.away) continue;
+        if (s.track) {
+          const end = lengthOf(s.track);
+          s.speed += Math.max(-0.5 * dt, Math.min(0.5 * dt, (s.sailed < end ? s.kn * KNOT : 0) - s.speed));
+          s.sailed += s.speed * dt;
+          if (s.loop && s.sailed > end) s.sailed = 0;
+          const at = along(s.track, Math.min(s.sailed, end));
+          // It turns over some metres instead of at once.
+          const left = ((at.heading - s.heading + 540) % 360) - 180;
+          Object.assign(s, { x: at.x, z: at.z, heading: (s.heading + Math.max(-4 * dt, Math.min(4 * dt, left)) + 360) % 360 });
+          continue;
+        }
         // Gently up to speed, and gently to a stop at the end.
         const left = s.run - s.sailed;
         const target = Math.min(s.kn * KNOT, Math.max(0, left) * 0.25);
@@ -194,6 +240,17 @@ export function createLessonShips() {
         s.z -= Math.cos(r) * s.speed * dt;
         s.sailed += s.speed * dt;
       }
+    },
+    /** A ship following a track that has the boat close ahead of it, so it cannot go on safely; or null. */
+    impeded(boat) {
+      return ships.find((s) => {
+        if (s.away || !s.track || s.speed < 1) return false;
+        const r = (s.heading * Math.PI) / 180;
+        const dx = boat.x - s.x;
+        const dz = boat.z - s.z;
+        const ahead = dx * Math.sin(r) - dz * Math.cos(r) - s.length / 2;
+        return ahead > 0 && ahead < s.speed * 16 && Math.abs(dx * Math.cos(r) + dz * Math.sin(r)) < s.beam / 2 + 10;
+      }) || null;
     },
     /** The ship the boat touches, or null. */
     collision(player, playerLength) {

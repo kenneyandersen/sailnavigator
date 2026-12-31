@@ -10,8 +10,9 @@ const PREPARE = 15; // s of flashing before the span lifts
 const LIFT = 8; // s to lift or lower the span
 const HOLD = 45; // s the bridge stays open after the last request
 
-/** bridge data: { id, name, x1, x2, z, openFrom, openTo, clearance } — an east–west bridge at z. */
+/** bridge data: { id, name, x1, x2, z, openFrom, openTo, clearance, hold? } — an east–west bridge at z. */
 export function createBridge(data) {
+  const hold = data.hold ?? HOLD;
   const b = {
     ...data,
     kind: 'bridge',
@@ -40,7 +41,7 @@ export function createBridge(data) {
       b.angle = Math.min(1, b.angle + dt / LIFT);
       if (b.angle >= 1) { b.state = 'open'; b.timer = 0; }
     }
-    if (b.state === 'open' && now - b.lastRequest > HOLD * 1000 && b.timer > HOLD) { b.state = 'closing'; b.timer = 0; }
+    if (b.state === 'open' && now - b.lastRequest > hold * 1000 && b.timer > hold) { b.state = 'closing'; b.timer = 0; }
     if (b.state === 'closing') {
       b.angle = Math.max(0, b.angle - dt / LIFT);
       if (b.angle <= 0) { b.state = 'closed'; b.from = null; b.timer = 0; }

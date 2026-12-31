@@ -591,7 +591,7 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
       }
     }
     if (opts.names !== false) {
-      const p = project(view, -800, 1270);
+      const p = project(view, ...(s.label || [-800, 1270]));
       ctx.font = sized('italic 12px Georgia, serif');
       ctx.fillStyle = 'rgb(160, 20, 125)';
       ctx.textAlign = 'center';

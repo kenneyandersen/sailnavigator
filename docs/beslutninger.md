@@ -356,6 +356,15 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
 - **Eget vejr:** en lektion starter altid i sol og stille vejr med motorbåd, i dagslys eller om natten (`night: true`, kl. 23). Elevens egne indstillinger røres ikke.
 - **Kystkortet** (`js/lesson-coast.js`, 2026-12-31): lektionskort nummer to, så det første ikke bliver for trangt og langsommere at indlæse. En bugt med kendetegn hele vejen rundt (til pejling), to snævre sunde og hav mod syd. En lektion vælger det med `map: 'coast'` i `LESSON_TITLES`. Se det med `node tools/mapimage.mjs ud.png --coast`.
 - **Pejling og stedbestemmelse** (bygget 2026-12-31, 5 dele): stedlinjer og mærke (overét), tag en pejling, krydspejling, kiming og "Find dig selv" efter tåge. Eleven pejler med håndpejlekompasset, regner selv Pejl.rv ud og tegner linjen i søkortet. En forkert linje tages væk igen med en forklaring (glemt misvisning, forkert fortegn eller regnefejl). Fra del 3 er båden ikke vist i søkortet, og det observerede sted skal ligge højst 45 m (del 5: 60 m) fra båden. Kiming øves på et kort, hvor man trækker, til fyret lige dukker op. Rækkefølgen er mærke, pejling, afstand, som i undervisningen.
+- **Snævre løb, trafikruter og broer** (bygget 2026-12-31, 4 dele på kystkortet):
+  1. *Snævre løb*: ud gennem Vestersund i styrbord side, én lang tone før svinget, møde med Thea bagbord mod bagbord, det indgående skib venter (dansk regel), overhalingssignaler.
+  2. *Kryds en trafikseparering*: læs pilene i søkortet, vent på et hul, og kryds vinkelret på styret kurs.
+  3. *Sejl i en trafikrute*: ind under en lille vinkel, med trafikken og ud igen, kysttrafikzone og dybvandsrute (DW).
+  4. *Passage af broer*: frihøjde, én lang og én kort tone, broens røde lys, og først igennem ved tre faste røde lys fra syd.
+  - Bemærkninger undervejs: i den forkerte side af løbet, skråt gennem en trafikrute, mod trafikken, og hvis man er i vejen for et skib (højst 16 sekunders sejlads foran det).
+  - Østersundsbroen har frihøjde 3 m, så motorbåden på 3,5 m skal have den åbnet. Den holder åbent i 2 minutter. Lukker den, før man er igennem, bliver man bedt om at kalde igen.
+  - Kilder: søvejsreglernes regel 9, 10 og 34 og afmærkningsbogen. Signalet til broen og afstandene 0,5 sm og 250 m er fra BEK 961/1992. Det er **ikke bekræftet**, at den stadig gælder (BEK 1457/2013 er nyere).
+- **At krydse skillezonen vinkelret** giver ikke længere en bemærkning, og man får ikke længere "åbnet for trafik fra den anden side", når man er midt under en bro, man gerne må passere (rettet 2026-12-31, også på hovedkortet).
 - **Skemaet bliver stående, mens man sejler** (2026-12-31): når eleven har udfyldt et kursretteskema og skal sejle efter det, står den udregnede st.K.dv i opgavelinjen (`{dv}` i `goal`). På computer og stor tablet ses hele det udfyldte skema også øverst til venstre. På små skærme er der kun plads til tallet.
 - **Teksterne** står i `js/lessons.js` på dansk og engelsk, så underviseren kan rette dem ét sted. `js/lesson.js` viser dem.
 - **Sammenhængende forløb** (ønsket og bygget 2026-12-30): delene i en lektion hænger sammen. Når en del er færdig, står en **gul søjle** ved starten af den næste; sejler eleven derhen, begynder den uden genindlæsning og uden om menuen. Hver del skal derfor slutte tæt på, hvor den næste starter (`start` i `js/lessons.js`). Grøn søjle = næste punkt i delen, gul søjle = næste del.
@@ -578,8 +587,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Vigeregler**~~ bygget 2026-12-30 med 4 dele. Se "Lektioner".
     - ~~**Lydsignaler**~~ bygget 2026-12-30 med 3 dele. Kursretteskemaet er bygget 2026-12-31 med 4 dele.
     - ~~**Pejling, stedbestemmelse og kiming**~~ bygget 2026-12-31 med 5 dele. Se "Lektioner".
-    - **Snævre løb, trafikseparering, trafikruter og broer** (ønsket 2026-12-31, næste): på kystkortet, med Vestersund og Østersund (bro) og en trafikseparering mod syd.
-    - **Bestiksejlads** (ønsket 2026-12-31, derefter): gisset sted og udregning af fart, tid og distance.
+    - ~~**Snævre løb, trafikseparering, trafikruter og broer**~~ bygget 2026-12-31 med 4 dele. Se "Lektioner".
+    - **Bestiksejlads** (ønsket 2026-12-31, næste): gisset sted og udregning af fart, tid og distance.
     - **Vælg kort under "Sejl frit"** (ønsket 2026-12-31): når kystkortet har bro, trafikseparering og skibe, skal man kunne vælge mellem kortene.
     - ~~**Load-skærm og hurtigere indlæsning**~~ bygget 2026-12-31, se "Indlæsning" under "Ekstra features".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
