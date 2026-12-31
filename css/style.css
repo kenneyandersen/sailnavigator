@@ -866,6 +866,13 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
 /* The kursretteskema on a lesson card, to look at or to fill in */
 .fill { border-collapse: collapse; font-size: calc(16px * var(--ts)); font-variant-numeric: tabular-nums; }
 .fill td { padding: 2px 8px 2px 6px; white-space: nowrap; height: 32px; }
+/* The student's own schema while sailing by it. On small screens the goal line has the result. */
+.lesson-sum { position: absolute; left: calc(var(--gutter) + env(safe-area-inset-left)); top: calc(var(--gutter) + env(safe-area-inset-top) + 50px); padding: 6px; font-size: calc(14px * var(--ts)); pointer-events: none; }
+.lesson-sum .fill { border-collapse: collapse; }
+.lesson-sum .fill td { height: 24px; padding-top: 0; padding-bottom: 0; }
+.lesson-sum tr:last-child td:last-child { color: #7ee2a8; }
+body.sighting .lesson-sum { display: none; }
+@media (max-width: 1000px), (max-height: 600px) { .lesson-sum { display: none; } }
 .fill tr.course { background: rgba(255, 255, 255, 0.08); }
 .fill tr.course td:first-child { font-weight: 700; }
 .fill tr:not(.course) td:first-child { padding-left: 16px; }

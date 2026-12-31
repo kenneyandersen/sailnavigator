@@ -4,6 +4,7 @@
 import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 import { createSignalPicture, createHorn } from './signals.js';
 import { createSchemaCard } from './lesson-schema.js';
+import { schemaRows } from './nav.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
@@ -27,6 +28,7 @@ import { createLightPicture, createDrawing } from './light-picture.js';
 export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
+  const sumEl = document.getElementById('lesson-sum');
   const $ = (sel) => cardEl.querySelector(sel);
   let lesson = first; // the part under way
   let { steps } = lesson;
@@ -37,6 +39,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let chosen = null; // the option last chosen in a question
   let blown = false; // the signal the card asks for has been given on the horn
   let fill = null; // the kursretteskema on the card shown (js/lesson-schema.js)
+  let sum = null; // the last kursretteskema the student filled in (its definition), to sail by
   let spotted = false; // the boat has come near a place that is hidden until then (at.near)
   let nearest = Infinity; // how near the boat has been to such a place
   let finished = false; // the part is done
@@ -74,6 +77,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   function render(focus) {
     goalEl.classList.toggle('hidden', card >= 0 || (finished && !following()));
     goalEl.classList.toggle('to-next', finished);
+    sumEl.classList.add('hidden');
     cardEl.classList.toggle('hidden', card < 0);
     goalEl.classList.toggle('studying', !!study);
     goalEl.querySelector('.lesson-study').classList.toggle('hidden', !study);
@@ -86,7 +90,14 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (card < 0) {
       const next = following();
       if (next) goalEl.querySelector('.lesson-goal-text').textContent = t('lesson.toNext', { n: next.part, title: text(next).title });
-      else if (!finished) goalEl.querySelector('.lesson-goal-text').textContent = text(steps[step]).goal;
+      else if (!finished) {
+        // {dv} in a goal: the student's own result, so it need not be remembered while sailing.
+        const { goal } = text(steps[step]);
+        const useSum = !!sum && goal.includes('{dv}');
+        goalEl.querySelector('.lesson-goal-text').textContent = useSum ? goal.replace('{dv}', String(schemaRows(sum).at(-1).value).padStart(3, '0')) : goal;
+        sumEl.classList.toggle('hidden', !useSum);
+        if (useSum) sumEl.replaceChildren(createSchemaCard({ ...sum, ask: false }).el);
+      }
       return;
     }
     const c = cards()[card];
@@ -243,6 +254,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   }
   function leave() {
     sound.hush();
+    sum = cards().filter((c) => c.schema?.ask).at(-1)?.schema || sum;
     card = -1;
     chosen = null;
     astray = false;

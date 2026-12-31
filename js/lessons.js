@@ -75,6 +75,7 @@
 //                              lights one above the other, and day shapes one above the other
 //                              'three-courses' (styret, sejlet and beholden kurs) and 'drift:90,180,0,sides' (a boat on 090°, the
 //                              current going to 180°, the wind from 0°; leave one empty to have only the other; sides names BB and SB)
+//     A goal with {dv} shows the last line of the schema the student filled in just before.
 //     schema: { start: 270, mv: 4, current: 6, leeway: 5, ask: true }   a kursretteskema (js/lesson-schema.js) from the
 //                              chart to the compass, or up: true from the compass to the chart. start: the first course.
 //                              mv: Ø +. current, leeway: the side they come in from, SB + and BB − (none: only the lines from
@@ -4748,8 +4749,8 @@ export const LESSONS = [
           { course: 270, da: 'Kompasset viser den kurs, der står i søkortet. Styr det tal, der stod nederst i skemaet.', en: 'The compass shows the course from the chart. Steer the number at the bottom of the table.' },
           { course: 266, da: 'Det er st.K.mv. Du mangler at rette for deviationen.', en: 'That is st.K.mv. You still have to correct for the deviation.' },
         ] },
-        da: { goal: 'Sejl 270° i søkortet: styr st.K.dv fra dit skema' },
-        en: { goal: 'Sail 270° on the chart: steer st.K.dv from your table' },
+        da: { goal: 'Sejl 270° i søkortet: styr st.K.dv {dv}° fra dit skema' },
+        en: { goal: 'Sail 270° on the chart: steer st.K.dv {dv}° from your table' },
         cards: [
           {
             da: { title: 'Lige mod vest', text: [
@@ -4793,8 +4794,8 @@ export const LESSONS = [
           { course: 185, da: 'Det er st.K.mv. Du mangler at rette for deviationen, 4° Ø.', en: 'That is st.K.mv. You still have to correct for the deviation, 4° E.' },
           { course: 197, da: 'Du har lagt til. Fra søkort til kompas er ø minus.', en: 'You have added. From chart to compass, E is minus.' },
         ] },
-        da: { goal: 'Sejl 189° i søkortet: styr st.K.dv fra dit skema' },
-        en: { goal: 'Sail 189° on the chart: steer st.K.dv from your table' },
+        da: { goal: 'Sejl 189° i søkortet: styr st.K.dv {dv}° fra dit skema' },
+        en: { goal: 'Sail 189° on the chart: steer st.K.dv {dv}° from your table' },
         cards: [
           {
             schema: { start: 189, mv: 4 },
@@ -5145,8 +5146,8 @@ export const LESSONS = [
       },
       {
         at: { x: -270, z: 1950, r: 26, near: 85 },
-        da: { goal: 'Fuld gas. Styr st.K.dv fra dit skema (beh.K.rv 270°)', miss: 'Du er sejlet forbi søjlen. Kursen passede ikke helt. Nu kan søjlen ses, så vend om, og sejl hen til den.' },
-        en: { goal: 'Full throttle. Steer st.K.dv from your table (beh.K.rv 270°)', miss: 'You have sailed past the column. The course was not quite right. The column can be seen now, so turn round and sail to it.' },
+        da: { goal: 'Fuld gas. Styr st.K.dv {dv}° fra dit skema (beh.K.rv 270°)', miss: 'Du er sejlet forbi søjlen. Kursen passede ikke helt. Nu kan søjlen ses, så vend om, og sejl hen til den.' },
+        en: { goal: 'Full throttle. Steer st.K.dv {dv}° from your table (beh.K.rv 270°)', miss: 'You have sailed past the column. The course was not quite right. The column can be seen now, so turn round and sail to it.' },
         cards: [
           {
             da: { title: 'Fundet', text: [
@@ -5172,8 +5173,8 @@ export const LESSONS = [
       },
       {
         at: { x: 206, z: 2225, r: 26, near: 85 },
-        da: { goal: 'Fuld gas. Styr st.K.dv fra dit skema (beh.K.rv 120°)', miss: 'Du er sejlet forbi søjlen. Kursen passede ikke helt. Nu kan søjlen ses, så vend om, og sejl hen til den.' },
-        en: { goal: 'Full throttle. Steer st.K.dv from your table (beh.K.rv 120°)', miss: 'You have sailed past the column. The course was not quite right. The column can be seen now, so turn round and sail to it.' },
+        da: { goal: 'Fuld gas. Styr st.K.dv {dv}° fra dit skema (beh.K.rv 120°)', miss: 'Du er sejlet forbi søjlen. Kursen passede ikke helt. Nu kan søjlen ses, så vend om, og sejl hen til den.' },
+        en: { goal: 'Full throttle. Steer st.K.dv {dv}° from your table (beh.K.rv 120°)', miss: 'You have sailed past the column. The course was not quite right. The column can be seen now, so turn round and sail to it.' },
         cards: [
           {
             da: { title: 'Også den', text: [
