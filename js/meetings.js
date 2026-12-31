@@ -44,19 +44,20 @@ export function roomForMeeting(ship, boat, depthAt) {
 
 /** Moves the ship. ship.meeting.turning: it has begun to turn to starboard to keep clear. The result is in ship.meeting.result: 'ok', 'close', 'ahead', 'port', 'moved' or 'slow' (never got past). */
 export function updateMeeting(ship, boat, dt) {
-  let m = ship.meeting;
+  const m = ship.meeting;
   const { plan, kn, cruise = kn[0], accel = 0.8 } = ship.meet;
   const [slowest, fastest] = kn.map((k) => k * KNOT);
   const fresh = ship.speed === 0;
+  // The ship is never moved once it sails: a student who gives way at once must not find it ahead again.
   if (m.state === 'begin') {
-    // The student is judged from when the boat is under way on a steady course.
+    if (boat.speed >= START) m.state = 'run';
+    else if (Math.abs(turnOf(m.heading, boat.heading)) > 12) m.acted = true;
+  }
+  // The course to keep is the one the boat steadies on in the first seconds.
+  if ((plan === 'yield' || plan === 'overtake') && m.steady < 1 && m.t < 6) {
     m.steady = boat.speed >= START && Math.abs(turnOf(m.seen, boat.heading)) < 2 * dt ? m.steady + dt : 0;
     m.seen = boat.heading;
-    if (m.steady > 1) {
-      // The student has turned since the ship was placed: begin from the new heading.
-      if (Math.abs(turnOf(m.heading, boat.heading)) > 8) { const { speed } = ship; placeMeeting(ship, boat); ship.speed = speed; m = ship.meeting; }
-      m.state = 'run';
-    }
+    m.heading = boat.heading;
   }
   const u = dirOf(ship.heading);
   const b = dirOf(boat.heading);

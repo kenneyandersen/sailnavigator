@@ -29,6 +29,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   const $ = (sel) => cardEl.querySelector(sel);
   let lesson = first; // the part under way
   let { steps } = lesson;
+  let again = null; // a meeting went wrong: { t, steady, heading } until the ship comes again
   const text = (o) => o[getLang()] || o.da;
   let step = 0; // the step the boat is on its way to, or whose cards are shown
   let card = -1; // the card shown, −1 while sailing
@@ -221,6 +222,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     held = 0;
     slipFor = 0;
     chartSeen = false;
+    again = null;
     if (step < steps.length - 1) step++;
     else finished = true;
     document.activeElement?.blur(); // the arrow keys steer again
@@ -312,12 +314,23 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       return;
     }
     if (u.meet) {
+      if (again) {
+        // The ship comes again when the boat has stopped turning, so it is placed ahead of the course that is sailed.
+        again.t += dt;
+        again.steady = Math.abs(((boat.heading - again.heading + 540) % 360) - 180) < 2 * dt ? again.steady + dt : 0;
+        again.heading = boat.heading;
+        distEl.textContent = '';
+        if (again.steady < 1 && again.t < 10) return;
+        again = null;
+        if (placeShip(u.meet)) onWrong(t('lesson.movedBack'));
+        return;
+      }
       const { result, bearing, range } = meeting(u.meet);
       // Taken with the hand compass, so it is misvisende.
       distEl.textContent = t('lesson.bearing', { bearing: String(Math.round(bearing - variation + 360) % 360).padStart(3, '0'), range: Math.round(range / 10) * 10 });
       if (result === 'ok') arrive();
       else if (!result && noRoom) { placeShip(u.meet); onWrong(t('lesson.movedBack')); }
-      else if (result) { const moved = placeShip(u.meet); onWrong(`${t(`lesson.meet.${result}`)}${moved ? ` ${t('lesson.movedBack')}` : ''}`); }
+      else if (result) { onWrong(t(`lesson.meet.${result}`)); again = { t: 0, steady: 0, heading: boat.heading }; }
       return;
     }
     if (u.onLine) {
