@@ -367,6 +367,7 @@ export function createDebug(game) {
     /** Closes the main menu. */
     play: () => game.closeMainMenu(),
     chart: (open = true) => game.openChart(open),
+    chartPoint: (sx, sy) => game.chartPoint(sx, sy), // world [x, z] at a point on the open chart
     /** Lessons: presses the main button of the card, or option n (from 0) of a question. */
     card(n) {
       const sel = n === undefined ? '#lesson-card .lesson-buttons .primary' : `#lesson-card .lesson-options button:nth-child(${n + 1})`;

@@ -296,6 +296,10 @@ export function createPejling({ boat, getVariation, getSelfCalc = () => false, i
 
   return {
     state,
+    bearings,
+    close: () => { if (state.active) setActive(false); },
+    /** A new part of a lesson begins with an empty list and chart. */
+    clear() { $('btn-clear-bearings').click(); },
     toggle: () => setActive(!state.active),
     /** Show the list next to the chart too. */
     chartOpened(open) {

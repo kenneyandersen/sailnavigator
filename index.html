@@ -19,7 +19,7 @@
   <link rel="modulepreload" href="js/main.js">
   <script>
     // In a lesson: also the files only lessons use (the same as lessonCode in js/main.js).
-    if (/[?&]lesson=/.test(location.search)) for (const f of ['lessons', 'lesson-world', 'lesson-ships', 'lesson', 'mark-picture', 'binoculars']) {
+    if (/[?&]lesson=/.test(location.search)) for (const f of ['lessons', 'lesson-world', 'lesson-coast', 'lesson-ships', 'lesson', 'mark-picture', 'binoculars']) {
       document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: 'js/' + f + '.js' }));
     }
   </script>

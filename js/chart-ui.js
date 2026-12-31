@@ -52,7 +52,7 @@ export function printChart(data, bounds, geoFns, extraOpts = {}) {
  * point (sx, sy) within the canvas; used for "Teleportér hertil".
  * onDraw(ctx, view) draws on top; onTap(view, sx, sy) returns true when it has used the tap (js/debug.js).
  */
-export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer, onContext, onDraw, onTap }) {
+export function createChartView({ overlay, canvas, data, getBoat, getCentre, onPick, onOpenChange, drawOpts, geoFns, onPointer, onContext, onDraw, onTap, getSpan }) {
   const view = { cx: 0, cz: 0, scale: 0.6, rot: 0, w: 1, h: 1 };
   let open = false;
   let pickHandler = null; // set while the student picks the object for a pejlelinje
@@ -168,8 +168,9 @@ export function createChartView({ overlay, canvas, data, getBoat, getCentre, onP
       open = true;
       overlay.classList.remove('hidden');
       const { w, h } = fitCanvas(canvas);
-      view.scale = clampScale(Math.min(w, h) / 900);
-      centreOnBoat();
+      const span = getSpan?.(); // { x, z, w, h }: show this much of the map instead, in metres
+      view.scale = clampScale(span ? Math.min(w / span.w, h / span.h) : Math.min(w, h) / 900);
+      if (span) { view.cx = span.x; view.cz = span.z; } else centreOnBoat();
       render();
       if (onOpenChange) onOpenChange(true);
     },

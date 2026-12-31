@@ -39,10 +39,11 @@ const params = new URLSearchParams(location.search);
 // ?lesson=<id> opens a lesson (js/lessons.js) on the lesson map, a small world of its own.
 // What only lessons use is loaded only then; index.html asks for the same files early.
 const lessonCode = params.get('lesson')
-  ? Object.assign({}, ...await Promise.all([import('./lessons.js'), import('./lesson-world.js'), import('./lesson-ships.js'), import('./lesson.js'), import('./mark-picture.js'), import('./binoculars.js')]))
+  ? Object.assign({}, ...await Promise.all([import('./lessons.js'), import('./lesson-world.js'), import('./lesson-coast.js'), import('./lesson-ships.js'), import('./lesson.js'), import('./mark-picture.js'), import('./binoculars.js')]))
   : null;
 let lessonData = lessonCode?.findLesson(params.get('lesson')) || null;
-const world = lessonData ? lessonCode.LESSON_WORLD : WORLD;
+const onCoast = lessonData && lessonCode.LESSON_TITLES[lessonData.lesson].map === 'coast'; // the second lesson map
+const world = onCoast ? lessonCode.COAST_WORLD : lessonData ? lessonCode.LESSON_WORLD : WORLD;
 const seed = (!lessonData && Number.parseInt(params.get('seed'), 10)) || world.seed;
 // It changes when the student sails on into the next part.
 // What a lesson shows on the screen ('compass', 'minimap' ...); everything outside a lesson.
@@ -63,7 +64,7 @@ function loadPage(q) {
 // The clock for remarks, signals etc. (ms): real time, plus what the diagnostics have skipped.
 let skippedMs = 0;
 const gameNow = () => performance.now() + skippedMs;
-const features = lessonData ? lessonCode.LESSON_FEATURES : seed === WORLD.seed ? WORLD_FEATURES : null;
+const features = onCoast ? lessonCode.COAST_FEATURES : lessonData ? lessonCode.LESSON_FEATURES : seed === WORLD.seed ? WORLD_FEATURES : null;
 const terrain = generateTerrain({ ...world, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 // Mole lights stand where js/harbour.js puts them (on the head of each mole), so they are not moved.
@@ -314,6 +315,7 @@ for (const lm of landmarks) {
   }
   group.position.set(lm.x, lm.base ?? Math.max(0.2, ground) - 0.3, lm.z);
   if (lm.base === undefined) group.rotation.y = (lm.x * 0.013 + lm.z * 0.007) % Math.PI;
+  if (lm.scale) group.scale.setScalar(lm.scale);
   group.userData = { item: lm };
   scene.add(group);
   pickables.push(group);
@@ -347,7 +349,7 @@ for (const line of leadingLines) {
 
 // Forest and towns, kept clear of landmarks, beacons and towers.
 const scenery = buildScenery(terrain, seed, features?.towns || [], [
-  ...landmarks.map((l) => ({ x: l.x, z: l.z, r: 22 })),
+  ...landmarks.map((l) => ({ x: l.x, z: l.z, r: 22 * (l.scale || 1) })),
   ...beacons.map((b) => ({ x: b.x, z: b.z, r: 14 })),
   // ... and the view along each båkelinje, from the water to the rear beacon.
   ...leadingLines.flatMap(({ front, rear, dir }) => {
@@ -560,17 +562,22 @@ const geoFns = {
   fmtLat: (v) => fmtLat(v).replace(/,00'|\.00'/, "'"),
   fmtLon: (v) => fmtLon(v).replace(/,00'|\.00'/, "'"),
 };
+// The boat is not to be seen on the chart: in bestiksejlads, and where a lesson says so.
+let lessonBlind = false;
+const blindChart = () => settings.bestik || lessonBlind;
+// Where the charts are centred then: the student's own place, but never where a lesson's boat really is.
+const chartCentre = () => (lessonBlind ? chartData.userMarks.filter((m) => m.type === 'obs').at(-1) || features.chartCentre || { x: 0, z: 0 } : plotting && plotting.minimapCentre());
 const chartPosEl = document.getElementById('chart-pos');
 let cursorPos = null;
 function renderChartPos() {
   const parts = [];
-  if (!settings.bestik) parts.push(`${t('posBoat')}: ${fmtPos(boat.x, boat.z)}`);
+  if (!blindChart()) parts.push(`${t('posBoat')}: ${fmtPos(boat.x, boat.z)}`);
   if (cursorPos) parts.push(`${t('posCursor')}: ${fmtPos(cursorPos[0], cursorPos[1])}`);
   chartPosEl.textContent = parts.join('   ');
 }
 const chartDrawOpts = () => ({
   ...flowOpts(),
-  showTrack: !settings.bestik || chartData.facitOn,
+  showTrack: !blindChart() || chartData.facitOn,
   trackTo: { x: boat.x, z: boat.z },
   markLabel: (m) => (m.type === 'wp' ? `WP${m.n}` : t('markLabel', { time: m.time, log: formatNumber(m.log, 2) })),
 });
@@ -580,7 +587,8 @@ const chartView = createChartView({
   canvas: document.getElementById('chart-canvas'),
   data: chartData,
   getBoat: boatIfAllowed,
-  getCentre: () => plotting && plotting.minimapCentre(),
+  getCentre: chartCentre,
+  getSpan: () => (lessonData && shows('chartTools') && features.chartSpan) || null,
   drawOpts: chartDrawOpts,
   geoFns,
   onPointer: (x, z) => { cursorPos = [x, z]; },
@@ -619,7 +627,7 @@ const minimap = createMinimap({
   canvas: document.getElementById('minimap-canvas'),
   data: chartData,
   getBoat: boatIfAllowed,
-  getCentre: () => plotting && plotting.minimapCentre(),
+  getCentre: chartCentre,
   getHeading: () => boat.heading,
   drawOpts: () => ({ ...chartDrawOpts(), flowCompact: true }),
   onTap: () => chartView.open(),
@@ -794,7 +802,7 @@ renderSchemaShown();
 pejling = createPejling({
   boat,
   getVariation: () => settings.variation,
-  getSelfCalc: () => settings.bearingSelfCalc,
+  getSelfCalc: () => !!lessonData || settings.bearingSelfCalc, // in the lessons the student always works out Pejl.rv
   items: [...marks, ...landmarks, ...beacons, ...sectorLights],
   chartView,
   chartData,
@@ -862,7 +870,7 @@ plotting = createPlotting({
   chartView,
   chartData,
   getClock: () => gameClock(),
-  isBestik: () => settings.bestik,
+  isBestik: blindChart,
 });
 if (window.matchMedia('(max-height: 500px)').matches) document.getElementById('schema').classList.add('collapsed');
 
@@ -1112,11 +1120,15 @@ const lesson = lessonData ? lessonCode.createLesson({
   onPart: (part) => {
     lessonData = part;
     showLessonParts();
+    pejling.clear();
+    chartData.userMarks.length = 0;
     const q = new URLSearchParams(window.location.search); // loading the page again starts this part
     q.set('lesson', part.id);
     window.history.replaceState(null, '', `?${q}`);
   },
-  onArrive: () => setTurbo(false),
+  onArrive: () => { remarkEl.classList.add('hidden'); setTurbo(false); pejling.close(); },
+  place: (id) => focusItems.get(id),
+  moveBoat: teleport,
   onDone: (part) => markSolved(part.id),
   onMenu: () => mainMenu.open('lesson', lessonData.lesson),
   blocked: () => !!document.querySelector('.overlay:not(.hidden)'),
@@ -1613,7 +1625,8 @@ function step(realDt, draw) {
       cruiseSpec = lesson.maxKn ? { ...normalSpec, maxSpeedKn: lesson.maxKn } : normalSpec;
       if (boat.spec === old) boat.spec = cruiseSpec;
     }
-    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), noRoom: noRoom(), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
+    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), noRoom: noRoom(), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, bearings: pejling.bearings, chart: chartData, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
+    lessonBlind = lesson.blind;
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;
     if (at) {

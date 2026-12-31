@@ -4,7 +4,7 @@
 
 import { parseLight, isOn, colourAt, lightColour } from './lights.js';
 import { DEVIATION_TABLE } from './nav.js';
-import { t } from './i18n.js';
+import { t, formatNumber } from './i18n.js';
 
 const W = 150; // CSS pixels, as js/mark-picture.js
 const H = 170;
@@ -146,6 +146,8 @@ export function createDrawing(name) {
   else if (name.startsWith('meet:')) drawMeeting(ctx, ...name.slice(5).split(','));
   else if (name === 'three-courses') drawThreeCourses(ctx);
   else if (name.startsWith('drift:')) drawDrift(ctx, ...name.slice(6).split(','));
+  else if (name.startsWith('lines:')) drawLines(ctx, ...name.slice(6).split(','));
+  else if (name === 'kiming-table') drawHorizonTable(ctx);
   else if (name.startsWith('norths:')) drawNorths(ctx, ...numbers);
   else if (name.startsWith('rose:')) drawRose(ctx, ...numbers);
   else if (name.startsWith('course:')) drawCourse(ctx, ...numbers);
@@ -461,6 +463,87 @@ function drawDrift(ctx, course, current, wind, sides) {
     ctx.fillStyle = colour;
     ctx.fillText(word, ...at(deg + side * 1.55, 36));
   }
+}
+
+/**
+ * Stedlinjer seen from above, with the boat at the bottom: 'transit' (two things in line), 'bearing', 'distance',
+ * 'cross' with an angle (two bearings, with the few degrees they may be wrong) and 'three' (a small triangle).
+ */
+function drawLines(ctx, kind, angle = 90) {
+  ctx.fillStyle = '#17466a';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#d9c68a';
+  ctx.beginPath();
+  ctx.ellipse(W / 2, 0, 100, 44, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const boat = { x: W / 2, y: 128 };
+  const thing = (x, y) => {
+    ctx.fillStyle = '#111111';
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  const line = (x, y, tx = boat.x, ty = boat.y, beyond = 34) => {
+    const l = Math.hypot(tx - x, ty - y);
+    ctx.strokeStyle = '#ffd94d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(tx + ((tx - x) / l) * beyond, ty + ((ty - y) / l) * beyond);
+    ctx.stroke();
+  };
+  const around = (deg, r) => [boat.x + Math.sin(deg * RAD) * r, boat.y - Math.cos(deg * RAD) * r];
+  if (kind === 'transit') { line(50, 10, boat.x, boat.y); thing(50, 10); thing(57, 43); }
+  if (kind === 'bearing') { line(105, 26); thing(105, 26); }
+  if (kind === 'distance') {
+    const r = Math.hypot(boat.x - 75, boat.y - 24);
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#ffd94d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(75, 24, r, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    thing(75, 24);
+  }
+  if (kind === 'cross') {
+    const half = Number(angle) / 2;
+    const from = [around(-half, half > 30 ? 88 : 100), around(half, half > 30 ? 88 : 100)];
+    ctx.fillStyle = 'rgba(255, 217, 77, 0.32)';
+    from.forEach(([x, y]) => {
+      const a = Math.atan2(boat.y - y, boat.x - x);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.arc(x, y, 150, a - 5 * RAD, a + 5 * RAD);
+      ctx.fill();
+    });
+    from.forEach(([x, y]) => { line(x, y); thing(x, y); });
+  }
+  if (kind === 'three') {
+    [[-62, 86, -7, 0], [4, 98, 7, 0], [66, 84, 0, 9]].forEach(([deg, r, dx, dy]) => {
+      const [x, y] = around(deg, r);
+      line(x, y, boat.x + dx, boat.y + dy);
+      thing(x, y);
+    });
+    return;
+  }
+  drawVessel(ctx, 'motor', boat.x, boat.y, 0, '#ffffff');
+}
+
+/** A few lines of the kimingstabel: height in metres and distance in sømil. */
+function drawHorizonTable(ctx) {
+  ctx.fillStyle = '#f3eedf';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#1b1b1b';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const rows = [t('horizon.head').split('|'), ...[2, 2.5, 3, 10, 17, 20, 25].map((h) => [formatNumber(h, h % 1 ? 1 : 0), formatNumber(2.08 * Math.sqrt(h), 1)])];
+  rows.forEach((row, i) => {
+    const y = 13 + i * 20.5;
+    if (i % 2) { ctx.fillStyle = 'rgba(0, 0, 0, 0.07)'; ctx.fillRect(0, y - 10, W, 20.5); ctx.fillStyle = '#1b1b1b'; }
+    ctx.font = `${i ? 600 : 700} ${i ? 15 : 13}px system-ui, sans-serif`;
+    row.forEach((s, j) => ctx.fillText(s, W * (j ? 0.72 : 0.28), y));
+  });
 }
 
 /** Who gives way to whom: each to those below. */

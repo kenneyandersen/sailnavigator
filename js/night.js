@@ -72,7 +72,7 @@ function lightHeight(item) {
   if (item.kind === 'isolated') return 6.9;
   if (item.kind === 'safewater' || item.kind === 'wreck') return 6.2;
   if (item.kind === 'sector') return 7.5;
-  if (item.kind === 'landmark') return item.lightHeight ?? 15.1;
+  if (item.kind === 'landmark') return item.lightHeight ?? 15.1 * (item.scale || 1);
   return 0; // beacons: set from their pole
 }
 

@@ -32,6 +32,10 @@
 //                              wrong: [{ course, da, en }]   (with course) a remark if this course is held instead
 //                              meet: 'karen'    the boat has met this ship (js/meetings.js) as the rules say; otherwise a
 //                                               remark tells what went wrong, and the ship comes again
+//                              transit: ['skorstenen', 'bugtby-kirke']   these two are in line (overét)
+//                              bearing: ['oestmoellen']   bearings have been taken of these with the hand compass
+//                              plot: ['oestmoellen']      and drawn on the chart as Pejl.rv; a wrong line is removed again
+//                              fix: 45          an observed position is marked on the chart within 45 m of the boat
 //                              onLine: 'kontrol-nord-1'   the boat sails along this båkelinje towards the båker
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg).
 //                              First a big arrow shows how far to turn, until the bow points along it
@@ -82,11 +86,18 @@
 //                              st.K.rv to st.K.dv). The deviation and the rest are worked out. ask: the student fills it in
 //     drift: { current: [180, 1], wind: [0, 13] }   current towards 180° of 1 knot and wind from 0° of 13 m/s come with this
 //                              card, and stay so until another card has drift ({} for none) or the part is done
+//     blind: true / false      the boat is not shown on the chart from this card on, or is shown again
+//     move: { x, z, heading }  the boat is moved there when the card is shown
+//     horizon: { flame: 17, eye: 2 }   the student drags a boat until the light comes up over the horizon; da/en has
+//                              under, over and right: the replies. Heights in metres (js/lesson-horizon.js)
+//     drawings: ['lines:transit']   stedlinjer: also 'lines:bearing', 'lines:distance', 'lines:cross,84' (two bearings with
+//                              that angle), 'lines:three'; and 'kiming-table'
+//     In the texts {pmv} and {prv} are the student's last bearing, and {off} the metres from the boat to the place marked
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
 /** The lessons in the menu, in this order. They are named after what they are about, not numbered.
- * text: a line of help. more: true says in the menu that more parts are on the way. */
+ * text: a line of help. map: 'coast' for the lessons on the second map (js/lesson-coast.js). more: true says in the menu that more parts are on the way. */
 export const LESSON_TITLES = {
   intro: { da: 'Kom godt i gang', en: 'Getting started', text: { da: 'Gas, ror, kompas og kort. Kan du det, så spring over.', en: 'Throttle, rudder, compass and chart. Skip it if you know them.' } },
   afmaerkning: { da: 'Afmærkning: bøjer og båker', en: 'Buoyage: buoys and beacons' },
@@ -96,6 +107,7 @@ export const LESSON_TITLES = {
   vigeregler: { da: 'Vigeregler', en: 'Rules for giving way' },
   lydsignaler: { da: 'Lydsignaler', en: 'Sound signals' },
   kursretteskema: { da: 'Kursretteskemaet', en: 'The course correction table' },
+  pejling: { da: 'Pejling og stedbestemmelse', en: 'Bearings and finding your position', map: 'coast' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -5209,6 +5221,513 @@ export const LESSONS = [
               'From chart to compass: current, leeway, variation, deviation. Port minus, starboard plus, W plus, E minus.',
               'From compass to chart: the same lines from the bottom up, with all the signs changed.',
               'In the game on the main map you can turn on the course correction table and see the numbers change as you sail.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Pejling og stedbestemmelse (on the coast map, js/lesson-coast.js) ----------
+  {
+    id: 'stedlinjer',
+    lesson: 'pejling',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: 160, z: -110, heading: 275 },
+    da: { title: 'Stedlinjer', text: 'To ting i samme retning viser, hvor du er' },
+    en: { title: 'Position lines', text: 'Two things in the same direction show where you are' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['lines:transit', 'lines:bearing', 'lines:distance'],
+            da: { title: 'Hvor er jeg?', captions: ['Mærke', 'Pejling', 'Afstand'], text: [
+              'En stedlinje er en linje i søkortet, som du ved, du er på.',
+              'Du kan få den af et mærke, en pejling eller en afstand.',
+              'Én stedlinje er ikke nok til at vide, hvor du er. Du skal bruge to, der krydser hinanden.',
+            ] },
+            en: { title: 'Where am I?', captions: ['Transit', 'Bearing', 'Distance'], text: [
+              'A position line is a line on the chart that you know you are on.',
+              'You get one from a transit, a bearing or a distance.',
+              'One position line is not enough to know where you are. You need two that cross.',
+            ] },
+          },
+          {
+            look: 'skorstenen',
+            drawings: ['lines:transit'],
+            da: { title: 'Et mærke', text: [
+              'Når to ting ligger i samme retning, er de overét. Det kalder man et mærke.',
+              'Inde ved Bugtby står en skorsten ved vandet og en kirke længere inde. Lige nu står de ikke på linje.',
+              'Sejl mod vest, og hold øje med dem. Knappen med øjet holder dem i syne.',
+            ] },
+            en: { title: 'A transit', text: [
+              'When two things lie in the same direction, they are in line. That is called a transit.',
+              'At Bugtby there is a chimney by the water and a church farther inland. Right now they are not in line.',
+              'Sail west and watch them. The button with the eye keeps them in view.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { transit: ['skorstenen', 'bugtby-kirke'] },
+        look: 'skorstenen',
+        da: { goal: 'Sejl mod vest, til skorstenen og kirken er overét' },
+        en: { goal: 'Sail west until the chimney and the church are in line' },
+        cards: [
+          {
+            look: 'skorstenen',
+            da: { title: 'Overét', text: [
+              'Nu står skorstenen lige foran kirken. Tegner du en linje gennem dem i søkortet, ligger du på den linje.',
+              'Et mærke er den mest nøjagtige stedlinje. Du behøver hverken kompas eller regnestykke.',
+              'Står de ikke helt på linje, siger man, at der er skel i mærket.',
+            ] },
+            en: { title: 'In line', text: [
+              'Now the chimney is right in front of the church. Draw a line through them on the chart, and you are on that line.',
+              'A transit is the most accurate position line. You need neither a compass nor a sum.',
+              'If they are not quite in line, the transit is said to be open.',
+            ] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Den bedste stedlinje', text: ['Du kan vælge mellem tre stedlinjer. Hvilken stoler du mest på?'],
+              options: ['Et fyr i en gættet afstand', 'En pejling af en mølle', 'To båker overét'],
+              why: ['Nej. En afstand er den mest usikre. Prøv igen.', 'Nej. En pejling er god, men du kan komme til at aflæse eller regne forkert. Prøv igen.', 'Rigtigt. Først mærke, så pejling, og til sidst afstand.'] },
+            en: { title: 'The best position line', text: ['You can choose between three position lines. Which one do you trust the most?'],
+              options: ['A lighthouse at a guessed distance', 'A bearing of a windmill', 'Two beacons in line'],
+              why: ['No. A distance is the least certain. Try again.', 'No. A bearing is good, but you may read it or work it out wrongly. Try again.', 'Correct. First a transit, then a bearing, and last a distance.'] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Hvad med bøjer?', text: ['To bøjer ligger overét. Hvorfor skal du være forsigtig med det mærke?'],
+              options: ['Bøjer er for små til at sigte efter', 'En bøje kan være flyttet', 'Bøjer står ikke i søkortet'],
+              why: ['Nej. Du kan godt sigte efter en bøje. Prøv igen.', 'Rigtigt. Is, storm eller en påsejling kan flytte en bøje. Brug hellere noget, der står fast på land.', 'Jo, bøjer står i søkortet. Prøv igen.'] },
+            en: { title: 'What about buoys?', text: ['Two buoys are in line. Why should you be careful with that transit?'],
+              options: ['Buoys are too small to aim at', 'A buoy may have moved', 'Buoys are not on the chart'],
+              why: ['No. You can aim at a buoy. Try again.', 'Correct. Ice, a storm or a collision can move a buoy. Rather use something fixed on land.', 'Yes they are. Try again.'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'pejling-fyr',
+    lesson: 'pejling',
+    part: 2,
+    show: ['compass', 'minimap', 'sight', 'chartTools'],
+    start: { x: -160, z: -170, heading: 60 },
+    da: { title: 'Tag en pejling', text: 'Pejl, ret for misvisning, og tegn linjen i søkortet' },
+    en: { title: 'Take a bearing', text: 'Take it, correct for variation and draw the line on the chart' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['lines:bearing'],
+            da: { title: 'At pejle', text: [
+              'At pejle er at måle retningen til noget, der står i søkortet, for eksempel et fyr, en kirke eller en mølle.',
+              'Du bruger et håndpejlekompas. Det peger mod magnetisk nord, så tallet er misvisende: Pejl.mv.',
+              'I søkortet skal du bruge den retvisende pejling: Pejl.rv.',
+            ] },
+            en: { title: 'Taking a bearing', text: [
+              'Taking a bearing means measuring the direction to something on the chart, such as a lighthouse, a church or a windmill.',
+              'You use a hand bearing compass. It points to magnetic north, so the number is magnetic: Pejl.mv.',
+              'On the chart you need the true bearing: Pejl.rv.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Fra Pejl.mv til Pejl.rv', text: [
+              'Fra kompas til søkort lægger du øst til og trækker vest fra. Misvisningen er 4° Ø.',
+              'Du pejler et fyr i Pejl.mv 140°. Hvad er Pejl.rv?',
+            ], options: ['144°', '136°', '140°'],
+              why: ['Rigtigt. 140° + 4° = 144°.', 'Nej. Øst skal lægges til, når du går fra kompas til søkort. Prøv igen.', 'Nej. Du skal rette for misvisningen. Prøv igen.'] },
+            en: { title: 'From Pejl.mv to Pejl.rv', text: [
+              'From compass to chart you add east and subtract west. The variation is 4° E.',
+              'You take a bearing of a lighthouse: Pejl.mv 140°. What is Pejl.rv?',
+            ], options: ['144°', '136°', '140°'],
+              why: ['Correct. 140° + 4° = 144°.', 'No. East is added when you go from compass to chart. Try again.', 'No. You must correct for variation. Try again.'] },
+          },
+          {
+            look: 'oestmoellen',
+            da: { title: 'Prøv selv', text: [
+              'Ude mod øst står Østmøllen på kysten. Den skal du pejle.',
+              'Tryk på Pejl under kompasset. Træk, til den røde streg står midt på møllen, og tryk Tag pejling.',
+              'Med + og − ser du tættere på. Hånden ryster lidt, så vent på et roligt øjeblik.',
+            ] },
+            en: { title: 'Try it', text: [
+              'To the east Østmøllen, a windmill, stands on the coast. Take a bearing of it.',
+              'Press Bearing under the compass. Drag until the red line is in the middle of the windmill, then press Take bearing.',
+              'With + and − you look closer. Your hand shakes a little, so wait for a calm moment.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { bearing: ['oestmoellen'] },
+        look: 'oestmoellen',
+        da: { goal: 'Tryk på Pejl, og pejl Østmøllen' },
+        en: { goal: 'Press Bearing and take a bearing of Østmøllen' },
+        cards: [
+          {
+            da: { title: 'Tegn linjen', text: [
+              'Du pejlede Østmøllen i Pejl.mv {pmv}°. Misvisningen er 4° Ø. Regn Pejl.rv ud.',
+              'Tryk på minikortet, så åbner søkortet. Tryk på Tegn pejlelinje og derefter på Østmøllen ude mod øst.',
+              'Vælg din pejling på listen, og skriv Pejl.rv.',
+            ] },
+            en: { title: 'Draw the line', text: [
+              'You took the bearing of Østmøllen: Pejl.mv {pmv}°. The variation is 4° E. Work out Pejl.rv.',
+              'Press the small chart to open the chart. Press Plot bearing line, then press Østmøllen in the east.',
+              'Choose your bearing in the list and type Pejl.rv.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { plot: ['oestmoellen'] },
+        look: 'oestmoellen',
+        da: { goal: 'Åbn søkortet, og tegn pejlelinjen fra Østmøllen' },
+        en: { goal: 'Open the chart and draw the bearing line from Østmøllen' },
+        cards: [
+          {
+            drawings: ['lines:bearing'],
+            da: { title: 'En stedlinje', text: [
+              'Pejl.rv blev {prv}°. Linjen går gennem møllen og gennem dig.',
+              'Du tegner den fra møllen, altså den modsatte vej af den, du kiggede.',
+              'Du er et sted på linjen, men du ved ikke hvor. Det kræver en stedlinje mere.',
+            ] },
+            en: { title: 'A position line', text: [
+              'Pejl.rv was {prv}°. The line goes through the windmill and through you.',
+              'You draw it from the windmill, that is, the opposite way from where you looked.',
+              'You are somewhere on the line, but you do not know where. That takes one more position line.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Pejling over styrekompasset', text: ['Styrekompasset har deviation. Du styrer 090° og pejler et fyr i 180° over det. Hvilken deviation skal du bruge?'],
+              options: ['Den for 180°, som du pejlede', 'Den for 090°, som du styrer', 'Slet ingen'],
+              why: ['Nej. Deviationen afhænger af, hvordan båden vender, ikke af hvor du kigger hen. Prøv igen.', 'Rigtigt. Deviationen kommer fra båden, så det er den styrede kurs, du slår op.', 'Nej. Styrekompasset har deviation. Prøv igen.'] },
+            en: { title: 'A bearing over the steering compass', text: ['The steering compass has deviation. You steer 090° and take a bearing of a lighthouse over it: 180°. Which deviation do you use?'],
+              options: ['The one for 180°, the bearing', 'The one for 090°, your course', 'None at all'],
+              why: ['No. The deviation depends on how the boat is heading, not on where you look. Try again.', 'Correct. The deviation comes from the boat, so you look up the course you steer.', 'No. The steering compass has deviation. Try again.'] },
+          },
+          {
+            da: { title: 'Håndpejlekompasset', text: [
+              'Et håndpejlekompas er ikke bygget ind i båden, så deviationstabellen gælder ikke for det.',
+              'Stå et sted væk fra motor, jern og højttalere, når du pejler. Så er det nok at rette for misvisningen.',
+              'Vælg helst noget, der er tæt på. Så betyder en lille fejl i pejlingen mindre.',
+            ] },
+            en: { title: 'The hand bearing compass', text: [
+              'A hand bearing compass is not built into the boat, so the deviation table does not apply to it.',
+              'Stand away from the engine, iron and loudspeakers when you take a bearing. Then it is enough to correct for variation.',
+              'Preferably choose something close by. Then a small error in the bearing matters less.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'krydspejling',
+    lesson: 'pejling',
+    part: 3,
+    show: ['compass', 'minimap', 'sight', 'chartTools'],
+    start: { x: 230, z: -300, heading: 20 },
+    da: { title: 'Krydspejling', text: 'To pejlinger giver et observeret sted' },
+    en: { title: 'Cross bearings', text: 'Two bearings give an observed position' },
+    steps: [
+      {
+        cards: [
+          {
+            blind: true,
+            drawings: ['lines:cross,84', 'lines:cross,24'],
+            da: { title: 'To linjer, der krydser', captions: ['90°', '25°'], text: [
+              'Med to pejlinger er du dér, hvor linjerne krydser hinanden. Det kalder man en krydspejling.',
+              'De gule felter viser, hvor linjerne kan ligge, når pejlingen er et par grader forkert.',
+              'Linjerne skal helst krydse omkring 90°, mindst 60° og højst 120°. Ellers bliver stedet usikkert.',
+            ] },
+            en: { title: 'Two lines that cross', captions: ['90°', '25°'], text: [
+              'With two bearings you are where the lines cross. That is called a cross bearing.',
+              'The yellow fields show where the lines may be when the bearing is a few degrees wrong.',
+              'The lines should cross at about 90°, at least 60° and at most 120°. Otherwise the position is uncertain.',
+            ] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Vælg to ting', text: ['Du har allerede pejlet en kirke i Pejl.rv 010°. Hvad skal den næste pejling helst være?'],
+              options: ['En skorsten i 025°', 'Et fyr i 185°', 'En mølle i 095°'],
+              why: ['Nej. Så er der kun 15° mellem linjerne. Prøv igen.', 'Nej. 185° ligger næsten lige modsat 010°, så linjerne falder næsten sammen. Prøv igen.', 'Rigtigt. Der er 85° mellem dem, så linjerne krydser tydeligt.'] },
+            en: { title: 'Choose two things', text: ['You have already taken a bearing of a church: Pejl.rv 010°. What should the next bearing preferably be?'],
+              options: ['A chimney in 025°', 'A lighthouse in 185°', 'A windmill in 095°'],
+              why: ['No. Then there is only 15° between the lines. Try again.', 'No. 185° is almost opposite 010°, so the lines nearly coincide. Try again.', 'Correct. There is 85° between them, so the lines cross clearly.'] },
+          },
+          {
+            da: { title: 'Nu er båden væk', text: [
+              'Fra nu af vises båden ikke i søkortet. Du skal selv finde ud af, hvor den er.',
+              'Lad båden ligge stille. Pejl Nordpynt Fyr mod nord og Østmøllen mod øst.',
+              'Tag de to pejlinger lige efter hinanden, så båden ikke når at flytte sig.',
+            ] },
+            en: { title: 'Now the boat is gone', text: [
+              'From now on the boat is not shown on the chart. You must find out where it is yourself.',
+              'Keep the boat still. Take a bearing of Nordpynt Fyr in the north and of Østmøllen in the east.',
+              'Take the two bearings right after each other, so the boat does not move in between.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { bearing: ['nordpynt-fyr', 'oestmoellen'] },
+        look: 'nordpynt-fyr',
+        da: { goal: 'Pejl Nordpynt Fyr og Østmøllen' },
+        en: { goal: 'Take bearings of Nordpynt Fyr and Østmøllen' },
+        cards: [
+          {
+            da: { title: 'Tegn begge linjer', text: [
+              'Læg misvisningen, 4° Ø, til begge pejlinger.',
+              'Tryk på minikortet, og tegn en pejlelinje fra fyret og en fra møllen.',
+              'Dine pejlinger står på listen i søkortet. Den første er fra det, du pejlede først.',
+            ] },
+            en: { title: 'Draw both lines', text: [
+              'Add the variation, 4° E, to both bearings.',
+              'Press the small chart and draw a bearing line from the lighthouse and one from the windmill.',
+              'Your bearings are in the list on the chart. The first is of what you aimed at first.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { plot: ['nordpynt-fyr', 'oestmoellen'] },
+        look: false,
+        da: { goal: 'Tegn begge pejlelinjer i søkortet' },
+        en: { goal: 'Draw both bearing lines on the chart' },
+        cards: [
+          {
+            da: { title: 'Observeret sted', text: [
+              'Dér, hvor linjerne krydser, er dit observerede sted. Du markerer det med en cirkel og skriver klokkeslæt og log ved.',
+              'Åbn søkortet igen. Tryk på Observeret sted, og tryk så dér, hvor linjerne krydser. Klokkeslæt og log kommer på af sig selv.',
+            ] },
+            en: { title: 'Observed position', text: [
+              'Where the lines cross is your observed position. Mark it with a circle and write the time and the log beside it.',
+              'Open the chart again. Press Observed position, then press where the lines cross. The time and the log are added by themselves.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { fix: 45 },
+        look: false,
+        da: { goal: 'Sæt et observeret sted dér, hvor linjerne krydser' },
+        en: { goal: 'Mark an observed position where the lines cross' },
+        cards: [
+          {
+            blind: false,
+            da: { title: 'Så tæt kom du', text: [
+              'Din cirkel ligger {off} m fra båden. Nu kan du igen se båden i søkortet og sammenligne.',
+              'Hånden ryster, og du aflæser hele grader. Derfor rammer du sjældent helt præcist.',
+            ] },
+            en: { title: 'This is how close you got', text: [
+              'Your circle is {off} m from the boat. The boat is on the chart again, so you can compare.',
+              'Your hand shakes and you read whole degrees. That is why you seldom hit the exact spot.',
+            ] },
+          },
+          {
+            drawings: ['lines:three'],
+            answer: 1,
+            da: { title: 'Tre pejlinger', text: ['Du tager en tredje pejling, og linjerne danner en lille trekant. Hvad betyder det?'],
+              options: ['Én af pejlingerne skal slettes', 'Du er omkring trekanten, og den viser, hvor sikkert stedet er', 'Du skal bruge den linje, du tegnede sidst'],
+              why: ['Nej. Du kan ikke vide, hvilken der er forkert. Prøv igen.', 'Rigtigt. En lille trekant er helt normal. Er den stor, er der en fejl, og så pejler du igen.', 'Nej. Linjerne er lige gode. Prøv igen.'] },
+            en: { title: 'Three bearings', text: ['You take a third bearing, and the lines form a small triangle. What does it mean?'],
+              options: ['One of the bearings must be deleted', 'You are around the triangle, and it shows how certain the position is', 'You must use the line you drew last'],
+              why: ['No. You cannot know which one is wrong. Try again.', 'Correct. A small triangle is quite normal. If it is large there is a mistake, and you take the bearings again.', 'No. The lines are equally good. Try again.'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kiming',
+    lesson: 'pejling',
+    part: 4,
+    night: true,
+    show: ['compass', 'minimap', 'sight'],
+    start: { x: 60, z: -220, heading: 280 },
+    da: { title: 'Kiming', text: 'Afstanden til et fyr, der lige dukker op' },
+    en: { title: 'The horizon', text: 'The distance to a light that has just come up' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Kimingen', text: [
+              'Kimingen er linjen, hvor hav og himmel mødes. Jorden er rund, så det, der er langt væk, er gemt bag den.',
+              'Når et fyr lige dukker op over kimingen, kan du regne ud, hvor langt der er til det.',
+              'Afstanden er en cirkel om fyret, og den cirkel er en stedlinje.',
+            ] },
+            en: { title: 'The horizon', text: [
+              'The horizon, kimingen in Danish, is the line where sea and sky meet. The Earth is round, so things far away are hidden behind it.',
+              'When a light has just come up over the horizon, you can work out how far away it is.',
+              'The distance is a circle round the light, and that circle is a position line.',
+            ] },
+          },
+          {
+            horizon: { flame: 17, eye: 2 },
+            da: { title: 'Find afstanden', text: [
+              'Fyret er 17 m højt, og dine øjne er 2 m over vandet. Du er på vej mod fyret.',
+              'Træk i knappen, og stop, lige når lyset dukker op over kimingen.',
+            ],
+              under: 'Fyret er stadig skjult bag kimingen. Sejl lidt tættere på.',
+              over: 'Du er for tæt på. Fyret er allerede kommet op. Gå lidt tilbage.',
+              right: 'Rigtigt. Lyset dukker op, når der er 11,5 sm til fyret.' },
+            en: { title: 'Find the distance', text: [
+              'The light is 17 m high, and your eyes are 2 m above the water. You are heading for the light.',
+              'Drag the button and stop just as the light comes up over the horizon.',
+            ],
+              under: 'The light is still hidden behind the horizon. Sail a little closer.',
+              over: 'You are too close. The light has already come up. Go back a little.',
+              right: 'Correct. The light comes up when it is 11.5 NM away.' },
+          },
+          {
+            drawings: ['kiming-table'],
+            da: { title: 'Kimingstabellen', text: [
+              'Du slår to højder op i kimingstabellen: fyrets flammehøjde, som står i søkortet, og din egen øjenhøjde. Så lægger du afstandene sammen.',
+              '17 m giver 8,6 sm, og 2 m giver 2,9 sm. I alt 11,5 sm.',
+              'Uden tabel: tag kvadratroden af højden i meter, og gang med 2.',
+            ] },
+            en: { title: 'The horizon table', text: [
+              'Look up two heights in the table: the height of the light, which is on the chart, and the height of your own eyes. Then add the distances.',
+              '17 m gives 8.6 NM, and 2 m gives 2.9 NM. In all 11.5 NM.',
+              'Without a table: take the square root of the height in metres and multiply by 2.',
+            ] },
+          },
+          {
+            drawings: ['kiming-table'],
+            answer: 1,
+            da: { title: 'Regn selv', text: ['Et fyr har flammehøjden 20 m. Din øjenhøjde er 2,5 m. Fyret er lige dukket op. Hvor langt er der til det?'],
+              options: ['9,3 sm', '12,6 sm', '6,0 sm'],
+              why: ['Nej. Du mangler din egen øjenhøjde. Prøv igen.', 'Rigtigt. 9,3 + 3,3 = 12,6 sm.', 'Nej. De to afstande skal lægges sammen. Prøv igen.'] },
+            en: { title: 'Work it out', text: ['A light is 20 m high. Your eyes are 2.5 m above the water. The light has just come up. How far away is it?'],
+              options: ['9.3 NM', '12.6 NM', '6.0 NM'],
+              why: ['No. You left out the height of your own eyes. Try again.', 'Correct. 9.3 + 3.3 = 12.6 NM.', 'No. The two distances must be added. Try again.'] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Lysvidden', text: ['I søkortet står "Fl.5s 17m 8M". Lysvidden er altså 8 sm. Din øjenhøjde er 2 m. Hvornår ser du fyret første gang en klar nat?'],
+              options: ['Ved 8 sm', 'Ved 11,5 sm', 'Ved 19,5 sm'],
+              why: ['Rigtigt. Fyret er over kimingen fra 11,5 sm, men lyset rækker kun 8 sm. Så her kan kimingen ikke bruges.', 'Nej. Så langt rækker lyset ikke. Prøv igen.', 'Nej. Lysvidden skal ikke lægges til. Prøv igen.'] },
+            en: { title: 'The range of the light', text: ['The chart says "Fl.5s 17m 8M", so the range of the light is 8 NM. Your eyes are 2 m above the water. When do you first see the light on a clear night?'],
+              options: ['At 8 NM', 'At 11.5 NM', 'At 19.5 NM'],
+              why: ['Correct. The light is above the horizon from 11.5 NM, but it only reaches 8 NM. So the horizon cannot be used here.', 'No. The light does not reach that far. Try again.', 'No. The range is not to be added. Try again.'] },
+          },
+          {
+            inStepWith: 'vestpynt-fyr',
+            da: { title: 'Pejling og afstand', text: [
+              'Lad os sige, at Vestpynt Fyr ude mod vest lige er dukket op over kimingen. Så kender du afstanden.',
+              'Pejler du det samme fyr, har du to stedlinjer: en cirkel og en linje.',
+              'Pejl Vestpynt Fyr. Det blinker én gang hvert 5. sekund.',
+            ] },
+            en: { title: 'Bearing and distance', text: [
+              'Let us say that Vestpynt Fyr in the west has just come up over the horizon. Then you know the distance.',
+              'If you take a bearing of the same light, you have two position lines: a circle and a line.',
+              'Take a bearing of Vestpynt Fyr. It flashes once every 5 seconds.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { bearing: ['vestpynt-fyr'] },
+        look: 'vestpynt-fyr',
+        da: { goal: 'Tryk på Pejl, og pejl Vestpynt Fyr' },
+        en: { goal: 'Press Bearing and take a bearing of Vestpynt Fyr' },
+        cards: [
+          {
+            drawings: ['lines:distance', 'lines:bearing'],
+            da: { title: 'Ét fyr, to stedlinjer', captions: ['Kiming', 'Pejling'], text: [
+              'Pejl.mv blev {pmv}°, så Pejl.rv er {prv}°. Afsæt afstanden på den linje, så har du et sted.',
+              'Men kiming er en meget usikker afstand. Luften bøjer lyset, og bølger gør det svært at se, hvornår fyret dukker op.',
+              'Brug derfor stedet som et skøn, og find et bedre, så snart du kan pejle to ting.',
+            ] },
+            en: { title: 'One light, two position lines', captions: ['Horizon', 'Bearing'], text: [
+              'Pejl.mv was {pmv}°, so Pejl.rv is {prv}°. Mark off the distance on that line, and you have a position.',
+              'But the horizon gives a very uncertain distance. The air bends the light, and waves make it hard to see when the light comes up.',
+              'So use the position as an estimate, and find a better one as soon as you can take bearings of two things.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'find-dig-selv',
+    lesson: 'pejling',
+    part: 5,
+    show: ['compass', 'minimap', 'sight', 'chartTools'],
+    start: { x: -120, z: -160, heading: 300 },
+    da: { title: 'Find dig selv', text: 'Tågen letter. Hvor er du?' },
+    en: { title: 'Find yourself', text: 'The fog lifts. Where are you?' },
+    steps: [
+      {
+        cards: [
+          {
+            blind: true,
+            fog: 'thick',
+            da: { title: 'Tåge', text: [
+              'Tågen er kommet, og du har sejlet længe uden at kunne se land. Du ved ikke længere, hvor du er.',
+              'Vent, til tågen letter.',
+            ] },
+            en: { title: 'Fog', text: [
+              'The fog has come, and you have sailed for a long time without seeing land. You no longer know where you are.',
+              'Wait until the fog lifts.',
+            ] },
+          },
+          {
+            fog: 'none',
+            move: { x: -430, z: -330, heading: 95 },
+            da: { title: 'Tågen er lettet', text: [
+              'Nu kan du se land igen. Båden vises ikke i søkortet.',
+              'Vælg selv to eller tre ting at pejle. Du kan bruge kirken, skorstenen, møllen og de to fyr. Se på søkortet, hvor de står.',
+              'Vestpynt Fyr og Nordpynt Fyr ligner hinanden om dagen. Se også på, hvad der ellers er omkring dem.',
+            ] },
+            en: { title: 'The fog has lifted', text: [
+              'Now you can see land again. The boat is not shown on the chart.',
+              'Choose two or three things to take bearings of. You can use the church, the chimney, the windmill and the two lighthouses. See on the chart where they are.',
+              'Vestpynt Fyr and Nordpynt Fyr look alike by day. Look at what else is around them too.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { fix: 60 },
+        look: false,
+        da: { goal: 'Pejl, tegn linjerne, og sæt dit observerede sted i søkortet' },
+        en: { goal: 'Take bearings, draw the lines and mark your observed position on the chart' },
+        cards: [
+          {
+            blind: false,
+            da: { title: 'Du fandt dig selv', text: [
+              'Din cirkel ligger {off} m fra båden. Nu ved du igen, hvor du er.',
+              'Et sted, du har fundet på én måde, skal altid kontrolleres på en anden måde.',
+            ] },
+            en: { title: 'You found yourself', text: [
+              'Your circle is {off} m from the boat. Now you know where you are again.',
+              'A position found in one way must always be checked in another way.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Kontrol', text: ['Du har lige lavet en krydspejling. Hvad er en god kontrol?'],
+              options: ['Regne det samme regnestykke igen', 'Sammenligne dybden på ekkoloddet med søkortet', 'Pejle det samme fyr en gang til'],
+              why: ['Nej. Så opdager du ikke, hvis du har pejlet et forkert fyr. Prøv igen.', 'Rigtigt. Du kan også bruge GPS, en bøje, du passerer, eller dit bestik.', 'Nej. Det er den samme metode igen. Prøv igen.'] },
+            en: { title: 'Checking', text: ['You have just taken cross bearings. What is a good check?'],
+              options: ['Doing the same sum again', 'Comparing the depth on the echo sounder with the chart', 'Taking another bearing of the same light'],
+              why: ['No. Then you do not notice if you used the wrong lighthouse. Try again.', 'Correct. You can also use GPS, a buoy you pass, or your dead reckoning.', 'No. That is the same method again. Try again.'] },
+          },
+          {
+            da: { title: 'Det har du lært', text: [
+              'To stedlinjer, der krydser, giver et observeret sted. Mærke er bedst, så pejling, og til sidst afstand.',
+              'Pejl.mv rettes med misvisningen til Pejl.rv: øst plus og vest minus.',
+              'Vælg ting, der er tæt på, og linjer, der krydser omkring 90°. Kontrollér altid stedet på en anden måde.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'Two position lines that cross give an observed position. A transit is best, then a bearing, and last a distance.',
+              'Pejl.mv is corrected with the variation to Pejl.rv: east plus and west minus.',
+              'Choose things that are close and lines that cross at about 90°. Always check the position in another way.',
             ] },
           },
         ],

@@ -4,7 +4,8 @@
 import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 import { createSignalPicture, createHorn } from './signals.js';
 import { createSchemaCard } from './lesson-schema.js';
-import { schemaRows } from './nav.js';
+import { schemaRows, trueBearing } from './nav.js';
+import { createHorizon } from './lesson-horizon.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
@@ -21,11 +22,12 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
  * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
  * getNextLesson(lesson) => the first part of the next lesson, or null; onLesson(id) opens it.
+ * place(id) => where that mark or landmark stands. moveBoat({ x, z, heading }) for a card with `move`.
  * onArrive() when the boat reaches the place it sails to, or has done what the step asks.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked, place, moveBoat }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const sumEl = document.getElementById('lesson-sum');
@@ -34,12 +36,21 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let { steps } = lesson;
   let again = null; // a meeting went wrong: { t, steady, heading } until the ship comes again
   const text = (o) => o[getLang()] || o.da;
+  const deg3 = (n) => String(Math.round(n + 360) % 360).padStart(3, '0');
+  /** Puts in what the student has found: {pmv}, {prv} the last bearing, {off} metres from the boat. */
+  const filled = (s) => s.replace('{pmv}', lastTaken ? deg3(lastTaken.reading) : '–').replace('{prv}', lastTaken ? deg3(lastTaken.prv) : '–').replace('{off}', String(offBy));
   let step = 0; // the step the boat is on its way to, or whose cards are shown
   let card = -1; // the card shown, −1 while sailing
   let chosen = null; // the option last chosen in a question
   let blown = false; // the signal the card asks for has been given on the horn
   let fill = null; // the kursretteskema on the card shown (js/lesson-schema.js)
   let sum = null; // the last kursretteskema the student filled in (its definition), to sail by
+  let rise = null; // the light over the horizon on the card shown (js/lesson-horizon.js)
+  let taken = {}; // the last good bearing of each thing in this part: id => { reading, x, z }
+  let lastTaken = null; // the last of them: { reading, prv }
+  let offBy = 0; // metres from the boat to the observed place the student has marked
+  let seenCount = null; // how many bearings and marks there were when the step began
+  let ready = false; // the work on the chart is right; the step goes on when the chart is closed
   let spotted = false; // the boat has come near a place that is hidden until then (at.near)
   let nearest = Infinity; // how near the boat has been to such a place
   let finished = false; // the part is done
@@ -54,7 +65,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let turned = false; // the bow has pointed along the step's båkelinje (no big arrow after that)
 
   const cards = () => steps[step]?.cards || [];
-  const solved = () => (fill ? fill.solved : cards()[card].blow ? blown : solvedQuestion());
+  const solved = () => (fill ? fill.solved : rise ? rise.solved : cards()[card].blow ? blown : solvedQuestion());
   const solvedQuestion = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
   const following = () => (finished ? getNext(lesson) : null);
   /** The ship to sail round from this card: offered on the last card of the step that shows one. */
@@ -122,12 +133,17 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       fig.append(fill.el);
       $('.lesson-pics').prepend(fig);
     }
-    cardEl.classList.toggle('with-schema', !!fill);
+    if (rise) {
+      const fig = document.createElement('figure');
+      fig.append(rise.el);
+      $('.lesson-pics').prepend(fig);
+    }
+    cardEl.classList.toggle('with-schema', !!fill || !!rise);
     $('.lesson-pics').classList.toggle('wide', !!c.view);
     cardEl.classList.toggle('with-view', !!c.view);
     $('.lesson-text').replaceChildren(...words.text.map((line) => {
       const p = document.createElement('p');
-      p.textContent = line;
+      p.textContent = filled(line);
       return p;
     }));
     const optionsEl = $('.lesson-options');
@@ -149,7 +165,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       }));
     }
     if (c.schema?.ask) reply.textContent = fill.reply || '';
-    reply.classList.toggle('right', c.schema?.ask ? fill.solved : c.blow ? blown : chosen !== null && solved());
+    if (rise) reply.textContent = rise.state ? words[rise.state] : '';
+    reply.classList.toggle('right', c.schema?.ask ? fill.solved : rise ? rise.solved : c.blow ? blown : chosen !== null && solved());
     const buttons = [];
     if (c.schema?.ask && !fill.solved) {
       if (card > 0) buttons.push(button(t('lesson.back'), back));
@@ -189,6 +206,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   function show(i) {
     card = i;
     newFill();
+    if (cards()[card].move) moveBoat(cards()[card].move);
     sky = null;
     if (steps.slice(0, step + 1).some((s, j) => (s.cards || []).some((c, k) => (j < step || k <= i) && c.night !== undefined && c.night !== !!lesson.night))) skyFree = true;
     if (cards()[card].meet && placeShip(cards()[card].meet)) onWrong(t('lesson.movedBack'));
@@ -200,13 +218,15 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     render(true);
   }
   function newFill() {
-    const { schema } = cards()[card];
+    const { schema, horizon } = cards()[card];
+    rise = horizon ? createHorizon(horizon, () => { render(rise.solved); $('.lesson-reply').scrollIntoView({ block: 'nearest' }); }) : null;
     fill = schema ? createSchemaCard(schema) : null;
     fill?.el.addEventListener('done', checkFill);
   }
   function back() {
     show(card - 1);
     if (cards()[card].schema?.ask) { fill.reveal(); render(true); }
+    if (rise) { rise.solve(); rise.state = 'right'; render(true); }
     if (cards()[card].answer !== undefined) { chosen = cards()[card].answer; render(true); }
     if (cards()[card].blow) { blown = true; render(true); }
   }
@@ -265,6 +285,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     chartSeen = false;
     again = null;
     fill = null;
+    rise = null;
+    seenCount = null;
+    ready = false;
     spotted = false;
     nearest = Infinity;
     if (step < steps.length - 1) step++;
@@ -287,6 +310,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     step = 0;
     card = -1;
     finished = false;
+    taken = {};
     onPart(part);
     if (steps[0].at) render();
     else arrive();
@@ -300,7 +324,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     astray = false;
     // A step without a place (until) ends near the start of the next part.
     const at = steps[step].at || getNext(lesson)?.start || lesson.start;
-    const from = steps[step - 1].at || lesson.start;
+    const from = steps[step - 1]?.at || lesson.start;
     show(cards().length - 1);
     return { x: at.x, z: at.z, heading: ((Math.atan2(at.x - from.x, from.z - at.z) * 180) / Math.PI + 360) % 360 };
   }
@@ -343,9 +367,18 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     turnText.textContent = t(rel < 0 ? 'lesson.turnPort' : 'lesson.turnStarboard');
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
-  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, noRoom, variation }) {
+  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, noRoom, variation, bearings, chart }) {
     arrow.classList.add('hidden');
     turnEl.classList.add('hidden');
+    if (u.transit) {
+      // Two things in line (overét): the angle between them, seen from the boat, has to close.
+      const [a, b] = u.transit.map((id) => trueBearing(boat.x, boat.z, place(id).x, place(id).z));
+      const gap = Math.abs(((a - b + 540) % 360) - 180);
+      distEl.textContent = `${formatNumber(gap, 0)}°`;
+      if (gap < 0.8) arrive();
+      return;
+    }
+    if (u.bearing || u.plot || u.fix) { chartWork(u, boat, { chartOpen, variation, bearings, chart }); return; }
     if (u.chart) {
       distEl.textContent = '';
       if (chartOpen) chartSeen = true;
@@ -406,6 +439,56 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (held >= u.hold) arrive();
   }
 
+  /** Taking bearings (u.bearing: ids), drawing them on the chart (u.plot: ids) and marking the observed place (u.fix: metres). */
+  function chartWork(u, boat, { chartOpen, variation, bearings, chart }) {
+    const marked = () => chart.userMarks.filter((m) => m.type === 'obs');
+    seenCount ??= { bearings: bearings.length, marks: marked().length };
+    const near = (a, b) => Math.abs(((a - b + 540) % 360 + 360) % 360 - 180);
+    if (ready) {
+      if (!chartOpen) arrive();
+      return;
+    }
+    if (bearings.length < seenCount.bearings) seenCount.bearings = bearings.length; // cleared
+    for (const b of bearings.slice(seenCount.bearings)) {
+      seenCount.bearings++;
+      const ids = u.bearing || [];
+      const prv = b.reading + variation;
+      const id = ids.find((n) => near(prv, trueBearing(b.x, b.z, place(n).x, place(n).z)) <= 3);
+      if (!id) { if (u.bearing) onWrong(t('lesson.aim', { name: place(ids.find((n) => !taken[n]) || ids[0]).name })); continue; }
+      lastTaken = { reading: b.reading, prv };
+      taken[id] = { ...lastTaken, x: b.x, z: b.z };
+      if (ids.some((n) => !taken[n])) onWrong(t('lesson.bearingNext', { name: place(ids.find((n) => !taken[n])).name }));
+    }
+    if (u.bearing) {
+      const done = u.bearing.filter((id) => taken[id]).length;
+      distEl.textContent = u.bearing.length > 1 ? t('lesson.count', { n: done, of: u.bearing.length }) : '';
+      if (done === u.bearing.length) arrive();
+      return;
+    }
+    if (u.plot) {
+      for (const p of [...chart.plots]) {
+        const want = u.plot.includes(p.target.id) && taken[p.target.id];
+        const off = want ? near(p.bearing, want.prv) : 999;
+        if (off <= 1.5) continue;
+        // The line is taken away again, and a remark tells why.
+        chart.plots.splice(chart.plots.indexOf(p), 1);
+        onWrong(t(!want ? 'lesson.plotOther' : near(p.bearing, want.reading) < 0.6 ? 'lesson.plotForgot' : near(p.bearing, want.reading - variation) < 0.6 ? 'lesson.plotSign' : 'lesson.plotSum', { name: p.target.name }));
+      }
+      const done = u.plot.filter((id) => chart.plots.some((p) => p.target.id === id)).length;
+      distEl.textContent = u.plot.length > 1 ? t('lesson.count', { n: done, of: u.plot.length }) : '';
+      if (done === u.plot.length) { ready = true; onWrong(t(done > 1 ? 'lesson.plotsRight' : 'lesson.plotRight')); }
+      return;
+    }
+    distEl.textContent = '';
+    const marks = marked();
+    if (marks.length < seenCount.marks) seenCount.marks = marks.length;
+    if (marks.length === seenCount.marks) return;
+    seenCount.marks = marks.length;
+    const m = marks.at(-1);
+    offBy = Math.round(Math.hypot(m.x - boat.x, m.z - boat.z));
+    if (offBy <= u.fix) { ready = true; onWrong(t('lesson.fixRight', { m: offBy })); } else onWrong(t('lesson.fixWrong', { m: Math.round(offBy / 10) * 10 }));
+  }
+
   if (!steps[0].at) arrive();
   else render();
 
@@ -450,6 +533,14 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
         if ((i < step || j <= card) && c.drift) ({ drift } = c);
       }));
       return drift;
+    },
+    /** The boat is not shown on the chart: the last card with `blind` says so (true or false). */
+    get blind() {
+      let blind = false;
+      steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
+        if ((i < step || finished || j <= card) && c.blind !== undefined) ({ blind } = c);
+      }));
+      return blind;
     },
     /** The most the boat can do in this part, or null for no limit. */
     get maxKn() { return (!finished && lesson.maxKn) || null; },

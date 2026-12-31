@@ -10,14 +10,15 @@ import { WORLD } from '../js/config.js';
 import { generateTerrain } from '../js/terrain.js';
 import { WORLD_FEATURES } from '../js/world-data.js';
 import { LESSON_WORLD, LESSON_FEATURES } from '../js/lesson-world.js';
+import { COAST_WORLD, COAST_FEATURES } from '../js/lesson-coast.js';
 import { placeMarks } from '../js/marks.js';
 
 const args = process.argv.slice(2);
 const raw = args.includes('--raw');
 const [out = 'map.png', seedArg] = args.filter((a) => !a.startsWith('--'));
-const world = process.argv.includes('--lesson') ? LESSON_WORLD : WORLD; // --lesson: the lesson map
+const world = args.includes('--lesson') ? LESSON_WORLD : args.includes('--coast') ? COAST_WORLD : WORLD; // --lesson, --coast: the maps of the lessons
 const seed = Number(seedArg) || world.seed;
-const features = !raw && seed === world.seed ? (world === LESSON_WORLD ? LESSON_FEATURES : WORLD_FEATURES) : null;
+const features = !raw && seed === world.seed ? (world === LESSON_WORLD ? LESSON_FEATURES : world === COAST_WORLD ? COAST_FEATURES : WORLD_FEATURES) : null;
 const terrain = generateTerrain({ ...world, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 

@@ -18,12 +18,12 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 ## Conventions
 
 - World units are metres. x = east, z = south (north is −z), y up, sea level 0. Headings are degrees true, clockwise from north.
-- Pure logic (`terrain.js`, `boat.js`, `marks.js`, `nav.js`, `lights.js`, `traffic.js`, `colregs.js`, `bridge.js`, `noise.js`, `config.js`, `world-data.js`, `lesson-world.js`, `lesson-ships.js`, `meetings.js`, `lessons.js`) has no Three.js or DOM imports, so it can be tested with Node.
+- Pure logic (`terrain.js`, `boat.js`, `marks.js`, `nav.js`, `lights.js`, `traffic.js`, `colregs.js`, `bridge.js`, `noise.js`, `config.js`, `world-data.js`, `lesson-world.js`, `lesson-coast.js`, `lesson-ships.js`, `meetings.js`, `lessons.js`) has no Three.js or DOM imports, so it can be tested with Node.
 - Load only what is needed at once: files only lessons use are imported in `lessonCode` in `js/main.js` (and preloaded from `index.html`; keep the two lists the same), and heavy things (chart raster, clouds) are built the first time they are shown.
 - Buttons must not jump about: one that comes and goes stands last in its row.
 - Boats are data in `js/config.js`.
 - Hand-placed map features for the default seed live in `js/world-data.js`; marks are placed from them by rules in `js/marks.js`. Use `node tools/mapimage.mjs out.png` (or `--raw`) to see the map from above with a 100 m grid before placing things.
-- Lessons (`?lesson=<id>`) run on their own small map, `js/lesson-world.js` (`node tools/mapimage.mjs out.png --lesson`). In tests, `sn.card()` presses the card's main button and `sn.card(n)` picks an answer.
+- Lessons (`?lesson=<id>`) run on their own small map, `js/lesson-world.js` (`node tools/mapimage.mjs out.png --lesson`), or on the coast map, `js/lesson-coast.js` (`--coast`), when the lesson has `map: 'coast'` in `LESSON_TITLES`. In tests, `sn.card()` presses the card's main button and `sn.card(n)` picks an answer.
 - `?start=x,z,heading` and `?view=chart` help with testing specific spots in headless screenshots.
 - Code and comments in English; user-facing text and project docs in Danish.
 

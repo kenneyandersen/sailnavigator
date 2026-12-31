@@ -917,3 +917,16 @@ body.sighting .lesson-sum { display: none; }
 .load-boat { transform-origin: 60px 66px; animation: load-rock 2.4s ease-in-out 3s infinite alternate; }
 @keyframes load-rock { 0% { transform: none; } 30% { transform: rotate(-5deg); } 100% { transform: rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { .load-boat { animation: none; } }
+
+/* ---------- Lektion om pejling: goal and remarks also while taking bearings and on the chart ---------- */
+.in-lesson .remark { z-index: 21; }
+body.in-lesson.sighting .lesson-goal { display: flex; bottom: auto; top: calc(var(--gutter) + env(safe-area-inset-top) + 156px); left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2 * var(--gutter)); }
+body.in-lesson.sighting .lesson-goal .watch-btn { display: none; }
+.in-lesson #btn-facit { display: none; }
+.horizon { width: 300px; max-width: 100%; }
+.lesson-card .horizon canvas { width: 300px !important; max-width: 100%; height: auto !important; aspect-ratio: 300 / 190; }
+.horizon label { display: grid; gap: 4px; margin-top: 6px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.horizon input { width: 100%; height: 36px; margin: 0; accent-color: #ffd94d; touch-action: none; }
+.in-lesson #btn-tool-wp, .in-lesson #btn-tool-dr, .in-lesson #btn-flow, .in-lesson #btn-flow-wind, .in-lesson #btn-print { display: none; }
+@media (max-width: 600px) { .in-lesson .chart-banner { top: calc(var(--gutter) + env(safe-area-inset-top) + 172px); width: max-content; font-size: calc(14px * var(--ts)); } }
+@media (max-height: 500px) { .in-lesson #compass-wrap:has(#btn-sight:not(.lesson-off)) .compass-label { display: none; } body.in-lesson.sighting .lesson-goal { top: calc(var(--gutter) + env(safe-area-inset-top)); font-size: calc(13px * var(--ts)); } .in-lesson .chart-banner { top: calc(var(--gutter) + env(safe-area-inset-top)); max-width: 45vw; } }
