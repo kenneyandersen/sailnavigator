@@ -129,7 +129,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (isLast()) {
       const toMenu = () => { next(); onMenu(); };
       const part = getNext(lesson);
-      if (part) buttons.push(button(t('lesson.menu'), toMenu), button(t('lesson.nextPart', { n: part.part }), next, true));
+      if (part) buttons.push(button(t('lesson.menu'), toMenu), button(t('lesson.nextPart'), next, true));
       else {
         const after = getNextLesson(lesson);
         buttons.push(button(t('lesson.stay'), next), button(t('lesson.menu'), toMenu, !after));
