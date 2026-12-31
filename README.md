@@ -45,6 +45,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/lessons.js` | Lektionerne: trin, tekster og spørgsmål på dansk og engelsk |
 | `js/lesson-world.js` | Lektionskortet: et lille kort med åbent vand (ingen grafik) |
 | `js/lesson-ships.js` | Skibene i lektionerne om lanterner og dagsignaler om vigeregler og om lydsignaler (ingen grafik) |
+| `js/lesson-schema.js` | Kursretteskemaet på lektionskortene, som eleven selv udfylder |
 | `js/signals.js` | Lydsignaler på lektionskortene: billeder, der kan afspilles, og hornet, eleven selv holder nede |
 | `js/meetings.js` | Møder med andre skibe i lektionen om vigeregler: hvordan skibet sejler, og om eleven gjorde det rigtige (ingen grafik) |
 | `js/lesson-icons.js` | Små billeder til lektionerne i hovedmenuen |

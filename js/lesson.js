@@ -3,6 +3,7 @@
 
 import { t, getLang, onLangChange, formatNumber } from './i18n.js';
 import { createSignalPicture, createHorn } from './signals.js';
+import { createSchemaCard } from './lesson-schema.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
@@ -35,6 +36,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let card = -1; // the card shown, −1 while sailing
   let chosen = null; // the option last chosen in a question
   let blown = false; // the signal the card asks for has been given on the horn
+  let fill = null; // the kursretteskema on the card shown (js/lesson-schema.js)
+  let spotted = false; // the boat has come near a place that is hidden until then (at.near)
+  let nearest = Infinity; // how near the boat has been to such a place
   let finished = false; // the part is done
   let astray = false; // the boat is where the step says is wrong (told once per visit)
   let slipFor = 0; // seconds a course from the step's `until.wrong` has been held
@@ -47,7 +51,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let turned = false; // the bow has pointed along the step's båkelinje (no big arrow after that)
 
   const cards = () => steps[step]?.cards || [];
-  const solved = () => (cards()[card].blow ? blown : solvedQuestion());
+  const solved = () => (fill ? fill.solved : cards()[card].blow ? blown : solvedQuestion());
   const solvedQuestion = () => cards()[card].answer === undefined || chosen === cards()[card].answer;
   const following = () => (finished ? getNext(lesson) : null);
   /** The ship to sail round from this card: offered on the last card of the step that shows one. */
@@ -101,6 +105,13 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       }
       return fig;
     }));
+    if (fill) {
+      const fig = document.createElement('figure');
+      fig.className = 'fill-figure';
+      fig.append(fill.el);
+      $('.lesson-pics').prepend(fig);
+    }
+    cardEl.classList.toggle('with-schema', !!fill);
     $('.lesson-pics').classList.toggle('wide', !!c.view);
     cardEl.classList.toggle('with-view', !!c.view);
     $('.lesson-text').replaceChildren(...words.text.map((line) => {
@@ -126,9 +137,14 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
         else reply.textContent = given.includes('?') ? t('lesson.hornBetween') : t('lesson.hornWrong', { given: [...given].map((g) => t(g === 'l' ? 'lesson.long' : 'lesson.short')).join(', ') });
       }));
     }
-    reply.classList.toggle('right', c.blow ? blown : chosen !== null && solved());
+    if (c.schema?.ask) reply.textContent = fill.reply || '';
+    reply.classList.toggle('right', c.schema?.ask ? fill.solved : c.blow ? blown : chosen !== null && solved());
     const buttons = [];
-    if (isLast()) {
+    if (c.schema?.ask && !fill.solved) {
+      if (card > 0) buttons.push(button(t('lesson.back'), back));
+      if (fill.canShow) buttons.push(button(t('fill.show'), () => { fill.reveal(); fill.reply = t('fill.shown'); render(true); }));
+      buttons.push(button(t('fill.check'), checkFill, true));
+    } else if (isLast()) {
       const toMenu = () => { next(); onMenu(); };
       const part = getNext(lesson);
       if (part) buttons.push(button(t('lesson.menu'), toMenu), button(t('lesson.nextPart'), next, true));
@@ -153,8 +169,15 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     }
   }
 
+  function checkFill() {
+    fill.reply = fill.check() || t('fill.right');
+    render(fill.solved);
+    $('.lesson-reply').scrollIntoView({ block: 'nearest' });
+  }
+
   function show(i) {
     card = i;
+    newFill();
     sky = null;
     if (steps.slice(0, step + 1).some((s, j) => (s.cards || []).some((c, k) => (j < step || k <= i) && c.night !== undefined && c.night !== !!lesson.night))) skyFree = true;
     if (cards()[card].meet && placeShip(cards()[card].meet)) onWrong(t('lesson.movedBack'));
@@ -165,8 +188,14 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (isLast() && !finished) onDone(lesson);
     render(true);
   }
+  function newFill() {
+    const { schema } = cards()[card];
+    fill = schema ? createSchemaCard(schema) : null;
+    fill?.el.addEventListener('done', checkFill);
+  }
   function back() {
     show(card - 1);
+    if (cards()[card].schema?.ask) { fill.reveal(); render(true); }
     if (cards()[card].answer !== undefined) { chosen = cards()[card].answer; render(true); }
     if (cards()[card].blow) { blown = true; render(true); }
   }
@@ -223,6 +252,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     slipFor = 0;
     chartSeen = false;
     again = null;
+    fill = null;
+    spotted = false;
+    nearest = Infinity;
     if (step < steps.length - 1) step++;
     else finished = true;
     document.activeElement?.blur(); // the arrow keys steer again
@@ -264,11 +296,12 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   // While a card is shown the keys belong to it: no steering, and Enter and Space press the button.
   window.addEventListener('keydown', (e) => {
     if (card < 0 || blocked()) return;
+    if (e.target.closest?.('.fill')) return; // so do the fields of the kursretteskema (js/lesson-schema.js)
     if (e.target.classList?.contains('horn-btn')) return; // it handles its own keys (js/signals.js)
     e.stopPropagation();
     if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault(); // a key held down from steering
   }, true);
-  onLangChange(() => render());
+  onLangChange(() => { if (card >= 0) newFill(); render(); });
 
   const arrow = goalEl.querySelector('.lesson-arrow');
   const distEl = goalEl.querySelector('.lesson-dist');
@@ -353,9 +386,10 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (!slip) astray = false;
     else if (slipFor > 4 && !astray) { astray = true; onWrong(text(slip)); }
     const off = Math.abs(((compass - u.course + 540) % 360) - 180);
-    const doing = u.kn ? boat.speedKn >= u.kn[0] && boat.speedKn <= u.kn[1] : off <= u.within && boat.speedKn > 1;
+    const over = boat.courseOverGround ?? boat.heading;
+    const doing = u.over !== undefined ? Math.abs(((over - u.over + 540) % 360) - 180) <= u.within && boat.speedKn > 6 : u.kn ? boat.speedKn >= u.kn[0] && boat.speedKn <= u.kn[1] : off <= u.within && boat.speedKn > 1;
     held = doing ? held + dt : 0;
-    const now = u.kn ? `${formatNumber(Math.abs(boat.speedKn), 1)} kn` : `${String(Math.round(compass) % 360).padStart(3, '0')}°${u.dv ? ` · dv ${Math.abs(Math.round(deviation))}° ${deviation > 0.5 ? t('east') : deviation < -0.5 ? t('west') : ''}` : ''}`;
+    const now = u.kn ? `${formatNumber(Math.abs(boat.speedKn), 1)} kn` : `${String(Math.round(compass) % 360).padStart(3, '0')}°${u.dv ? ` · dv ${Math.abs(Math.round(deviation))}° ${deviation > 0.5 ? t('east') : deviation < -0.5 ? t('west') : ''}` : ''}${u.track ? ` · ${t('lesson.over', { course: String(Math.round(over) % 360).padStart(3, '0') })}` : ''}`;
     distEl.textContent = doing ? `${now} · ${Math.max(1, Math.ceil(u.hold - held))} s` : now;
     if (held >= u.hold) arrive();
   }
@@ -396,6 +430,17 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     },
     /** The id of what the card tells about, once its question (if any) is answered; otherwise null. */
     get fog() { return fogNow(); },
+    /** The current and wind now: { current: [towards, kn], wind: [from, m/s] }, as the last card that has `drift` says. */
+    get drift() {
+      let drift = null;
+      if (finished) return drift;
+      steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
+        if ((i < step || j <= card) && c.drift) ({ drift } = c);
+      }));
+      return drift;
+    },
+    /** The most the boat can do in this part, or null for no limit. */
+    get maxKn() { return (!finished && lesson.maxKn) || null; },
     get told() { return card >= 0 && solved() ? this.focus : null; },
     /**
      * Is it night? As the part says, until a card changes it (`night`: true or false); then it stays so.
@@ -414,7 +459,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       if (card >= 0 || study) return null;
       const next = following();
       if (next) return { x: next.start.x, z: next.start.z, r: 25, part: next.part };
-      return finished ? null : steps[step].at || null;
+      const at = (!finished && steps[step].at) || null;
+      return at?.near ? { ...at, hidden: !spotted } : at;
     },
     /** The student is meeting another ship, or is about to. */
     get meeting() { return !finished && !!steps[step].until?.meet; },
@@ -428,6 +474,12 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       const dz = at.z - boat.z;
       const d = Math.hypot(dx, dz);
       if (d < at.r && (!at.inLine || Math.abs(offLine(at.inLine, boat)) < 5)) { arrive(); return; }
+      if (at.near && !finished) {
+        // Hidden until the boat is near it. A course that is wrong goes past, and then a remark says so.
+        if (d < at.near) spotted = true;
+        nearest = Math.min(nearest, d);
+        if (!spotted && !astray && nearest < 250 && d > nearest + 40) { astray = true; spotted = true; onWrong(text(steps[step]).miss); }
+      }
       const { wrong } = steps[step];
       if (wrong && !finished) {
         const inside = [].concat(wrong).find((w) => Math.hypot(w.at.x - boat.x, w.at.z - boat.z) < w.at.r);

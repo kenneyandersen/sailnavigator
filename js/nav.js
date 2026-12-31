@@ -57,7 +57,8 @@ export function deviationForMagnetic(course) {
 /**
  * The kursretteskema for the boat's true heading, in whole degrees as in the teaching material.
  * Each line follows from the line above, so the numbers always add up.
- * current and leeway are 0 until current and wind are added (BB −, SB +).
+ * current and leeway: how far they set the boat to starboard (+) or port (−). What sets it to starboard comes in
+ * from port, so the panel shows + as BB (js/schema-ui.js).
  */
 export function courseSchema({ trueHeading, variation, current = 0, leeway = 0 }) {
   const stKrv = Math.round(norm360(trueHeading)) % 360;
@@ -107,4 +108,48 @@ export function degMin(value, degDigits, decimals = 2, comma = ',') {
   let m = (v - d) * 60;
   if (Number(m.toFixed(decimals)) >= 60) { d += 1; m = 0; }
   return `${String(d).padStart(degDigits, '0')}°${m.toFixed(decimals).padStart(decimals + 3, '0').replace('.', comma)}'`;
+}
+
+/** The deviation (whole degrees, E +) on the nearest line of the table: column 'mv' (Kurs mv) or 'dv' (Kurs dv). */
+export function nearestDeviation(course, column) {
+  const at = column === 'mv' ? 2 : 0;
+  let best = DEVIATION_TABLE[0];
+  for (const line of DEVIATION_TABLE) if (Math.abs(diff(line[at], course)) < Math.abs(diff(best[at], course))) best = line;
+  return best[1];
+}
+
+/**
+ * The lines of a kursretteskema worked out by hand, as in the lessons: from the chart down to the compass, or
+ * up: from the compass to the chart. start: the course it begins with. mv: E +. current and leeway: the side they
+ * come in from, SB + and BB −; without them the schema only has the lines from st.K.rv to st.K.dv.
+ * Returns [{ id, label, kind: 'course' | 'var' | 'side', value }].
+ */
+export function schemaRows({ up = false, start, mv, current, leeway }) {
+  const whole = current !== undefined;
+  const course = (label, value) => ({ id: label, label, kind: 'course', value: norm360(value) });
+  const step = (id, kind, value) => ({ id, label: id, kind, value });
+  const rows = [];
+  let k = start;
+  const add = (label) => rows.push(course(label, k));
+  if (up) {
+    add('st.K.dv');
+    const dv = nearestDeviation(k, 'dv');
+    rows.push(step('dv', 'var', dv)); k += dv; add('st.K.mv');
+    rows.push(step('mv', 'var', mv)); k += mv; add('st.K.rv');
+    if (whole) {
+      rows.push(step('leeway', 'side', leeway)); k -= leeway; add('sejl.K.rv');
+      rows.push(step('current', 'side', current)); k -= current; add('beh.K.rv');
+    }
+    return rows;
+  }
+  if (whole) {
+    add('beh.K.rv');
+    rows.push(step('current', 'side', current)); k += current; add('sejl.K.rv');
+    rows.push(step('leeway', 'side', leeway)); k += leeway;
+  }
+  add('st.K.rv');
+  rows.push(step('mv', 'var', mv)); k -= mv; add('st.K.mv');
+  const dv = nearestDeviation(norm360(k), 'mv');
+  rows.push(step('dv', 'var', dv)); k -= dv; add('st.K.dv');
+  return rows;
 }

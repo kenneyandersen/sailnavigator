@@ -130,6 +130,7 @@ if (lessonData) {
     timeFlows: false, timeSpeed: 1, windMs: 0, currentKn: 0, bestik: false, seeBottom: true, minimap: 'north',
     variation: 4, // the lessons count with it in their texts
     fog: 'none', rain: 'none', sky: 'sun', weather: 'static',
+    currentMode: 'uniform',
   });
 }
 // ?mv=3W or ?mv=4E sets the variation for this visit (for links to exercises).
@@ -753,11 +754,12 @@ motorBtn.addEventListener('click', toggleMotor);
 // Turbo: the same boat, but very fast, to get around the map. It ends by itself at a waypoint.
 const normalSpec = boat.spec;
 const turboSpec = { ...normalSpec, maxSpeedKn: 80, reverseMaxKn: 25, accelKn: 40, turnRate: 50 };
+let cruiseSpec = normalSpec; // slower in a part of a lesson with maxKn
 const turboBtn = document.getElementById('btn-turbo');
 function setTurbo(wish) {
   const on = wish && !turboBtn.disabled;
   if (on && boat.isSailing) toggleMotor();
-  boat.spec = on ? turboSpec : normalSpec;
+  boat.spec = on ? turboSpec : cruiseSpec;
   const max = boat.spec.maxSpeedKn * 0.5144;
   boat.speed = Math.max(-max, Math.min(max, boat.speed)); // back to normal at once, not a long glide
   turboBtn.classList.toggle('active', on);
@@ -1460,6 +1462,8 @@ function step(realDt, draw) {
     if (lesson.skyFree !== skyFree) { skyFree = lesson.skyFree; refreshToolbar(); }
     // Night falls, or day comes, in a couple of seconds.
     settings.fog = lesson.fog;
+    [settings.currentTo, settings.currentKn] = lesson.drift?.current || [0, 0];
+    [settings.windFrom, settings.windMs] = lesson.drift?.wind || [0, 0];
     if (lesson.night !== lessonNight) { lessonNight = lesson.night; skyTurning = true; }
     if (skyTurning) {
       const to = lesson.night ? 23 : 12;
@@ -1596,10 +1600,16 @@ function step(realDt, draw) {
     }
   }
   if (lesson) {
-    // Not while meeting another ship: it could not keep up.
-    if (turboBtn.disabled !== lesson.meeting) {
-      if (lesson.meeting) setTurbo(false);
-      turboBtn.disabled = lesson.meeting;
+    // Not while meeting another ship, which could not keep up, or where the lesson counts on a certain speed.
+    const noTurbo = lesson.meeting || !!lesson.maxKn;
+    if (turboBtn.disabled !== noTurbo) {
+      if (noTurbo) setTurbo(false);
+      turboBtn.disabled = noTurbo;
+    }
+    if (cruiseSpec.maxSpeedKn !== (lesson.maxKn || normalSpec.maxSpeedKn)) {
+      const old = cruiseSpec;
+      cruiseSpec = lesson.maxKn ? { ...normalSpec, maxSpeedKn: lesson.maxKn } : normalSpec;
+      if (boat.spec === old) boat.spec = cruiseSpec;
     }
     if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), noRoom: noRoom(), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker

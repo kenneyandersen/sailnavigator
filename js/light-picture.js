@@ -121,7 +121,7 @@ export function createLightPicture(text, { strip = true, buoy = false, clock = n
  * from above; 'sector-red', 'sector-white' and 'sector-green' put a boat in that sector) and 'leading-line',
  * 'leading-right', 'leading-left' (ledefyr: the front light right under, right or left of the rear one).
  * 'ship-sectors' (a ship from above with the sectors of its lanterns), 'lamps:red,white' (lights one above the
- * other), 'norths:', 'rose:', 'course:' and 'dev-table:' (compass; see js/lessons.js) and 'shapes:ball,diamond' (day shapes one above the other: ball, diamond, cone-down, cone-up, cylinder).
+ * other), 'three-courses', 'drift:', 'norths:', 'rose:', 'course:' and 'dev-table:' (compass; see js/lessons.js) and 'shapes:ball,diamond' (day shapes one above the other: ball, diamond, cone-down, cone-up, cylinder).
  */
 export function createDrawing(name) {
   const canvas = document.createElement('canvas');
@@ -144,6 +144,8 @@ export function createDrawing(name) {
   if (name === 'clock') drawClock(ctx);
   else if (name === 'ranks') drawRanks(ctx);
   else if (name.startsWith('meet:')) drawMeeting(ctx, ...name.slice(5).split(','));
+  else if (name === 'three-courses') drawThreeCourses(ctx);
+  else if (name.startsWith('drift:')) drawDrift(ctx, ...name.slice(6).split(','));
   else if (name.startsWith('norths:')) drawNorths(ctx, ...numbers);
   else if (name.startsWith('rose:')) drawRose(ctx, ...numbers);
   else if (name.startsWith('course:')) drawCourse(ctx, ...numbers);
@@ -396,6 +398,69 @@ function drawMeeting(ctx, own, other, rel, course, wind) {
   const c = { x: d.x > 0 ? W - 24 : 24, y: d.y > 0 ? H - 24 : 24 };
   if (Math.hypot(c.x - b.x, c.y - b.y) < 45) c.y = H - 24;
   northArrow(ctx, c.x + d.x * 16, c.y + d.y * 16, Number(wind) + 180, 34, '#9fe0ff');
+}
+
+/** Styret, sejlet and beholden kurs from one place, the angles between them larger than in life. */
+function drawThreeCourses(ctx) {
+  ctx.fillStyle = '#17466a';
+  ctx.fillRect(0, 0, W, H);
+  const [x, y] = [32, 140];
+  drawVessel(ctx, 'motor', x, y, 20, '#ffffff');
+  const list = [[20, '#ffffff', 'st.K'], [46, '#8fd3ff', 'sejl.K'], [74, '#f7c948', 'beh.K']];
+  ctx.font = '700 15px system-ui, sans-serif';
+  list.forEach(([deg, colour, word], i) => {
+    const r = [92, 88, 66][i];
+    northArrow(ctx, x, y, deg, r, colour);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(word, Math.min(W - 26, x + Math.sin(deg * RAD) * (r + 16) + (i ? 4 : 0)), y - Math.cos(deg * RAD) * (r + 13));
+  });
+}
+
+/** A boat on a course, north up, with the current (where it goes) and the wind (where it comes from); '' leaves one out. sides: names BB and SB. */
+function drawDrift(ctx, course, current, wind, sides) {
+  ctx.fillStyle = '#17466a';
+  ctx.fillRect(0, 0, W, H);
+  const [x, y] = [W / 2, H / 2 + 6];
+  const deg = Number(course);
+  const at = (a, r) => [x + Math.sin(a * RAD) * r, y - Math.cos(a * RAD) * r];
+  northArrow(ctx, 14, 46, 0, 20, '#ffffff', 'N');
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(...at(deg, 22));
+  ctx.lineTo(...at(deg, 62));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1.25, 1.25);
+  drawVessel(ctx, 'motor', 0, 0, deg, '#ffffff');
+  ctx.restore();
+  // Both arrows point the way the water or the air goes, and stand on the side they come from.
+  const flow = (to, aside, colour, word) => {
+    const [px, py] = at(to + 180, 62);
+    const sx = Math.cos(to * RAD) * aside;
+    const sy = Math.sin(to * RAD) * aside;
+    northArrow(ctx, px + sx, py + sy, to, 34, colour);
+    ctx.font = '700 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const [wx, wy] = at(to + 180, 71);
+    ctx.fillText(word, Math.min(W - 24, Math.max(24, wx + sx)), Math.min(H - 9, Math.max(9, wy + sy)));
+  };
+  const both = current && wind;
+  if (current) flow(Number(current), both ? 26 : 0, '#7cc4ff', t('schemaCurrent'));
+  if (wind) flow(Number(wind) + 180, both ? -26 : 0, '#d9f3ff', t('fill.wind'));
+  if (!sides) return;
+  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const [side, colour, word] of [[-90, '#ff8088', t('bb')], [90, '#5fe08f', t('sb')]]) {
+    ctx.fillStyle = colour;
+    ctx.fillText(word, ...at(deg + side * 1.55, 36));
+  }
 }
 
 /** Who gives way to whom: each to those below. */

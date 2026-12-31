@@ -13,10 +13,12 @@
 //   start: { x, z, heading }   where the boat starts. The parts of a lesson hang together: when one is
 //                              done, a yellow marker stands here, and the next part begins when the boat
 //                              reaches it. So put it near the end of the part before.
+//   maxKn: 10                  the boat does no more than this, and there is no turbo
 //   steps: the lesson, one step after the other:
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)
 //                              hidden: true shows no column or arrow (the student steers by something else)
 //                              chartOnly: true shows the place on the chart, but not on the water
+//                              near: 65         hidden until the boat is this near; da/en has miss: the remark when it goes past
 //                              inLine: 'baakeloebet-1' waits, within r, until the båker of that line are in line
 //     until: { ... }           instead of at: the step begins when the boat does this:
 //                              kn: [5, 99]      the speed is between these (astern is negative)
@@ -24,6 +26,8 @@
 //                              hold: 4          and has done so for 4 seconds
 //                              sector: id, colour: 'W'   that vinkelfyr shows this colour (with hold)
 //                              chart: true      the chart has been opened and closed again
+//                              track: true      (with course) shows beh.K.rv at the top as well
+//                              over: 90         beh.K.rv is this, give or take `within` (instead of the compass)
 //                              dv: true         (with course) shows the deviation at the top as well
 //                              wrong: [{ course, da, en }]   (with course) a remark if this course is held instead
 //                              meet: 'karen'    the boat has met this ship (js/meetings.js) as the rules say; otherwise a
@@ -69,6 +73,14 @@
 //                              and 'dev-table:60' (six lines of the deviation table from 060°)
 //     drawings: ['ship-sectors', 'lamps:red,white', 'shapes:ball,diamond']   the lanterns of a ship from above,
 //                              lights one above the other, and day shapes one above the other
+//                              'three-courses' (styret, sejlet and beholden kurs) and 'drift:90,180,0,sides' (a boat on 090°, the
+//                              current going to 180°, the wind from 0°; leave one empty to have only the other; sides names BB and SB)
+//     schema: { start: 270, mv: 4, current: 6, leeway: 5, ask: true }   a kursretteskema (js/lesson-schema.js) from the
+//                              chart to the compass, or up: true from the compass to the chart. start: the first course.
+//                              mv: Ø +. current, leeway: the side they come in from, SB + and BB − (none: only the lines from
+//                              st.K.rv to st.K.dv). The deviation and the rest are worked out. ask: the student fills it in
+//     drift: { current: [180, 1], wind: [0, 13] }   current towards 180° of 1 knot and wind from 0° of 13 m/s come with this
+//                              card, and stay so until another card has drift ({} for none) or the part is done
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -82,6 +94,7 @@ export const LESSON_TITLES = {
   'kompas-nord': { da: 'Kompas: misvisning og deviation', en: 'Compass: variation and deviation' },
   vigeregler: { da: 'Vigeregler', en: 'Rules for giving way' },
   lydsignaler: { da: 'Lydsignaler', en: 'Sound signals' },
+  kursretteskema: { da: 'Kursretteskemaet', en: 'The course correction table' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -4670,6 +4683,531 @@ export const LESSONS = [
               'In clear weather: one short is starboard, two is port, three is astern, and at least five is doubt.',
               'In fog: one prolonged is a power-driven vessel making way, two prolonged is stopped, one prolonged and two short is among others sail and fishing. A bell is anchor or aground.',
               'And in fog: slow down, listen and be ready to stop.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Kursretteskemaet ----------
+  // The numbers in the schemas are worked out in js/nav.js (schemaRows) with the nearest line of the deviation table.
+  // Parts 3 and 4: at 10 knots the current (1.05 kn) sets the boat about 6° and the wind (13 m/s) about 5° when they are abeam.
+  {
+    id: 'soekort-kompas',
+    lesson: 'kursretteskema',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: 0, z: 1900, heading: 0 },
+    da: { title: 'Fra søkort til kompas', text: 'Hvad skal du styre for at følge kursen i søkortet?' },
+    en: { title: 'From chart to compass', text: 'What must you steer to follow the course on the chart?' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['norths:18,20'],
+            da: { title: 'Samme kurs, tre navne', text: [
+              'Styret kurs er den vej, stævnen peger. Den har tre tal, for der er tre slags nord.',
+              'st.K.rv er retvisende, som i søkortet. st.K.mv er misvisende. st.K.dv er devierende, og det er tallet på dit kompas.',
+              'Kursretteskemaet holder styr på dem, så du kan regne fra det ene til det andet.',
+            ] },
+            en: { title: 'Same course, three names', text: [
+              'The heading is the way the bow points. It has three numbers, as there are three kinds of north.',
+              'st.K.rv is the true heading, as on the chart. st.K.mv is the magnetic heading. st.K.dv is the compass heading, the number on your compass.',
+              'The course correction table (kursretteskema) keeps track of them, so you can work from one to the other.',
+            ] },
+          },
+          {
+            schema: { start: 90, mv: 4 },
+            da: { title: 'Læs skemaet oppefra', text: [
+              'Øverst står kursen fra søkortet, og nederst står det, du skal styre på kompasset.',
+              'På vejen ned er v plus og ø minus. 090° − 4° = 086°.',
+              'Deviationen findes under Kurs mv i tabellen. Ved 086° er den 3° V, og 086° + 3° = 089°.',
+            ] },
+            en: { title: 'Read the table from the top', text: [
+              'At the top is the course from the chart, and at the bottom what you must steer on the compass.',
+              'On the way down W is plus and E is minus. 090° − 4° = 086°.',
+              'The deviation is found under Kurs mv in the deviation table. At 086° it is 3° W, and 086° + 3° = 089°.',
+            ] },
+          },
+          {
+            schema: { start: 270, mv: 4, ask: true },
+            drawings: ['dev-table:240'],
+            da: { title: 'Udfyld skemaet', text: [
+              'Du vil sejle 270° i søkortet. Misvisningen er 4° Ø.',
+              'Begynd øverst, og tag én linje ad gangen.',
+            ] },
+            en: { title: 'Fill in the table', text: [
+              'You want to sail 270° on the chart. The variation is 4° E.',
+              'Begin at the top and take one line at a time.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 262, within: 2.4, hold: 4, wrong: [
+          { course: 270, da: 'Kompasset viser den kurs, der står i søkortet. Styr det tal, der stod nederst i skemaet.', en: 'The compass shows the course from the chart. Steer the number at the bottom of the table.' },
+          { course: 266, da: 'Det er st.K.mv. Du mangler at rette for deviationen.', en: 'That is st.K.mv. You still have to correct for the deviation.' },
+        ] },
+        da: { goal: 'Sejl 270° i søkortet: styr st.K.dv fra dit skema' },
+        en: { goal: 'Sail 270° on the chart: steer st.K.dv from your table' },
+        cards: [
+          {
+            da: { title: 'Lige mod vest', text: [
+              'Kompasset viser 262°, og på minikortet peger pilen lige mod vest, 270°.',
+              'Du sejler den kurs, du ville, selv om tallet på kompasset er et andet.',
+            ] },
+            en: { title: 'Due west', text: [
+              'The compass shows 262°, and on the small chart the arrow points due west, 270°.',
+              'You are sailing the course you wanted, though the number on the compass is another.',
+            ] },
+          },
+          {
+            schema: { start: 10, mv: 4, ask: true },
+            drawings: ['dev-table:0'],
+            da: { title: 'Mod nord', text: [
+              'Du vil sejle 010° i søkortet. Misvisningen er stadig 4° Ø.',
+              'Hold øje med fortegnet på deviationen denne gang.',
+            ] },
+            en: { title: 'Going north', text: [
+              'You want to sail 010° on the chart. The variation is still 4° E.',
+              'Watch the sign of the deviation this time.',
+            ] },
+          },
+          {
+            schema: { start: 189, mv: 4, ask: true },
+            drawings: ['dev-table:160'],
+            da: { title: 'Og nu mod syd', text: [
+              'Du vil sejle 189° i søkortet. Misvisningen er 4° Ø.',
+              'Husk tallet nederst. Det skal du styre bagefter.',
+            ] },
+            en: { title: 'And now south', text: [
+              'You want to sail 189° on the chart. The variation is 4° E.',
+              'Remember the number at the bottom. You are to steer it afterwards.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 181, within: 2.4, hold: 4, wrong: [
+          { course: 189, da: 'Kompasset viser den kurs, der står i søkortet. Styr det tal, der stod nederst i skemaet.', en: 'The compass shows the course from the chart. Steer the number at the bottom of the table.' },
+          { course: 185, da: 'Det er st.K.mv. Du mangler at rette for deviationen, 4° Ø.', en: 'That is st.K.mv. You still have to correct for the deviation, 4° E.' },
+          { course: 197, da: 'Du har lagt til. Fra søkort til kompas er ø minus.', en: 'You have added. From chart to compass, E is minus.' },
+        ] },
+        da: { goal: 'Sejl 189° i søkortet: styr st.K.dv fra dit skema' },
+        en: { goal: 'Sail 189° on the chart: steer st.K.dv from your table' },
+        cards: [
+          {
+            schema: { start: 189, mv: 4 },
+            da: { title: 'Det har du lært', text: [
+              'Fra søkort til kompas læses skemaet oppefra og ned: først misvisning, så deviation.',
+              'På vejen ned er v plus og ø minus.',
+              'Deviationen slås op under Kurs mv, på den nærmeste linje.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'From chart to compass the table is read from the top down: first variation, then deviation.',
+              'On the way down W is plus and E is minus.',
+              'The deviation is looked up under Kurs mv, on the nearest line.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kompas-soekort',
+    lesson: 'kursretteskema',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: -150, z: 2000, heading: 180 },
+    da: { title: 'Fra kompas til søkort', text: 'Hvor fører kompaskursen dig hen?' },
+    en: { title: 'From compass to chart', text: 'Where does the compass course take you?' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Den anden vej', text: [
+              'Nogle gange kender du tallet på kompasset og vil vide, hvor du kommer hen. Så skal kursen tegnes i søkortet.',
+              'Så begynder du med kompasset og regner mod søkortet.',
+              'Nu bytter fortegnene: v er minus, og ø er plus.',
+            ] },
+            en: { title: 'The other way', text: [
+              'Sometimes you know the number on the compass and want to know where it takes you. Then the course must be drawn on the chart.',
+              'Then you begin with the compass and work towards the chart.',
+              'Now the signs change: W is minus and E is plus.',
+            ] },
+          },
+          {
+            schema: { up: true, start: 180, mv: 4 },
+            da: { title: 'Skemaet vendes', text: [
+              'Kompasset står nu øverst og søkortet nederst. Deviationen kommer først.',
+              'Du kender kompassets tal, så slå op under Kurs dv. Ved 180° er deviationen 4° Ø, og 180° + 4° = 184°.',
+              'Så misvisningen: 184° + 4° = 188°. Den kurs tegnes i søkortet.',
+            ] },
+            en: { title: 'The table is turned round', text: [
+              'The compass is now at the top and the chart at the bottom. The deviation comes first.',
+              'You know the number on the compass, so look under Kurs dv. At 180° the deviation is 4° E, and 180° + 4° = 184°.',
+              'Then the variation: 184° + 4° = 188°. That is the course to draw on the chart.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 230, within: 2.4, hold: 5 },
+        da: { goal: 'Styr 230° på kompasset, og se på minikortet, hvor pilen peger hen' },
+        en: { goal: 'Steer 230° on the compass and see on the small chart where the arrow points' },
+        cards: [
+          {
+            schema: { up: true, start: 230, mv: 4, ask: true },
+            drawings: ['dev-table:200'],
+            da: { title: 'Hvor sejler du hen?', text: [
+              'Kompasset viser 230°. Misvisningen er 4° Ø.',
+              'Hvilken kurs skal du tegne i søkortet?',
+            ] },
+            en: { title: 'Where are you going?', text: [
+              'The compass shows 230°. The variation is 4° E.',
+              'Which course should you draw on the chart?',
+            ] },
+          },
+          {
+            schema: { up: true, start: 80, mv: 4, ask: true },
+            drawings: ['dev-table:50'],
+            da: { title: 'En kurs mere', text: [
+              'En anden dag viser kompasset 080°. Misvisningen er 4° Ø.',
+            ] },
+            en: { title: 'One more course', text: [
+              'On another day the compass shows 080°. The variation is 4° E.',
+            ] },
+          },
+          {
+            da: { title: 'De ophævede hinanden', text: [
+              '080° på kompasset er også 080° i søkortet. Deviationen var 4° V og misvisningen 4° Ø, så de gik lige op.',
+              'Det er kun på nogle få kurser. Regn det altid ud.',
+            ] },
+            en: { title: 'They cancelled out', text: [
+              '080° on the compass is also 080° on the chart. The deviation was 4° W and the variation 4° E, so they came out even.',
+              'That only happens on a few courses. Always work it out.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Hvilken vej?', text: ['Du har målt kursen til næste havn i søkortet til 145°. Du vil vide, hvad du skal styre. Hvilken vej skal du regne?'],
+              options: ['Fra kompas til søkort', 'Fra søkort til kompas'],
+              why: ['Nej. Du har tallet fra søkortet og mangler kompassets. Prøv igen.', 'Rigtigt. Du begynder med søkortets kurs og ender med st.K.dv.'] },
+            en: { title: 'Which way?', text: ['You have measured the course to the next harbour on the chart: 145°. You want to know what to steer. Which way do you work?'],
+              options: ['From compass to chart', 'From chart to compass'],
+              why: ['No. You have the number from the chart and need the one for the compass. Try again.', 'Correct. You begin with the course from the chart and end with st.K.dv.'] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Og her?', text: ['Du har styret 300° på kompasset i en halv time. Nu vil du tegne turen i søkortet. Under hvilken kolonne slår du deviationen op?'],
+              options: ['Kurs dv', 'Kurs mv'],
+              why: ['Rigtigt. Du kender kompassets tal, så du regner fra kompas til søkort og slår op under Kurs dv.', 'Nej. Den misvisende kurs kender du ikke endnu. Prøv igen.'] },
+            en: { title: 'And here?', text: ['You have steered 300° on the compass for half an hour. Now you want to draw the trip on the chart. Under which column do you look up the deviation?'],
+              options: ['Kurs dv', 'Kurs mv'],
+              why: ['Correct. You know the number on the compass, so you work from compass to chart and look under Kurs dv.', 'No. You do not know the magnetic course yet. Try again.'] },
+          },
+          {
+            schema: { up: true, start: 300, mv: 4, ask: true },
+            drawings: ['dev-table:280'],
+            da: { title: 'Regn den ud', text: [
+              'Kompasset viste 300°, og misvisningen er 4° Ø. Hvilken kurs tegner du i søkortet?',
+            ] },
+            en: { title: 'Work it out', text: [
+              'The compass showed 300°, and the variation is 4° E. Which course do you draw on the chart?',
+            ] },
+          },
+          {
+            schema: { up: true, start: 300, mv: 4 },
+            da: { title: 'Det har du lært', text: [
+              'Fra kompas til søkort: først deviation, så misvisning. v er minus, og ø er plus.',
+              'Fra søkort til kompas er det omvendt: først misvisning, så deviation, og v er plus, og ø er minus.',
+              'Kender du kompassets tal, så brug Kurs dv. Kender du den misvisende kurs, så brug Kurs mv.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'From compass to chart: first deviation, then variation. W is minus and E is plus.',
+              'From chart to compass it is the other way round: first variation, then deviation, and W is plus and E is minus.',
+              'If you know the number on the compass, use Kurs dv. If you know the magnetic course, use Kurs mv.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'stroem-afdrift',
+    lesson: 'kursretteskema',
+    part: 3,
+    show: ['compass', 'minimap'],
+    maxKn: 10,
+    start: { x: -400, z: 2000, heading: 90 },
+    da: { title: 'Strøm og afdrift', text: 'Båden sejler ikke altid derhen, hvor stævnen peger' },
+    en: { title: 'Current and leeway', text: 'The boat does not always go where the bow points' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['three-courses'],
+            da: { title: 'Tre kurser', text: [
+              'Styret kurs (st.K) er den vej, stævnen peger.',
+              'Vinden skubber båden sidelæns. Det hedder afdrift. Bådens vej gennem vandet er sejlet kurs (sejl.K).',
+              'Strømmen flytter selve vandet. Bådens vej over grunden er beholden kurs (beh.K), og det er den, du tegner i søkortet.',
+            ] },
+            en: { title: 'Three courses', text: [
+              'The heading (st.K) is the way the bow points.',
+              'The wind pushes the boat sideways. That is called leeway. The way of the boat through the water is the course through the water (sejl.K).',
+              'The current moves the water itself. The way of the boat over the ground is the course over ground (beh.K), and that is the one you draw on the chart.',
+            ] },
+          },
+          {
+            drawings: ['drift:90,180,'],
+            drift: { current: [180, 1.05] },
+            da: { title: 'Nu er der strøm', text: [
+              'Strømmen er sydgående. En strøm har navn efter den vej, vandet løber: her kommer det fra nord og løber mod syd.',
+              'Båden sejler højst 10 knob i denne del, så tallene passer. Giv fuld gas.',
+              'Styr 089° på kompasset. Så peger stævnen lige mod øst, 090°. Hold øje med beh.K.rv øverst.',
+            ] },
+            en: { title: 'Now there is a current', text: [
+              'The current is setting south. A current is named after the way the water runs: here it comes from the north and runs south.',
+              'The boat does at most 10 knots in this part, so the numbers fit. Give full throttle.',
+              'Steer 089° on the compass. Then the bow points due east, 090°. Watch beh.K.rv in the goal line.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { course: 89, within: 2.4, hold: 12, track: true },
+        da: { goal: 'Fuld gas. Styr 089° på kompasset, og se, hvad beh.K.rv bliver' },
+        en: { goal: 'Full throttle. Steer 089° on the compass and see what beh.K.rv becomes' },
+        cards: [
+          {
+            drawings: ['drift:90,180,,sides'],
+            da: { title: 'Sat mod syd', text: [
+              'Stævnen pegede mod 090°, men beholden kurs blev ca. 096°. Strømmen satte dig 6° mod syd. Det kan også ses på den prikkede linje på minikortet.',
+              'Sejler du mod øst, er nord til venstre. Strømmen kom altså ind fra bagbord, BB.',
+              'I skemaet skriver man altid den side, strømmen eller vinden kommer ind fra.',
+            ] },
+            en: { title: 'Set to the south', text: [
+              'The bow pointed towards 090°, but the course over ground was about 096°. The current set you 6° to the south. It also shows in the dotted line on the small chart.',
+              'When you sail east, north is on your left. So the current came in from port, P (BB in Danish).',
+              'In the table you always write the side the current or the wind comes in from.',
+            ] },
+          },
+          {
+            da: { title: 'Styr op mod strømmen', text: [
+              'Vil du over grunden mod 090°, skal stævnen pege lidt op mod strømmen.',
+              'Prøv dig frem: drej lidt mod nord, til beh.K.rv er 090°. Læg mærke til, hvad kompasset så viser.',
+            ] },
+            en: { title: 'Steer up into the current', text: [
+              'If you want to go 090° over the ground, the bow must point a little up into the current.',
+              'Try it out: turn a little to the north until beh.K.rv is 090°. Notice what the compass shows then.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { over: 90, course: 84, within: 2, hold: 6, track: true },
+        da: { goal: 'Fuld gas. Styr op mod strømmen, til beh.K.rv er 090°' },
+        en: { goal: 'Full throttle. Steer up into the current until beh.K.rv is 090°' },
+        cards: [
+          {
+            da: { title: '6° op mod strømmen', text: [
+              'Kompasset viser ca. 084°, og båden holder 090° over grunden. Stævnen peger ca. 6° op mod strømmen.',
+              'Fra søkort til kompas trækkes 6° altså fra, når strømmen kommer ind fra BB. Kommer den ind fra SB, lægges den til.',
+              'Fra kompas til søkort er det omvendt: BB er plus, og SB er minus.',
+            ] },
+            en: { title: '6° up into the current', text: [
+              'The compass shows about 084°, and the boat makes 090° over the ground. The bow points about 6° up into the current.',
+              'So from chart to compass, 6° is subtracted when the current comes in from port. If it comes in from starboard, it is added.',
+              'From compass to chart it is the other way round: port is plus and starboard is minus.',
+            ] },
+          },
+          {
+            drawings: ['drift:270,180,'],
+            answer: 1,
+            da: { title: 'Fra hvilken side?', text: ['Du sejler mod vest, og strømmen er stadig sydgående. Fra hvilken side kommer den ind?'],
+              options: ['Bagbord', 'Styrbord'],
+              why: ['Nej. Sejler du mod vest, er nord til højre. Prøv igen.', 'Rigtigt. Den kommer fra nord, og det er styrbord side, når du sejler mod vest. Så den lægges til fra søkort til kompas.'] },
+            en: { title: 'From which side?', text: ['You are sailing west, and the current is still setting south. From which side does it come in?'],
+              options: ['Port', 'Starboard'],
+              why: ['No. When you sail west, north is on your right. Try again.', 'Correct. It comes from the north, which is the starboard side when you sail west. So it is added from chart to compass.'] },
+          },
+          {
+            drawings: ['drift:90,,0'],
+            drift: { wind: [0, 13] },
+            da: { title: 'Nu kommer vinden', text: [
+              'Strømmen er væk, men nu blæser det 13 m/s fra nord. Vind har navn efter det sted, den kommer fra. Det er omvendt af strøm.',
+              'Vinden skubber båden mod syd, så den får afdrift. Den retter du for på samme måde: styr op mod vinden.',
+              'Hold beh.K.rv på 090° igen.',
+            ] },
+            en: { title: 'Now comes the wind', text: [
+              'The current is gone, but now the wind is 13 m/s from the north. A wind is named after where it comes from. That is the opposite of a current.',
+              'The wind pushes the boat south, so it makes leeway. You correct for that in the same way: steer up into the wind.',
+              'Keep beh.K.rv at 090° again.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { over: 90, course: 84, within: 2, hold: 6, track: true },
+        da: { goal: 'Fuld gas. Styr op mod vinden, til beh.K.rv er 090°' },
+        en: { goal: 'Full throttle. Steer up into the wind until beh.K.rv is 090°' },
+        cards: [
+          {
+            da: { title: 'Afdrift på 5°', text: [
+              'Stævnen peger ca. 5° op mod vinden, for vinden giver ca. 5° afdrift.',
+              'Sejler du langsommere, bliver både afdrift og strøm til flere grader, for så har de længere tid til at flytte båden.',
+              'På en rigtig tur skønner du, hvor mange grader det er. Tegn altid en lille skitse, så du får siden rigtigt.',
+            ] },
+            en: { title: 'A leeway of 5°', text: [
+              'The bow points about 5° up into the wind, as the wind gives about 5° of leeway.',
+              'If you go slower, both leeway and current become more degrees, as they have longer to move the boat.',
+              'On a real trip you estimate how many degrees it is. Always make a small sketch, so you get the side right.',
+            ] },
+          },
+          {
+            drawings: ['drift:180,,270'],
+            answer: 1,
+            da: { title: 'Vind fra vest', text: ['Du vil sejle mod syd, og vinden er fra vest. Fra søkort til kompas: skal afdriften lægges til eller trækkes fra?'],
+              options: ['Trækkes fra', 'Lægges til'],
+              why: ['Nej. Sejler du mod syd, er vest på styrbord side. Prøv igen.', 'Rigtigt. Vinden kommer ind fra styrbord, og SB er plus. Stævnen drejes mod vest, op mod vinden.'] },
+            en: { title: 'Wind from the west', text: ['You want to sail south, and the wind is from the west. From chart to compass: is the leeway added or subtracted?'],
+              options: ['Subtracted', 'Added'],
+              why: ['No. When you sail south, west is on the starboard side. Try again.', 'Correct. The wind comes in from starboard, and starboard is plus. The bow is turned west, up into the wind.'] },
+          },
+          {
+            drawings: ['drift:0,90,90'],
+            answer: 2,
+            da: { title: 'Strøm og vind på én gang', text: ['Du sejler mod nord. Strømmen er østgående, og vinden er fra øst. Fra hvilke sider kommer de ind?'],
+              options: ['Begge fra bagbord', 'Begge fra styrbord', 'Strøm fra bagbord, vind fra styrbord', 'Strøm fra styrbord, vind fra bagbord'],
+              why: ['Nej. En østenvind kommer fra øst. Prøv igen.', 'Nej. En østgående strøm kommer fra vest. Prøv igen.', 'Rigtigt. Strømmen løber mod øst og kommer fra vest. Vinden kommer fra øst.', 'Nej. Det er lige omvendt. Prøv igen.'] },
+            en: { title: 'Current and wind together', text: ['You are sailing north. The current is setting east, and the wind is from the east. From which sides do they come in?'],
+              options: ['Both from port', 'Both from starboard', 'Current from port, wind from starboard', 'Current from starboard, wind from port'],
+              why: ['No. An easterly wind comes from the east. Try again.', 'No. A current setting east comes from the west. Try again.', 'Correct. The current runs east and comes from the west. The wind comes from the east.', 'No. It is the other way round. Try again.'] },
+          },
+          {
+            drawings: ['three-courses'],
+            da: { title: 'Det har du lært', text: [
+              'Styret kurs er stævnens retning. Afdrift giver sejlet kurs, og strøm giver beholden kurs.',
+              'Vind har navn efter, hvor den kommer fra. Strøm har navn efter, hvor den løber hen.',
+              'Fra søkort til kompas styrer du op imod: ind fra BB er minus, ind fra SB er plus. Fra kompas til søkort er det omvendt.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'The heading is the direction of the bow. Leeway gives the course through the water, and current gives the course over ground.',
+              'A wind is named after where it comes from. A current is named after where it runs to.',
+              'From chart to compass you steer up against them: in from port is minus, in from starboard is plus. From compass to chart it is the other way round.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hele-skemaet',
+    lesson: 'kursretteskema',
+    part: 4,
+    show: ['compass', 'minimap'],
+    maxKn: 10,
+    start: { x: 330, z: 1950, heading: 90 },
+    da: { title: 'Hele skemaet', text: 'Sejl til to søjler, du ikke kan se, med strøm og vind' },
+    en: { title: 'The whole table', text: 'Sail to two columns you cannot see, with current and wind' },
+    steps: [
+      {
+        cards: [
+          {
+            schema: { start: 90, mv: 4, current: -6, leeway: 5 },
+            da: { title: 'Alle linjer', text: [
+              'Nu er hele skemaet med. Øverst står beholden kurs, den kurs du har målt i søkortet.',
+              'Rækkefølgen er fast: strøm, afdrift, misvisning, deviation.',
+              'Her kommer strømmen ind fra BB og trækkes fra. Vinden kommer ind fra SB og lægges til.',
+            ] },
+            en: { title: 'All the lines', text: [
+              'Now the whole table is used. At the top is the course over ground, the course you have measured on the chart.',
+              'The order is fixed: current, leeway, variation, deviation.',
+              'Here the current comes in from port and is subtracted. The wind comes in from starboard and is added.',
+            ] },
+          },
+          {
+            schema: { start: 270, mv: 4, current: 6, leeway: 5, ask: true },
+            drawings: ['drift:270,180,0', 'dev-table:240'],
+            drift: { current: [180, 1.05], wind: [0, 13] },
+            da: { title: 'Første tur: 270°', text: [
+              'Den første søjle ligger 600 m væk. I søkortet er kursen 270°, men søjlen kan først ses, når du er tæt på.',
+              'Strømmen er sydgående og sætter 6°. Vinden er fra nord og giver 5° afdrift. Misvisningen er 4° Ø.',
+              'Husk tallet nederst.',
+            ] },
+            en: { title: 'First trip: 270°', text: [
+              'The first column is 600 m away. On the chart the course is 270°, but the column cannot be seen until you are close.',
+              'The current is setting south and sets you 6°. The wind is from the north and gives 5° of leeway. The variation is 4° E.',
+              'Remember the number at the bottom.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -270, z: 1950, r: 26, near: 85 },
+        da: { goal: 'Fuld gas. Styr st.K.dv fra dit skema (beh.K.rv 270°)', miss: 'Du er sejlet forbi søjlen. Kursen passede ikke helt. Nu kan søjlen ses, så vend om, og sejl hen til den.' },
+        en: { goal: 'Full throttle. Steer st.K.dv from your table (beh.K.rv 270°)', miss: 'You have sailed past the column. The course was not quite right. The column can be seen now, so turn round and sail to it.' },
+        cards: [
+          {
+            da: { title: 'Fundet', text: [
+              '274° på kompasset gav 270° over grunden. Se på den prikkede linje på minikortet: den går lige mod vest, selv om stævnen pegede op mod nord.',
+            ] },
+            en: { title: 'Found', text: [
+              '274° on the compass gave 270° over the ground. Look at the dotted line on the small chart: it runs due west, though the bow pointed up to the north.',
+            ] },
+          },
+          {
+            schema: { start: 120, mv: 4, current: -5, leeway: -5, ask: true },
+            drawings: ['drift:120,180,0', 'dev-table:80'],
+            da: { title: 'Anden tur: 120°', text: [
+              'Den næste søjle ligger 550 m væk, og kursen i søkortet er 120°.',
+              'Strøm og vind er de samme, men kommer mere skråt ind nu. Regn med 5° for strømmen og 5° afdrift. Misvisningen er 4° Ø.',
+            ] },
+            en: { title: 'Second trip: 120°', text: [
+              'The next column is 550 m away, and the course on the chart is 120°.',
+              'Current and wind are the same, but now come in more at a slant. Reckon with 5° for the current and 5° of leeway. The variation is 4° E.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: 206, z: 2225, r: 26, near: 85 },
+        da: { goal: 'Fuld gas. Styr st.K.dv fra dit skema (beh.K.rv 120°)', miss: 'Du er sejlet forbi søjlen. Kursen passede ikke helt. Nu kan søjlen ses, så vend om, og sejl hen til den.' },
+        en: { goal: 'Full throttle. Steer st.K.dv from your table (beh.K.rv 120°)', miss: 'You have sailed past the column. The course was not quite right. The column can be seen now, so turn round and sail to it.' },
+        cards: [
+          {
+            da: { title: 'Også den', text: [
+              'Denne gang kom både strøm og vind ind fra BB, så du styrede 108°.',
+              'Samme strøm og vind kan altså være plus på én kurs og minus på en anden. Tegn en skitse hver gang.',
+            ] },
+            en: { title: 'That one too', text: [
+              'This time both current and wind came in from port, so you steered 108°.',
+              'So the same current and wind can be plus on one course and minus on another. Make a sketch every time.',
+            ] },
+          },
+          {
+            schema: { up: true, start: 290, mv: 4, current: -6, leeway: -5, ask: true },
+            drawings: ['drift:296,0,180', 'dev-table:260'],
+            da: { title: 'Fra kompas til søkort', text: [
+              'En anden dag har du styret 290° på kompasset. Vinden var fra syd og gav 5° afdrift. Strømmen var nordgående og satte 6°. Misvisningen er 4° Ø.',
+              'Hvilken kurs tegner du i søkortet? Læg mærke til, at BB nu er plus.',
+            ] },
+            en: { title: 'From compass to chart', text: [
+              'On another day you have steered 290° on the compass. The wind was from the south and gave 5° of leeway. The current was setting north and set you 6°. The variation is 4° E.',
+              'Which course do you draw on the chart? Notice that port is plus now.',
+            ] },
+          },
+          {
+            schema: { start: 270, mv: 4, current: 6, leeway: 5 },
+            da: { title: 'Det har du lært', text: [
+              'Fra søkort til kompas: strøm, afdrift, misvisning, deviation. BB minus, SB plus, v plus, ø minus.',
+              'Fra kompas til søkort: samme linjer nedefra og op, og alle fortegn byttes om.',
+              'I spillet på det store kort kan du slå kursretteskemaet til og se tallene skifte, mens du sejler.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'From chart to compass: current, leeway, variation, deviation. Port minus, starboard plus, W plus, E minus.',
+              'From compass to chart: the same lines from the bottom up, with all the signs changed.',
+              'In the game on the main map you can turn on the course correction table and see the numbers change as you sail.',
             ] },
           },
         ],

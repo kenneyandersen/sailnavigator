@@ -98,9 +98,9 @@ Altid synligt. Læses fra søkort (øverst) til kompas (nederst). Forkortelser o
 | Kurs / korrektion | Forkortelse | Fortegn |
 | --- | --- | --- |
 | Beholden kurs, retvisende (søkort) | beh.K.rv | |
-| Strøm | strøm | BB −, SB + |
+| Strøm | strøm | ind fra BB −, ind fra SB + |
 | Sejlet kurs, retvisende | sejl.K.rv | |
-| Afdrift | afdrift | BB −, SB + |
+| Afdrift | afdrift | ind fra BB −, ind fra SB + |
 | Styret kurs, retvisende | st.K.rv | |
 | Misvisning | mv | v +, ø − |
 | Styret kurs, misvisende | st.K.mv | |
@@ -452,10 +452,15 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - Et kort kan bestemme tågen (`fog`), ligesom det kan bestemme dag og nat.
   - I teksterne hedder det "kort tone" og "lang tone" som i søvejsreglerne, ikke "tone-stød".
   - Nødsignaler nævnes kun kort (tågehorn uden ophold) og kan blive en lektion for sig.
-- **Næste lektion:** kursretteskemaet, se nedenfor.
-- **Kursretteskema** (ønsket 2026-12-30, ikke bygget; VSK lektion 2, s. 55–73). Kommer efter vigeregler og lydsignaler:
-    1. Kursretteskemaet fra søkort til kompas og fra kompas til søkort, først uden strøm og vind.
-    2. Strøm og afdrift: styret, sejlet og beholden kurs, og hele skemaet i brug på en rigtig tur.
+- **Kursretteskemaet** (ønsket 2026-12-30, bygget 2026-12-31; VSK lektion 2, s. 55–73). Fire dele i det åbne vand mod syd:
+  - **Del 1, fra søkort til kompas** (`?lesson=soekort-kompas`): st.K.rv, st.K.mv og st.K.dv, uden strøm og vind. Eleven udfylder skemaet for 270°, 010° og 189° og styrer to af kurserne.
+  - **Del 2, fra kompas til søkort** (`?lesson=kompas-soekort`): fortegnene byttes om, og deviationen slås op under Kurs dv.
+  - **Del 3, strøm og afdrift** (`?lesson=stroem-afdrift`): styret, sejlet og beholden kurs. Eleven ser båden blive sat af strømmen, og finder selv den kurs, der holder beh.K.rv på 090°, først i strøm og så i vind.
+  - **Del 4, hele skemaet** (`?lesson=hele-skemaet`): to ture på 600 og 550 m til søjler, der først ses, når man er 85 m fra dem. Passer kursen ikke, sejler man forbi, og en bemærkning siger det. Til sidst et skema fra kompas til søkort med strøm og vind.
+  - **Eleven udfylder skemaet på kortet** (`js/lesson-schema.js`): tal i felterne og knapper til Ø/V og BB/SB. "Tjek" viser den første linje, der er forkert, og hvad fejlen er (fx byttet fortegn). Efter tre forsøg kan man se svaret.
+  - I skemaerne bruges den nærmeste linje i deviationstabellen, som i undervisningen. Kompasset i spillet regner mellem linjerne, så de kan være op til ca. 1° forskellige.
+  - I del 3 og 4 sejler båden højst 10 knob, og Turbo er slået fra, for graderne for strøm (1,05 knob, ca. 6°) og afdrift (13 m/s, ca. 5°) afhænger af farten.
+- **Rettet 2026-12-31: siden for strøm og afdrift i spillets kursretteskema.** Skemaet skrev den side, båden blev sat til. Nu skriver det den side, strømmen eller vinden kommer **ind fra**, som i undervisningens skema, og der står "ind fra BB−, SB+". Graderne var rigtige.
 - Søkortdelen af VSK lektion 1 (Mercator, sømil, positioner) kan blive en selvstændig lektion senere.
 - **Oplæsning** (idé, venter): browserens indbyggede oplæsning kræver ingen lydfiler, men kvaliteten svinger, og ikke alle enheder har en dansk stemme. Evt. en højttalerknap på kortene, der kun vises, når der er en dansk stemme.
 
@@ -567,7 +572,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - **Knapper til bro og sejl på små skærme** (2026-12-30): på en telefon på tværs ligger "Kald broen", speedometeret og knapperne til sejl og reb oven i instrumenterne. Tages, når vi for alvor bygger de dele (broer og sejlbåd).
     - ~~**Misvisning og deviation**~~ bygget 2026-12-30. Se "Lektioner".
     - ~~**Vigeregler**~~ bygget 2026-12-30 med 4 dele. Se "Lektioner".
-    - ~~**Lydsignaler**~~ bygget 2026-12-30 med 3 dele. Næste lektion: kursretteskemaet, se "Lektioner".
+    - ~~**Lydsignaler**~~ bygget 2026-12-30 med 3 dele. Kursretteskemaet er bygget 2026-12-31 med 4 dele.
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
     - ~~**Diagnoseforbindelse til test**, med kommentarer på kortet~~ bygget 2026-12-30, se "Diagnose (kun til udvikling)".

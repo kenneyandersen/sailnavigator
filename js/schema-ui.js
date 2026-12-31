@@ -13,7 +13,7 @@ function correction(value, kind) {
   if (value === 0) return '0°';
   const abs = `${Math.abs(value)}°`;
   if (kind === 'var') return `${abs} ${value > 0 ? t('east') : t('west')}`;
-  return `${abs} ${value > 0 ? t('sb') : t('bb')}`;
+  return `${abs} ${value > 0 ? t('bb') : t('sb')}`; // the side it comes in from, not the side it sets the boat to
 }
 
 /**

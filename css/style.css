@@ -863,3 +863,37 @@ body.sighting .lesson-goal, body.sighting .lesson-turn { display: none; }
 .lesson-study .btn { min-height: 44px; font-size: calc(15px * var(--ts)); }
 @media (max-width: 600px) { .lesson-goal.studying { flex-wrap: wrap; justify-content: center; } }
 .lesson-buttons { flex-wrap: wrap; }
+/* The kursretteskema on a lesson card, to look at or to fill in */
+.fill { border-collapse: collapse; font-size: calc(16px * var(--ts)); font-variant-numeric: tabular-nums; }
+.fill td { padding: 2px 8px 2px 6px; white-space: nowrap; height: 32px; }
+.fill tr.course { background: rgba(255, 255, 255, 0.08); }
+.fill tr.course td:first-child { font-weight: 700; }
+.fill tr:not(.course) td:first-child { padding-left: 16px; }
+.fill td:nth-child(2) { color: var(--muted); font-size: calc(12px * var(--ts)); }
+.fill td:last-child { font-weight: 700; }
+.fill input { width: 3.2em; min-height: 32px; box-sizing: border-box; padding: 2px 6px; font: inherit; font-size: max(16px, calc(16px * var(--ts))); text-align: center; color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid #6f8598; border-radius: 6px; }
+.fill input:focus-visible, .fill-side:focus-visible { outline: 2px solid #8fc7e8; outline-offset: 1px; }
+.fill-side { min-width: 36px; min-height: 32px; margin-left: 5px; padding: 0 6px; font: inherit; color: #fff; background: rgba(255, 255, 255, 0.1); border: 1px solid #6f8598; border-radius: 6px; cursor: pointer; }
+.fill-side[aria-pressed="true"] { background: #2b6ea0; border-color: #8fc7e8; }
+.fill tr.right td:last-child { color: #7ee2a8; }
+.fill tr.wrong input { border-color: #f0808b; background: #8f2430; }
+.lesson-card.with-schema { width: min(860px, calc(100vw - 2 * var(--gutter))); }
+.with-schema .lesson-pics, .with-schema .lesson-pics:has(figure:nth-child(3)) { display: grid; grid-template-columns: auto auto; grid-auto-flow: row; gap: 8px; align-content: start; }
+.fill-figure { grid-row: 1 / span 2; }
+.with-schema .lesson-pics canvas, .with-schema .lesson-pics:has(figure + figure) canvas { width: 130px; height: 147px; }
+@media (min-width: 601px) and (max-width: 1080px) { .in-lesson .lesson-card.with-schema { width: auto; max-width: 860px; } }
+@media (max-width: 1080px) and (min-height: 501px) {
+  .lesson-card.with-schema { flex-direction: column; gap: 12px; }
+}
+@media (max-width: 600px) {
+  .with-schema .lesson-pics { gap: 6px; }
+  .with-schema .lesson-pics canvas, .with-schema .lesson-pics:has(figure + figure) canvas { width: 106px; height: 120px; }
+  .with-schema .fill td:nth-child(2) { display: none; }
+  .fill td { padding: 1px 4px; }
+}
+@media (max-height: 500px) {
+  .with-schema .fill td:nth-child(2) { display: none; }
+  .fill td { padding: 1px 4px; }
+  .with-schema .lesson-pics, .with-schema .lesson-pics:has(figure:nth-child(3)) { gap: 6px; }
+  .with-schema .lesson-pics canvas, .with-schema .lesson-pics:has(figure + figure) canvas { width: 106px; height: 120px; }
+}
