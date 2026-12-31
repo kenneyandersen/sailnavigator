@@ -814,6 +814,26 @@ export function drawChart(ctx, view, data, boat, opts = {}) {
     ctx.lineWidth = 2;
     for (const m of data.userMarks) {
       const p = project(view, m.x, m.z);
+      if (m.from) {
+        // A leg set off by course and distance, with both written along it.
+        const a = project(view, m.from.x, m.from.z);
+        ctx.save();
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(p[0], p[1]);
+        ctx.stroke();
+        if (opts.legLabel && Math.hypot(p[0] - a[0], p[1] - a[1]) > 70) {
+          let turn = Math.atan2(p[1] - a[1], p[0] - a[0]);
+          if (Math.abs(turn) > Math.PI / 2) turn += Math.PI;
+          ctx.translate((a[0] + p[0]) / 2, (a[1] + p[1]) / 2);
+          ctx.rotate(turn);
+          ctx.font = sized('600 12px system-ui, sans-serif');
+          ctx.textAlign = 'center';
+          ctx.fillText(opts.legLabel(m), 0, 15 * k);
+        }
+        ctx.restore();
+      }
       if (!visible(p)) continue;
       const r = 6 * k;
       ctx.beginPath();

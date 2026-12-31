@@ -431,7 +431,10 @@ if (isSailboat) night.addVessel({ model: boatModel, lights: 'sail', length: boat
 traffic.ships.forEach((s, i) => night.addVessel({ model: shipModels[i], lights: s.lights, lanterns: s.lanterns, length: s.length, beam: s.beam, airDraft: s.airDraft, getHeading: () => s.heading }));
 
 // Time of day in hours. ?time=22 starts at 22:00. Time runs at real speed unless Settings says otherwise.
-const gameClock = () => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
+const clockText = (hours) => `${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')}`;
+// In a lesson the sky stands still, so the time noted on the chart is counted by itself, from 12:00.
+let lessonSeconds = 0;
+const gameClock = () => clockText(lessonData ? (12 + lessonSeconds / 3600) % 24 : hours);
 let hours = params.get('time') !== null && Number.isFinite(Number(params.get('time'))) ? Number(params.get('time')) % 24 : task?.time ?? (lessonData?.night ? 23 : 12);
 
 const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 5000);
@@ -566,7 +569,7 @@ const geoFns = {
 let lessonBlind = false;
 const blindChart = () => settings.bestik || lessonBlind;
 // Where the charts are centred then: the student's own place, but never where a lesson's boat really is.
-const chartCentre = () => (lessonBlind ? chartData.userMarks.filter((m) => m.type === 'obs').at(-1) || features.chartCentre || { x: 0, z: 0 } : plotting && plotting.minimapCentre());
+const chartCentre = () => (lessonBlind ? chartData.userMarks.filter((m) => m.type !== 'wp').at(-1) || features.chartCentre || { x: 0, z: 0 } : plotting && plotting.minimapCentre());
 const chartPosEl = document.getElementById('chart-pos');
 let cursorPos = null;
 function renderChartPos() {
@@ -579,6 +582,7 @@ const chartDrawOpts = () => ({
   ...flowOpts(),
   showTrack: !blindChart() || chartData.facitOn,
   trackTo: { x: boat.x, z: boat.z },
+  legLabel: (m) => `${String(Math.round(m.course) % 360).padStart(3, '0')}° · ${formatNumber(m.nm, 2)} ${t('unitNm')}`,
   markLabel: (m) => (m.type === 'wp' ? `WP${m.n}` : t('markLabel', { time: m.time, log: formatNumber(m.log, 2) })),
 });
 let plotting = null;
@@ -588,7 +592,7 @@ const chartView = createChartView({
   data: chartData,
   getBoat: boatIfAllowed,
   getCentre: chartCentre,
-  getSpan: () => (lessonData && shows('chartTools') && features.chartSpan) || null,
+  getSpan: () => (lessonData && shows('chartTools') && ((shows('legs') && features.legSpan) || features.chartSpan)) || null,
   drawOpts: chartDrawOpts,
   geoFns,
   onPointer: (x, z) => { cursorPos = [x, z]; },
@@ -1068,11 +1072,12 @@ if (params.get('view') === 'settings') openSettings(params.get('tab') || 'nav');
 // Hides what the part under way does not use.
 function showLessonParts() {
   document.body.classList.toggle('card-above', !!lessonData.cardAbove);
+  document.body.classList.toggle('only-legs', shows('legs')); // the chart tools for bearings are not used there
   const label = document.querySelector('#compass-wrap .compass-label');
   label.dataset.i18n = lessonData.compass === 'mv' ? 'compassLabelMv' : 'compassLabel'; // follows the language from here on
   label.textContent = t(label.dataset.i18n);
   for (const [id, el] of [['instruments', '#instruments'], ['schema', '#schema'], ['sight', '#btn-sight'], ['sight', '#bearings'], ['compass', '#compass-wrap'], ['minimap', '#minimap'],
-    ['chartTools', '.chart-tools'], ['chartTools', '#btn-print'], ['position', '#chart-pos']]) {
+    ['chartTools', '.chart-tools'], ['chartTools', '#btn-print'], ['position', '#chart-pos'], ['legs', '#btn-leg']]) {
     document.querySelector(el).classList.toggle('lesson-off', !shows(id));
   }
 }
@@ -1144,6 +1149,8 @@ const lesson = lessonData ? lessonCode.createLesson({
   onArrive: () => { remarkEl.classList.add('hidden'); setTurbo(false); pejling.close(); },
   place: (id) => focusItems.get(id),
   moveBoat: teleport,
+  markPlace: (fixed) => plotting.markPlace(fixed),
+  stopBoat: () => { boat.speed = 0; boat.groundVel = { x: 0, z: 0 }; input.state.throttle = 0; input.state.rudder = 0; },
   askBridge: (id) => { const b = bridges.find((n) => n.id === id); b.request(b.sideOf(boat.z), gameNow()); },
   onDone: (part) => markSolved(part.id),
   onMenu: () => mainMenu.open('lesson', lessonData.lesson),
@@ -1485,6 +1492,7 @@ function step(realDt, draw) {
   else groundedSince = null;
   rescueBtn.classList.toggle('hidden', !(groundedSince !== null && now - groundedSince > 8000));
   if (lesson) {
+    if (!paused) lessonSeconds += dt;
     // The ships of the part under way. The one a card tells about sails on while the card is read.
     traffic.show(lesson.partsInSight);
     if (lesson.told) traffic.wake(lesson.told);
@@ -1723,7 +1731,7 @@ function step(realDt, draw) {
     card: compassNow(),
     readout: lessonData?.compass === 'mv' ? schema.stKmv : schema.stKdv,
     topKn: boat.isSailing ? 9 : Math.max(10, boat.spec.maxSpeedKn), // the end of the speedometer's scale
-    hideSog: settings.bestik,
+    hideSog: blindChart(),
     sailing: boat.isSailing,
     sailLabel: sailLabel(),
   });

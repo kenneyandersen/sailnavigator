@@ -31,7 +31,7 @@ A small 3D boating game for teaching Danish navigation students (afmærkning, ko
 
 - F5 in VS Code or `npm start` → http://localhost:8080 (`tools/serve.mjs`, dev only).
 - Logic can be tested with Node scripts that import the pure modules (`package.json` has `"type": "module"`).
-- Preferred for checks in the running game: `node tools/probe.mjs --headless --url "?place=broen" skip 60 status events console shot out.png` (see the top of the file; `window.sn` is in `js/debug.js`). In the teacher's own window (no `--headless`), only read (`status`, `notes`, `events`, `shot`) unless asked to change something.
+- Preferred for checks in the running game: `node tools/probe.mjs --headless --url "?place=broen" skip 60 status events console shot out.png` (see the top of the file; `window.sn` is in `js/debug.js`). Add `--phone` for a phone as in the browser's developer tools (touch, sharp screen), and `tap "<selector>"` for a finger. In the teacher's own window (no `--headless`), only read (`status`, `notes`, `events`, `shot`) unless asked to change something.
 - The teacher's comments on the chart: `node tools/probe.mjs notes`, or `--headless --profile notes` when that window is closed.
 - Without the diagnostics: headless Chrome screenshot, e.g. `chrome --headless=new --use-angle=swiftshader --enable-unsafe-swiftshader --virtual-time-budget=8000 --window-size=1280,800 --screenshot=out.png http://localhost:8080/`. Headless Chrome can't go narrower than ~500 px; for phone sizes, screenshot a page that embeds the game in a 390×844 iframe.
 

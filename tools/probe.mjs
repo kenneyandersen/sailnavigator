@@ -7,8 +7,9 @@
 //                                                an invisible Chrome of its own, closed afterwards
 //
 // Commands run in order: status, ships, events, errors, notes, notesText, console, skip <s>, wait <s>,
-//   shot <file.png>, size <w>x<h>, go <?query>, sn "<call>" (e.g. sn "teleport('broen')"), eval "<js>"
+//   shot <file.png>, size <w>x<h>, tap "<css selector>" (a finger, with --phone), go <?query>, sn "<call>" (e.g. sn "teleport('broen')"), eval "<js>"
 // Options: --headless, --url <?query or address>, --size <w>x<h>,
+//   --phone (with --size: like the phone view in the browser's developer tools: touch, a sharp screen and a phone's user agent)
 //   --profile (headless, but with the teacher's profile: reads the comments when that window is closed)
 //
 // "open" keeps its own Chrome profile, because Chrome only allows remote control of a separate profile.
@@ -26,6 +27,7 @@ import { serve } from './serve.mjs';
 const GAME_PORT = 8080; // the comments belong to this address, so it must stay the same
 const DEBUG_PORT = 9222;
 const PROFILE = path.join(process.env.LOCALAPPDATA || os.homedir(), 'sailnavigator-chrome');
+const PHONE_AGENT = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const SN_CALLS = ['status', 'ships', 'events', 'errors', 'notes', 'notesText'];
 
 const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -189,16 +191,28 @@ async function launchHeadless(options) {
     const ws = await findPage(port, (u) => u === 'about:blank', 40);
     if (!ws) throw new Error('No page in Chrome');
     page = await connect(ws);
-    await setSize(page, options.size || '1280x800');
+    if (options.phone) {
+      await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await page.send('Emulation.setUserAgentOverride', { userAgent: PHONE_AGENT, platform: 'Linux armv8l' });
+    }
+    await setSize(page, options.size || (options.phone ? '390x844' : '1280x800'));
     await go(page, gameUrl(base, options.url));
     return { page, base, close };
   } catch (e) { await close(); throw e; }
 }
 
+/** A finger on the middle of the element, as on a phone (needs --phone). */
+async function tap(page, selector) {
+  const p = await page.evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); const p = { x: r.x + r.width / 2, y: r.y + r.height / 2 }; const hit = document.elementFromPoint(p.x, p.y); return { ...p, hit: !!hit?.closest(${JSON.stringify(selector)}) }; })()`);
+  if (!p.hit) throw new Error(`${selector} is covered or off the screen`);
+  await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y }] });
+  await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 async function setSize(page, text) {
   const [width, height] = text.split('x').map(Number);
   if (!(width > 0 && height > 0)) throw new Error(`Size like 390x844, not ${text}`);
-  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
+  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: options.phone ? 2 : 1, mobile: width < 700 || !!options.phone });
 }
 
 /** Waits until the game has loaded and drawn a picture. */
@@ -227,6 +241,7 @@ async function run(page, base, commands) {
     else if (command === 'eval') print(await page.evaluate(arg(), 300000));
     else if (command === 'console') print(page.log.join('\n') || '(empty)');
     else if (command === 'wait') await sleep(Number(arg()) * 1000);
+    else if (command === 'tap') await tap(page, arg());
     else if (command === 'size') await setSize(page, arg());
     else if (command === 'go') await go(page, gameUrl(base, arg()));
     else if (command === 'shot') {
@@ -245,7 +260,7 @@ const commands = [];
 const args = process.argv.slice(2);
 while (args.length) {
   const a = args.shift();
-  if (a === '--headless' || a === '--profile') options[a.slice(2)] = true;
+  if (a === '--headless' || a === '--profile' || a === '--phone') options[a.slice(2)] = true;
   else if (a === '--url' || a === '--size') options[a.slice(2)] = args.shift();
   else if (a === 'sn' || a === 'eval') commands.push(a, args.shift());
   else commands.push(a);

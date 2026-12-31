@@ -26,6 +26,7 @@ export const COAST_FEATURES = {
   geo: { lat: 55 + 20 / 60, lon: 11 + 10 / 60 },
   viewpoints: [],
   chartSpan: { x: 0, z: -400, w: 2300, h: 1250 }, // what the chart opens with when there is work to do on it
+  legSpan: { x: 180, z: -330, w: 1150, h: 800 }, // the same for bestik (Afsæt bestik), nearer
   chartCentre: { x: 0, z: -330 }, // the middle of the bay: what the chart shows while the student must find the boat
   channels: [
     // Buoyage from the sea in the south, inwards to the bay.

@@ -147,6 +147,8 @@ export function createDrawing(name) {
   else if (name === 'three-courses') drawThreeCourses(ctx);
   else if (name.startsWith('drift:')) drawDrift(ctx, ...name.slice(6).split(','));
   else if (name.startsWith('lines:')) drawLines(ctx, ...name.slice(6).split(','));
+  else if (name === 'ftd') drawFtd(ctx);
+  else if (name.startsWith('leg:')) drawLeg(ctx, name.slice(4));
   else if (name.startsWith('routes:')) drawRoutes(ctx, name.slice(7));
   else if (name === 'kiming-table') drawHorizonTable(ctx);
   else if (name.startsWith('norths:')) drawNorths(ctx, ...numbers);
@@ -582,6 +584,78 @@ function drawRoutes(ctx, kind) {
     northArrow(ctx, 98, 117, 90, 36, '#ffffff');
     drawVessel(ctx, 'motor', 22, 152, 62, '#ffffff');
   }
+}
+
+/** The triangle D over F and T: cover the one you want to find. */
+function drawFtd(ctx) {
+  ctx.fillStyle = '#17466a';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(W / 2, 14);
+  ctx.lineTo(W - 8, H - 18);
+  ctx.lineTo(8, H - 18);
+  ctx.closePath();
+  const mid = 88;
+  const half = ((W - 16) / 2) * ((mid - 14) / (H - 32));
+  ctx.moveTo(W / 2 - half, mid);
+  ctx.lineTo(W / 2 + half, mid);
+  ctx.moveTo(W / 2, mid);
+  ctx.lineTo(W / 2, H - 18);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const words = t('ftd.words').split('|');
+  t('ftd.letters').split('|').forEach((letter, i) => {
+    const [x, y] = [[W / 2, 58], [W / 2 - 32, 112], [W / 2 + 32, 112]][i];
+    ctx.fillStyle = '#f7c948';
+    ctx.font = '700 28px system-ui, sans-serif';
+    ctx.fillText(letter, x, y);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.fillText(words[i], x, y + 20);
+  });
+}
+
+/** From the observed position (circle) along beh.K.rv to the gisset sted (triangle). 'one', 'two' legs, or 'current'. */
+function drawLeg(ctx, kind) {
+  ctx.fillStyle = '#d5e8f6';
+  ctx.fillRect(0, 0, W, H);
+  const pts = kind === 'two' ? [[22, 56], [104, 112], [122, 40]] : [[24, 92], [118, 92]];
+  ctx.strokeStyle = '#1d4ed8';
+  ctx.fillStyle = '#1d4ed8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(pts[0][0], pts[0][1], 7, 0, Math.PI * 2);
+  ctx.stroke();
+  const tri = ([x, y]) => { ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x + 8, y + 6); ctx.lineTo(x - 8, y + 6); ctx.closePath(); ctx.stroke(); };
+  pts.slice(1).forEach(tri);
+  if (kind === 'two') return;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 12px system-ui, sans-serif';
+  if (kind === 'current') {
+    // Through the water it is further than over the ground, as the current comes against the boat.
+    drawVessel(ctx, 'motor', 24, 48, 90, '#ffffff');
+    northArrow(ctx, 40, 48, 90, 84, '#17466a');
+    northArrow(ctx, 124, 128, 270, 34, '#1f7fb8');
+    ctx.fillStyle = '#17466a';
+    const [through, over, current] = t('leg.words').split('|');
+    ctx.fillText(through, 78, 28);
+    ctx.fillText(over, 72, 75);
+    ctx.fillText(current, 58, 128);
+    return;
+  }
+  ctx.fillText('beh.K.rv 090°', W / 2, 74);
+  ctx.fillText(t('leg.example'), W / 2, 110);
+  ctx.font = '600 11px system-ui, sans-serif';
+  ctx.fillText('12.00', 24, 118);
+  ctx.fillText('12.30', 120, 118);
 }
 
 /** A few lines of the kimingstabel: height in metres and distance in sømil. */

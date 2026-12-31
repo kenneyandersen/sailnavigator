@@ -930,3 +930,10 @@ body.in-lesson.sighting .lesson-goal .watch-btn { display: none; }
 .in-lesson #btn-tool-wp, .in-lesson #btn-tool-dr, .in-lesson #btn-flow, .in-lesson #btn-flow-wind, .in-lesson #btn-print { display: none; }
 @media (max-width: 600px) { .in-lesson .chart-banner { top: calc(var(--gutter) + env(safe-area-inset-top) + 172px); width: max-content; font-size: calc(14px * var(--ts)); } }
 @media (max-height: 500px) { .in-lesson #compass-wrap:has(#btn-sight:not(.lesson-off)) .compass-label { display: none; } body.in-lesson.sighting .lesson-goal { top: calc(var(--gutter) + env(safe-area-inset-top)); font-size: calc(13px * var(--ts)); } .in-lesson .chart-banner { top: calc(var(--gutter) + env(safe-area-inset-top)); max-width: 45vw; } }
+/* Bestik: the sum on a lesson card, and the dialog for a leg */
+.number { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.fill.number input { width: 5.5em; min-height: 40px; }
+.number.right { color: #7ee2a8; }
+.number.wrong input, #leg-form input.wrong { border-color: #f0808b; background: #8f2430; }
+body.only-legs :is(#btn-plot, #btn-tool-obs, #btn-clear-plots, #btn-tool-clear) { display: none; }
+@media (max-width: 600px) { body:not(.in-lesson) .chart-banner { top: 47%; width: max-content; max-width: 86vw; pointer-events: none; } } /* clear of the tools */

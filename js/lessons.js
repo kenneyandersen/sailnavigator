@@ -37,6 +37,13 @@
 //                              plot: ['oestmoellen']      and drawn on the chart as Pejl.rv; a wrong line is removed again
 //                              fix: 45          an observed position is marked on the chart within 45 m of the boat
 //                              bridge: 'oestersundsbroen'   the boat has gone through that bridge
+//                              run: 0.2         so many sømil sailed by the log while a clock runs; {runMin} is the time in minutes
+//                              leg: { min: 1.5, mark: true }   the course {dv} held at full speed (maxKn) for so many minutes, from when
+//                                               the boat is on it. mark: the place is marked on the chart then. The boat stops at the
+//                                               end; {log} is what the log has counted. turn: true: the student turns when the time is
+//                                               up. now: true: the clock starts at once
+//                              dr: [{ course: 90, nm: 0.3, log }]   these legs are set off on the chart with Afsæt bestik (show: 'legs').
+//                                               log: the distance through the water, if using it is the likely mistake
 //                              onLine: 'kontrol-nord-1'   the boat sails along this båkelinje towards the båker
 //     line: 'baakeloebet-1'    a remark when the boat leaves this båkelinje on the way (channel id and leg).
 //                              First a big arrow shows how far to turn, until the bow points along it
@@ -44,6 +51,7 @@
 //     keep: { starboard: 'vestersund' }   a remark when the boat is on the port side of that channel on the way, or
 //           { lane: 'cross' }  in a trafikseparering: when it does not cross the lanes at right angles; 'follow': when it does
 //                              not go with the eastbound traffic; 'leave': crosses the westbound lane, free in the other
+//     schema: { start, mv }    the course for {dv} in this step, instead of the schema the student filled in; {next}: that of the next
 //     look: 'solhavn-fyr'      what the eye button keeps in view on the way (the id of a mark, light or båke).
 //                              Otherwise the vinkelfyr, the front båke, the light the cards tell about (inStepWith)
 //                              or the column; false: no button (the student must find it)
@@ -74,6 +82,9 @@
 //                              k one stroke on the bell
 //     blow: 'sssss'            the student gives this signal on the horn; da/en has right: the reply when it is right
 //     reply: 'l'               and this signal is heard from a ship further away afterwards
+//     ask: { value: 2, tol: 0.05, unit: 'sm', decimals: 0 }   the student works out a number, give or take tol. da/en has right:
+//                              the reply, and traps: [[120, reply]] for the usual mistakes. run: true instead of value: the
+//                              speed on the trip of until.run
 //     callBridge: 'oestersundsbroen'   that bridge is asked to open when the cards are read; from then on the student has
 //                              the button for it too
 //     night: true / false      night falls, or day comes, with this card, and it stays so
@@ -98,7 +109,7 @@
 //     horizon: { flame: 17, eye: 2 }   the student drags a boat until the light comes up over the horizon; da/en has
 //                              under, over and right: the replies. Heights in metres (js/lesson-horizon.js)
 //     drawings: ['lines:transit']   stedlinjer: also 'lines:bearing', 'lines:distance', 'lines:cross,84' (two bearings with
-//                              that angle), 'lines:three'; 'kiming-table'; and 'routes:channel', 'routes:tss', 'routes:cross', 'routes:join'
+//                              that angle), 'lines:three'; 'kiming-table'; and 'routes:channel', 'routes:tss', 'routes:cross', 'routes:join'; 'ftd'; 'leg:one', 'leg:two', 'leg:current'
 //     In the texts {pmv} and {prv} are the student's last bearing, and {off} the metres from the boat to the place marked
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
@@ -116,6 +127,7 @@ export const LESSON_TITLES = {
   kursretteskema: { da: 'Kursretteskemaet', en: 'The course correction table' },
   pejling: { da: 'Pejling og stedbestemmelse', en: 'Bearings and finding your position', map: 'coast' },
   'snaevre-loeb': { da: 'Snævre løb, trafikruter og broer', en: 'Channels, traffic lanes and bridges', map: 'coast' },
+  bestik: { da: 'Bestiksejlads: fart, tid og distance', en: 'Dead reckoning: speed, time and distance', map: 'coast' },
 };
 
 // Part 3: the remark when the boat passes a cardinal mark on the wrong side, over the shoal at (x, z).
@@ -6157,6 +6169,428 @@ export const LESSONS = [
               'In a narrow channel you keep to starboard and make room for ships that can only sail there.',
               'You follow a traffic lane the way the arrows point, or cross it at right angles.',
               'At a bridge you know your height, call in good time and wait for two or three fixed red lights. Within 250 m you follow the instructions of the bridge guard.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'fart-tid-distance',
+    lesson: 'bestik',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: -720, z: -250, heading: 90 },
+    maxKn: 12,
+    da: { title: 'Fart, tid og distance', text: 'Regn med knob, minutter og sømil.' },
+    en: { title: 'Speed, time and distance', text: 'Work with knots, minutes and nautical miles.' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['ftd'],
+            da: { title: 'Tre tal hænger sammen', text: [
+              'Én knob er én sømil i timen. Kender du to af tallene, kan du regne det tredje ud.',
+              'Hold en finger over det, du søger. Distance er fart gange tid. Fart er distance delt med tid. Tid er distance delt med fart.',
+              'Tiden er i timer. Har du minutter, så del med 60.',
+            ] },
+            en: { title: 'Three numbers belong together', text: [
+              'One knot is one nautical mile per hour. If you know two of the numbers, you can work out the third.',
+              'Put a finger over the one you want. Distance is speed times time. Speed is distance divided by time. Time is distance divided by speed.',
+              'The time is in hours. If you have minutes, divide by 60.',
+            ] },
+          },
+          {
+            ask: { value: 2, tol: 0.05, unit: 'sm' },
+            da: { title: 'Hvor langt?', text: ['Du sejler 6 knob i 20 minutter. Hvor langt kommer du?'],
+              right: 'Rigtigt. 6 × 20 / 60 = 2 sømil. Ved 6 knob sejler du 1 sømil på 10 minutter.',
+              traps: [[120, 'Du har glemt at dele med 60. Tiden er i minutter.']] },
+            en: { title: 'How far?', text: ['You sail at 6 knots for 20 minutes. How far do you get?'],
+              right: 'Correct. 6 × 20 / 60 = 2 nautical miles. At 6 knots you sail 1 nautical mile in 10 minutes.',
+              traps: [[120, 'You forgot to divide by 60. The time is in minutes.']] },
+          },
+          {
+            ask: { value: 2.2, tol: 0.001, unit: 't', decimals: 1 },
+            da: { title: 'Timer og minutter', text: ['En tur varer 2 timer og 12 minutter. Hvor mange timer er det som decimaltal?'],
+              right: 'Rigtigt. 12 / 60 = 0,2, så det er 2,2 timer.',
+              traps: [[2.12, 'Minutterne skal deles med 60: 12 minutter er ikke 0,12 time.']] },
+            en: { title: 'Hours and minutes', text: ['A trip takes 2 hours and 12 minutes. How many hours is that as a decimal number?'],
+              right: 'Correct. 12 / 60 = 0.2, so it is 2.2 hours.',
+              traps: [[2.12, 'The minutes must be divided by 60: 12 minutes is not 0.12 hours.']] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Hvornår er du fremme?', text: ['Klokken er 16.20. Du har 10 sømil igen og sejler 5 knob. Hvornår er du fremme?'],
+              options: ['16.50', '17.20', '18.20'],
+              why: ['Nej. 10 delt med 5 er 2 timer. Prøv igen.', 'Nej. Tiden er distance delt med fart. Prøv igen.', 'Rigtigt. 10 / 5 = 2 timer.'] },
+            en: { title: 'When do you arrive?', text: ['It is 16.20. You have 10 nautical miles to go and make 5 knots. When do you arrive?'],
+              options: ['16.50', '17.20', '18.20'],
+              why: ['No. 10 divided by 5 is 2 hours. Try again.', 'No. Time is distance divided by speed. Try again.', 'Correct. 10 / 5 = 2 hours.'] },
+          },
+          {
+            da: { title: 'Mål din egen fart', text: [
+              'Loggen måler, hvor langt du sejler gennem vandet. Uret starter, når du får fart på.',
+              'Sejl mod øst med jævn fart, til loggen har talt 0,20 sømil. Du vælger selv farten.',
+            ] },
+            en: { title: 'Measure your own speed', text: [
+              'The log measures how far you sail through the water. The clock starts when you get up speed.',
+              'Sail east at a steady speed until the log has counted 0.20 nautical miles. You choose the speed.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { run: 0.2 },
+        da: { goal: 'Sejl 0,20 sømil mod øst med jævn fart' },
+        en: { goal: 'Sail 0.20 nautical miles to the east at a steady speed' },
+        cards: [
+          {
+            ask: { run: true, tol: 0.35, unit: 'kn', decimals: 1 },
+            da: { title: 'Hvad var farten?', text: ['Du sejlede 0,20 sømil på {runMin} minutter. Hvor mange knob er det? Brug én decimal.'],
+              right: 'Rigtigt. 0,20 × 60 / {runMin}. Sammenlign med speedometeret.' },
+            en: { title: 'What was the speed?', text: ['You sailed 0.20 nautical miles in {runMin} minutes. How many knots is that? Use one decimal.'],
+              right: 'Correct. 0.20 × 60 / {runMin}. Compare it with the speedometer.' },
+          },
+          {
+            ask: { value: 40, tol: 0.5, unit: 'min' },
+            da: { title: 'Hvor lang tid?', text: ['Der er 8 sømil til havnen, og du sejler 12 knob. Hvor mange minutter tager det?'],
+              right: 'Rigtigt. 8 × 60 / 12 = 40 minutter.',
+              traps: [[90, 'Du har byttet om. Tiden er distance delt med fart.'], [0.7, 'Det er timer. Gang med 60 for at få minutter.']] },
+            en: { title: 'How long?', text: ['It is 8 nautical miles to the harbour, and you make 12 knots. How many minutes does it take?'],
+              right: 'Correct. 8 × 60 / 12 = 40 minutes.',
+              traps: [[90, 'You swapped them. Time is distance divided by speed.'], [0.7, 'That is hours. Multiply by 60 to get minutes.']] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'gisset-sted',
+    lesson: 'bestik',
+    part: 2,
+    show: ['compass', 'minimap', 'chartTools', 'legs'],
+    start: { x: -300, z: -250, heading: 90 },
+    maxKn: 12,
+    da: { title: 'Gisset sted', text: 'Find dit sted med kompas, ur og fart.' },
+    en: { title: 'DR position', text: 'Find your position with compass, clock and speed.' },
+    steps: [
+      {
+        cards: [
+          {
+            blind: true,
+            drawings: ['leg:one'],
+            da: { title: 'Bestiksejlads', text: [
+              'Uden GPS og uden noget at pejle kan du stadig regne ud, hvor du er.',
+              'Begynd ved et sted, du kender. Tegn beh.K.rv i søkortet, og sæt den distance af, du har sejlet.',
+              'Der, hvor du ender, er dit gissede sted. Det tegnes som en trekant med klokkeslæt og log.',
+            ] },
+            en: { title: 'Dead reckoning', text: [
+              'Without GPS and with nothing to take bearings of, you can still work out where you are.',
+              'Begin at a place you know. Draw beh.K.rv on the chart and set off the distance you have sailed.',
+              'Where you end is your DR position (gisset sted). It is drawn as a triangle with the time and the log.',
+            ] },
+          },
+          {
+            schema: { start: 90, mv: 4, ask: true },
+            da: { title: 'Kursen', text: [
+              'Du skal sejle beh.K.rv 090°. Der er hverken strøm eller vind, så st.K.rv er også 090°.',
+              'Regn st.K.dv ud. Misvisningen er 4° Ø.',
+            ] },
+            en: { title: 'The course', text: [
+              'You are to sail beh.K.rv 090°. There is no current or wind, so st.K.rv is 090° too.',
+              'Work out st.K.dv. The variation is 4° E.',
+            ] },
+          },
+          {
+            da: { title: 'Af sted', text: [
+              'Kom på kurs med fuld fart, 12 knob. Så sættes dit kendte sted i søkortet, og uret går i gang.',
+              'Hold kursen nøje i 1½ minut. Båden vises ikke i søkortet imens.',
+            ] },
+            en: { title: 'Off you go', text: [
+              'Get on course at full speed, 12 knots. Then your known position is marked on the chart and the clock starts.',
+              'Hold the course carefully for 1½ minutes. The boat is not shown on the chart meanwhile.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { leg: { min: 1.5, mark: true } },
+        look: false,
+        da: { goal: 'Hold {dv}° på kompasset med fuld fart' },
+        en: { goal: 'Hold {dv}° on the compass at full speed' },
+        cards: [
+          {
+            ask: { value: 0.3, tol: 0.006, unit: 'sm', decimals: 2 },
+            da: { title: 'Hvor langt er du kommet?', text: ['Båden er stoppet. Du har sejlet 12 knob i 1,5 minut. Hvor mange sømil er det?'],
+              right: 'Rigtigt. 12 × 1,5 / 60 = 0,30 sømil. Loggen viser {log}.',
+              traps: [[18, 'Du har glemt at dele med 60.'], [8, 'Distancen er fart gange tid, ikke fart delt med tid.']] },
+            en: { title: 'How far have you come?', text: ['The boat has stopped. You have sailed at 12 knots for 1.5 minutes. How many nautical miles is that?'],
+              right: 'Correct. 12 × 1.5 / 60 = 0.30 nautical miles. The log shows {log}.',
+              traps: [[18, 'You forgot to divide by 60.'], [8, 'Distance is speed times time, not speed divided by time.']] },
+          },
+          {
+            da: { title: 'Sæt det i søkortet', text: [
+              'Åbn søkortet, og tryk på Afsæt bestik. Skriv beh.K.rv og distancen.',
+              'Husk, at søkortet bruger den retvisende kurs, ikke kompaskursen.',
+            ] },
+            en: { title: 'Put it on the chart', text: [
+              'Open the chart and press Plot DR leg. Type beh.K.rv and the distance.',
+              'Remember that the chart uses the true course, not the compass course.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { dr: [{ course: 90, nm: 0.3 }] },
+        look: false,
+        da: { goal: 'Afsæt dit gissede sted i søkortet' },
+        en: { goal: 'Plot your DR position on the chart' },
+        cards: [
+          {
+            blind: false,
+            da: { title: 'Så tæt kom du', text: [
+              'Dit gissede sted ligger {off} m fra båden. Nu vises båden igen, så se efter i søkortet.',
+              'Forskellen kommer af, hvor nøje du styrede og holdt farten. Uden et kendt sted undervejs vokser den, jo længere du sejler.',
+            ] },
+            en: { title: 'How close you came', text: [
+              'Your DR position is {off} m from the boat. The boat is shown again now, so have a look at the chart.',
+              'The difference comes from how carefully you steered and held the speed. Without a known position on the way it grows the further you sail.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Gisset eller observeret?', text: ['Du pejler to fyr, og linjerne krydser et andet sted end din trekant. Hvad gør du?'],
+              options: ['Stoler på trekanten, for den er regnet ud', 'Kontrollerer pejlingerne, og sejler så videre fra det observerede sted', 'Vælger et sted midt imellem'],
+              why: ['Nej. Bestikket kan være forkert på grund af strøm, vind og styring. Prøv igen.', 'Rigtigt. Passer pejlingerne, så begynder et nyt bestik fra det observerede sted.', 'Nej. Så ved du ikke, hvad der er rigtigt. Prøv igen.'] },
+            en: { title: 'DR or observed?', text: ['You take bearings of two lighthouses, and the lines cross at another place than your triangle. What do you do?'],
+              options: ['Trust the triangle, as it has been worked out', 'Check the bearings, then sail on from the observed position', 'Choose a place in between'],
+              why: ['No. The reckoning can be wrong because of current, wind and steering. Try again.', 'Correct. If the bearings are right, a new reckoning begins at the observed position.', 'No. Then you do not know what is right. Try again.'] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bestik-stroem',
+    lesson: 'bestik',
+    part: 3,
+    show: ['compass', 'minimap', 'chartTools', 'legs'],
+    start: { x: 330, z: -250, heading: 270 },
+    maxKn: 12,
+    da: { title: 'Bestik med strøm', text: 'Sejlet og beholden fart er ikke det samme.' },
+    en: { title: 'Dead reckoning with a current', text: 'Speed through the water and over the ground are not the same.' },
+    steps: [
+      {
+        cards: [
+          {
+            blind: true,
+            drawings: ['leg:current'],
+            da: { title: 'Loggen kender ikke strømmen', text: [
+              'Loggen måler gennem vandet: sejlet fart og sejlet distance. Søkortet ligger stille: der gælder beholden fart og beholden distance.',
+              'Med strømmen lige imod trækker du strømmen fra. Med strømmen lige agterfra lægger du den til.',
+            ] },
+            en: { title: 'The log does not know the current', text: [
+              'The log measures through the water. The chart stays still: there the speed and distance over the ground (beholden fart and distance) apply.',
+              'With the current straight against you, subtract it. With the current straight from astern, add it.',
+            ] },
+          },
+          {
+            ask: { value: 10, tol: 0.05, unit: 'kn' },
+            da: { title: 'Beholden fart', text: ['Du sejler mod vest med 12 knob på loggen. Strømmen løber mod øst med 2 knob, altså lige imod dig. Hvad er din beholdne fart?'],
+              right: 'Rigtigt. 12 − 2 = 10 knob.',
+              traps: [[14, 'Det er medstrøm. Her har du strømmen imod.'], [12, 'Det er den sejlede fart. Hvad gør strømmen ved den?']] },
+            en: { title: 'Speed over the ground', text: ['You sail west at 12 knots by the log. The current runs east at 2 knots, straight against you. What is your speed over the ground?'],
+              right: 'Correct. 12 − 2 = 10 knots.',
+              traps: [[14, 'That is with the current astern. Here it is against you.'], [12, 'That is the speed through the water. What does the current do to it?']] },
+          },
+          {
+            schema: { start: 270, mv: 4, ask: true },
+            drift: { current: [90, 2] },
+            da: { title: 'Kursen', text: [
+              'Beh.K.rv er 270°. Strømmen kommer lige forfra, så den flytter dig ikke til siden, og st.K.rv er også 270°.',
+              'Regn st.K.dv ud. Sejl så i 1½ minut med fuld fart, ligesom før.',
+            ] },
+            en: { title: 'The course', text: [
+              'Beh.K.rv is 270°. The current comes from right ahead, so it does not move you sideways, and st.K.rv is 270° too.',
+              'Work out st.K.dv. Then sail for 1½ minutes at full speed, as before.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { leg: { min: 1.5, mark: true } },
+        look: false,
+        da: { goal: 'Hold {dv}° på kompasset med fuld fart' },
+        en: { goal: 'Hold {dv}° on the compass at full speed' },
+        cards: [
+          {
+            drift: {},
+            ask: { value: 0.25, tol: 0.006, unit: 'sm', decimals: 2 },
+            da: { title: 'Beholden distance', text: ['Båden er stoppet efter 1,5 minut, og loggen viser {log} sømil. Hvad er din beholdne distance?'],
+              right: 'Rigtigt. Beholden fart er 10 knob: 10 × 1,5 / 60 = 0,25 sømil.',
+              traps: [[0.3, 'Det er den sejlede distance. Brug den beholdne fart, 10 knob.'], [0.35, 'Du har lagt strømmen til. Den var imod dig.'], [15, 'Du har glemt at dele med 60.']] },
+            en: { title: 'Distance over the ground', text: ['The boat has stopped after 1.5 minutes, and the log shows {log} nautical miles. What is your distance over the ground?'],
+              right: 'Correct. The speed over the ground is 10 knots: 10 × 1.5 / 60 = 0.25 nautical miles.',
+              traps: [[0.3, 'That is the distance through the water. Use the speed over the ground, 10 knots.'], [0.35, 'You have added the current. It was against you.'], [15, 'You forgot to divide by 60.']] },
+          },
+        ],
+      },
+      {
+        until: { dr: [{ course: 270, nm: 0.25, log: 0.3 }] },
+        look: false,
+        da: { goal: 'Afsæt dit gissede sted i søkortet' },
+        en: { goal: 'Plot your DR position on the chart' },
+        cards: [
+          {
+            blind: false,
+            da: { title: 'Strømmen er regnet med', text: [
+              'Dit gissede sted ligger {off} m fra båden. Havde du brugt loggens tal, var du kommet omkring 90 m længere væk.',
+              'Det var kun 1½ minut. På en time giver 2 knobs strøm en fejl på 2 sømil.',
+            ] },
+            en: { title: 'The current is included', text: [
+              'Your DR position is {off} m from the boat. With the number from the log you would have been about 90 m further out.',
+              'That was only 1½ minutes. In an hour a current of 2 knots gives an error of 2 nautical miles.',
+            ] },
+          },
+          {
+            ask: { value: 30, tol: 0.5, unit: 'min' },
+            da: { title: 'Hjem med strømmen', text: ['Du har 6 sømil hjem. Du sejler 10 knob på loggen, og nu har du 2 knob strøm lige agterfra. Hvor mange minutter tager det?'],
+              right: 'Rigtigt. Beholden fart er 12 knob: 6 × 60 / 12 = 30 minutter.',
+              traps: [[36, 'Det er uden strøm. Beholden fart er 10 + 2 knob.'], [45, 'Du har trukket strømmen fra. Den kommer agterfra.'], [0.5, 'Det er timer. Gang med 60.']] },
+            en: { title: 'Home with the current', text: ['You have 6 nautical miles to get home. You make 10 knots by the log, and now a current of 2 knots comes from right astern. How many minutes does it take?'],
+              right: 'Correct. The speed over the ground is 12 knots: 6 × 60 / 12 = 30 minutes.',
+              traps: [[36, 'That is without the current. The speed over the ground is 10 + 2 knots.'], [45, 'You have subtracted the current. It comes from astern.'], [0.5, 'That is hours. Multiply by 60.']] },
+          },
+          {
+            da: { title: 'Strøm fra siden', text: [
+              'Kommer strømmen skråt eller fra siden, flytter den dig ud af kursen. Det retter du for i kursretteskemaet.',
+              'Beh.K.rv og beholden distance er altid det, du tegner i søkortet.',
+            ] },
+            en: { title: 'Current from the side', text: [
+              'If the current comes at an angle or from the side, it moves you off your course. You correct for that in the course correction table.',
+              'Beh.K.rv and the distance over the ground are always what you draw on the chart.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bestik-taage',
+    lesson: 'bestik',
+    part: 4,
+    show: ['compass', 'minimap', 'chartTools', 'legs'],
+    start: { x: -200, z: -420, heading: 100 },
+    maxKn: 12,
+    da: { title: 'Bestik i tåge', text: 'To kurser efter ur og kompas.' },
+    en: { title: 'Dead reckoning in fog', text: 'Two courses by clock and compass.' },
+    steps: [
+      {
+        cards: [
+          {
+            blind: true,
+            fog: 'thick',
+            drawings: ['leg:two'],
+            da: { title: 'Planen', text: [
+              'Tågen er kommet. Du kender dit sted nu, men om lidt kan du ikke se noget at pejle.',
+              'Din plan er først beh.K.rv 110° i 0,40 sømil og så beh.K.rv 010° i 0,20 sømil. Der er ingen strøm eller vind.',
+              'I den rigtige verden sejler du langsommere i tåge og giver tågesignal. Her holder vi 12 knob, så turen ikke bliver for lang.',
+            ] },
+            en: { title: 'The plan', text: [
+              'The fog has come. You know your position now, but soon there is nothing to take bearings of.',
+              'Your plan is first beh.K.rv 110° for 0.40 nautical miles, then beh.K.rv 010° for 0.20 nautical miles. There is no current or wind.',
+              'In real life you go more slowly in fog and give your fog signal. Here we keep 12 knots so the trip is not too long.',
+            ] },
+          },
+          {
+            ask: { value: 2, tol: 0.02, unit: 'min' },
+            da: { title: 'Hvornår skal du dreje?', text: ['Det første stykke er 0,40 sømil, og farten er 12 knob. Hvor mange minutter skal du holde kursen?'],
+              right: 'Rigtigt. 0,40 × 60 / 12 = 2 minutter. Husk tallet.',
+              traps: [[30, 'Du har byttet om. Tiden er distance delt med fart.'], [0.03, 'Det er timer. Gang med 60.']] },
+            en: { title: 'When must you turn?', text: ['The first leg is 0.40 nautical miles, and the speed is 12 knots. How many minutes must you hold the course?'],
+              right: 'Correct. 0.40 × 60 / 12 = 2 minutes. Remember the number.',
+              traps: [[30, 'You swapped them. Time is distance divided by speed.'], [0.03, 'That is hours. Multiply by 60.']] },
+          },
+          {
+            schema: { start: 110, mv: 4, ask: true },
+            da: { title: 'Den første kurs', text: ['Regn st.K.dv ud for det første stykke. Den næste kurs regner vi ud for dig.'] },
+            en: { title: 'The first course', text: ['Work out st.K.dv for the first leg. We work out the next course for you.'] },
+          },
+          {
+            da: { title: 'Hold øje med uret', text: [
+              'Uret går i gang, når du er på kurs med fuld fart. Denne gang siger ingen til: du drejer selv, når de 2 minutter er gået.',
+              'Det andet stykke er 0,20 sømil. Det tager 1 minut, og uret begynder forfra, når du drejer.',
+            ] },
+            en: { title: 'Watch the clock', text: [
+              'The clock starts when you are on course at full speed. This time nobody tells you: you turn yourself when the 2 minutes are up.',
+              'The second leg is 0.20 nautical miles. It takes 1 minute, and the clock begins again when you turn.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { leg: { min: 2, mark: true, turn: true } },
+        schema: { start: 110, mv: 4 },
+        look: false,
+        da: { goal: 'Hold {dv}°, til tiden er gået. Drej så til {next}°' },
+        en: { goal: 'Hold {dv}° until the time is up. Then turn to {next}°' },
+      },
+      {
+        until: { leg: { min: 1, now: true } },
+        schema: { start: 10, mv: 4 },
+        look: false,
+        da: { goal: 'Hold {dv}° i 1 minut' },
+        en: { goal: 'Hold {dv}° for 1 minute' },
+        cards: [
+          {
+            da: { title: 'Hvor er du?', text: [
+              'Båden er stoppet, og tågen er stadig tæt.',
+              'Afsæt begge stykker i søkortet, det ene efter det andet: 110° i 0,40 sømil og 010° i 0,20 sømil.',
+            ] },
+            en: { title: 'Where are you?', text: [
+              'The boat has stopped, and the fog is still thick.',
+              'Plot both legs on the chart, one after the other: 110° for 0.40 nautical miles and 010° for 0.20 nautical miles.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { dr: [{ course: 110, nm: 0.4 }, { course: 10, nm: 0.2 }] },
+        look: false,
+        da: { goal: 'Afsæt begge stykker i søkortet' },
+        en: { goal: 'Plot both legs on the chart' },
+        cards: [
+          {
+            blind: false,
+            fog: 'none',
+            da: { title: 'Tågen letter', text: [
+              'Dit gissede sted ligger {off} m fra båden. Svinget tager lidt tid, og det er ikke med i regnestykket.',
+              'Nu kan du se land igen. Tag en krydspejling, så snart du kan, og begynd et nyt bestik derfra.',
+            ] },
+            en: { title: 'The fog lifts', text: [
+              'Your DR position is {off} m from the boat. The turn takes a little time, and that is not in the sum.',
+              'You can see land again now. Take cross bearings as soon as you can, and begin a new reckoning from there.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Hvad gør bestikket usikkert?', text: ['Du har sejlet to timer på bestik. Hvordan er dit gissede sted nu?'],
+              options: ['Mere usikkert end efter en halv time', 'Lige så sikkert som i starten', 'Mere sikkert, for fejlene går altid op med hinanden'],
+              why: ['Rigtigt. Styring, strøm, afdrift, deviation og log kan alle være lidt forkerte, og fejlen vokser med tiden.', 'Nej. Små fejl bliver ved med at lægge sig til. Prøv igen.', 'Nej. Det kan du ikke regne med. Prøv igen.'] },
+            en: { title: 'What makes it uncertain?', text: ['You have sailed for two hours by dead reckoning. How good is your DR position now?'],
+              options: ['Less certain than after half an hour', 'Just as certain as at the start', 'More certain, as the errors always cancel out'],
+              why: ['Correct. Steering, current, leeway, deviation and log can all be a little wrong, and the error grows with time.', 'No. Small errors keep adding up. Try again.', 'No. You cannot count on that. Try again.'] },
+          },
+          {
+            da: { title: 'Det har du lært', text: [
+              'Distance er fart gange tid. Har du minutter, så del med 60.',
+              'Et gisset sted er beh.K.rv og beholden distance fra et sted, du kender. Loggen viser kun den sejlede distance.',
+              'Skriv tid, log, kurs og sted i logbogen, også når du har GPS. Så kan du kontrollere den, og du kan sejle videre, hvis den går i sort.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'Distance is speed times time. If you have minutes, divide by 60.',
+              'A DR position is beh.K.rv and the distance over the ground from a place you know. The log only shows the distance through the water.',
+              'Write time, log, course and position in the logbook, even when you have GPS. Then you can check it, and carry on if it goes dark.',
             ] },
           },
         ],

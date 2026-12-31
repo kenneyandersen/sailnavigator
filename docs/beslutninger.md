@@ -364,6 +364,16 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - Bemærkninger undervejs: i den forkerte side af løbet, skråt gennem en trafikrute, mod trafikken, og hvis man er i vejen for et skib (højst 16 sekunders sejlads foran det).
   - Østersundsbroen har frihøjde 3 m, så motorbåden på 3,5 m skal have den åbnet. Den holder åbent i 2 minutter. Lukker den, før man er igennem, bliver man bedt om at kalde igen.
   - Kilder: søvejsreglernes regel 9, 10 og 34 og afmærkningsbogen. Signalet til broen og afstandene 0,5 sm og 250 m er fra BEK 961/1992. Det er **ikke bekræftet**, at den stadig gælder (BEK 1457/2013 er nyere).
+- **Bestiksejlads: fart, tid og distance** (bygget 2026-12-31, 4 dele på kystkortet):
+  1. *Fart, tid og distance*: trekanten D, F og T, minutter til timer, ankomsttid, og eleven måler sin egen fart over 0,20 sm.
+  2. *Gisset sted*: beh.K.rv 090° i 1½ minut med 12 knob. Eleven regner distancen ud og afsætter den i søkortet. Bagefter vises båden og afstanden til det gissede sted.
+  3. *Bestik med strøm*: 2 knob strøm imod. Loggen viser 0,30 sm, men den beholdne distance er 0,25 sm.
+  4. *Bestik i tåge*: to kurser efter ur og kompas, hvor eleven selv drejer, når tiden er gået.
+  - Uret starter først, når båden er på kurs med fuld fart, og båden stopper af sig selv til sidst, så regnestykket passer.
+  - Eleven skriver tallet selv. De typiske fejl (glemt at dele med 60, byttet om, brugt loggens distance) får hver sin forklaring. Efter tre forsøg kan man se svaret.
+  - Strømtrekanten er ikke med, da den ikke er pensum. Strøm fra siden henviser til kursretteskemaet.
+- **Værktøjet "Afsæt bestik"** på søkortet (2026-12-31): beh.K.rv og beholden distance fra det sidste observerede eller gissede sted tegner linjen og sætter trekanten. Det kan også bruges i det frie spil.
+- **Uret i lektioner** (2026-12-31): klokkeslættet ved elevens mærker i søkortet tæller fra 12.00, mens himlen står stille.
 - **At krydse skillezonen vinkelret** giver ikke længere en bemærkning, og man får ikke længere "åbnet for trafik fra den anden side", når man er midt under en bro, man gerne må passere (rettet 2026-12-31, også på hovedkortet).
 - **Skemaet bliver stående, mens man sejler** (2026-12-31): når eleven har udfyldt et kursretteskema og skal sejle efter det, står den udregnede st.K.dv i opgavelinjen (`{dv}` i `goal`). På computer og stor tablet ses hele det udfyldte skema også øverst til venstre. På små skærme er der kun plads til tallet.
 - **Teksterne** står i `js/lessons.js` på dansk og engelsk, så underviseren kan rette dem ét sted. `js/lesson.js` viser dem.
@@ -588,8 +598,8 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Lydsignaler**~~ bygget 2026-12-30 med 3 dele. Kursretteskemaet er bygget 2026-12-31 med 4 dele.
     - ~~**Pejling, stedbestemmelse og kiming**~~ bygget 2026-12-31 med 5 dele. Se "Lektioner".
     - ~~**Snævre løb, trafikseparering, trafikruter og broer**~~ bygget 2026-12-31 med 4 dele. Se "Lektioner".
-    - **Bestiksejlads** (ønsket 2026-12-31, næste): gisset sted og udregning af fart, tid og distance.
-    - **Vælg kort under "Sejl frit"** (ønsket 2026-12-31): når kystkortet har bro, trafikseparering og skibe, skal man kunne vælge mellem kortene.
+    - ~~**Bestiksejlads**~~ bygget 2026-12-31 med 4 dele. Se "Lektioner".
+    - **Vælg kort under "Sejl frit"** (ønsket 2026-12-31, næste): når kystkortet har bro, trafikseparering og skibe, skal man kunne vælge mellem kortene.
     - ~~**Load-skærm og hurtigere indlæsning**~~ bygget 2026-12-31, se "Indlæsning" under "Ekstra features".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
