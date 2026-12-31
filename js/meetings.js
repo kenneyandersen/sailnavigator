@@ -10,17 +10,19 @@
 
 const KNOT = 1852 / 3600;
 const RAD = Math.PI / 180;
-const START = 4 * KNOT; // the ship sets off when the boat is under way
+const START = 4 * KNOT; // from here on the boat is under way
+const EXPECTED = 6 * KNOT; // the speed the ship reckons with until then
 const turnOf = (a, b) => ((b - a + 540) % 360) - 180;
 const dirOf = (deg) => ({ x: Math.sin(deg * RAD), z: -Math.cos(deg * RAD) });
 
-/** Puts the ship where the meeting begins: ship.meet = { plan, rel, dist, course, kn: [from, to] }, angles from the boat's bow. */
+/** Puts the ship where the meeting begins: ship.meet = { plan, rel, dist, course, kn: [from, to], cruise, accel }, angles from the boat's bow.
+ * cruise: the knots it makes at least, once the student has acted. It sails from the first moment, also if the boat lies still. */
 export function placeMeeting(ship, boat) {
   const { rel, dist, course } = ship.meet;
   const d = dirOf(boat.heading + rel);
   Object.assign(ship, {
     away: false, x: boat.x + d.x * dist, z: boat.z + d.z * dist, heading: (boat.heading + course + 360) % 360, speed: 0,
-    meeting: { state: 'wait', heading: boat.heading, t: 0, near: Infinity, top: 0, acted: false, ahead: false, moved: false, result: null },
+    meeting: { state: 'begin', heading: boat.heading, last: undefined, seen: boat.heading, steady: 0, t: 0, near: Infinity, top: 0, acted: false, ahead: false, moved: false, result: null },
   });
   ship.meeting.course = ship.heading;
 }
@@ -42,16 +44,19 @@ export function roomForMeeting(ship, boat, depthAt) {
 
 /** Moves the ship. ship.meeting.turning: it has begun to turn to starboard to keep clear. The result is in ship.meeting.result: 'ok', 'close', 'ahead', 'port', 'moved' or 'slow' (never got past). */
 export function updateMeeting(ship, boat, dt) {
-  const m = ship.meeting;
-  const { plan, kn } = ship.meet;
+  let m = ship.meeting;
+  const { plan, kn, cruise = kn[0], accel = 0.8 } = ship.meet;
   const [slowest, fastest] = kn.map((k) => k * KNOT);
-  if (m.state === 'wait') {
-    if (boat.speed < START) return;
-    // The student has turned before setting off: begin from the new heading.
-    if (Math.abs(turnOf(m.heading, boat.heading)) > 8) placeMeeting(ship, boat);
-    ship.meeting.state = 'run';
-    ship.speed = slowest;
-    return;
+  const fresh = ship.speed === 0;
+  if (m.state === 'begin') {
+    // The student is judged from when the boat is under way on a steady course.
+    m.steady = boat.speed >= START && Math.abs(turnOf(m.seen, boat.heading)) < 2 * dt ? m.steady + dt : 0;
+    m.seen = boat.heading;
+    if (m.steady > 1) {
+      // The student has turned since the ship was placed: begin from the new heading.
+      if (Math.abs(turnOf(m.heading, boat.heading)) > 8) { const { speed } = ship; placeMeeting(ship, boat); ship.speed = speed; m = ship.meeting; }
+      m.state = 'run';
+    }
   }
   const u = dirOf(ship.heading);
   const b = dirOf(boat.heading);
@@ -60,7 +65,7 @@ export function updateMeeting(ship, boat, dt) {
   const range = Math.hypot(dx, dz);
   const along = dx * u.x + dz * u.z; // the boat seen from the ship: ahead of it ...
   const cross = dx * -u.z + dz * u.x; // ... and to starboard of it
-  let speed = Math.max(slowest, ship.speed);
+  let speed = Math.max(slowest, ship.speed, m.acted || m.state === 'over' ? cruise * KNOT : 0);
   let heading = m.course;
 
   if (m.state === 'run') {
@@ -80,8 +85,8 @@ export function updateMeeting(ship, boat, dt) {
     const other = Math.abs(det) < 0.2 ? 0 : (-dx * b.z + dz * b.x) / det;
     // Until the student acts, both reach it at the same time (or the ship when the boat is 130 m from it).
     const lead = plan === 'pass' ? 130 : 0;
-    if (!m.acted && !m.yielding && own > lead + 15 && other > 15) speed = (other / (own - lead)) * Math.max(boat.speed, START);
-    if (plan === 'yield' && m.state === 'run') {
+    if (!m.acted && !m.yielding && own > lead + 15 && other > 15) speed = (other / (own - lead)) * Math.max(boat.speed, m.state === 'begin' ? EXPECTED : START);
+    if (plan === 'yield' && m.state !== 'over') {
       if (range < 200) m.yielding = true;
       if (m.yielding) m.turning = true;
       if (m.yielding && cross * (m.side0 ??= cross) > 0) heading = m.course + 75; // astern of the boat
@@ -89,18 +94,26 @@ export function updateMeeting(ship, boat, dt) {
   } else if (plan === 'headon') {
     if (range < 190 && along > 0) { heading = m.course + 25; m.turning = true; }
   } else if (plan === 'overtake') {
-    speed = Math.max(slowest, boat.speed + 3);
+    // Slowly until the boat is under way, then clearly faster than it.
+    speed = m.state === 'begin' ? slowest : Math.max(cruise * KNOT, boat.speed + 6);
     if (Math.abs(cross) < 40 && along > -60) heading = m.course - (range < 150 ? 25 : 0);
   }
   speed = Math.min(fastest, Math.max(slowest, speed));
-  ship.speed += Math.max(-0.8 * dt, Math.min(0.8 * dt, speed - ship.speed));
+  if (fresh) ship.speed = speed;
+  ship.speed += Math.max(-accel * dt, Math.min(accel * dt, speed - ship.speed));
   const left = turnOf(ship.heading, (heading + 360) % 360);
   ship.heading = (ship.heading + Math.max(-9 * dt, Math.min(9 * dt, left)) + 360) % 360;
   ship.x += dirOf(ship.heading).x * ship.speed * dt;
   ship.z += dirOf(ship.heading).z * ship.speed * dt;
+  if (m.state === 'begin') {
+    // It has gone by, or away, before the boat got under way.
+    m.near = Math.min(m.near, range);
+    if (range > (plan === 'slow' ? 200 : Math.min(600, m.near + 45))) Object.assign(m, { state: 'over', result: 'slow' });
+    return;
+  }
   if (m.state !== 'run') return;
 
-  const past = plan === 'slow' ? along > ship.length / 2 + 25 : plan === 'overtake' ? along < -ship.length / 2 - 25 : range > m.near + 45 && m.t > 4;
+  const past = plan === 'slow' ? along > ship.length / 2 + 25 : plan === 'overtake' ? along < -110 : range > m.near + 45 && m.t > 4;
   if (past) {
     m.state = 'over';
     const room = ship.length / 2 + 18;

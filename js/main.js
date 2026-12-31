@@ -408,7 +408,7 @@ const bridgeModels = bridges.map((b) => {
 const shipModels = traffic.ships.map((s) => {
   const model = buildShipModel(s);
   model.rotation.order = 'YXZ';
-  model.userData = { item: s, dayShapes: model.userData.dayShapes };
+  model.userData = { item: s, dayShapes: model.userData.dayShapes, spray: model.userData.spray };
   scene.add(model);
   pickables.push(model);
   return model;
@@ -750,11 +750,12 @@ function toggleMotor() {
   renderBoatControls();
 }
 motorBtn.addEventListener('click', toggleMotor);
-// Turbo: the same boat, but very fast, to get around the map.
+// Turbo: the same boat, but very fast, to get around the map. It ends by itself at a waypoint.
 const normalSpec = boat.spec;
 const turboSpec = { ...normalSpec, maxSpeedKn: 80, reverseMaxKn: 25, accelKn: 40, turnRate: 50 };
 const turboBtn = document.getElementById('btn-turbo');
-function setTurbo(on) {
+function setTurbo(wish) {
+  const on = wish && !turboBtn.disabled;
   if (on && boat.isSailing) toggleMotor();
   boat.spec = on ? turboSpec : normalSpec;
   const max = boat.spec.maxSpeedKn * 0.5144;
@@ -1074,6 +1075,8 @@ if (lessonData) {
 const binoculars = createBinoculars({ renderer, scene, hemi });
 let lessonNight = !!lessonData?.night; // what the lesson last asked for
 let skyTurning = false; // night is falling, or day coming
+// Aground, or almost at the edge of the map.
+const noRoom = () => boat.grounded || terrain.toEdge(boat.x, boat.z) < 100;
 const lesson = lessonData ? createLesson({
   lesson: lessonData,
   picture: createMarkPictures(renderer),
@@ -1081,9 +1084,9 @@ const lesson = lessonData ? createLesson({
   shipName: (id) => traffic.ships.find((s) => s.id === id).name,
   onStudy: (on) => setWatching(on),
   sound,
-  // Too close to land for the meeting: back to where the part began. Returns true then.
+  // Too close to land or the edge of the map for the meeting: back to where the part began. Returns true then.
   placeShip: (id) => {
-    const room = traffic.hasRoom(id, boat, terrain.depthAt);
+    const room = !noRoom() && traffic.hasRoom(id, boat, (x, z) => (terrain.toEdge(x, z) < 60 ? 0 : terrain.depthAt(x, z)));
     if (!room) teleport(lessonData.start);
     traffic.place(id, boat);
     return !room;
@@ -1110,6 +1113,7 @@ const lesson = lessonData ? createLesson({
     q.set('lesson', part.id);
     window.history.replaceState(null, '', `?${q}`);
   },
+  onArrive: () => setTurbo(false),
   onDone: (part) => markSolved(part.id),
   onMenu: () => mainMenu.open('lesson', lessonData.lesson),
   blocked: () => !!document.querySelector('.overlay:not(.hidden)'),
@@ -1507,6 +1511,10 @@ function step(realDt, draw) {
     model.position.set(s.x, pose.heave, s.z);
     model.rotation.y = (-s.heading * Math.PI) / 180;
     model.rotation.x = pose.pitch;
+    if (model.userData.spray) { // it planes: bow up, and white water behind it
+      model.rotation.x += 0.05 * Math.min(1, s.speed / 12);
+      model.userData.spray.visible = s.speed > 5;
+    }
     model.rotation.z = (s.sailing && s.sails !== false ? -0.12 : 0) + pose.roll * 0.6;
     if (s.aground) { model.position.y = 0.5; model.rotation.x = 0.015; model.rotation.z = 0.05; }
     model.visible = !s.away;
@@ -1564,6 +1572,7 @@ function step(realDt, draw) {
   }
   if (task?.goal && !taskDone && Math.hypot(boat.x - task.goal.x, boat.z - task.goal.z) < task.goal.radius) {
     taskDone = true;
+    setTurbo(false);
     markSolved(task.id);
     renderTask();
     showRemark(t('taskDone'), now, 8000);
@@ -1574,6 +1583,7 @@ function step(realDt, draw) {
     if (Math.hypot(boat.x - st.x, boat.z - st.z) < st.r) {
       lastStepText = st[getLang()] || st.da;
       stepIndex++;
+      setTurbo(false);
       if (stepIndex >= task.steps.length) {
         taskDone = true;
         markSolved(task.id);
@@ -1586,7 +1596,12 @@ function step(realDt, draw) {
     }
   }
   if (lesson) {
-    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
+    // Not while meeting another ship: it could not keep up.
+    if (turboBtn.disabled !== lesson.meeting) {
+      if (lesson.meeting) setTurbo(false);
+      turboBtn.disabled = lesson.meeting;
+    }
+    if (!paused) lesson.update(boat, dt, { compass: compassNow(), meeting: (id) => traffic.meeting(id, boat), noRoom: noRoom(), variation: settings.variation, deviation: deviationForCompass(compassNow()), chartOpen: chartView.isOpen, sectorAt: (id) => sectorColour(sectorLights.find((s) => s.id === id), boat.x, boat.z) });
     const at = lesson.chartTarget?.hidden ? null : lesson.chartTarget; // hidden: the student finds the way by the båker
     routeBeam.visible = !!at && !at.chartOnly;
     if (at) {

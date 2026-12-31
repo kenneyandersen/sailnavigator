@@ -4111,11 +4111,11 @@ export const LESSONS = [
             view: 'elin',
             study: false,
             da: { title: 'Nu bliver du overhalet', text: [
-              'Elin kommer op agten for dig og er hurtigere. Så er det hende, der skal vige.',
+              'Elin er en speedbåd. Hun kommer op agten for dig med over 30 knob. Hun overhaler, så det er hende, der skal vige.',
               'Sejl lige ud, og hold samme fart, til hun er forbi.',
             ] },
             en: { title: 'Now you are being overtaken', text: [
-              'Elin is coming up astern of you and is faster. So it is she who must give way.',
+              'Elin is a speedboat. She is coming up astern of you at more than 30 knots. She is overtaking, so it is she who must give way.',
               'Sail straight ahead and keep the same speed until she is past.',
             ] },
           },

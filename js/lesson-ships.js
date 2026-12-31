@@ -30,33 +30,35 @@ const coasterSides = (L) => [...sides(5, 8.6, L * 0.26), stern(4, L / 2)];
 const coasterAnchor = (L) => [...allRound(['white'], [0, 13.4, -L * 0.3], 0), ...allRound(['white'], [0, 6.6, L * 0.47], 0)];
 
 const coaster = (id, name, colour, meet) => ({ id, name, type: 'coaster', length: 45, beam: 10, colour, meet, aim: { y: 7, h: 24 }, lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] });
-const FROM_STARBOARD = { plan: 'cross', rel: 40, dist: 300, course: 270, kn: [3, 16] };
+const FROM_STARBOARD = { plan: 'cross', rel: 40, dist: 300, course: 270, kn: [3, 16], cruise: 9 };
 
 export const LESSON_SHIPS = {
   fare: [
-    coaster('mette', 'Mette', 0x7a3b2e, { ...FROM_STARBOARD, plan: 'pass', kn: [3, 20] }),
+    coaster('mette', 'Mette', 0x7a3b2e, { ...FROM_STARBOARD, plan: 'pass', kn: [3, 20], cruise: 9 }),
     coaster('karen', 'Karen', 0x1f4e79, FROM_STARBOARD),
   ],
   'motor-mod-motor': [
     coaster('anton', 'Anton', 0x2e5d3a, { plan: 'headon', rel: 0, dist: 430, course: 180, kn: [8, 8] }),
     coaster('bodil', 'Bodil', 0x7a3b2e, FROM_STARBOARD),
-    coaster('clara', 'Clara', 0x1f4e79, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16] }),
+    coaster('clara', 'Clara', 0x1f4e79, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16], cruise: 9 }),
   ],
   manoevresignaler: [
     coaster('poul', 'Poul', 0x1f4e79, { plan: 'headon', rel: 0, dist: 430, course: 180, kn: [8, 8] }),
-    coaster('rita', 'Rita', 0x7a3b2e, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16] }),
+    coaster('rita', 'Rita', 0x7a3b2e, { plan: 'yield', rel: -40, dist: 300, course: 90, kn: [3, 16], cruise: 9 }),
   ],
   // Close by: in thick fog a ship is seen at 200 m.
   taagesignaler: [
-    { id: 'vera', name: 'Vera', type: 'trawler', aim: { y: 7, h: 16 }, fogSignal: 'lss', meet: { plan: 'cross', rel: -28, dist: 170, course: 90, kn: [2, 9] },
+    { id: 'vera', name: 'Vera', type: 'trawler', aim: { y: 7, h: 16 }, fogSignal: 'lss', meet: { plan: 'cross', rel: -28, dist: 170, course: 90, kn: [2, 9], cruise: 5 },
       lanterns: [...allRound(['green', 'white'], [0, 13, -2.2], 2.2), ...sides(3.1, 4.8, -3.3), stern(3, 11)] },
   ],
   rangorden: [
     coaster('dagmar', 'Dagmar', 0x5a4a7a, { plan: 'slow', rel: 0, dist: 120, course: 0, kn: [4, 4] }),
-    coaster('elin', 'Elin', 0x2e5d3a, { plan: 'overtake', rel: 176, dist: 170, course: 0, kn: [6, 22] }),
-    { id: 'freja', name: 'Freja', type: 'sailboat', aim: { y: 7, h: 18 }, meet: { plan: 'cross', rel: -30, dist: 240, course: 90, kn: [2, 9] },
+    // Faster than any boat the student has. Under 12 m: one white all-round light.
+    { id: 'elin', name: 'Elin', type: 'speedboat', aim: { y: 1.4, h: 7 }, meet: { plan: 'overtake', rel: 176, dist: 380, course: 0, kn: [12, 38], cruise: 32, accel: 3 },
+      lanterns: [...allRound(['white'], [0, 3, 1.5], 0), ...sides(1.25, 1.2, -1.2)] },
+    { id: 'freja', name: 'Freja', type: 'sailboat', aim: { y: 7, h: 18 }, meet: { plan: 'cross', rel: -30, dist: 240, course: 90, kn: [2, 9], cruise: 5 },
       lanterns: [...sides(1.45, 1.4, -3.5), stern(1.3, 5)] },
-    { id: 'gerda', name: 'Gerda', type: 'trawler', aim: { y: 7, h: 16 }, meet: { plan: 'cross', rel: -28, dist: 260, course: 90, kn: [2, 9] },
+    { id: 'gerda', name: 'Gerda', type: 'trawler', aim: { y: 7, h: 16 }, meet: { plan: 'cross', rel: -28, dist: 260, course: 90, kn: [2, 9], cruise: 5 },
       lanterns: [...allRound(['green', 'white'], [0, 13, -2.2], 2.2), ...sides(3.1, 4.8, -3.3), stern(3, 11)] },
   ],
   lanterner: [
@@ -129,6 +131,7 @@ export const LESSON_SHIPS = {
 };
 
 const SIZES = {
+  speedboat: { length: 9, beam: 2.7, draft: 0.8, airDraft: 3 },
   cable: { length: 50, beam: 11, draft: 4, airDraft: 20 },
   tug: { length: 26, beam: 8.4, draft: 3.5, airDraft: 16 },
   barge: { length: 45, beam: 12, draft: 2.5, airDraft: 9 },
@@ -174,7 +177,7 @@ export function createLessonShips() {
     meeting(id, boat) {
       const s = ships.find((n) => n.id === id);
       if (!s.meeting) placeMeeting(s, boat);
-      return { result: s.meeting.result, started: s.meeting.state !== 'wait', range: Math.hypot(s.x - boat.x, s.z - boat.z), bearing: ((Math.atan2(s.x - boat.x, boat.z - s.z) * 180) / Math.PI + 360) % 360 };
+      return { result: s.meeting.result, range: Math.hypot(s.x - boat.x, s.z - boat.z), bearing: ((Math.atan2(s.x - boat.x, boat.z - s.z) * 180) / Math.PI + 360) % 360 };
     },
     /** boat: given while the student sails, so ships that are met only move then. */
     update(dt, boat = null) {

@@ -1086,6 +1086,35 @@ function buildHullAndHouse(ship) {
 
 /** Ships at work, for the lesson about lanterns and day shapes (js/lesson-ships.js). */
 const WORK_BOATS = {
+  /** An open sports boat: low red hull, windscreen, arch and two outboards. The spray (userData.spray) is shown by main.js at speed. */
+  speedboat(g, { length: L, beam: B }) {
+    const DARK = 0x22313f;
+    const screen = box(B * 0.72, 0.65, 0.08, DARK, 0, 1.45, -0.9);
+    screen.rotation.x = -0.6;
+    g.add(hull(L, B, 1.5, -0.5, 0xb3121d), hull(L * 1.01, B * 1.01, 0.16, 0.62, WHITE), hull(L * 0.97, B * 0.92, 0.12, 0.96, WHITE), screen);
+    g.add(box(B * 0.6, 0.55, 0.6, DARK, 0, 1.3, 0.4), box(B * 0.7, 0.5, 0.7, DARK, 0, 1.25, 2.4)); // seats
+    for (const side of [-1, 1]) {
+      g.add(box(0.12, 1.5, 0.35, WHITE, side * B * 0.42, 1.75, 1.5)); // arch
+      g.add(box(0.5, 1, 0.7, 0x171717, side * 0.55, 0.95, L / 2 + 0.25)); // outboards
+    }
+    g.add(box(B * 0.88, 0.12, 0.45, WHITE, 0, 2.5, 1.5), pole(0, 3, 1.5, 0.03));
+    const white = new THREE.MeshLambertMaterial({ color: 0xf4fafc, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false });
+    const spray = new THREE.Group();
+    // The wash astern, and a sheet of spray on either side.
+    const flat = (points) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3));
+      geo.computeVertexNormals();
+      return new THREE.Mesh(geo, white);
+    };
+    spray.add(flat([[-0.9, 0.35, L / 2], [0.9, 0.35, L / 2], [0, 0.3, L / 2 + 24], [-0.9, 0.35, L / 2], [0, 0.3, L / 2 + 24], [-2.6, 0.2, L / 2 + 22], [0.9, 0.35, L / 2], [2.6, 0.2, L / 2 + 22], [0, 0.3, L / 2 + 24]]));
+    for (const side of [-1, 1]) spray.add(flat([[side * B * 0.4, 0.1, -L * 0.18], [side * (B / 2 + 1.5), 0.75, L * 0.35], [side * B * 0.45, 0.1, L / 2]]));
+    for (const m of spray.children) m.renderOrder = 5; // on top of the water, which is see-through too
+    spray.rotation.x = -0.05; // flat on the water while the bow is up (main.js)
+    spray.visible = false;
+    g.add(spray);
+    g.userData.spray = spray;
+  },
   tug(g, { length: L, beam: B, towLine }) {
     const house = box(B * 0.6, 4.4, 7, WHITE, 0, 4, -4);
     const bridge = box(B * 0.62, 1.1, 5, 0x22313f, 0, 5.4, -4.2);

@@ -19,10 +19,11 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * getNext(lesson) => the part that follows it, or null. When a part is done the boat sails on to a yellow
  * marker at the start of the next one, which begins there; onPart(lesson) is called when it does.
  * getNextLesson(lesson) => the first part of the next lesson, or null; onLesson(id) opens it.
+ * onArrive() when the boat reaches the place it sails to, or has done what the step asks.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onDone, onMenu, blocked }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const $ = (sel) => cardEl.querySelector(sel);
@@ -226,6 +227,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     render();
   }
   function arrive() {
+    onArrive();
     if (finished) { begin(getNext(lesson)); return; }
     if (cards().length) show(0);
     else leave();
@@ -294,7 +296,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     turnText.textContent = t(rel < 0 ? 'lesson.turnPort' : 'lesson.turnStarboard');
   }
   /** A step with `until`: is the boat doing it? Shows the speed or course, and the seconds left to hold it. */
-  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, variation }) {
+  function watch(u, boat, dt, { compass, chartOpen, sectorAt, deviation, meeting, noRoom, variation }) {
     arrow.classList.add('hidden');
     turnEl.classList.add('hidden');
     if (u.chart) {
@@ -310,10 +312,11 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       return;
     }
     if (u.meet) {
-      const { result, bearing, range, started } = meeting(u.meet);
+      const { result, bearing, range } = meeting(u.meet);
       // Taken with the hand compass, so it is misvisende.
-      distEl.textContent = started ? t('lesson.bearing', { bearing: String(Math.round(bearing - variation + 360) % 360).padStart(3, '0'), range: Math.round(range / 10) * 10 }) : '';
+      distEl.textContent = t('lesson.bearing', { bearing: String(Math.round(bearing - variation + 360) % 360).padStart(3, '0'), range: Math.round(range / 10) * 10 });
       if (result === 'ok') arrive();
+      else if (!result && noRoom) { placeShip(u.meet); onWrong(t('lesson.movedBack')); }
       else if (result) { const moved = placeShip(u.meet); onWrong(`${t(`lesson.meet.${result}`)}${moved ? ` ${t('lesson.movedBack')}` : ''}`); }
       return;
     }
@@ -400,6 +403,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       if (next) return { x: next.start.x, z: next.start.z, r: 25, part: next.part };
       return finished ? null : steps[step].at || null;
     },
+    /** The student is meeting another ship, or is about to. */
+    get meeting() { return !finished && !!steps[step].until?.meet; },
     /** dt: seconds since the last time; env: { compass: the course it shows, chartOpen, sectorAt(id) => the colour of that vinkelfyr }. */
     update(boat, dt, env) {
       if (study) { turnEl.classList.add('hidden'); return; }

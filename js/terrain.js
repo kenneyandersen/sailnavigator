@@ -166,7 +166,10 @@ export function generateTerrain({ seed, size, resolution, cell: cellSize, bounds
     return -heightAt(x, z);
   }
 
-  return { seed, ...b, half, harbours, nx, nz, cell, heights, heightAt, depthAt, maxDepth: MAX_DEPTH, width: b.maxX - b.minX, height: b.maxZ - b.minZ };
+  /** Metres to the nearest edge of the map; negative outside it. */
+  const toEdge = (x, z) => Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z);
+
+  return { seed, ...b, half, harbours, nx, nz, cell, heights, heightAt, depthAt, toEdge, maxDepth: MAX_DEPTH, width: b.maxX - b.minX, height: b.maxZ - b.minZ };
 }
 
 /** Distance (m) one can go from (x, z) along a heading before the water gets shallower than minDepth. */
