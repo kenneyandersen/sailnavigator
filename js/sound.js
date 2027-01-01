@@ -16,6 +16,7 @@ const GAP = 1.0; // s between blasts in a signal
  * Two notes a fifth apart, as many ship whistles have.
  */
 function whistleNotes(length) {
+  if (length > 200) return [73, 110];
   if (length >= 75) return [98, 147];
   if (length >= 20) return [196, 294];
   return [392, 523];

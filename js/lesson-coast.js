@@ -35,19 +35,22 @@ export const COAST_FEATURES = {
     { id: 'oestmoellen', label: 'goto.oestmoellen', x: 700, z: -230, heading: 90 },
   ],
   // Other vessels, for free sailing only (the lessons have their own in js/lesson-ships.js). Same rules as in js/world-data.js.
-  // The water in the scheme is only 7 to 12 m deep, so the large ships are in ballast.
   traffic: [
     {
-      id: 'boreas', name: 'Boreas', type: 'cargo', size: { length: 100, beam: 16, draft: 4.5, airDraft: 28 }, speedKn: 9, tss: true,
-      points: [[-700, 1330], [1300, 1330], [1600, 1380], [1880, 1260], [1600, 1140], [1300, 1200], [-1300, 1200], [-1600, 1140], [-1880, 1270], [-1600, 1390], [-1300, 1330]],
+      id: 'boreas', name: 'Boreas', type: 'cruise', speedKn: 11, tss: true,
+      points: [[-700, 1330], [1300, 1330], [1800, 1460], [2250, 1260], [1800, 1060], [1300, 1200], [-1300, 1200], [-1800, 1060], [-2250, 1270], [-1800, 1470], [-1300, 1330]],
     },
     {
       id: 'ternen', name: 'Ternen', type: 'coaster', speedKn: 9, tss: true,
       points: [[900, 1200], [-1300, 1200], [-1550, 1150], [-1780, 1270], [-1550, 1380], [-1300, 1330], [1300, 1330], [1550, 1380], [1780, 1260], [1550, 1150], [1300, 1200]],
     },
     {
-      id: 'saga', name: 'Saga', type: 'coaster', size: { length: 88, beam: 13.5, draft: 4.5, airDraft: 22 }, speedKn: 9, tss: true,
-      points: [[1290, 1330], [1700, 1400], [2050, 1260], [1700, 1120], [1300, 1200], [-1300, 1200], [-1700, 1120], [-2050, 1270], [-1700, 1410], [-1300, 1330]],
+      id: 'saga', name: 'Saga', type: 'tanker', size: { length: 250, beam: 42, draft: 14.5, airDraft: 53, turnRate: 1.2 }, speedKn: 9, tss: true,
+      points: [[1290, 1330], [1800, 1460], [2250, 1260], [1800, 1060], [1300, 1200], [-1300, 1200], [-1800, 1060], [-2250, 1270], [-1800, 1470], [-1300, 1330]],
+    },
+    {
+      id: 'kronborg', name: 'Kronborg', type: 'container', speedKn: 10, tss: true,
+      points: [[400, 1200], [-1300, 1200], [-1800, 1060], [-2250, 1270], [-1800, 1470], [-1300, 1330], [1300, 1330], [1800, 1460], [2250, 1260], [1800, 1060], [1300, 1200]],
     },
     // In and out through Østersund on its starboard side, calling the bridge each time.
     { id: 'klara', name: 'Klara', type: 'coaster', size: { length: 45, beam: 9, draft: 3, airDraft: 12 }, speedKn: 6,
@@ -64,6 +67,9 @@ export const COAST_FEATURES = {
     // Buoyage from the sea in the south, inwards to the bay.
     { id: 'vestersund', name: 'Vestersund', width: 70, depth: 8, markSpacing: 150, points: [[-330, 960], [-330, 740], [-385, 560], [-345, 360], [-300, 200]] },
     { id: 'oestersund', name: 'Østersund', width: 70, depth: 8, markSpacing: 170, points: [[330, 960], [330, 200]] },
+    // The traffic lanes are deep, so the largest ships can use them.
+    { id: 'dyb-vest', name: 'Trafikruten', width: 90, depth: 17, bank: 20, lateralMarks: false, points: [[-1300, 1200], [1300, 1200]] },
+    { id: 'dyb-oest', name: 'Trafikruten', width: 90, depth: 17, bank: 20, lateralMarks: false, points: [[-1300, 1330], [1300, 1330]] },
   ],
   shoals: [],
   cables: [],

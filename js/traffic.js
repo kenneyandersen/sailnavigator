@@ -13,6 +13,9 @@ export const VESSEL_TYPES = {
   cargo: { length: 110, beam: 18, draft: 7, airDraft: 32, turnRate: 2.5, rotAccel: 0.35, accel: 0.025, decel: 0.04, lights: 'ship' },
   // A loaded tanker: very long and deep, it needs kilometres to stop and turns very slowly.
   tanker: { length: 180, beam: 30, draft: 10.5, airDraft: 38, turnRate: 1.5, rotAccel: 0.15, accel: 0.012, decel: 0.02, lights: 'ship' },
+  // The largest: a container ship and a cruise ship. A route can make a tanker this big too (size).
+  container: { length: 300, beam: 42, draft: 13, airDraft: 58, turnRate: 1.2, rotAccel: 0.1, accel: 0.012, decel: 0.02, lights: 'ship' },
+  cruise: { length: 290, beam: 36, draft: 8.3, airDraft: 60, turnRate: 1.6, rotAccel: 0.15, accel: 0.02, decel: 0.03, lights: 'ship' },
   // Fishing vessels (regel 18 and 26): a trawler drags its trawl and cannot turn or stop quickly; a
   // garnbåd (other fishing) works its nets slowly. Other vessels keep out of their way.
   trawler: { length: 22, beam: 6.5, draft: 3, airDraft: 12, turnRate: 5, rotAccel: 2, accel: 0.08, decel: 0.1, lights: 'trawler', fishing: true },

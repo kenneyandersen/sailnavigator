@@ -937,6 +937,47 @@ function buildHullAndHouse(ship) {
     const mainmast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 14, 6), mat(0x333333));
     mainmast.position.set(0, 27, L * 0.36);
     g.add(house, bridge, funnel, foremast, mainmast);
+  } else if (ship.type === 'container') {
+    // Rows of containers from the bow to the stern, in different heights, with the bridge forward of the middle and the funnel aft.
+    g.add(hull(L, B, 24, -13, 0x16324a), hull(L * 1.003, B * 1.005, 1.6, -1.6, 0x8a2b20), hull(L * 0.98, B * 0.96, 0.4, 11, 0x5b6268));
+    const colors = [0xb03a2e, 0x2e6da4, 0x3f8f4f, 0xd4a017, 0x8d9499, 0x6d3f8a, 0xc96a2b].map((c) => new THREE.Color(c));
+    const places = [];
+    const across = 7;
+    for (let bay = 0; bay < 17; bay++) {
+      const z = -L * 0.4 + bay * 15.2;
+      if (Math.abs(z + L * 0.14) < 11 || Math.abs(z - L * 0.3) < 9) continue; // the house and the funnel
+      const fore = Math.min(1, (bay + 3) / 6); // the bow is narrow, and nothing may hide the sea ahead
+      for (let row = 0; row < across; row++) {
+        if (Math.abs(row - 3) > 3 * fore) continue;
+        const tiers = Math.round(3 + 4 * fore - ((bay * 5 + row * 3) % 3));
+        for (let tier = 0; tier < tiers; tier++) places.push([(row - 3) * B * 0.135, 12.9 + tier * 2.7, z, (bay * 3 + row * 5 + tier * 2 + ((bay * row) % 4)) % colors.length]);
+      }
+    }
+    // One mesh for them all, so the many boxes cost the graphics card next to nothing.
+    const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(B * 0.13, 2.6, 13.6), new THREE.MeshLambertMaterial({ color: WHITE }), places.length);
+    const at = new THREE.Matrix4();
+    places.forEach(([x, y, z, c], i) => { boxes.setMatrixAt(i, at.makeTranslation(x, y, z)); boxes.setColorAt(i, colors[c]); });
+    boxes.computeBoundingSphere();
+    g.add(boxes, box(B * 0.8, 30, 11, WHITE, 0, 26, -L * 0.14), box(B * 1.02, 2.4, 8, 0x22313f, 0, 40, -L * 0.14 - 1), box(B * 0.5, 22, 9, WHITE, 0, 22, L * 0.3), box(9, 10, 7, 0xd4a017, 0, 38, L * 0.3),
+      box(0.8, 34, 0.8, 0x333333, 0, 28, -L * 0.455), box(0.7, 15, 0.7, 0x333333, 0, 49, -L * 0.14));
+  } else if (ship.type === 'cruise') {
+    // White, with a row of windows and balconies for each deck, lifeboats along the sides and a funnel aft.
+    g.add(hull(L, B, 20, -8, WHITE), hull(L * 1.003, B * 1.005, 1.6, -1.4, 0x1d3557), hull(L * 1.001, B * 1.003, 0.8, 7.4, 0x1d3557));
+    for (let deck = 0; deck < 9; deck++) {
+      const from = -L * (0.36 - deck * 0.012); // the front leans aft
+      const to = L * (0.455 - deck * 0.009);
+      g.add(box(B * 0.9, 2.1, to - from, WHITE, 0, 13.1 + deck * 3, (from + to) / 2), box(B * 0.88, 0.9, to - from - 1, 0x2c4257, 0, 14.6 + deck * 3, (from + to) / 2));
+    }
+    g.add(box(B * 1.08, 2.4, 7, 0x22313f, 0, 30, -L * 0.3)); // the bridge, with wings
+    for (const side of [-1, 1]) for (let i = 0; i < 9; i++) g.add(box(2.6, 2.2, 10, 0xe8792b, side * B * 0.49, 14.4, -L * 0.2 + i * 17)); // lifeboats
+    g.add(box(B * 0.5, 2.5, L * 0.3, WHITE, 0, 41, -L * 0.02), box(B * 0.3, 11, 16, 0x1d3557, 0, 46, L * 0.25), box(B * 0.31, 2, 16.4, 0xe63946, 0, 47, L * 0.25),
+      box(0.8, 14, 0.8, WHITE, 0, 47, -L * 0.22));
+  } else if (ship.type === 'tanker' && L > 200) {
+    // A supertanker: the same ship, larger in every way.
+    const k = L / 180;
+    const model = buildHullAndHouse({ ...ship, length: 180, beam: B / k });
+    model.scale.setScalar(k);
+    g.add(model);
   } else if (ship.type === 'tanker') {
     // Black hull with a red bottom showing a little, a long flat deck with pipes and a catwalk,
     // and the accommodation, bridge and funnel aft.

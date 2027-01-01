@@ -234,6 +234,17 @@ export const WORLD_FEATURES = {
       points: [[-650, 1307], [-1150, 1185], [-1550, 1090], [-1850, 1230], [-1550, 1360], [-1150, 1275], [-450, 1445], [1150, 1445],
         [1550, 1510], [1850, 1400], [1550, 1290], [1150, 1355], [-450, 1355]],
     },
+    // The giants: 300 m and 290 m. They need still wider loops, and keep well apart from each other.
+    {
+      id: 'kronborg', name: 'Kronborg', type: 'container', speedKn: 10, tss: true,
+      points: [[-750, 1372], [-450, 1445], [1150, 1445], [1750, 1600], [2200, 1400], [1750, 1200], [1150, 1355], [-450, 1355], [-1150, 1185],
+        [-1750, 1000], [-2200, 1230], [-1750, 1420], [-1150, 1275]],
+    },
+    {
+      id: 'aurora', name: 'Aurora', type: 'cruise', speedKn: 11, tss: true,
+      points: [[2200, 1400], [1750, 1200], [1150, 1355], [-450, 1355], [-1150, 1185], [-1750, 1000], [-2200, 1230], [-1750, 1420], [-1150, 1275], [-450, 1445], [1150, 1445],
+        [1750, 1600]],
+    },
   ],
 
   // Towns: houses are placed on gentle land within the radius (js/scenery.js).

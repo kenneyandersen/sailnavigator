@@ -71,9 +71,11 @@ export function floatPose(field, x, z, heading, length, beam) {
   const stb = field.height(x + sx * B, z + sz * B);
   const port = field.height(x - sx * B, z - sz * B);
   const mid = field.height(x, z);
+  // A ship much longer than the waves hardly feels them: they lift it in many places at once. 10 m: nearly all, 60 m: a third, 300 m: almost nothing.
+  const feels = 1 / (1 + (length / 40) ** 2);
   return {
-    heave: (bow + stern + stb + port + 2 * mid) / 6,
-    pitch: Math.atan2(bow - stern, 2 * L),
-    roll: Math.atan2(stb - port, 2 * B),
+    heave: (feels * (bow + stern + stb + port + 2 * mid)) / 6,
+    pitch: feels * Math.atan2(bow - stern, 2 * L),
+    roll: feels * Math.atan2(stb - port, 2 * B),
   };
 }
