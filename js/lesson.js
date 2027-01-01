@@ -8,11 +8,12 @@ import { schemaRows, trueBearing } from './nav.js';
 import { createNumberCard } from './lesson-number.js';
 import { createTools } from './lesson-tools.js';
 import { createHorizon } from './lesson-horizon.js';
+import { createDistressButton, createOrder } from './lesson-call.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
 /**
  * lesson: an entry of LESSONS. picture(kind) => a canvas with a picture of that mark.
- * shipView(id) => a canvas with that ship seen through binoculars, or null; main.js keeps it alive.
+ * shipView(id, aim) => a canvas with that ship (or only a part of it) seen through binoculars, or null; main.js keeps it alive.
  * shipName(id) => its name. onStudy(on) when the student starts or stops sailing round a ship to look at it.
  * placeShip(id) puts that ship in front of the boat, for a card with `meet`; true if the boat had to be moved to open water first.
  * lightClock(id) => the seconds that light on the map counts its pattern in.
@@ -27,11 +28,12 @@ import { createLightPicture, createDrawing } from './light-picture.js';
  * place(id) => where that mark or landmark stands. moveBoat({ x, z, heading }) for a card with `move`.
  * markPlace(fixed) marks the boat's place on the chart as an observed position; stopBoat() stops the boat.
  * askBridge(id) asks that bridge to open, after a card with `callBridge`.
+ * boatPos() => the boat's latitude and longitude as text.
  * onArrive() when the boat reaches the place it sails to, or has done what the step asks.
  * onDone(lesson) when the last card is reached, onMenu() to go to the main menu.
  * blocked() => true while a menu or dialog lies over the card (it then keeps the keys).
  */
-export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked, place, moveBoat, askBridge, markPlace, stopBoat }) {
+export function createLesson({ lesson: first, picture, shipView, shipName, onStudy, placeShip, sound, lightClock, offLine, pastLine, lineBearing, inView, getNext, getNextLesson, onPart, onLesson, onWrong, onArrive, onDone, onMenu, blocked, place, moveBoat, askBridge, markPlace, stopBoat, boatPos }) {
   const cardEl = document.getElementById('lesson-card');
   const goalEl = document.getElementById('lesson-goal');
   const sumEl = document.getElementById('lesson-sum');
@@ -43,7 +45,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   const deg3 = (n) => String(Math.round(n + 360) % 360).padStart(3, '0');
   /** Puts in what the student has found: {pmv}, {prv} the last bearing, {off} metres from the boat. */
   const filled = (s) => s.replace('{pmv}', lastTaken ? deg3(lastTaken.reading) : '–').replace('{prv}', lastTaken ? deg3(lastTaken.prv) : '–').replace('{off}', String(offBy))
-    .replace('{runMin}', formatNumber(run.min, 1)).replace('{log}', formatNumber(logged, 2));
+    .replace('{runMin}', formatNumber(run.min, 1)).replace('{log}', formatNumber(logged, 2)).replace('{pos}', boatPos);
   /** The compass course of a kursretteskema, as three digits. */
   const compassOf = (schema) => deg3(schemaRows(schema).at(-1).value);
   const near = (a, b) => Math.abs(((a - b + 540) % 360 + 360) % 360 - 180);
@@ -58,7 +60,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   let sum = null; // the last kursretteskema the student filled in (its definition), to sail by
   let mine = []; // what the student has worked out in this part: [card title, number]
   let helping = false; // the window with help is open
-  let rise = null; // the light over the horizon on the card shown (js/lesson-horizon.js)
+  let rise = null; // the light over the horizon on the card shown (js/lesson-horizon.js), or the call for help (js/lesson-call.js)
   let taken = {}; // the last good bearing of each thing in this part: id => { reading, x, z }
   let lastTaken = null; // the last of them: { reading, prv }
   let offBy = 0; // metres from the boat to the observed place the student has marked
@@ -142,7 +144,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     const tools = toolsFor(c);
     // The deviation table stands among the tools then, all of it.
     const drawings = (c.drawings || []).filter((d) => !(tools.includes('dev') && d.startsWith('dev-table')));
-    const pics = [...(c.view ? [shipView(c.view)] : []), ...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
+    const pics = [...(c.view ? [shipView(c.view, c.aim)] : []), ...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
       ...drawings.map(createDrawing),
       ...(c.signals || []).map((s) => createSignalPicture(s, (p) => sound.play(p)))];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
@@ -161,12 +163,12 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       fig.append(fill.el);
       $('.lesson-pics').prepend(fig);
     }
-    if (rise) {
+    if (rise && !rise.below) {
       const fig = document.createElement('figure');
       fig.append(rise.el);
       $('.lesson-pics').prepend(fig);
     }
-    cardEl.classList.toggle('with-schema', ((!!fill && !!c.schema) || !!rise) && !tools.length);
+    cardEl.classList.toggle('with-schema', ((!!fill && !!c.schema) || (!!rise && !rise.below)) && !tools.length);
     cardEl.classList.toggle('work', !!tools.length);
     if (toolsOn !== c) { // kept as it is while the same card is shown, with what is typed and marked in it
       toolsOn = c;
@@ -201,6 +203,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       }));
     }
     if (c.ask) optionsEl.replaceChildren(fill.el);
+    if (rise?.below) optionsEl.replaceChildren(rise.el);
     if (asks(c)) reply.textContent = fill.reply || '';
     if (rise) reply.textContent = rise.state ? words[rise.state] : '';
     reply.classList.toggle('right', asks(c) ? fill.solved : rise ? rise.solved : c.blow ? blown : chosen !== null && solved());
@@ -286,8 +289,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     render(true);
   }
   function newFill() {
-    const { schema, horizon, ask } = cards()[card];
-    rise = horizon ? createHorizon(horizon, () => { render(rise.solved); $('.lesson-reply').scrollIntoView({ block: 'nearest' }); }) : null;
+    const { schema, horizon, ask, distressButton, order } = cards()[card];
+    const changed = () => { render(rise.solved); $('.lesson-reply').scrollIntoView({ block: 'nearest' }); };
+    rise = horizon ? createHorizon(horizon, changed) : distressButton ? createDistressButton(changed) : order ? createOrder(text(cards()[card]).lines.map(filled), changed) : null;
     fill = schema ? createSchemaCard(schema) : ask ? createNumberCard(ask.run ? { ...ask, value: (run.d * 60) / run.min } : ask, text(cards()[card]).traps) : null;
     fill?.el.addEventListener('done', checkFill);
   }
@@ -416,6 +420,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     }
     if (card < 0 || blocked()) return;
     if (e.target.closest?.('.fill')) return; // so do the fields of the kursretteskema (js/lesson-schema.js)
+    if (e.target.classList?.contains('hold-btn')) return; // the DISTRESS button too (js/lesson-call.js)
     if (e.target.classList?.contains('horn-btn')) return; // it handles its own keys (js/signals.js)
     e.stopPropagation();
     if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault(); // a key held down from steering
@@ -473,6 +478,17 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       else if (bridgeMoved && side === bridgeSide) { bridgeMoved = false; onWrong(t('lesson.bridgeClosed')); }
       distEl.textContent = '';
       if (side !== bridgeSide && Math.abs(boat.z - b.z) > 25) arrive();
+      return;
+    }
+    if (u.towards) {
+      // The student finds something by looking: the bow has to point at it. After a while the big arrow helps.
+      const to = place(u.towards);
+      const rel = ((trueBearing(boat.x, boat.z, to.x, to.z) - boat.heading + 540) % 360 + 360) % 360 - 180;
+      offFor += dt;
+      held = Math.abs(rel) < 8 ? held + dt : 0;
+      distEl.textContent = held ? `${Math.max(1, Math.ceil(u.hold - held))} s` : '';
+      if (offFor > 30 && Math.abs(rel) >= 8) showLineTurn(rel);
+      if (held >= u.hold) arrive();
       return;
     }
     if (u.chart) {
@@ -716,6 +732,14 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     },
     /** The id of what the card tells about, once its question (if any) is answered; otherwise null. */
     get fog() { return fogNow(); },
+    /** Who shows which distress signals now: { id: ['rocket'] }, as the last card that has `distress` says. */
+    get distress() {
+      let distress = {};
+      steps.slice(0, step + 1).forEach((s, i) => (s.cards || []).forEach((c, j) => {
+        if ((i < step || finished || j <= card) && c.distress) ({ distress } = c);
+      }));
+      return distress;
+    },
     /** The current and wind now: { current: [towards, kn], wind: [from, m/s] }, as the last card that has `drift` says. */
     get drift() {
       let drift = null;

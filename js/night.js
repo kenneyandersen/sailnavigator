@@ -33,7 +33,8 @@ export function darkness(hours) {
 }
 
 let glowTexture = null;
-function glow() {
+/** A round light that fades out towards the edge. */
+export function glow() {
   if (glowTexture) return glowTexture;
   const c = document.createElement('canvas');
   c.width = c.height = 64;

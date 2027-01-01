@@ -33,7 +33,7 @@ export function createHorizon({ flame, eye }, onChange) {
   label.append(words, slider);
   el.append(canvas, label);
   for (const type of ['keydown', 'keyup']) slider.addEventListener(type, (e) => e.stopPropagation());
-  const card = { el, solved: false, state: '' };
+  const card = { el, solved: false, state: '' }; // js/lesson-call.js has the same
   const distance = () => FAR - Number(slider.value);
 
   function draw() {

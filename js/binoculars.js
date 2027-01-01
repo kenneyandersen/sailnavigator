@@ -17,6 +17,7 @@ export function createBinoculars({ renderer, scene, hemi }) {
   let pixels = null;
   const flat = document.createElement('canvas');
   let ship = null;
+  let part = null; // the part of the ship to see, instead of all of it: { y, h } as ship.aim
   let canvas = null;
   let ctx = null;
   let nextAt = 0;
@@ -27,6 +28,10 @@ export function createBinoculars({ renderer, scene, hemi }) {
     const d = Math.hypot(ship.x - eye.x, ship.z - eye.z);
     right.set(-(ship.z - eye.z) / d, 0, (ship.x - eye.x) / d);
     const across = (x, z) => (Math.cos(r) * x - Math.sin(r) * z) * right.x + (Math.sin(r) * x + Math.cos(r) * z) * right.z;
+    if (part) {
+      spot.set(ship.x + right.x * across(part.x, part.z), part.y, ship.z + right.z * across(part.x, part.z));
+      return { d, h: part.h };
+    }
     // By night all the lanterns must be in the picture.
     let [left, most, top] = [Infinity, -Infinity, 0];
     for (const { at: [x, y, z] } of ship.lanterns) {
@@ -45,9 +50,10 @@ export function createBinoculars({ renderer, scene, hemi }) {
   }
 
   return {
-    /** A canvas that shows this ship from now on, until it is taken off the page. */
-    look(s) {
+    /** A canvas that shows this ship from now on, until it is taken off the page. aim: only a part of it, { x, z on board, y, h }. */
+    look(s, aim = null) {
       ship = s;
+      part = aim;
       canvas = document.createElement('canvas');
       canvas.className = 'binoculars';
       const ratio = renderer.getPixelRatio();

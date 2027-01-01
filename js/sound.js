@@ -6,9 +6,10 @@ const SPEED_OF_SOUND = 343; // m/s: a far ship's signal is heard a little after 
 
 /**
  * Seconds a sign lasts: s short blast (kort tone) about 1 s, l prolonged (lang tone) 4–6 s, b rapid ringing of
- * the bell and g of the gong about 5 s, k one stroke on the bell.
+ * the bell and g of the gong about 5 s, k one stroke on the bell. Distress: x a shot, c a horn without a break (9 s of it),
+ * and the dots and lines of Morse, '.' and '-'.
  */
-const BLAST = { s: 1.0, l: 4.5, b: 5, g: 5, k: 0.4 };
+const BLAST = { s: 1.0, l: 4.5, b: 5, g: 5, k: 0.4, x: 1.4, c: 9, '.': 0.35, '-': 1.05 };
 const GAP = 1.0; // s between blasts in a signal
 
 /**
@@ -25,13 +26,14 @@ function whistleNotes(length) {
 /** When each sign of a signal sounds: { signs: [{ sign, from, length }], total } in seconds. */
 export function signalTimes(pattern) {
   let at = 0;
+  const gap = pattern === 'll' ? 2 : /[.-]/.test(pattern) ? 0.35 : GAP;
   const signs = [...pattern].map((sign) => {
     const s = { sign, from: at, length: BLAST[sign] ?? 1 };
     // Two prolonged blasts in fog have about 2 s between them (regel 35 b).
-    at += s.length + (pattern === 'll' ? 2 : GAP);
+    at += s.length + gap;
     return s;
   });
-  return { signs, total: at - GAP };
+  return { signs, total: at - gap };
 }
 
 /** One stroke on a bell or gong at time t: partials that are not in tune with each other, dying away. */
@@ -50,15 +52,36 @@ function strike(ctx, out, t, vol, gong) {
   }
 }
 
+/** A shot: a short burst of noise that dies away. */
+function shot(ctx, out, t, vol) {
+  const n = Math.round(ctx.sampleRate * 1.3);
+  const buffer = ctx.createBuffer(1, n, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * Math.exp((-7 * i) / n);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const f = ctx.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.setValueAtTime(1800, t);
+  f.frequency.exponentialRampToValueAtTime(120, t + 0.6);
+  const g = ctx.createGain();
+  g.gain.value = vol * 3;
+  source.connect(f);
+  f.connect(g);
+  g.connect(out);
+  source.start(t);
+}
+
 /** Plans a signal in ctx, sent to out, beginning at time t. */
 function sound(ctx, out, pattern, t, vol, length, cutoff) {
   const { signs, total } = signalTimes(pattern);
   for (const { sign, from } of signs) {
+    if (sign === 'x') shot(ctx, out, t + from, vol);
     if (sign === 'k') strike(ctx, out, t + from, vol, false);
     if (sign === 'b') for (let s = 0; s < 5; s += 0.22) strike(ctx, out, t + from + s, vol * 0.7, false);
     if (sign === 'g') for (let s = 0; s < 5; s += 0.4) strike(ctx, out, t + from + s, vol * 0.8, true);
   }
-  const blasts = signs.filter((s) => s.sign === 's' || s.sign === 'l');
+  const blasts = signs.filter((s) => 'slc.-'.includes(s.sign));
   if (!blasts.length) return;
   const g = ctx.createGain();
   g.gain.setValueAtTime(0, ctx.currentTime);

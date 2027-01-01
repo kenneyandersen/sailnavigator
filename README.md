@@ -48,9 +48,12 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/maps.js` | De kort, man kan vælge under "Sejl frit" |
 | `js/lesson-number.js` | Regnestykker på et kort i en lektion |
 | `js/lesson-horizon.js` | Kiming: kortet, hvor man trækker, til fyret dukker op |
-| `js/lesson-ships.js` | Skibene i lektionerne om lanterner og dagsignaler om vigeregler og om lydsignaler (ingen grafik) |
+| `js/lesson-ships.js` | Skibene i lektionerne om lanterner og dagsignaler, vigeregler, lydsignaler og nødsignaler (ingen grafik) |
 | `js/lesson-schema.js` | Kursretteskemaet på lektionskortene, som eleven selv udfylder |
 | `js/lesson-tools.js` | Regnehjælp i lektionerne: deviationstabel, fortegn, formler og lommeregner |
+| `js/distress.js` | Nødsignaler ude på vandet: raket, håndblus, røg, flag, arme, SOS og horn |
+| `js/distress-picture.js` | Levende tegninger af nødsignaler til lektionskortene |
+| `js/lesson-call.js` | DISTRESS-knappen og MAYDAY-meldingen på lektionskortene |
 | `js/signals.js` | Lydsignaler på lektionskortene: billeder, der kan afspilles, og hornet, eleven selv holder nede |
 | `js/meetings.js` | Møder med andre skibe i lektionen om vigeregler: hvordan skibet sejler, og om eleven gjorde det rigtige (ingen grafik) |
 | `js/lesson-icons.js` | Små billeder til lektionerne i hovedmenuen |

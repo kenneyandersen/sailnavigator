@@ -28,6 +28,8 @@
 //                              course: 90       the compass shows this, give or take `within` degrees
 //                              hold: 4          and has done so for 4 seconds
 //                              sector: id, colour: 'W'   that vinkelfyr shows this colour (with hold)
+//                              towards: 'sille' the bow points at this ship (with hold); nothing tells where it is, but
+//                                               after 30 s the big arrow helps
 //                              chart: true      the chart has been opened and closed again
 //                              track: true      (with course) shows beh.K.rv at the top as well
 //                              over: 90         beh.K.rv is this, give or take `within` (instead of the compass)
@@ -79,10 +81,18 @@
 //                              when the card is a question, first when it is answered
 //                              The last such card of a step has a button for sailing freely round the ship first;
 //                              study: 'bjoern' picks another ship for it, study: false leaves it out
+//     aim: { x: 0.5, y: 2, z: 3.4, h: 5 }   (with view) the binoculars show only this place on board, h metres high
 //     meet: 'karen'            this ship is put in front of the boat, ready to be met in the next step (until.meet)
 //     fog: 'thick'             fog comes with this card, and it stays so; 'light' or 'none' (a part can have it too)
 //     signals: ['s', 'lss']    sound signals to look at and press to hear: s short, l prolonged, b bell, g gong,
-//                              k one stroke on the bell
+//                              k one stroke on the bell, x a shot, c without a break, . and - Morse
+//     distress: { sille: ['rocket'] }   who shows which distress signals from this card on, until another card says something
+//                              else ({} for none): 'rocket', 'flare', 'smoke', 'flags' (N over C), 'square' (flag and ball),
+//                              'arms', 'sos' (a light) and 'horn' (js/distress.js)
+//     distressButton: true     the student holds down the DISTRESS button of a VHF radio; da/en has short and right: the replies
+//     order: true              the student presses da/en.lines in the right order; da/en has wrong and right. {pos} in them is
+//                              the boat's position
+//     drawings: ['distress:rocket']   living pictures of signals, see js/distress-picture.js
 //     blow: 'sssss'            the student gives this signal on the horn; da/en has right: the reply when it is right
 //     reply: 'l'               and this signal is heard from a ship further away afterwards
 //     ask: { value: 2, tol: 0.05, unit: 'sm', decimals: 0 }   the student works out a number, give or take tol. da/en has right:
@@ -129,6 +139,7 @@ export const LESSON_TITLES = {
   'kompas-nord': { da: 'Kompas: misvisning og deviation', en: 'Compass: variation and deviation' },
   vigeregler: { da: 'Vigeregler', en: 'Rules for giving way' },
   lydsignaler: { da: 'Lydsignaler', en: 'Sound signals' },
+  noedsignaler: { da: 'Nødsignaler', en: 'Distress signals' },
   kursretteskema: { da: 'Kursretteskemaet', en: 'The course correction table' },
   pejling: { da: 'Pejling og stedbestemmelse', en: 'Bearings and finding your position', map: 'coast' },
   'snaevre-loeb': { da: 'Snævre løb, trafikruter og broer', en: 'Channels, traffic lanes and bridges', map: 'coast' },
@@ -4734,6 +4745,623 @@ export const LESSONS = [
               'In clear weather: one short is starboard, two is port, three is astern, and at least five is doubt.',
               'In fog: one prolonged is a power-driven vessel making way, two prolonged is stopped, one prolonged and two short is among others sail and fishing. A bell is anchor or aground.',
               'And in fog: slow down, listen and be ready to stop.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Nødsignaler ----------
+  // The ships in distress are in js/lesson-ships.js, and what they show is drawn in js/distress.js.
+  {
+    id: 'roede-signaler',
+    lesson: 'noedsignaler',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: 250, z: 2250, heading: 0 },
+    da: { title: 'De røde signaler', text: 'Raket, håndblus, orange røg og flammer' },
+    en: { title: 'The red signals', text: 'Rocket, hand flare, orange smoke and flames' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['distress:rocket'],
+            da: { title: 'Hvornår er det nød?', text: [
+              'Nødsignaler bruger du kun, når mennesker er i fare, og I har brug for hjælp med det samme. Det er føreren, der bestemmer det.',
+              'Det er forbudt at bruge dem ellers. Du kan blive straffet og komme til at betale for redningen.',
+            ] },
+            en: { title: 'When is it distress?', text: [
+              'You only use distress signals when people are in danger and you need help at once. The skipper decides.',
+              'Using them for anything else is forbidden. You can be punished and have to pay for the rescue.',
+            ] },
+          },
+          {
+            drawings: ['distress:rocket', 'distress:flare', 'distress:smoke', 'distress:flames'],
+            distress: { sille: ['rocket'] },
+            da: { title: 'Røde, ses og høres', text: [
+              'Husk nødsignalerne i tre grupper med fire i hver: de røde, dem man ser, og dem man hører. Her er de røde.',
+              'Det her er en øvelse. Et sted på vandet ligger båden Sille og skyder en raket op. Hold udkig.',
+            ], captions: ['Raket', 'Håndblus', 'Orange røg', 'Flammer'] },
+            en: { title: 'Red, seen and heard', text: [
+              'Remember the distress signals in three groups of four: the red ones, those you see and those you hear. Here are the red ones.',
+              'This is an exercise. Somewhere on the water the boat Sille is firing a rocket. Keep a look-out.',
+            ], captions: ['Rocket', 'Hand flare', 'Orange smoke', 'Flames'] },
+          },
+        ],
+      },
+      {
+        until: { towards: 'sille', hold: 3 },
+        look: false,
+        da: { goal: 'Find den røde raket, og drej stævnen mod den' },
+        en: { goal: 'Find the red rocket and turn the bow towards it' },
+        cards: [
+          {
+            drawings: ['distress:rocket', 'distress:stars'],
+            da: { title: 'Rød raket', text: [
+              'En faldskærmsraket går op i ca. 300 meters højde og lyser rødt i omkring 40 sekunder, mens den daler. Derfor kan den ses langt væk.',
+              'Andre raketter kaster røde stjerner. Dem skyder man af én ad gangen med korte mellemrum.',
+              'Har du kun få raketter, så gem dem, til du tror, at nogen kan se dem.',
+            ], captions: ['Faldskærm', 'Stjerner'] },
+            en: { title: 'Red rocket', text: [
+              'A parachute rocket climbs to about 300 metres and burns red for around 40 seconds as it comes down. That is why it can be seen far away.',
+              'Other rockets throw red stars. They are fired one at a time at short intervals.',
+              'If you only have a few rockets, save them until you think someone can see them.',
+            ], captions: ['Parachute', 'Stars'] },
+          },
+        ],
+      },
+      {
+        at: { x: -485, z: 2058, r: 35 },
+        da: { goal: 'Sejl hen mod Sille' },
+        en: { goal: 'Sail towards Sille' },
+        cards: [
+          {
+            view: 'sille',
+            study: false,
+            distress: { sille: ['flare'] },
+            da: { title: 'Håndblus', text: [
+              'Et rødt håndblus brænder i ca. 1 minut og kan ses et par sømil væk. Brug det, når hjælpen er tæt på, så de kan finde dig.',
+              'Hold det ud over siden i læ, så gløderne ikke falder ned i båden.',
+              'Et hvidt håndblus er ikke et nødsignal. Det bruger du for at blive set, så ingen sejler ind i dig.',
+            ] },
+            en: { title: 'Hand flare', text: [
+              'A red hand flare burns for about 1 minute and can be seen a couple of nautical miles away. Use it when help is near, so they can find you.',
+              'Hold it out over the lee side so that the embers do not fall into the boat.',
+              'A white hand flare is not a distress signal. You use it to be seen, so that nobody runs into you.',
+            ] },
+          },
+          {
+            view: 'sille',
+            study: false,
+            distress: { sille: ['smoke'] },
+            da: { title: 'Orange røg', text: [
+              'Et røgsignal flyder på vandet og giver tyk orange røg i ca. 3 minutter.',
+              'Det virker kun om dagen. Det er godt, når der kommer en helikopter, for røgen viser også, hvor vinden kommer fra.',
+            ] },
+            en: { title: 'Orange smoke', text: [
+              'A smoke signal floats on the water and gives off thick orange smoke for about 3 minutes.',
+              'It only works by day. It is good when a helicopter is coming, because the smoke also shows where the wind is from.',
+            ] },
+          },
+          {
+            drawings: ['distress:flames'],
+            da: { title: 'Flammer om bord', text: [
+              'Det sidste røde signal er flammer, fx fra en tønde med tjære eller olie.',
+              'Det er et gammelt signal. Brug det ikke i en fritidsbåd, men kend det, hvis du ser det.',
+            ] },
+            en: { title: 'Flames on board', text: [
+              'The last red signal is flames, for example from a barrel of tar or oil.',
+              'It is an old signal. Do not use it in a pleasure boat, but know it if you see it.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Helikopteren kommer', text: ['Det er dag, og du kan høre redningshelikopteren tæt på. Hvad bruger du?'],
+              options: ['En faldskærmsraket', 'Orange røg', 'Et hvidt håndblus'],
+              why: ['Nej. En raket er farlig for helikopteren, når den er tæt på. Prøv igen.', 'Rigtigt. Den ses godt oppefra og viser vinden.', 'Nej. Det er ikke et nødsignal. Prøv igen.'] },
+            en: { title: 'The helicopter is coming', text: ['It is day, and you can hear the rescue helicopter close by. What do you use?'],
+              options: ['A parachute rocket', 'Orange smoke', 'A white hand flare'],
+              why: ['No. A rocket is dangerous to the helicopter when it is close. Try again.', 'Correct. It is easy to see from above and shows the wind.', 'No. That is not a distress signal. Try again.'] },
+          },
+          {
+            distress: {},
+            da: { title: 'Rødt og orange er nød', text: [
+              'Raketten ses længst væk. Håndblusset viser, hvor du er, når hjælpen er tæt på. Røgen er til om dagen.',
+              'Øvelsen er slut, og alle på Sille har det godt.',
+            ] },
+            en: { title: 'Red and orange mean distress', text: [
+              'The rocket is seen furthest away. The hand flare shows where you are when help is near. The smoke is for daytime.',
+              'The exercise is over, and everyone on Sille is fine.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ses-og-hoeres',
+    lesson: 'noedsignaler',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: -430, z: 1860, heading: 0 },
+    da: { title: 'Dem man ser og hører', text: 'Flag, arme, SOS, skud og tågehorn' },
+    en: { title: 'Those you see and hear', text: 'Flags, arms, SOS, shots and foghorn' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['distress:flags', 'distress:square', 'distress:arms', 'distress:sos'],
+            distress: { rikke: ['flags'] },
+            da: { title: 'Fire, du ser', text: [
+              'De næste fire virker, når nogen er tæt nok på til at se dig. Du kan bruge dem, selv om du ikke har raketter om bord.',
+              'Sejlbåden Rikke viser dem for dig.',
+            ], captions: ['N over C', 'Flag, kugle', 'Arme', 'SOS'] },
+            en: { title: 'Four you see', text: [
+              'The next four work when someone is near enough to see you. You can use them even if you have no rockets on board.',
+              'The sailing boat Rikke will show them to you.',
+            ], captions: ['N over C', 'Flag, ball', 'Arms', 'SOS'] },
+          },
+        ],
+      },
+      {
+        at: { x: -290, z: 1630, r: 30 },
+        da: { goal: 'Sejl hen til Rikke' },
+        en: { goal: 'Sail to Rikke' },
+        cards: [
+          {
+            view: 'rikke',
+            study: false,
+            da: { title: 'Flag N over flag C', text: [
+              'N er ternet i blåt og hvidt. C har striber: blå, hvid, rød, hvid og blå.',
+              'Sammen, med N øverst, betyder de: jeg er i nød og har brug for hjælp med det samme.',
+            ] },
+            en: { title: 'Flag N over flag C', text: [
+              'N is chequered in blue and white. C has stripes: blue, white, red, white and blue.',
+              'Together, with N on top, they mean: I am in distress and need help at once.',
+            ] },
+          },
+          {
+            view: 'rikke',
+            study: false,
+            distress: { rikke: ['square'] },
+            da: { title: 'Firkantet flag og kugle', text: [
+              'Et firkantet flag med en kugle over eller under sig er også nød. Flaget må have alle farver.',
+              'Kuglen behøver bare at ligne en kugle. Det kan være en rund fender.',
+            ] },
+            en: { title: 'Square flag and ball', text: [
+              'A square flag with a ball above or below it also means distress. The flag may be any colour.',
+              'The ball only has to look like a ball. It can be a round fender.',
+            ] },
+          },
+          {
+            view: 'rikke',
+            study: false,
+            aim: { x: 0.5, y: 1.9, z: 3.4, h: 4.6 },
+            distress: { rikke: ['arms'] },
+            da: { title: 'Arme op og ned', text: [
+              'Stræk armene ud til hver side, og løft og sænk dem langsomt, igen og igen.',
+              'Vinker du bare med den ene arm, tror de andre, at du siger hej.',
+            ] },
+            en: { title: 'Arms up and down', text: [
+              'Stretch your arms out to each side and raise and lower them slowly, again and again.',
+              'If you just wave one arm, the others think you are saying hello.',
+            ] },
+          },
+          {
+            view: 'rikke',
+            study: false,
+            night: true,
+            aim: { x: 0.5, y: 2.2, z: 3.4, h: 7 },
+            distress: { rikke: ['sos'] },
+            da: { title: 'SOS med lys', text: [
+              'Om natten kan du blinke SOS med en lygte: tre korte, tre lange, tre korte. Hold en pause, og begynd forfra.',
+            ] },
+            en: { title: 'SOS with a light', text: [
+              'At night you can flash SOS with a torch: three short, three long, three short. Pause, and begin again.',
+            ] },
+          },
+          {
+            night: false,
+            distress: { tove: ['horn'] },
+            fog: 'thick',
+            signals: ['x', 'c', '...---...'],
+            da: { title: 'Fire, du hører', text: [
+              'Skud eller knald med ca. 1 minut imellem. Et tågehorn, der lyder uden ophold. SOS med horn eller fløjte. Tryk på billederne, og hør dem.',
+              'Den fjerde er MAYDAY i radioen. Den kommer i næste del.',
+              'Nu bliver det tåget. Et sted forude lyder et horn.',
+            ], captions: ['Skud', 'Tågehorn', 'SOS'] },
+            en: { title: 'Four you hear', text: [
+              'Shots or bangs about 1 minute apart. A foghorn sounding without a break. SOS with a horn or whistle. Press the pictures to hear them.',
+              'The fourth is MAYDAY on the radio. It comes in the next part.',
+              'Now fog is coming. Somewhere ahead a horn is sounding.',
+            ], captions: ['Shot', 'Foghorn', 'SOS'] },
+          },
+        ],
+      },
+      {
+        at: { x: -580, z: 1422, r: 35 },
+        look: false,
+        da: { goal: 'Sejl langsomt gennem tågen hen mod hornet' },
+        en: { goal: 'Sail slowly through the fog towards the horn' },
+        cards: [
+          {
+            view: 'tove',
+            study: false,
+            da: { title: 'Et horn uden ophold', text: [
+              'Et almindeligt tågesignal kommer mindst hvert andet minut, og der er stille imellem.',
+              'Toves horn holder ikke op. Derfor ved du, at det er et nødsignal.',
+            ] },
+            en: { title: 'A horn without a break', text: [
+              'An ordinary fog signal comes at least every two minutes, with silence in between.',
+              'Tove\'s horn does not stop. That is how you know it is a distress signal.',
+            ] },
+          },
+          {
+            distress: {},
+            blow: 'ssslllsss',
+            da: { title: 'Giv SOS med hornet', text: ['Prøv selv: tre korte, tre lange og tre korte. Hold de lange i mindst 4 sekunder.'],
+              right: 'Rigtigt. Det kan alle kende.' },
+            en: { title: 'Give SOS with the horn', text: ['Try it yourself: three short, three long and three short. Hold the long ones for at least 4 seconds.'],
+              right: 'Correct. Everyone knows that one.' },
+          },
+          {
+            fog: 'none',
+            da: { title: 'Otte af tolv', text: [
+              'Ses: N over C, firkantet flag med kugle, arme op og ned, SOS med lys.',
+              'Høres: skud hvert minut, tågehorn uden ophold, SOS med horn og MAYDAY i radioen.',
+              'Radioen er den bedste af dem alle, for den når længst. Den lærer du nu.',
+            ] },
+            en: { title: 'Eight of twelve', text: [
+              'Seen: N over C, square flag with ball, arms up and down, SOS with a light.',
+              'Heard: a shot every minute, foghorn without a break, SOS with a horn and MAYDAY on the radio.',
+              'The radio is the best of them all because it reaches furthest. You will learn it now.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'kald-hjaelp',
+    lesson: 'noedsignaler',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -760, z: 1560, heading: 270 },
+    da: { title: 'Kald hjælp', text: 'DISTRESS-knappen, MAYDAY, 112 og nødsendere' },
+    en: { title: 'Calling for help', text: 'The DISTRESS button, MAYDAY, 112 and beacons' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Radio eller telefon?', text: [
+              'VHF-radio: både Lyngby Radio og skibene omkring dig hører dig. Et skib i nærheden kan måske være hos dig om få minutter.',
+              'Mobil, 112: kun alarmcentralen hører dig, og kun hvor der er dækning. Til gengæld får de som regel din position med opkaldet.',
+              'Har du begge dele, så begynd med VHF.',
+            ] },
+            en: { title: 'Radio or phone?', text: [
+              'VHF radio: both Lyngby Radio and the ships around you hear you. A ship nearby may be with you in a few minutes.',
+              'Mobile, 112: only the emergency centre hears you, and only where there is coverage. On the other hand they usually get your position with the call.',
+              'If you have both, begin with VHF.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Tænk, hvis det var dig', text: ['Du har ramt noget i vandet. Båden tager vand ind hurtigere, end I kan øse. Hvad gør du?'],
+              options: ['Øser videre og venter med at kalde', 'Får veste på alle og kalder hjælp nu', 'Ringer hjem'],
+              why: ['Nej. Kald, mens radioen stadig virker. Prøv igen.', 'Rigtigt. Bliver det ikke så slemt, kan du melde det bagefter.', 'Nej. Brug tiden på dem, der kan hjælpe. Prøv igen.'] },
+            en: { title: 'Imagine it was you', text: ['You have hit something in the water. The boat takes in water faster than you can bail. What do you do?'],
+              options: ['Keep bailing and wait before calling', 'Get life jackets on everyone and call for help now', 'Phone home'],
+              why: ['No. Call while the radio still works. Try again.', 'Correct. If it turns out less serious, you can report that afterwards.', 'No. Spend the time on those who can help. Try again.'] },
+          },
+          {
+            distressButton: true,
+            da: { title: 'DISTRESS-knappen', text: [
+              'En VHF med DSC har en rød knap under et låg. Den sender en digital nødalarm på kanal 70. Er GPS\'en koblet til, sendes din position med.',
+              'Hold knappen nede i ca. 5 sekunder.',
+            ],
+              short: 'Du slap for tidligt. Hold den nede, til alarmen er sendt.',
+              right: 'Rigtigt. Nu ved de, hvem du er, og hvor du er. Gå videre på kanal 16, og fortæl resten.' },
+            en: { title: 'The DISTRESS button', text: [
+              'A VHF radio with DSC has a red button under a cover. It sends a digital distress alert on channel 70. If the GPS is connected, your position goes with it.',
+              'Hold the button down for about 5 seconds.',
+            ],
+              short: 'You let go too soon. Hold it down until the alert has been sent.',
+              right: 'Correct. Now they know who you are and where you are. Go on to channel 16 and tell them the rest.' },
+          },
+          {
+            order: true,
+            da: { title: 'MAYDAY på kanal 16', text: ['Båden hedder Ternen. Sæt meldingen sammen: tryk på linjerne i den rækkefølge, du vil sige dem.'],
+              lines: ['MAYDAY, MAYDAY, MAYDAY', 'Her er Ternen, Ternen, Ternen. Kaldesignal og MMSI-nummer', 'Vores position er {pos}', 'Vi tager vand ind og er ved at synke', 'Vi har brug for hjælp med det samme', 'Vi er 3 om bord i en hvid motorbåd. Skifter'],
+              wrong: 'Ikke endnu. Først at det er nød, så hvem, hvor, hvad der er sket, hvad I har brug for, og til sidst hvor mange I er.',
+              right: 'Rigtigt: nød, hvem, hvor, hvad, hvilken hjælp, hvor mange. Navnet siger du tre gange, så det kan høres gennem støj.' },
+            en: { title: 'MAYDAY on channel 16', text: ['The boat is called Ternen. Put the message together: press the lines in the order you would say them.'],
+              lines: ['MAYDAY, MAYDAY, MAYDAY', 'This is Ternen, Ternen, Ternen. Call sign and MMSI number', 'Our position is {pos}', 'We are taking in water and sinking', 'We need help at once', 'We are 3 on board a white motorboat. Over'],
+              wrong: 'Not yet. First that it is distress, then who, where, what has happened, what you need, and last how many you are.',
+              right: 'Correct: distress, who, where, what, which help, how many. You say the name three times so that it can be heard through noise.' },
+          },
+          {
+            da: { title: 'Når du har kaldt', text: [
+              'Slip knappen på mikrofonen, og lyt. Bliv på kanal 16, og svar på det, de spørger om.',
+              'Får du ikke svar, så giv hele meldingen igen.',
+              'Bliv ved båden, så længe den flyder. Den er lettere at finde end et menneske i vandet.',
+            ] },
+            en: { title: 'When you have called', text: [
+              'Let go of the microphone button and listen. Stay on channel 16 and answer their questions.',
+              'If you get no answer, give the whole message again.',
+              'Stay with the boat as long as it floats. It is easier to find than a person in the water.',
+            ] },
+          },
+          {
+            answer: 2,
+            da: { title: 'Ring 112', text: ['Du har kun en telefon. Forbindelsen er dårlig og kan blive afbrudt. Hvad siger du lige efter, at det er en søulykke?'],
+              options: ['Hvad båden er værd', 'Hvordan det skete', 'Hvor I er'],
+              why: ['Nej. Prøv igen.', 'Nej, ikke først. Bliver I afbrudt, skal de vide, hvor de skal sejle hen. Prøv igen.', 'Rigtigt. Derefter hvad der er sket, hvor mange I er, og hvordan båden ser ud.'] },
+            en: { title: 'Phone 112', text: ['You only have a phone. The connection is poor and may be cut off. What do you say right after telling them it is an accident at sea?'],
+              options: ['What the boat is worth', 'How it happened', 'Where you are'],
+              why: ['No. Try again.', 'No, not first. If you are cut off, they must know where to go. Try again.', 'Correct. Then what has happened, how many you are and what the boat looks like.'] },
+          },
+          {
+            drawings: ['distress:epirb', 'distress:plb'],
+            da: { title: 'Nødsendere', text: [
+              'De sender et nødsignal og din position til en satellit og virker i hele verden, også uden radio og telefon.',
+              'EPIRB hører til båden og begynder selv at sende, når den kommer i vandet. Den sender i mindst 48 timer.',
+              'PLB er lille og kan sidde på vesten. Den tænder du selv, og den sender i mindst 24 timer.',
+            ], captions: ['EPIRB', 'PLB'] },
+            en: { title: 'Distress beacons', text: [
+              'They send a distress signal and your position to a satellite and work all over the world, even without radio or phone.',
+              'An EPIRB belongs to the boat and starts sending by itself when it gets into the water. It sends for at least 48 hours.',
+              'A PLB is small and can sit on your life jacket. You switch it on yourself, and it sends for at least 24 hours.',
+            ], captions: ['EPIRB', 'PLB'] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Det var en fejl', text: ['Et barn om bord har trykket på DISTRESS-knappen, og alarmen er sendt. Hvad gør du?'],
+              options: ['Kalder på kanal 16 og siger, at det var en fejl', 'Slukker radioen', 'Ingenting, det opdager de nok'],
+              why: ['Rigtigt. Ellers leder de efter dig, mens andre måske har brug for hjælp.', 'Nej. Så tror de, at båden er sunket. Prøv igen.', 'Nej. De sender hjælp af sted. Prøv igen.'] },
+            en: { title: 'It was a mistake', text: ['A child on board has pressed the DISTRESS button, and the alert has been sent. What do you do?'],
+              options: ['Call on channel 16 and say that it was a mistake', 'Switch off the radio', 'Nothing, they will find out'],
+              why: ['Correct. Otherwise they search for you while others may need help.', 'No. Then they think the boat has sunk. Try again.', 'No. They will send help. Try again.'] },
+          },
+          {
+            da: { title: 'Husk', text: [
+              'DISTRESS i 5 sekunder. Så MAYDAY på kanal 16: nød, hvem, hvor, hvad, hvilken hjælp, hvor mange.',
+              'Uden radio: 112, og begynd med hvor I er.',
+              'Du skal have et certifikat for at bruge VHF til hverdag. Lær alligevel alle om bord at kalde hjælp, hvis der sker dig noget.',
+            ] },
+            en: { title: 'Remember', text: [
+              'DISTRESS for 5 seconds. Then MAYDAY on channel 16: distress, who, where, what, which help, how many.',
+              'Without a radio: 112, and begin with where you are.',
+              'You need a certificate to use VHF every day. Even so, teach everyone on board to call for help in case something happens to you.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'noed-eller-ej',
+    lesson: 'noedsignaler',
+    part: 4,
+    show: ['compass', 'minimap'],
+    start: { x: -900, z: 1640, heading: 200 },
+    da: { title: 'Nød eller ej?', text: 'Otte signaler, og ikke alle betyder nød' },
+    en: { title: 'Distress or not?', text: 'Eight signals, and not all mean distress' },
+    steps: [
+      {
+        cards: [
+          {
+            drawings: ['distress:rocket-green', 'distress:rocket-white', 'distress:rope'],
+            da: { title: 'Når det ikke er nød', text: [
+              'Er motoren gået i stå, men ingen er i fare, så bruger du et opmærksomhedssignal i stedet.',
+              'Grøn raket om dagen eller hvid om natten: jeg vil gerne i kontakt med jer. Sving med en tovende: jeg vil gerne slæbes.',
+            ], captions: ['Grøn', 'Hvid', 'Tovende'] },
+            en: { title: 'When it is not distress', text: [
+              'If the engine has stopped but nobody is in danger, you use a signal to attract attention instead.',
+              'Green rocket by day or white at night: I would like to contact you. Swinging a rope end: I would like a tow.',
+            ], captions: ['Green', 'White', 'Rope end'] },
+          },
+          {
+            drawings: ['distress:rocket-green'],
+            answer: 1,
+            da: { title: '1. Grøn raket', text: ['Er det et nødsignal?'],
+              options: ['Ja, alle raketter er nød', 'Nej, de vil i kontakt med nogen'],
+              why: ['Nej. Kun røde raketter er nød. Prøv igen.', 'Rigtigt. Sejl alligevel nærmere, eller kald dem på VHF, hvis du kan.'] },
+            en: { title: '1. Green rocket', text: ['Is it a distress signal?'],
+              options: ['Yes, all rockets mean distress', 'No, they want to contact someone'],
+              why: ['No. Only red rockets mean distress. Try again.', 'Correct. Still, go closer or call them on VHF if you can.'] },
+          },
+          {
+            drawings: ['distress:smoke'],
+            answer: 0,
+            da: { title: '2. Orange røg', text: ['Er det et nødsignal?'],
+              options: ['Ja', 'Nej, det er en øvelse'],
+              why: ['Rigtigt. Orange røg er altid nød.', 'Det kan du ikke vide. Gå ud fra, at det er alvor. Prøv igen.'] },
+            en: { title: '2. Orange smoke', text: ['Is it a distress signal?'],
+              options: ['Yes', 'No, it is an exercise'],
+              why: ['Correct. Orange smoke always means distress.', 'You cannot know that. Assume it is real. Try again.'] },
+          },
+          {
+            drawings: ['distress:flag-v'],
+            answer: 1,
+            da: { title: '3. Flag V', text: ['Hvidt flag med rødt kryds. Det betyder: jeg har brug for hjælp. Er det et nødsignal?'],
+              options: ['Ja', 'Nej'],
+              why: ['Nej. De har brug for hjælp, men ingen er i livsfare. Prøv igen.', 'Rigtigt. Nød med flag er N over C, eller et firkantet flag med en kugle.'] },
+            en: { title: '3. Flag V', text: ['White flag with a red cross. It means: I require assistance. Is it a distress signal?'],
+              options: ['Yes', 'No'],
+              why: ['No. They need help, but no lives are in danger. Try again.', 'Correct. Distress with flags is N over C, or a square flag with a ball.'] },
+          },
+          {
+            drawings: ['distress:square'],
+            answer: 0,
+            da: { title: '4. I masten', text: ['Hvad betyder det her?'],
+              options: ['De er i nød', 'De ligger for anker', 'De fisker'],
+              why: ['Rigtigt. Firkantet flag og kugle.', 'Nej. Så er der kun en kugle. Prøv igen.', 'Nej. Det er to kegler med spidserne mod hinanden. Prøv igen.'] },
+            en: { title: '4. In the mast', text: ['What does this mean?'],
+              options: ['They are in distress', 'They are at anchor', 'They are fishing'],
+              why: ['Correct. Square flag and ball.', 'No. Then there is only a ball. Try again.', 'No. That is two cones with their points together. Try again.'] },
+          },
+          {
+            signals: ['sssss'],
+            answer: 2,
+            da: { title: '5. Lyt', text: ['Et skib giver det her signal. Hvad betyder det?'],
+              options: ['Nød', 'Det drejer til bagbord', 'Det er i tvivl om, hvad du gør'],
+              why: ['Nej. I et nødsignal lyder hornet uden ophold, eller det giver SOS. Prøv igen.', 'Nej. Det er to korte. Prøv igen.', 'Rigtigt. Vis tydeligt, hvad du vil.'] },
+            en: { title: '5. Listen', text: ['A ship gives this signal. What does it mean?'],
+              options: ['Distress', 'She is turning to port', 'She is in doubt about what you are doing'],
+              why: ['No. In distress the horn sounds without a break or gives SOS. Try again.', 'No. That is two short. Try again.', 'Correct. Show clearly what you intend.'] },
+          },
+          {
+            signals: ['c'],
+            answer: 0,
+            da: { title: '6. Lyt igen', text: ['Hornet bliver bare ved. Hvad er det?'],
+              options: ['Et nødsignal', 'Et motorskib i tåge', 'Et skib for anker'],
+              why: ['Rigtigt. Et tågehorn uden ophold er nød.', 'Nej. Det giver én lang tone mindst hvert andet minut. Prøv igen.', 'Nej. Det ringer med klokken. Prøv igen.'] },
+            en: { title: '6. Listen again', text: ['The horn just goes on. What is it?'],
+              options: ['A distress signal', 'A power-driven vessel in fog', 'A vessel at anchor'],
+              why: ['Correct. A foghorn without a break means distress.', 'No. She gives one prolonged blast at least every two minutes. Try again.', 'No. She rings her bell. Try again.'] },
+          },
+          {
+            answer: 1,
+            da: { title: '7. Motoren er gået i stå', text: ['Det er stille vejr midt på dagen. Motoren vil ikke starte, og du driver langsomt ud på åbent vand. Alle har det godt. Hvad gør du?'],
+              options: ['Skyder en rød raket op', 'Kalder en redningstjeneste eller en båd i nærheden', 'Sender MAYDAY'],
+              why: ['Nej. Ingen er i fare. Prøv igen.', 'Rigtigt. Kast også anker, hvis du kan. Bliver det farligt, må du bruge nødsignaler.', 'Nej. MAYDAY er kun, når nogen er i fare. Prøv igen.'] },
+            en: { title: '7. The engine has stopped', text: ['It is calm weather in the middle of the day. The engine will not start, and you drift slowly out into open water. Everyone is fine. What do you do?'],
+              options: ['Fire a red rocket', 'Call a rescue service or a boat nearby', 'Send MAYDAY'],
+              why: ['No. Nobody is in danger. Try again.', 'Correct. Drop the anchor too if you can. If it becomes dangerous, you may use distress signals.', 'No. MAYDAY is only when someone is in danger. Try again.'] },
+          },
+          {
+            drawings: ['distress:arms'],
+            answer: 0,
+            da: { title: '8. En mand i en jolle', text: ['Han står op og løfter og sænker begge arme langsomt. Hvad gør du?'],
+              options: ['Sejler hen til ham', 'Vinker tilbage', 'Holder god afstand'],
+              why: ['Rigtigt. Det er et nødsignal.', 'Nej. Han hilser ikke. Prøv igen.', 'Nej. Han er i nød. Prøv igen.'] },
+            en: { title: '8. A man in a dinghy', text: ['He is standing up, slowly raising and lowering both arms. What do you do?'],
+              options: ['Sail over to him', 'Wave back', 'Keep well clear'],
+              why: ['Correct. It is a distress signal.', 'No. He is not greeting you. Try again.', 'No. He is in distress. Try again.'] },
+          },
+          {
+            da: { title: 'De tolv nødsignaler', text: [
+              'Røde: raket, håndblus, orange røg, flammer.',
+              'Ses: N over C, firkantet flag med kugle, arme op og ned, SOS med lys.',
+              'Høres: skud hvert minut, tågehorn uden ophold, SOS med horn, MAYDAY.',
+              'Dertil kommer DISTRESS-knappen og nødsendere som EPIRB.',
+            ] },
+            en: { title: 'The twelve distress signals', text: [
+              'Red: rocket, hand flare, orange smoke, flames.',
+              'Seen: N over C, square flag with ball, arms up and down, SOS with a light.',
+              'Heard: a shot every minute, foghorn without a break, SOS with a horn, MAYDAY.',
+              'In addition there are the DISTRESS button and beacons such as EPIRB.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'raket-i-natten',
+    lesson: 'noedsignaler',
+    part: 5,
+    night: true,
+    show: ['compass', 'minimap'],
+    start: { x: -900, z: 1860, heading: 180 },
+    da: { title: 'En raket i natten', text: 'Nogen er i nød, og du er tættest på' },
+    en: { title: 'A rocket in the night', text: 'Someone is in distress, and you are nearest' },
+    steps: [
+      {
+        cards: [
+          {
+            distress: { signe: ['rocket'] },
+            da: { title: 'På vej hjem', text: [
+              'Det er nat, og vandet er roligt. Du er på vej hjem.',
+              'Så ser du noget rødt i øjenkrogen.',
+            ] },
+            en: { title: 'On the way home', text: [
+              'It is night, and the sea is calm. You are on your way home.',
+              'Then you see something red out of the corner of your eye.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { towards: 'signe', hold: 3 },
+        look: false,
+        da: { goal: 'Find det røde lys, og drej stævnen mod det' },
+        en: { goal: 'Find the red light and turn the bow towards it' },
+        cards: [
+          {
+            answer: 2,
+            da: { title: 'Hvad gør du først?', text: ['Det er en rød faldskærmsraket.'],
+              options: ['Sejler videre, for andre har nok set den', 'Skyder selv en rød raket op', 'Melder det på kanal 16 eller 112 og sejler derhen'],
+              why: ['Nej. Måske er du den eneste. Prøv igen.', 'Nej. Så tror alle, at du også er i nød. Prøv igen.', 'Rigtigt. Fortæl, hvad du så, hvor du er, og i hvilken retning.'] },
+            en: { title: 'What do you do first?', text: ['It is a red parachute rocket.'],
+              options: ['Sail on, others have probably seen it', 'Fire a red rocket yourself', 'Report it on channel 16 or 112 and go there'],
+              why: ['No. You may be the only one. Try again.', 'No. Then everyone thinks you are in distress too. Try again.', 'Correct. Tell them what you saw, where you are and in which direction.'] },
+          },
+          {
+            da: { title: 'Du har pligt til at hjælpe', text: [
+              'Alle skal hjælpe mennesker i nød, når de kan gøre det uden alvorlig fare for sig selv og deres egen båd.',
+              'Læs kursen på kompasset nu. Raketten går ud om lidt, og så kan du stadig finde retningen.',
+            ] },
+            en: { title: 'You have a duty to help', text: [
+              'Everyone must help people in distress when they can do so without serious danger to themselves and their own boat.',
+              'Read the course on the compass now. The rocket will soon go out, and then you can still find the direction.',
+            ] },
+          },
+        ],
+      },
+      {
+        at: { x: -310, z: 2310, r: 50, hidden: true },
+        look: false,
+        da: { goal: 'Sejl mod det røde lys, og hold udkig' },
+        en: { goal: 'Sail towards the red light and keep a look-out' },
+        cards: [
+          {
+            view: 'signe',
+            study: false,
+            distress: { signe: ['flare'] },
+            da: { title: 'De har set dig', text: [
+              'Nu har de tændt et håndblus, så du kan finde det sidste stykke.',
+              'Sæt farten ned. Der kan være mennesker eller tovværk i vandet.',
+            ] },
+            en: { title: 'They have seen you', text: [
+              'Now they have lit a hand flare so that you can find the last stretch.',
+              'Slow down. There may be people or ropes in the water.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { kn: [-1, 1], hold: 3 },
+        look: 'signe',
+        da: { goal: 'Stop båden her, et stykke fra dem' },
+        en: { goal: 'Stop the boat here, a little way from them' },
+        cards: [
+          {
+            view: 'signe',
+            study: false,
+            distress: { signe: ['sos'] },
+            da: { title: 'Bliv hos dem', text: [
+              'Råb til dem, og få at vide, hvor mange de er, og om nogen er kommet til skade. Meld det på kanal 16.',
+              'Læg dig kun langs siden, hvis det er sikkert. Ellers kan du kaste en line eller noget, der flyder.',
+              'Bliv her, til redningen er kommet, eller til de siger, at du kan sejle.',
+            ] },
+            en: { title: 'Stay with them', text: [
+              'Call out to them and find out how many they are and whether anyone is hurt. Report it on channel 16.',
+              'Only go alongside if it is safe. Otherwise you can throw a line or something that floats.',
+              'Stay here until the rescue has come or until they say you can go.',
+            ] },
+          },
+          {
+            distress: {},
+            da: { title: 'Det har du lært', text: [
+              'Du kan kende de tolv nødsignaler og sige, hvad der ikke er nød.',
+              'Du kan sende en nødalarm og en MAYDAY.',
+              'Og ser du et nødsignal, så melder du det og hjælper, så godt du kan.',
+            ] },
+            en: { title: 'What you have learned', text: [
+              'You know the twelve distress signals and can tell what is not distress.',
+              'You can send a distress alert and a MAYDAY.',
+              'And if you see a distress signal, you report it and help as well as you can.',
             ] },
           },
         ],

@@ -39,7 +39,7 @@ const params = new URLSearchParams(location.search);
 // ?lesson=<id> opens a lesson (js/lessons.js) on the lesson map, a small world of its own.
 // What only lessons use is loaded only then; index.html asks for the same files early.
 const lessonCode = params.get('lesson')
-  ? Object.assign({}, ...await Promise.all([import('./lessons.js'), import('./lesson-world.js'), import('./lesson-coast.js'), import('./lesson-ships.js'), import('./lesson.js'), import('./mark-picture.js'), import('./binoculars.js')]))
+  ? Object.assign({}, ...await Promise.all([import('./lessons.js'), import('./lesson-world.js'), import('./lesson-coast.js'), import('./lesson-ships.js'), import('./lesson.js'), import('./mark-picture.js'), import('./binoculars.js'), import('./distress.js')]))
   : null;
 let lessonData = lessonCode?.findLesson(params.get('lesson')) || null;
 const onCoast = lessonData && lessonCode.LESSON_TITLES[lessonData.lesson].map === 'coast'; // the second lesson map
@@ -1093,6 +1093,7 @@ if (lessonData) {
   link.textContent = t('lesson.copyLink');
 }
 const binoculars = lessonData ? lessonCode.createBinoculars({ renderer, scene, hemi }) : null;
+const distress = lessonData ? lessonCode.createDistress({ scene, ships: traffic.ships, models: shipModels, sound }) : null;
 let lessonNight = !!lessonData?.night; // what the lesson last asked for
 let skyTurning = false; // night is falling, or day coming
 // Aground, or almost at the edge of the map.
@@ -1115,7 +1116,7 @@ const noRoom = () => boat.grounded || terrain.toEdge(boat.x, boat.z) < 100;
 const lesson = lessonData ? lessonCode.createLesson({
   lesson: lessonData,
   picture: lessonCode.createMarkPictures(renderer),
-  shipView: (id) => binoculars.look(traffic.ships.find((s) => s.id === id)),
+  shipView: (id, aim) => binoculars.look(traffic.ships.find((s) => s.id === id), aim),
   shipName: (id) => traffic.ships.find((s) => s.id === id).name,
   onStudy: (on) => setWatching(on),
   sound,
@@ -1154,6 +1155,7 @@ const lesson = lessonData ? lessonCode.createLesson({
   place: (id) => focusItems.get(id),
   moveBoat: teleport,
   markPlace: (fixed) => plotting.markPlace(fixed),
+  boatPos: () => fmtPos(boat.x, boat.z),
   stopBoat: () => { boat.speed = 0; boat.groundVel = { x: 0, z: 0 }; input.state.throttle = 0; input.state.rudder = 0; },
   askBridge: (id) => { const b = bridges.find((n) => n.id === id); b.request(b.sideOf(boat.z), gameNow()); },
   onDone: (part) => markSolved(part.id),
@@ -1453,7 +1455,7 @@ function shipSignals(now, fogLevel) {
     s.wasAvoiding = turning;
     // In fog (nedsat sigtbarhed), at most every 2 minutes: one prolonged blast from a power-driven
     // vessel making way, one prolonged and two short from a sailing vessel (regel 35 a and c).
-    if (fogLevel === 'none') { s.nextFogSignal = undefined; continue; }
+    if (fogLevel === 'none' || s.silent) { s.nextFogSignal = undefined; continue; }
     s.nextFogSignal ??= now + 3000 + s.phase * 9000;
     if (now > s.nextFogSignal) {
       s.nextFogSignal = now + 120000;
@@ -1782,6 +1784,7 @@ function step(realDt, draw) {
   const fogVis = { none: Infinity, light: 700, thick: 200 }[fogLevel] ?? Infinity;
   const rainVis = rainNow > 0.02 ? 9000 - 7000 * Math.min(1, rainNow) : Infinity;
   night.update(hours, elapsed, boat, boatModel, camera, settings.nightLight, Math.min(fogVis, rainVis));
+  distress?.update(inMenu ? 0 : realDt, lesson.distress, { eye: camera.position, dark: night.lastDark, boat });
   // An overcast sky is grey; in fog, a fog grey sky blends in.
   if (cloudNow > 0.3) scene.background.lerp(OVERCAST_GREY, (cloudNow - 0.3) * 0.75 * (1 - night.lastDark));
   if (fogLevel !== 'none') scene.background.lerp(FOG_GREY, fogLevel === 'thick' ? 0.75 : 0.45 * (1 - night.lastDark));
@@ -1848,7 +1851,7 @@ function step(realDt, draw) {
       const model = shipModels[traffic.ships.indexOf(binoculars.ship)];
       const hidden = [boatModel, ...shipModels].filter((m) => m !== model && m.visible);
       for (const m of hidden) m.visible = false;
-      binoculars.render(eye, night.lastDark, (factor, back) => night.scaleLanterns(model, factor, back));
+      binoculars.render(eye, night.lastDark, (factor, back) => { night.scaleLanterns(model, factor, back); distress.near(!back); });
       for (const m of hidden) m.visible = true;
     }
     renderer.render(scene, camera);

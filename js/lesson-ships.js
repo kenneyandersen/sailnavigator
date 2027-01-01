@@ -13,6 +13,8 @@
 //             lane, and sails when the student does
 //   meet      it is met by the boat (js/meetings.js), so it has no place of its own
 //   fogSignal what it sounds in fog, if it is not a power-driven vessel ('lss', see js/sound.js)
+//   silent    it gives no signal in fog
+//   hand      where somebody stands on board who shows a distress signal (js/distress.js)
 //   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
 
 import { VESSEL_TYPES } from './traffic.js';
@@ -34,6 +36,8 @@ const coasterSides = (L) => [...sides(5, 8.6, L * 0.26), stern(4, L / 2)];
 const coasterAnchor = (L) => [...allRound(['white'], [0, 13.4, -L * 0.3], 0), ...allRound(['white'], [0, 6.6, L * 0.47], 0)];
 
 const coaster = (id, name, colour, meet) => ({ id, name, type: 'coaster', length: 45, beam: 10, colour, meet, aim: { y: 7, h: 24 }, lanterns: [masthead(12.8, -13.5), ...coasterSides(45)] });
+// A motorboat under 12 m.
+const smallBoat = [...allRound(['white'], [0, 3.6, 0.2], 0), ...sides(1.35, 1.4, -1.5)];
 const FROM_STARBOARD = { plan: 'cross', rel: 40, dist: 300, course: 270, kn: [3, 16], cruise: 9 };
 
 // Through traffic in the trafikseparering on the coast map (js/lesson-coast.js), two ships in each lane.
@@ -75,6 +79,17 @@ export const LESSON_SHIPS = {
   taagesignaler: [
     { id: 'vera', name: 'Vera', type: 'trawler', aim: { y: 7, h: 16 }, fogSignal: 'lss', meet: { plan: 'cross', rel: -28, dist: 170, course: 90, kn: [2, 9], cruise: 5 },
       lanterns: [...allRound(['green', 'white'], [0, 13, -2.2], 2.2), ...sides(3.1, 4.8, -3.3), stern(3, 11)] },
+  ],
+  // In distress; what they show is said on the cards (`distress`).
+  'roede-signaler': [
+    { id: 'sille', name: 'Sille', type: 'motorboat', x: -560, z: 2040, heading: 205, aim: { y: 2.2, h: 9 }, hand: [0.5, 0.75, 2.9], lanterns: smallBoat },
+  ],
+  'ses-og-hoeres': [
+    { id: 'rikke', name: 'Rikke', type: 'sailboat', sails: false, silent: true, x: -250, z: 1590, heading: 250, aim: { y: 6, h: 14 }, hand: [0.5, 0.9, 3.4], lanterns: allRound(['white'], [0, 14.4, -0.8], 0) },
+    { id: 'tove', name: 'Tove', type: 'motorboat', silent: true, x: -640, z: 1380, heading: 60, aim: { y: 2.2, h: 9 }, lanterns: smallBoat },
+  ],
+  'raket-i-natten': [
+    { id: 'signe', name: 'Signe', type: 'motorboat', x: -250, z: 2350, heading: 250, aim: { y: 2.4, h: 9 }, hand: [0.5, 0.75, 2.9], lanterns: smallBoat },
   ],
   rangorden: [
     coaster('dagmar', 'Dagmar', 0x5a4a7a, { plan: 'slow', rel: 0, dist: 120, course: 0, kn: [4, 4] }),

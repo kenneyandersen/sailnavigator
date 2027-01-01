@@ -2,6 +2,7 @@
 // characteristic says. Under it a strip shows two periods second by second, with a mark for the present
 // moment. 2D canvas only; the on and off times come from js/lights.js.
 
+import { createDistressPicture } from './distress-picture.js';
 import { parseLight, isOn, colourAt, lightColour } from './lights.js';
 import { DEVIATION_TABLE } from './nav.js';
 import { t, formatNumber } from './i18n.js';
@@ -124,6 +125,7 @@ export function createLightPicture(text, { strip = true, buoy = false, clock = n
  * other), 'three-courses', 'drift:', 'norths:', 'rose:', 'course:' and 'dev-table:' (compass; see js/lessons.js) and 'shapes:ball,diamond' (day shapes one above the other: ball, diamond, cone-down, cone-up, cylinder).
  */
 export function createDrawing(name) {
+  if (name.startsWith('distress:')) return createDistressPicture(name.slice(9)); // nødsignaler
   const canvas = document.createElement('canvas');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = W * dpr;

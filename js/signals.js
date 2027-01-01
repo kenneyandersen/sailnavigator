@@ -1,13 +1,14 @@
 // Sound signals on the cards of a lesson (js/lesson.js): a picture of a signal that plays it when pressed, and a
 // horn the student holds down to give a signal. The sounds are made in js/sound.js; the patterns are written
-// with the letters of BLAST there: s short, l prolonged, b bell, g gong, k one stroke on the bell.
+// with the letters of BLAST there: s short, l prolonged, b bell, g gong, k one stroke on the bell, x a shot, c without
+// a break, and . and - for Morse.
 
 import { t } from './i18n.js';
 import { signalTimes } from './sound.js';
 
 const W = 150;
 const H = 170;
-const WIDTH = { s: 13, l: 54, b: 40, g: 40, k: 5 };
+const WIDTH = { s: 13, l: 54, b: 40, g: 40, k: 5, x: 44, c: 130, '.': 8, '-': 24 };
 const GAP = 9;
 
 /** One sign of the signal, centred on y, from x and w wide. */
@@ -34,6 +35,14 @@ function drawSign(ctx, c, x, y, w, colour) {
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(m, y, r * 0.35, 0, 7);
+    ctx.fill();
+  } else if (c === 'x') {
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      const d = i % 2 ? r * 0.45 : r;
+      ctx[i ? 'lineTo' : 'moveTo'](m + Math.cos(a) * d, y + Math.sin(a) * d);
+    }
     ctx.fill();
   } else {
     ctx.beginPath();

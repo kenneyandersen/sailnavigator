@@ -2,7 +2,7 @@
 
 Denne fil er projektets hukommelse. Den samler alt, hvad der er besluttet om spillet, så man ikke skal lede i chats eller noter. Opdatér den, når noget nyt besluttes.
 
-Sidst opdateret: 2026-12-30 (lektioner).
+Sidst opdateret: 2027-01-01 (lektionen om nødsignaler).
 
 ## Formål
 
@@ -480,7 +480,16 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - **Hornet:** på nogle kort skal eleven selv give signalet ved at holde en knap nede (mus, finger, mellemrum eller Enter). Under 2 sekunder tæller som kort og over 3,5 som lang; midt imellem skal man prøve igen.
   - Et kort kan bestemme tågen (`fog`), ligesom det kan bestemme dag og nat.
   - I teksterne hedder det "kort tone" og "lang tone" som i søvejsreglerne, ikke "tone-stød".
-  - Nødsignaler nævnes kun kort (tågehorn uden ophold) og kan blive en lektion for sig.
+  - Nødsignaler nævnes kun kort (tågehorn uden ophold) og har fået deres egen lektion.
+- **Nødsignaler** (ønsket og bygget 2027-01-01; VSK lektion 7, s. 14–28). Fem dele samme sted. De 12 klassiske signaler står i undervisningens tre grupper: røde, ses og høres.
+  - **Del 1, de røde signaler** (`?lesson=roede-signaler`): eleven finder selv den røde raket på himlen og drejer stævnen mod den (`until.towards`; efter 30 s hjælper den store pil). Derefter håndblus og orange røg fra båden Sille.
+  - **Del 2, dem man ser og hører** (`?lesson=ses-og-hoeres`): N over C, firkantet flag og kugle, arme op og ned, SOS med lys (Rikke), og i tåge et horn uden ophold (Tove). Eleven giver SOS med hornet.
+  - **Del 3, kald hjælp** (`?lesson=kald-hjaelp`): DISTRESS-knappen holdes nede i 5 sekunder, og en MAYDAY med bådens egen position sættes sammen i rigtig rækkefølge (`js/lesson-call.js`). 112, EPIRB og PLB, og hvad man gør ved en fejlalarm. Man sejler ikke i denne del.
+  - **Del 4, nød eller ej?** (`?lesson=noed-eller-ej`): otte spørgsmål, også om det, der ikke er nød: grøn og hvid raket, flag V, tovende og fem korte toner.
+  - **Del 5, en raket i natten** (`?lesson=raket-i-natten`): find Signe, meld det, sejl derhen, stop og bliv hos dem. Pligten til at hjælpe.
+  - **Signalerne på vandet** (`js/distress.js`) er lavet i kode. Raketten i spillet går ca. 190 m op i stedet for 300 m, så den ikke kommer uden for skærmen.
+  - **Valgt ved uenighed mellem kilder:** grøn raket om dagen og hvid om natten som i Duelighedsbogen. At et håndblus holdes ud i læ, og at man ikke skyder raketter op nær en helikopter, er almindelig praksis og står ikke i de kilder, der er brugt.
+  - Ikke med: SART, AIS MOB, PAN-PAN og brand.
 - **Kursretteskemaet** (ønsket 2026-12-30, bygget 2026-12-31; VSK lektion 2, s. 55–73). Fire dele i det åbne vand mod syd:
   - **Del 1, fra søkort til kompas** (`?lesson=soekort-kompas`): st.K.rv, st.K.mv og st.K.dv, uden strøm og vind. Eleven udfylder skemaet for 270°, 010° og 189° og styrer to af kurserne.
   - **Del 2, fra kompas til søkort** (`?lesson=kompas-soekort`): fortegnene byttes om, og deviationen slås op under Kurs dv.
