@@ -938,3 +938,15 @@ body.in-lesson.sighting .lesson-goal .watch-btn { display: none; }
 .number.wrong input, #leg-form input.wrong { border-color: #f0808b; background: #8f2430; }
 body.only-legs :is(#btn-plot, #btn-tool-obs, #btn-clear-plots, #btn-tool-clear) { display: none; }
 @media (max-width: 600px) { body:not(.in-lesson) .chart-banner { top: 47%; width: max-content; max-width: 86vw; pointer-events: none; } } /* clear of the tools */
+
+/* ---------- Free sailing on a phone: the panels stand clear of each other ---------- */
+#throttle .value { align-self: flex-end; text-align: right; }
+#throttle:not(:has(.sail-buttons:not(.hidden))) .value { min-width: 100%; text-align: center; }
+@media (max-height: 500px) {
+  :root { --compass: 88px; }
+  #compass-wrap .compass-label { display: none; }
+  #minimap { --minimap: 104px; }
+  body:not(.in-lesson) #instruments { right: calc(var(--gutter) + var(--throttle-w) + 22px + env(safe-area-inset-right)); }
+  body:not(.in-lesson) .schema { top: calc(var(--gutter) + env(safe-area-inset-top) + 44px); right: auto; left: calc(var(--gutter) + var(--compass) + 28px + env(safe-area-inset-left)); font-size: calc(11px * var(--ts)); }
+  .schema td:first-child { display: none; }
+}

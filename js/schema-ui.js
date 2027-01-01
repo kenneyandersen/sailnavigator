@@ -30,6 +30,7 @@ export function createSchemaPanel(el, { onFlip } = {}) {
     toggle.setAttribute('aria-expanded', String(!el.classList.contains('collapsed')));
   });
   flip.addEventListener('click', () => onFlip && onFlip());
+  if (window.matchMedia('(max-width: 600px), (max-height: 500px)').matches) toggle.click(); // folded up on a phone, where it covers the view
 
   /** s: result of courseSchema(). direction: 'chartToCompass' or 'compassToChart'. */
   function update(s, direction = 'chartToCompass') {
