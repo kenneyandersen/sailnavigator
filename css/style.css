@@ -528,11 +528,12 @@ body.sighting .task { display: none; }
 }
 .chart-pos:empty { display: none; }
 
-/* Call the bridge: to the right of the rudder slider (above the throttle on small screens) */
-.bridge-btn { position: absolute; right: calc(var(--gutter) + var(--throttle-w) + 24px + env(safe-area-inset-right)); bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 20px); z-index: 4; background: #a63d2a; border-color: #a63d2a; }
-@media (max-width: 900px), (max-height: 500px) {
-  .bridge-btn { right: calc(var(--gutter) + env(safe-area-inset-right)); bottom: calc(var(--gutter) + env(safe-area-inset-bottom) + 300px); }
-}
+/* Call the bridge: beside the throttle, clear of the rudder. */
+.bridge-btn { position: absolute; right: calc(100% + 24px); bottom: 20px; z-index: 4; min-height: 40px; white-space: nowrap; background: #a63d2a; border-color: #a63d2a; }
+@media (max-width: 900px), (max-height: 500px) { .bridge-btn { right: calc(100% + 10px); bottom: 84px; } }
+/* A lesson on a phone held upright has its goal there, so the button stands on top of the turbo and the throttle. */
+@media (max-width: 600px) and (min-height: 501px) { .in-lesson .bridge-btn { position: static; align-self: flex-end; } }
+@media (pointer: coarse) { .key-hint { display: none; } }
 
 /* Stopwatch row */
 #instruments .row.stopwatch { grid-template-columns: 1fr auto auto; }
