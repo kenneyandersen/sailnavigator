@@ -5970,14 +5970,28 @@ export const LESSONS = [
               'You are under 20 m and must not impede the ships in the lane. Wait until there is a good gap.',
             ] },
           },
+          {
+            view: 'kronborg',
+            study: false,
+            da: { title: 'Kronborg er 300 m lang', text: [
+              'Fra bagbord kommer et stort containerskib. Det gør 13 knob, næsten 7 meter i sekundet, og kan bruge flere kilometer på at stoppe. Det kan ikke vige for dig i ruten.',
+              'Containerne spærrer for udsynet fra broen. Er du tæt på stævnen, kan de slet ikke se dig.',
+              'Sejl aldrig ind foran. Bliv uden for ruten, til skibet er forbi, og sejl så over bag hækken.',
+            ] },
+            en: { title: 'Kronborg is 300 m long', text: [
+              'A large container ship is coming from port. It does 13 knots, almost 7 metres a second, and can take several kilometres to stop. It cannot give way to you in the lane.',
+              'The containers block the view from the bridge. If you are close to the bow, they cannot see you at all.',
+              'Never go in front of it. Stay outside the lane until the ship has passed, then cross behind the stern.',
+            ] },
+          },
         ],
       },
       {
         at: { x: -340, z: 1450, r: 45 },
         look: false,
         keep: { lane: 'cross' },
-        da: { goal: 'Vent på et hul mellem skibene, og sejl lige over' },
-        en: { goal: 'Wait for a gap between the ships and sail straight across' },
+        da: { goal: 'Lad Kronborg passere, vent på et hul, og sejl lige over' },
+        en: { goal: 'Let Kronborg pass, wait for a gap and sail straight across' },
         cards: [
           {
             answer: 2,

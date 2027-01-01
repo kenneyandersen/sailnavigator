@@ -1508,7 +1508,7 @@ function step(realDt, draw) {
     if (!paused) lessonSeconds += dt;
     // The ships of the part under way. The one a card tells about sails on while the card is read.
     traffic.show(lesson.partsInSight);
-    if (lesson.told) traffic.wake(lesson.told);
+    if (lesson.told) traffic.wake(lesson.told, boat);
     traffic.update(lesson.paused && !inMenu && menuEl.classList.contains('hidden') ? realDt : dt, lesson.paused ? null : boat);
     if (lesson.skyFree !== skyFree) { skyFree = lesson.skyFree; refreshToolbar(); }
     // Night falls, or day comes, in a couple of seconds.

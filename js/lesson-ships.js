@@ -9,6 +9,8 @@
 //   kn, run   the speed and how far it sails (m); none: it lies still
 //   track     [[x, z], ...] it sails along these points at kn, from the metre `from`; loop: begins again at the end, and
 //             sails from the start (otherwise first when a card tells about it)
+//   late      metres: it is not there until a card tells about it. Then it lies that far to the east of the boat's line across the
+//             lane, and sails when the student does
 //   meet      it is met by the boat (js/meetings.js), so it has no place of its own
 //   fogSignal what it sounds in fog, if it is not a power-driven vessel ('lss', see js/sound.js)
 //   aim       what the binoculars show by day: { y, h } the height they point at and the metres they cover
@@ -37,6 +39,8 @@ const FROM_STARBOARD = { plan: 'cross', rel: 40, dist: 300, course: 270, kn: [3,
 // Through traffic in the trafikseparering on the coast map (js/lesson-coast.js), two ships in each lane.
 const LANE_WEST = [[1290, 1200], [-1290, 1200]];
 const LANE_EAST = [[-1290, 1330], [1290, 1330]];
+// So long that the largest ship comes and goes out of sight.
+const LANE_WEST_LONG = [[1700, 1200], [-1700, 1200]];
 const through = (id, name, colour, track, from) => ({ ...coaster(id, name, colour), length: 60, track, from, loop: true, kn: 13, lanterns: [masthead(12.8, -13.5), ...coasterSides(60)] });
 
 export const LESSON_SHIPS = {
@@ -44,7 +48,10 @@ export const LESSON_SHIPS = {
     { ...coaster('thea', 'Thea', 0x2e5d3a), track: [[-312, 880], [-312, 742], [-367, 563], [-327, 357], [-283, 200], [-190, 20], [-100, -300]], kn: 6 },
   ],
   'kryds-trafikrute': [
-    through('atlas-w', 'Nordlys', 0x1f4e79, LANE_WEST, 1350), through('boreas', 'Boreas', 0x7a3b2e, LANE_WEST, 100),
+    through('atlas-w', 'Nordlys', 0x1f4e79, LANE_WEST_LONG, 1750),
+    // The one the student has to wait for: 300 m, with the bridge 100 m behind the bow.
+    { id: 'kronborg', name: 'Kronborg', type: 'container', track: LANE_WEST_LONG, loop: true, late: 430, kn: 13, aim: { y: 26, h: 130 },
+      lanterns: [masthead(45, -136), masthead(56, -42), ...sides(21.5, 40, -43), stern(12, 150)] },
     through('castor', 'Castor', 0x2e5d3a, LANE_EAST, 300), through('delta', 'Delta', 0x5a4a7a, LANE_EAST, 1600),
   ],
   'i-trafikruten': [
@@ -190,6 +197,7 @@ export function createLessonShips() {
           continue;
         }
         if (here === !s.away) continue;
+        if (s.late && here) continue; // it comes with its card (wake)
         if (s.track) {
           Object.assign(s, { away: !here, x: AWAY, z: AWAY, sailed: s.from || 0, awake: here && !!s.loop, speed: s.loop ? s.kn * KNOT : 0 });
           if (here) Object.assign(s, along(s.track, s.sailed));
@@ -199,8 +207,23 @@ export function createLessonShips() {
       }
     },
     /** The student is told about this ship: now it sets off. */
-    wake(id) {
-      for (const s of ships) if ((together[id] || [id]).includes(s.id)) s.awake = true;
+    wake(id, boat) {
+      for (const s of ships) {
+        if (!(together[id] || [id]).includes(s.id)) continue;
+        s.awake = true;
+        if (!s.late || !s.away) continue;
+        // Further off if the boat is on its way into the lane already.
+        const near = Math.abs(boat.z - s.track[0][1]) < 80;
+        const east = boat.x + s.late + (near ? 300 : 0);
+        Object.assign(s, { away: false, sailed: Math.max(0, s.track[0][0] - east), speed: s.kn * KNOT });
+        Object.assign(s, along(s.track, s.sailed));
+        // The others in its lane keep well clear of it.
+        for (const o of ships) {
+          if (o === s || o.part !== s.part || o.track !== s.track || Math.abs(o.sailed - s.sailed) > 600) continue;
+          o.sailed = (s.sailed + lengthOf(s.track) / 2) % lengthOf(s.track);
+          Object.assign(o, along(o.track, o.sailed));
+        }
+      }
     },
     /** Puts a ship with `meet` in front of the boat, and takes away those met before. */
     place(id, boat) {
@@ -216,7 +239,10 @@ export function createLessonShips() {
     },
     /** boat: given while the student sails, so ships that are met only move then. */
     update(dt, boat = null) {
+      // While the card about such a ship is read, all the ships of the part stand still, so it is not past before the student sails.
+      const waiting = !boat && ships.find((s) => s.late && !s.away)?.part;
       for (const s of ships) {
+        if (waiting && s.part === waiting) continue;
         if (s.meeting && boat) { updateMeeting(s, boat, dt); continue; }
         if (!s.awake || !s.kn || s.away) continue;
         if (s.track) {

@@ -365,7 +365,7 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
 - **Pejling og stedbestemmelse** (bygget 2026-12-31, 5 dele): stedlinjer og mærke (overét), tag en pejling, krydspejling, kiming og "Find dig selv" efter tåge. Eleven pejler med håndpejlekompasset, regner selv Pejl.rv ud og tegner linjen i søkortet. En forkert linje tages væk igen med en forklaring (glemt misvisning, forkert fortegn eller regnefejl). Fra del 3 er båden ikke vist i søkortet, og det observerede sted skal ligge højst 45 m (del 5: 60 m) fra båden. Kiming øves på et kort, hvor man trækker, til fyret lige dukker op. Rækkefølgen er mærke, pejling, afstand, som i undervisningen.
 - **Snævre løb, trafikruter og broer** (bygget 2026-12-31, 4 dele på kystkortet):
   1. *Snævre løb*: ud gennem Vestersund i styrbord side, én lang tone før svinget, møde med Thea bagbord mod bagbord, det indgående skib venter (dansk regel), overhalingssignaler.
-  2. *Kryds en trafikseparering*: læs pilene i søkortet, vent på et hul, og kryds vinkelret på styret kurs.
+  2. *Kryds en trafikseparering*: læs pilene i søkortet, vent på et hul, og kryds vinkelret på styret kurs. Containerskibet Kronborg på 300 m kommer fra bagbord, netop når man skal over, så man er nødt til at vente (2027-01-01, `late` i `js/lesson-ships.js`).
   3. *Sejl i en trafikrute*: ind under en lille vinkel, med trafikken og ud igen, kysttrafikzone og dybvandsrute (DW).
   4. *Passage af broer*: frihøjde, én lang og én kort tone, broens røde lys, og først igennem ved tre faste røde lys fra syd.
   - Bemærkninger undervejs: i den forkerte side af løbet, skråt gennem en trafikrute, mod trafikken, og hvis man er i vejen for et skib (højst 16 sekunders sejlads foran det).
