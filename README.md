@@ -54,6 +54,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/distress.js` | Nødsignaler ude på vandet: raket, håndblus, røg, flag, arme, SOS og horn |
 | `js/distress-picture.js` | Levende tegninger af nødsignaler til lektionskortene |
 | `js/lesson-call.js` | DISTRESS-knappen og MAYDAY-meldingen på lektionskortene |
+| `js/lesson-fire.js` | Brandtrekanten og de brande, eleven selv slukker på lektionskortene |
 | `js/signals.js` | Lydsignaler på lektionskortene: billeder, der kan afspilles, og hornet, eleven selv holder nede |
 | `js/meetings.js` | Møder med andre skibe i lektionen om vigeregler: hvordan skibet sejler, og om eleven gjorde det rigtige (ingen grafik) |
 | `js/lesson-icons.js` | Små billeder til lektionerne i hovedmenuen |

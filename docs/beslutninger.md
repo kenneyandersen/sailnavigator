@@ -489,7 +489,13 @@ Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter 
   - **Del 5, en raket i natten** (`?lesson=raket-i-natten`): find Signe, meld det, sejl derhen, stop og bliv hos dem. Pligten til at hjælpe.
   - **Signalerne på vandet** (`js/distress.js`) er lavet i kode. Raketten i spillet går ca. 190 m op i stedet for 300 m, så den ikke kommer uden for skærmen.
   - **Valgt ved uenighed mellem kilder:** grøn raket om dagen og hvid om natten som i Duelighedsbogen. At et håndblus holdes ud i læ, og at man ikke skyder raketter op nær en helikopter, er almindelig praksis og står ikke i de kilder, der er brugt.
-  - Ikke med: SART, AIS MOB, PAN-PAN og brand.
+  - Ikke med: SART, AIS MOB og PAN-PAN.
+- **Brand om bord** (ønsket og bygget 2027-01-01; VSK lektion 7, s. 30–46). Tre dele samme sted:
+  - **Del 1, brandtrekanten** (`?lesson=brandtrekanten`): eleven fjerner varme, ilt og brændbart én ad gangen og ser ilden gå ud. Årsager, gaslugt og tankning.
+  - **Del 2, hvilken slukker?** (`?lesson=hvilken-slukker`): brandklasser og fire brande (hynde, olie på panden, eltavle, benzin i motorrummet), som eleven selv slukker med vand, brandtæppe, pulver, skum eller CO2. Det forkerte får ilden til at vokse (`js/lesson-fire.js`).
+  - **Del 3, brand om bord** (`?lesson=brand-om-bord`): røg fra eget motorrum, så stævnen drejes op mod vinden. Derefter hjælpes båden Liva, som brænder, fra luv.
+  - På olie på panden godtages kun brandtæppe. Pulver kan slukke, men kan sprede olien. Det sidste er almindelig praksis, ikke fra bøgerne. Skum til el kræver, at det står på slukkeren.
+  - Ikke med: litiumbatterier, klasse D, aerosolslukkere og tal for varighed af de store slukkere.
 - **Kursretteskemaet** (ønsket 2026-12-30, bygget 2026-12-31; VSK lektion 2, s. 55–73). Fire dele i det åbne vand mod syd:
   - **Del 1, fra søkort til kompas** (`?lesson=soekort-kompas`): st.K.rv, st.K.mv og st.K.dv, uden strøm og vind. Eleven udfylder skemaet for 270°, 010° og 189° og styrer to af kurserne.
   - **Del 2, fra kompas til søkort** (`?lesson=kompas-soekort`): fortegnene byttes om, og deviationen slås op under Kurs dv.

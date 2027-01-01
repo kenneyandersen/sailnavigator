@@ -8,6 +8,7 @@ import { schemaRows, trueBearing } from './nav.js';
 import { createNumberCard } from './lesson-number.js';
 import { createTools } from './lesson-tools.js';
 import { createHorizon } from './lesson-horizon.js';
+import { createFireTriangle, createFire } from './lesson-fire.js';
 import { createDistressButton, createOrder } from './lesson-call.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
@@ -206,7 +207,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     if (rise?.below) optionsEl.replaceChildren(rise.el);
     if (asks(c)) reply.textContent = fill.reply || '';
     if (rise) reply.textContent = rise.state ? words[rise.state] : '';
-    reply.classList.toggle('right', asks(c) ? fill.solved : rise ? rise.solved : c.blow ? blown : chosen !== null && solved());
+    reply.classList.toggle('right', asks(c) ? fill.solved : rise ? rise.solved || !!rise.fine : c.blow ? blown : chosen !== null && solved());
     const buttons = [];
     if (asks(c) && !fill.solved) {
       if (card > 0) buttons.push(button(t('lesson.back'), back));
@@ -289,9 +290,9 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     render(true);
   }
   function newFill() {
-    const { schema, horizon, ask, distressButton, order } = cards()[card];
+    const { schema, horizon, ask, distressButton, order, fire } = cards()[card];
     const changed = () => { render(rise.solved); $('.lesson-reply').scrollIntoView({ block: 'nearest' }); };
-    rise = horizon ? createHorizon(horizon, changed) : distressButton ? createDistressButton(changed) : order ? createOrder(text(cards()[card]).lines.map(filled), changed) : null;
+    rise = horizon ? createHorizon(horizon, changed) : distressButton ? createDistressButton(changed) : fire === 'triangle' ? createFireTriangle(changed) : fire ? createFire(fire, changed) : order ? createOrder(text(cards()[card]).lines.map(filled), changed) : null;
     fill = schema ? createSchemaCard(schema) : ask ? createNumberCard(ask.run ? { ...ask, value: (run.d * 60) / run.min } : ask, text(cards()[card]).traps) : null;
     fill?.el.addEventListener('done', checkFill);
   }

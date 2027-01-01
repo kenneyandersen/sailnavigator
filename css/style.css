@@ -745,6 +745,11 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 .horn-given { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .horn-given span { height: 16px; border-radius: 4px; background: #fff; }
 .horn-given span.long { background: #f7c948; }
+/* A fire to put out (js/lesson-fire.js) */
+.fire { grid-column: 1 / -1; }
+.fire canvas { display: block; width: 300px; max-width: 100%; height: auto; margin: 0 auto 10px; border-radius: 8px; }
+.fire-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; }
+.fire-tools .btn { min-height: 46px; }
 /* Calling for help: the VHF radio and the message put in order (js/lesson-call.js) */
 .vhf { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; padding: 12px; border-radius: 10px; background: #2a3138; }
 .vhf-screen { min-height: 52px; display: grid; place-items: center; padding: 4px 10px; border-radius: 6px; background: #c9dfb4; color: #16240c; font-weight: 700; text-align: center; font-size: calc(16px * var(--ts)); }

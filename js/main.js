@@ -1093,7 +1093,9 @@ if (lessonData) {
   link.textContent = t('lesson.copyLink');
 }
 const binoculars = lessonData ? lessonCode.createBinoculars({ renderer, scene, hemi }) : null;
-const distress = lessonData ? lessonCode.createDistress({ scene, ships: traffic.ships, models: shipModels, sound }) : null;
+// The student's own boat can smoke too.
+const ownShip = { id: 'own', get x() { return boat.x; }, get z() { return boat.z; }, length: boat.spec.length, beam: boat.spec.beam };
+const distress = lessonData ? lessonCode.createDistress({ scene, ships: [...traffic.ships, ownShip], models: [...shipModels, boatModel], sound }) : null;
 let lessonNight = !!lessonData?.night; // what the lesson last asked for
 let skyTurning = false; // night is falling, or day coming
 // Aground, or almost at the edge of the map.

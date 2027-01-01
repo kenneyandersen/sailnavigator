@@ -88,7 +88,11 @@
 //                              k one stroke on the bell, x a shot, c without a break, . and - Morse
 //     distress: { sille: ['rocket'] }   who shows which distress signals from this card on, until another card says something
 //                              else ({} for none): 'rocket', 'flare', 'smoke', 'flags' (N over C), 'square' (flag and ball),
-//                              'arms', 'sos' (a light) and 'horn' (js/distress.js)
+//                              'arms', 'sos' (a light), 'horn' and 'fire' (js/distress.js). own: ['engineSmoke'] is smoke from the
+//                              student's own boat
+//     fire: 'triangle'         the fire triangle; da/en has heat, oxygen and fuel: what it means to take that side away
+//     fire: { thing: 'pan', ok: ['blanket'] }   a fire to put out (js/lesson-fire.js): 'pan', 'cushion', 'panel' or 'engine'. da/en
+//                              has a reply for each of water, blanket, powder, foam and co2
 //     distressButton: true     the student holds down the DISTRESS button of a VHF radio; da/en has short and right: the replies
 //     order: true              the student presses da/en.lines in the right order; da/en has wrong and right. {pos} in them is
 //                              the boat's position
@@ -140,6 +144,7 @@ export const LESSON_TITLES = {
   vigeregler: { da: 'Vigeregler', en: 'Rules for giving way' },
   lydsignaler: { da: 'Lydsignaler', en: 'Sound signals' },
   noedsignaler: { da: 'Nødsignaler', en: 'Distress signals' },
+  brand: { da: 'Brand om bord', en: 'Fire on board' },
   kursretteskema: { da: 'Kursretteskemaet', en: 'The course correction table' },
   pejling: { da: 'Pejling og stedbestemmelse', en: 'Bearings and finding your position', map: 'coast' },
   'snaevre-loeb': { da: 'Snævre løb, trafikruter og broer', en: 'Channels, traffic lanes and bridges', map: 'coast' },
@@ -5362,6 +5367,337 @@ export const LESSONS = [
               'You know the twelve distress signals and can tell what is not distress.',
               'You can send a distress alert and a MAYDAY.',
               'And if you see a distress signal, you report it and help as well as you can.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  // ---------- Brand ----------
+  // The fires on the cards are in js/lesson-fire.js, the smoke and flames on the water in js/distress.js.
+  {
+    id: 'brandtrekanten',
+    lesson: 'brand',
+    part: 1,
+    show: ['compass', 'minimap'],
+    start: { x: -300, z: 2050, heading: 0 },
+    da: { title: 'Brandtrekanten', text: 'Hvad en brand lever af, og hvordan den undgås' },
+    en: { title: 'The fire triangle', text: 'What a fire lives on and how to avoid one' },
+    steps: [
+      {
+        cards: [
+          {
+            fire: 'triangle',
+            da: { title: 'Tre ting skal være der', text: ['En brand har brug for varme, ilt og noget, der kan brænde. Fjern siderne én ad gangen, og se, hvad der sker.'],
+              heat: 'Du køler, fx med vand. Uden varme går ilden ud.',
+              oxygen: 'Du kvæler ilden, fx med et brandtæppe eller ved at lukke en luge. Uden ilt går den ud.',
+              fuel: 'Du fjerner det, der brænder. Luk for gassen, eller smid den brændende hynde over bord.' },
+            en: { title: 'Three things must be there', text: ['A fire needs heat, oxygen and something that can burn. Take the sides away one at a time and see what happens.'],
+              heat: 'You cool it, for example with water. Without heat the fire goes out.',
+              oxygen: 'You smother the fire, for example with a fire blanket or by closing a hatch. Without oxygen it goes out.',
+              fuel: 'You remove what is burning. Turn off the gas or throw the burning cushion overboard.' },
+          },
+          {
+            da: { title: 'Ilden er hurtig', text: [
+              'En brand breder sig opad på sekunder, til siderne på minutter og nedad på timer.',
+              'Derfor tæller de første øjeblikke. Alle om bord skal vide, hvor slukkeren og brandtæppet er.',
+            ] },
+            en: { title: 'Fire is fast', text: [
+              'A fire spreads upwards in seconds, sideways in minutes and downwards in hours.',
+              'That is why the first moments count. Everyone on board must know where the extinguisher and the fire blanket are.',
+            ] },
+          },
+          {
+            da: { title: 'Hvor begynder det?', text: [
+              'Gas og komfur: gas er tungere end luft og samler sig i bunden af båden. Luk for flasken, når du er færdig.',
+              'Motorrum: olie, utætte slanger og olieklude, der kan antænde sig selv. Hold det rent.',
+              'Benzin: dampene er det farlige. El: løse forbindelser slår gnister. Og ryg aldrig i køjen.',
+            ] },
+            en: { title: 'Where does it start?', text: [
+              'Gas and cooker: gas is heavier than air and collects in the bottom of the boat. Turn off the bottle when you have finished.',
+              'Engine room: oil, leaking hoses and oily rags that can catch fire by themselves. Keep it clean.',
+              'Petrol: the vapour is the danger. Electrics: loose connections make sparks. And never smoke in your bunk.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Det lugter af gas', text: ['Du kommer ned i kahytten, og der lugter af gas. Hvad gør du?'],
+              options: ['Lukker for flasken og lufter ud', 'Tænder lyset for at finde hullet', 'Starter motoren, så båden kan sejle hjem'],
+              why: ['Rigtigt. Rør ikke kontakter, og tænd ikke ild, før gassen er væk.', 'Nej. En kontakt kan slå en gnist. Prøv igen.', 'Nej. Starteren kan antænde gassen. Prøv igen.'] },
+            en: { title: 'You smell gas', text: ['You go down into the cabin and smell gas. What do you do?'],
+              options: ['Turn off the bottle and air the boat', 'Switch on the light to find the leak', 'Start the engine to get the boat home'],
+              why: ['Correct. Touch no switches and light nothing until the gas is gone.', 'No. A switch can make a spark. Try again.', 'No. The starter can ignite the gas. Try again.'] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Efter tankning', text: ['Du har lige fyldt benzin på en båd med indenbords motor. Hvad gør du, før du starter?'],
+              options: ['Lukker alle luger, så der ikke kommer damp ind', 'Tørrer spild op og lufter motorrummet godt ud', 'Starter med det samme, så dampen blæser væk'],
+              why: ['Nej. Så bliver dampen inde i båden. Prøv igen.', 'Rigtigt. Der skal meget lidt benzindamp i luften til, før den kan brænde.', 'Nej. Starteren kan antænde dampen. Prøv igen.'] },
+            en: { title: 'After refuelling', text: ['You have just filled petrol in a boat with an inboard engine. What do you do before starting?'],
+              options: ['Close all hatches so that no vapour gets in', 'Wipe up spills and air the engine room well', 'Start at once so that the vapour blows away'],
+              why: ['No. Then the vapour stays inside the boat. Try again.', 'Correct. It takes very little petrol vapour in the air before it can burn.', 'No. The starter can ignite the vapour. Try again.'] },
+          },
+          {
+            da: { title: 'Husk trekanten', text: [
+              'Køl, kvæl, eller fjern det, der brænder. De fleste slukkere gør en af de tre ting.',
+              'I næste del vælger du selv, hvad du slukker med.',
+            ] },
+            en: { title: 'Remember the triangle', text: [
+              'Cool, smother or remove what is burning. Most extinguishers do one of these three.',
+              'In the next part you choose what to put the fire out with.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hvilken-slukker',
+    lesson: 'brand',
+    part: 2,
+    show: ['compass', 'minimap'],
+    start: { x: -420, z: 1960, heading: 330 },
+    da: { title: 'Hvilken slukker?', text: 'Sluk fire brande med det rigtige' },
+    en: { title: 'Which extinguisher?', text: 'Put out four fires with the right thing' },
+    steps: [
+      {
+        cards: [
+          {
+            da: { title: 'Brandklasser', text: [
+              'A er faste stoffer: træ, sejl og hynder. B er væsker: benzin, diesel og olie. C er gas.',
+              'Bogstaverne står på slukkeren. Et ABC-pulver kan altså bruges til alle tre.',
+              'Ild i det elektriske kaldes ofte E i Danmark. Slå strømmen fra først.',
+            ] },
+            en: { title: 'Classes of fire', text: [
+              'A is solid materials: wood, sails and cushions. B is liquids: petrol, diesel and oil. C is gas.',
+              'The letters are on the extinguisher. So an ABC powder can be used for all three.',
+              'Electrical fires are often called E in Denmark. Switch off the power first.',
+            ] },
+          },
+          {
+            fire: { thing: 'cushion', ok: ['water', 'powder', 'foam'] },
+            da: { title: 'Hynden brænder', text: ['Nogen har tabt en cigaret. Hvad slukker du med?'],
+              water: 'Rigtigt. Vand køler og når ind til gløderne. Smid hynden over bord, hvis du kan komme til det.',
+              powder: 'Rigtigt, hvis der står A på slukkeren. Hæld vand på bagefter, for der er gløder inde i hynden.',
+              foam: 'Rigtigt. Skum kvæler og køler. Hæld også vand på bagefter.',
+              blanket: 'Det dæmper flammerne, men hynden gløder videre indeni. Vælg noget, der køler.',
+              co2: 'Flammerne forsvinder, men CO2 køler ikke gløderne, så det brænder igen. Vælg noget andet.' },
+            en: { title: 'The cushion is on fire', text: ['Someone has dropped a cigarette. What do you put it out with?'],
+              water: 'Correct. Water cools and reaches the embers. Throw the cushion overboard if you can.',
+              powder: 'Correct, if it says A on the extinguisher. Pour water on afterwards, because there are embers inside the cushion.',
+              foam: 'Correct. Foam smothers and cools. Pour water on afterwards too.',
+              blanket: 'It damps the flames, but the cushion goes on glowing inside. Choose something that cools.',
+              co2: 'The flames disappear, but CO2 does not cool the embers, so it burns again. Choose something else.' },
+          },
+          {
+            fire: { thing: 'pan', ok: ['blanket'] },
+            da: { title: 'Olie på panden', text: ['Der er gået ild i olien i pantryet. Hvad gør du?'],
+              water: 'Nej! Vandet bliver til damp på et øjeblik og slynger brændende olie ud over det hele.',
+              blanket: 'Rigtigt. Læg det over, sluk for blusset, og lad det ligge, til panden er kold.',
+              powder: 'Det kan slukke, men trykket kan sprede den brændende olie. Der er noget, der er bedre.',
+              foam: 'Kun hvis slukkeren er mærket til madolie. Der er noget, der er bedre.',
+              co2: 'Trykket kan blæse den brændende olie ud af panden. Der er noget, der er bedre.' },
+            en: { title: 'Oil in the pan', text: ['The oil has caught fire in the galley. What do you do?'],
+              water: 'No! The water turns to steam in an instant and throws burning oil all over the place.',
+              blanket: 'Correct. Lay it over the pan, turn off the burner and leave it until the pan is cold.',
+              powder: 'It can put it out, but the pressure can spread the burning oil. There is something better.',
+              foam: 'Only if the extinguisher is marked for cooking oil. There is something better.',
+              co2: 'The pressure can blow the burning oil out of the pan. There is something better.' },
+          },
+          {
+            fire: { thing: 'panel', ok: ['co2', 'powder'] },
+            da: { title: 'Ild i eltavlen', text: ['Du har slået hovedafbryderen fra, men landstrømmen sidder måske stadig i. Hvad slukker du med?'],
+              water: 'Nej. Vand leder strøm, og landstrømmen er 230 volt.',
+              blanket: 'Nej. Ilden sidder inde mellem ledningerne, så tæppet slutter ikke tæt.',
+              powder: 'Rigtigt. Det slukker, men pulveret ødelægger elektronikken.',
+              foam: 'Kun hvis der står på slukkeren, at den må bruges til el. Vælg noget sikrere.',
+              co2: 'Rigtigt. CO2 leder ikke strøm og efterlader ikke noget. Luft ud bagefter, for CO2 fortrænger ilten.' },
+            en: { title: 'Fire in the switchboard', text: ['You have turned off the main switch, but shore power may still be connected. What do you use?'],
+              water: 'No. Water conducts electricity, and shore power is 230 volts.',
+              blanket: 'No. The fire is in between the wires, so the blanket cannot seal it.',
+              powder: 'Correct. It puts the fire out, but the powder ruins the electronics.',
+              foam: 'Only if it says on the extinguisher that it may be used on electrics. Choose something safer.',
+              co2: 'Correct. CO2 does not conduct electricity and leaves no mess. Air the boat afterwards, because CO2 displaces the oxygen.' },
+          },
+          {
+            fire: { thing: 'engine', ok: ['powder', 'foam', 'co2'] },
+            da: { title: 'Benzin i motorrummet', text: ['Spildt benzin brænder under motoren. Hvad slukker du med?'],
+              water: 'Nej. Benzinen flyder oven på vandet, og ilden breder sig.',
+              blanket: 'Nej. Branden er for stor til et tæppe.',
+              powder: 'Rigtigt. Åbn kun lugen på klem, og sprøjt ind. En stor åbning giver ilden luft.',
+              foam: 'Rigtigt. Skummet lægger sig som et låg over benzinen.',
+              co2: 'Rigtigt. CO2 virker bedst i et lukket rum som det her. Gå ikke selv derind bagefter, før der er luftet ud.' },
+            en: { title: 'Petrol in the engine room', text: ['Spilt petrol is burning under the engine. What do you put it out with?'],
+              water: 'No. The petrol floats on the water, and the fire spreads.',
+              blanket: 'No. The fire is too large for a blanket.',
+              powder: 'Correct. Open the hatch only a crack and spray in. A large opening gives the fire air.',
+              foam: 'Correct. The foam lies like a lid over the petrol.',
+              co2: 'Correct. CO2 works best in a closed space like this. Do not go in afterwards until it has been aired.' },
+          },
+          {
+            answer: 1,
+            da: { title: 'Gassen brænder', text: ['Der står en flamme ud af en utæt gasslange. Hvad gør du først?'],
+              options: ['Puster til flammen', 'Lukker for gasflasken', 'Hælder vand på flammen'],
+              why: ['Nej. Går flammen ud, mens gassen strømmer, kan hele båden eksplodere. Prøv igen.', 'Rigtigt. Så er der ikke mere, der kan brænde. Køl flasken med vand, hvis den er blevet varm.', 'Nej. Gassen strømmer stadig ud. Prøv igen.'] },
+            en: { title: 'The gas is burning', text: ['There is a flame from a leaking gas hose. What do you do first?'],
+              options: ['Blow at the flame', 'Turn off the gas bottle', 'Pour water on the flame'],
+              why: ['No. If the flame goes out while the gas is flowing, the whole boat may explode. Try again.', 'Correct. Then there is nothing more to burn. Cool the bottle with water if it has become hot.', 'No. The gas is still flowing. Try again.'] },
+          },
+          {
+            order: true,
+            da: { title: 'Sådan bruger du slukkeren', text: ['Sæt det i rækkefølge. En slukker på 2 kg er tom efter ca. 10 sekunder, så gør det rigtigt fra starten.'],
+              lines: ['Tag slukkeren ned, og træk sikringen ud', 'Gå mod ilden med vinden i ryggen', 'Ret strålen mod den forreste kant af ilden', 'Fej fra side til side, og arbejd dig fremad', 'Hold øje med gløder, og køl med vand, hvis det er muligt'],
+              wrong: 'Ikke endnu. Tænk på, hvad du skal gøre for overhovedet at komme i gang, og hvor du stiller dig.',
+              right: 'Rigtigt. Og hav altid en vej ud bag dig.' },
+            en: { title: 'How to use the extinguisher', text: ['Put it in order. A 2 kg extinguisher is empty after about 10 seconds, so do it right from the start.'],
+              lines: ['Take it down and pull out the pin', 'Go towards the fire with the wind at your back', 'Aim at the near edge of the fire', 'Sweep from side to side and work forwards', 'Watch for embers, and cool with water if possible'],
+              wrong: 'Not yet. Think of what you must do to get started at all, and where you stand.',
+              right: 'Correct. And always have a way out behind you.' },
+          },
+          {
+            da: { title: 'Om bord', text: [
+              'Har du komfur, så hav mindst et brandtæppe og en slukker på 2 kg. Hæng dem, hvor du kan nå dem uden at skulle forbi ilden.',
+              'Vand er til faste stoffer. Brug det aldrig på olie, benzin eller el.',
+            ] },
+            en: { title: 'On board', text: [
+              'If you have a cooker, carry at least a fire blanket and a 2 kg extinguisher. Hang them where you can reach them without passing the fire.',
+              'Water is for solid materials. Never use it on oil, petrol or electrics.',
+            ] },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'brand-om-bord',
+    lesson: 'brand',
+    part: 3,
+    show: ['compass', 'minimap'],
+    start: { x: -520, z: 1860, heading: 30 },
+    maxKn: 10,
+    da: { title: 'Brand om bord', text: 'Røg fra motorrummet, og en båd i flammer' },
+    en: { title: 'Fire on board', text: 'Smoke from the engine room, and a boat in flames' },
+    steps: [
+      {
+        cards: [
+          {
+            drift: { wind: [255, 5] },
+            da: { title: 'En almindelig tur', text: [
+              'Vinden er vestlig, 5 meter i sekundet. Vimplen på masten viser, hvor den blæser hen.',
+              'Hold øje med den, for du får brug for vinden om lidt.',
+            ] },
+            en: { title: 'An ordinary trip', text: [
+              'The wind is westerly, 5 metres a second. The pennant on the mast shows where it is blowing to.',
+              'Keep an eye on it, because you will need the wind in a moment.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { kn: [4, 99], hold: 5 },
+        da: { goal: 'Sejl frem med over 4 knob' },
+        en: { goal: 'Go ahead at more than 4 knots' },
+        cards: [
+          {
+            distress: { own: ['engineSmoke'] },
+            da: { title: 'Der kommer røg agterfra', text: [
+              'Det ryger fra motorrummet, og motorrummet ligger agter.',
+              'Røg og flammer følger vinden. De skal væk fra båden og fra jer.',
+            ] },
+            en: { title: 'Smoke from aft', text: [
+              'There is smoke from the engine room, and the engine room is aft.',
+              'Smoke and flames go with the wind. They must be kept away from the boat and from you.',
+            ] },
+          },
+          {
+            answer: 0,
+            da: { title: 'Hvilken vej drejer du?', text: ['Ilden er agter i båden. Hvordan lægger du båden i forhold til vinden?'],
+              options: ['Med stævnen op mod vinden', 'Med hækken mod vinden', 'Det er lige meget'],
+              why: ['Rigtigt. Så blæser røgen ud over hækken. Brænder det forude, gør du det modsatte.', 'Nej. Så blæser ild og røg frem over jer. Prøv igen.', 'Nej. Vinden bestemmer, hvor ilden breder sig hen. Prøv igen.'] },
+            en: { title: 'Which way do you turn?', text: ['The fire is aft in the boat. How do you place the boat to the wind?'],
+              options: ['With the bow into the wind', 'With the stern to the wind', 'It does not matter'],
+              why: ['Correct. Then the smoke blows out over the stern. If the fire is forward, you do the opposite.', 'No. Then fire and smoke blow forward over you. Try again.', 'No. The wind decides where the fire spreads. Try again.'] },
+          },
+        ],
+      },
+      {
+        until: { course: 255, within: 20, hold: 4 },
+        look: false,
+        da: { goal: 'Drej stævnen op mod vinden (vest)' },
+        en: { goal: 'Turn the bow into the wind (west)' },
+        cards: [
+          {
+            order: true,
+            da: { title: 'Hvad så?', text: ['Røgen blæser væk fra jer. Sæt resten i rækkefølge.'],
+              lines: ['Råb brand, og få alle op med vest på', 'Stop motoren, og luk for brændstof og luft', 'Kald hjælp på VHF eller 112', 'Sluk ilden gennem en lille åbning', 'Hold rummet lukket, og vent, til det er kølet af'],
+              wrong: 'Ikke endnu. Først menneskene, så stop det, der giver ilden næring, så hjælp, og så slukningen.',
+              right: 'Rigtigt. Er I flere, så gør I flere af tingene på samme tid. Er ilden meget lille, så sluk den med det samme.' },
+            en: { title: 'What next?', text: ['The smoke is blowing away from you. Put the rest in order.'],
+              lines: ['Shout fire, and get everyone up with life jackets on', 'Stop the engine and shut off fuel and air', 'Call for help on VHF or 112', 'Put out the fire through a small opening', 'Keep the space closed and wait until it has cooled'],
+              wrong: 'Not yet. People first, then stop what feeds the fire, then help, and then the extinguishing.',
+              right: 'Correct. If there are several of you, do several things at once. If the fire is very small, put it out at once.' },
+          },
+          {
+            distress: { liva: ['fire'] },
+            da: { title: 'Ilden er slukket', text: [
+              'Din egen brand er slukket, og motoren kan starte igen.',
+              'Men se mod nord: der brænder en anden båd, Liva. Besætningen er sprunget i vandet.',
+            ] },
+            en: { title: 'The fire is out', text: [
+              'Your own fire is out, and the engine will start again.',
+              'But look north: another boat, Liva, is on fire. The crew have jumped into the water.',
+            ] },
+          },
+          {
+            answer: 1,
+            da: { title: 'Fra hvilken side?', text: ['Du vil hjælpe. Hvordan nærmer du dig den brændende båd?'],
+              options: ['Fra læ, så røgen skjuler mig', 'Fra luv, hvor vinden kommer fra', 'Helt tæt langs siden'],
+              why: ['Nej. I læ får du røg, varme og gnister. Prøv igen.', 'Rigtigt. Her er luften ren, og du kan se dem i vandet.', 'Nej. Gas og brændstof kan eksplodere. Prøv igen.'] },
+            en: { title: 'From which side?', text: ['You want to help. How do you approach the burning boat?'],
+              options: ['From leeward, so that the smoke hides me', 'From windward, where the wind comes from', 'Close alongside'],
+              why: ['No. To leeward you get smoke, heat and sparks. Try again.', 'Correct. Here the air is clean, and you can see them in the water.', 'No. Gas and fuel may explode. Try again.'] },
+          },
+        ],
+      },
+      {
+        at: { x: -610, z: 1500, r: 30 },
+        look: 'liva',
+        wrong: {
+          at: { x: -440, z: 1460, r: 95 },
+          da: 'Du er i læ og får røgen ned over dig. Sejl uden om til den side, vinden kommer fra.',
+          en: 'You are to leeward and get the smoke over you. Go round to the side the wind comes from.',
+        },
+        da: { goal: 'Sejl hen til Liva fra luv, og hold dig ude af røgen' },
+        en: { goal: 'Approach Liva from windward and stay out of the smoke' },
+        cards: [
+          {
+            view: 'liva',
+            study: false,
+            da: { title: 'Hold afstand', text: [
+              'Gå ikke tættere på. Der kan stadig være gas og brændstof om bord.',
+              'Kast en line til dem i vandet, og få dem om bord hos dig. Stop skruen, når de er tæt på.',
+            ] },
+            en: { title: 'Keep your distance', text: [
+              'Do not go closer. There may still be gas and fuel on board.',
+              'Throw a line to those in the water and get them on board your boat. Stop the propeller when they are close.',
+            ] },
+          },
+        ],
+      },
+      {
+        until: { kn: [-1, 1], hold: 3 },
+        look: 'liva',
+        da: { goal: 'Stop båden' },
+        en: { goal: 'Stop the boat' },
+        cards: [
+          {
+            da: { title: 'Alle er reddet', text: [
+              'De er våde, men uskadte. Hjælpen er på vej.',
+              'Husk: mennesker først. Vend båden, så vinden fører røgen væk. Luk for luft og brændstof, og sluk med det rigtige.',
+            ] },
+            en: { title: 'Everyone is safe', text: [
+              'They are wet but unhurt. Help is on the way.',
+              'Remember: people first. Turn the boat so that the wind carries the smoke away. Shut off air and fuel, and use the right extinguisher.',
             ] },
           },
         ],

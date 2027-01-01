@@ -91,6 +91,9 @@ export const LESSON_SHIPS = {
   'raket-i-natten': [
     { id: 'signe', name: 'Signe', type: 'motorboat', x: -250, z: 2350, heading: 250, aim: { y: 2.4, h: 9 }, hand: [0.5, 0.75, 2.9], lanterns: smallBoat },
   ],
+  'brand-om-bord': [
+    { id: 'liva', name: 'Liva', type: 'motorboat', x: -540, z: 1480, heading: 330, aim: { y: 3, h: 10 }, lanterns: smallBoat },
+  ],
   rangorden: [
     coaster('dagmar', 'Dagmar', 0x5a4a7a, { plan: 'slow', rel: 0, dist: 120, course: 0, kn: [4, 4] }),
     // Faster than any boat the student has. Under 12 m: one white all-round light.

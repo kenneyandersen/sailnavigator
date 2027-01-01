@@ -184,6 +184,32 @@ export function createDistress({ scene, ships, models, sound }) {
         lamp.visible = sosOn(s);
       };
     },
+    /** A boat in flames, seen from far away by its black smoke. */
+    fire(ship, model, undo) {
+      const tongues = Array.from({ length: 9 }, (_, i) => light(undo, i % 3 ? 0xff6a14 : 0xffc040, 1, 0.004));
+      const cloud = smoke(undo, 0x2c2c30, { n: 50, life: 16, size: 1.8, rise: 2.2, thick: 0.75 });
+      return (s, dark) => {
+        tongues.forEach((f, i) => {
+          const k = (s * 1.3 + i * 0.37) % 1;
+          f.position.set(Math.sin(i * 2.1) * 0.8, 1.2 + k * 2.6, 0.6 + Math.cos(i * 1.3) * 2);
+          model.localToWorld(f.position);
+          f.material.opacity = 0.9 * (1 - k);
+          f.userData.real = 2.2 - k * 1.3;
+        });
+        at.set(0, 2.4, 0.8);
+        model.localToWorld(at);
+        cloud(at, s + 12, dark);
+      };
+    },
+    /** Smoke from the engine room aft. */
+    engineSmoke(ship, model, undo) {
+      const cloud = smoke(undo, 0x8a8f94, { n: 34, life: 8, size: 0.8, rise: 1, thick: 0.85 });
+      return (s, dark) => {
+        at.set(0, 1, ship.length * 0.36);
+        model.localToWorld(at);
+        cloud(at, s, dark);
+      };
+    },
     horn(ship) {
       let next = 0;
       return (s, dark, distance) => {
@@ -212,7 +238,7 @@ export function createDistress({ scene, ships, models, sound }) {
   }
 
   function size(lamp, eye, far) {
-    const s = Math.max(lamp.real, far ? lamp.far * lamp.sprite.position.distanceTo(eye) : 0);
+    const s = Math.max(lamp.sprite.userData.real ?? lamp.real, far ? lamp.far * lamp.sprite.position.distanceTo(eye) : 0);
     lamp.sprite.scale.setScalar(s);
   }
   let eyeNow = null;
