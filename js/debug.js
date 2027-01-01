@@ -384,6 +384,8 @@ export function createDebug(game) {
     place: (id) => reload({ place: id }),
     notes: fullNotes,
     notesText,
+    /** The teacher's comments on the questions of the quiz. */
+    quizNotes: async () => (await import('./quiz.js')).quizNotes(),
     /** Removes one comment, when it has been dealt with. */
     removeNote(id) { notes = notes.filter((n) => n.id !== id); saveNotes(); return notes.length; },
   };

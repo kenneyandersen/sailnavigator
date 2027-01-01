@@ -1190,6 +1190,10 @@ const mainMenu = features ? createMainMenu({
   getMap: menuMap,
   tasks: TASKS,
   loadLessons: () => lessonCode || import('./lessons.js'),
+  loadQuiz: async (where) => {
+    const { createQuiz } = await import('./quiz.js');
+    return createQuiz({ ...where, renderer, play: (p) => sound.play(p), check: debugOn || params.get('view') === 'quizcheck' });
+  },
   isSolved: (id) => !!progress[id],
   getBoatKind: () => settings.boat,
   canContinue: () => underWay,
@@ -1860,6 +1864,10 @@ function step(realDt, draw) {
   }
 }
 if (mainMenu && (!hasStartParams || params.get('view') === 'main')) mainMenu.open();
+if (mainMenu && /^quiz/.test(params.get('view') || '')) {
+  mainMenu.open('quiz');
+  if (params.get('view') === 'quizcheck') mainMenu.openQuiz('check');
+}
 else underWay = true;
 if (debugOn) {
   const { createDebug } = await import('./debug.js');

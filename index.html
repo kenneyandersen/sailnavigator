@@ -113,6 +113,7 @@
           <p class="mm-tagline" data-i18n="mm.tagline">Øv sejlads og navigation</p>
           <button id="mm-continue" class="mm-row mm-primary hidden" type="button"><span class="mm-icon" data-icon="play"></span><span class="mm-text"><b data-i18n="mm.continue">Fortsæt</b><small data-i18n="mm.continueHelp"></small></span></button>
           <button class="mm-row" type="button" data-goto="lessons"><span class="mm-icon" data-icon="lessons"></span><span class="mm-text"><b data-i18n="mm.lessons">Lektioner</b><small data-i18n="mm.lessonsHelp"></small></span></button>
+          <button class="mm-row" type="button" data-goto="quiz"><span class="mm-icon" data-icon="help"></span><span class="mm-text"><b data-i18n="quiz.title">Quiz</b><small data-i18n="quiz.help"></small></span></button>
           <button class="mm-row" type="button" data-goto="tasks"><span class="mm-icon" data-icon="tasks"></span><span class="mm-text"><b data-i18n="mm.tasks">Opgaver</b><small data-i18n="mm.tasksHelp"></small></span></button>
           <button class="mm-row" type="button" data-goto="free"><span class="mm-icon" data-icon="sail"></span><span class="mm-text"><b data-i18n="mm.free">Sejl frit</b><small data-i18n="mm.freeHelp"></small></span></button>
           <div class="mm-foot">
@@ -135,6 +136,10 @@
         <div class="mm-page hidden" data-page="tasks">
           <div class="mm-head"><button class="icon-btn" type="button" data-goto="home" data-icon="back" data-i18n-title="mm.back"></button><h2 data-i18n="mm.tasks">Opgaver</h2></div>
           <div id="mm-tasks"></div>
+        </div>
+        <div class="mm-page hidden" data-page="quiz">
+          <div class="mm-head"><button id="mm-quiz-back" class="icon-btn" type="button" data-icon="back" data-i18n-title="mm.back"></button><h2 id="mm-quiz-title" data-i18n="quiz.title">Quiz</h2></div>
+          <div id="mm-quiz"></div>
         </div>
         <div class="mm-page mm-free hidden" data-page="free">
           <div class="mm-head"><button class="icon-btn" type="button" data-goto="home" data-icon="back" data-i18n-title="mm.back"></button><h2 data-i18n="mm.free">Sejl frit</h2></div>

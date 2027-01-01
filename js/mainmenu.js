@@ -15,9 +15,10 @@ const MAP_MARGIN = 170; // m around the outermost places on the small chart
  * tasks: TASKS from js/tasks.js
  * (kind: 'lesson' puts one under Lektioner, the rest are under Opgaver).
  * loadLessons() => js/lessons.js (or a promise of it). It is big, so it is not loaded before the menu is open.
+ * loadQuiz({ root, title, scrollUp }) => a promise of the quiz (js/quiz.js), asked for when it is opened.
  * isSolved(id), getBoatKind() => 'motorboat' | 'sailboat', canContinue() => a game is under way.
  */
-export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
+export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, loadQuiz, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
   const $ = (sel) => root.querySelector(sel);
   const pages = [...root.querySelectorAll('.mm-page')];
   const canvas = $('#mm-map');
@@ -40,6 +41,8 @@ export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, 
     $('.mm-panel').scrollTop = 0;
     if (page === 'free') renderFree();
     if (page === 'lessons') needLessons(); // again, if the network failed the first time
+    if (page === 'quiz') openQuiz();
+    else $('.mm-panel').classList.remove('quiz-open');
     $('.mm-panel').focus({ preventScroll: true }); // Tab goes on from here
   }
 
@@ -112,6 +115,18 @@ export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, 
     $('#mm-lessons').replaceChildren(...(lessons ? lessonRows() : [loadingNote()]), review, ...tasks.filter((k) => k.kind === 'lesson').map(taskRow));
     $('#mm-tasks').replaceChildren(...tasks.filter((k) => k.kind !== 'lesson').map(taskRow));
   }
+
+  // ---------- Quiz ----------
+  let quiz = null;
+  async function openQuiz(at) {
+    try {
+      if (!quiz) $('#mm-quiz').replaceChildren(loadingNote());
+      quiz ??= await loadQuiz({ root: $('#mm-quiz'), title: $('#mm-quiz-title'), scrollUp: () => { $('.mm-panel').scrollTop = 0; } });
+      if (page === 'quiz') quiz.open(at);
+    } catch (e) { console.warn('The quiz could not be loaded', e); }
+  }
+  const quizBack = () => { if (!quiz?.back()) show('home'); };
+  $('#mm-quiz-back').addEventListener('click', quizBack);
 
   // ---------- Sejl frit ----------
   const mapButtons = maps.map((id) => {
@@ -259,6 +274,7 @@ export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, 
     if (e.code !== 'Escape') return;
     const dialog = [...document.querySelectorAll('.overlay:not(.hidden)')].find((d) => d !== root);
     if (dialog) dialog.classList.add('hidden');
+    else if (page === 'quiz') quizBack();
     else if (page !== 'home') show(page === 'lesson' ? 'lessons' : 'home');
     else if (canContinue()) close();
   }, true);
@@ -266,5 +282,5 @@ export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, 
   renderMaps();
   onLangChange(() => { renderTasks(); renderMaps(); renderPlaces(); });
 
-  return { open, close, get isOpen() { return !root.classList.contains('hidden'); } };
+  return { open, close, openQuiz, get isOpen() { return !root.classList.contains('hidden'); } };
 }

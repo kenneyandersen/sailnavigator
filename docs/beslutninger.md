@@ -346,6 +346,20 @@ Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-
 - Menuen åbnes igen med ☰ → Hovedmenu. Spillet står på pause, mens den er åben, og **Fortsæt** (eller Esc) går tilbage.
 - Links med adresseparametre (opgave, position, vejr osv.) springer menuen over, så links til eleverne virker som før.
 
+## Quiz
+
+Ønsket og bygget 2027-01-01: **Quiz** i hovedmenuen, i stil med onlineprøven til duelighedsbeviset, men med **vores egne spørgsmål**.
+
+- **Spørgsmålene er vores egne** (krav fra underviseren 2027-01-01). Situationer og formuleringer er lavet til spillet. Bøgerne og lektionsmaterialet er kun brugt til at tjekke, at svarene er rigtige. Der må ikke kopieres spørgsmål fra dem eller fra den rigtige prøve.
+- 182 spørgsmål på dansk og engelsk i `js/quiz-questions.js`: ét rigtigt svar, tre forkerte, en forklaring og en kilde til opslag. Svarene blandes, hver gang de vises. Det rigtige svar må ikke kunne kendes på længden.
+- **Måder at spille på:** Blandet (15 spørgsmål fra alle emner), et emne (10 spørgsmål) eller **Som onlineprøven**: 43 spørgsmål på 30 minutter, 35 rigtige for at bestå og samme fordeling på emner som den rigtige prøve. I prøven kommer svarene til sidst, ellers med det samme.
+- **Emner:** lanterner og tågesignaler (6 i prøven), signalfigurer (2), manøvresignaler (2), nød- og opmærksomhedssignaler (6), bøjer (6), båker (2), fare for sammenstød (5), vigeregler (6) og søsikkerhed (8). Desuden navigation, fyr og søkort, som ikke er med i onlineprøven og derfor heller ikke i "Som onlineprøven".
+- Spørgsmål, man ikke har svaret rigtigt på, kommer først næste gang. Bagefter kan man se svarene på de forkerte og tage dem igen.
+- **Billeder** laves af det, spillet har i forvejen (`js/quiz-picture.js`): bøjer, båker, fyr, der blinker, lydsignaler, man kan høre, og lektionernes skibe. Om natten ses først kun lanternerne. Når der er svaret, kommer skibet frem bag dem.
+- **Tjek af svarene:** med `?debug=1` er der en side med alle spørgsmål, det rigtige svar, forklaring og kilde (også direkte med `?view=quizcheck`). Hvert spørgsmål kan godkendes eller få en kommentar. Det gemmes i browseren og kan læses med `node tools/probe.mjs eval "sn.quizNotes()"` (kræver `?debug=1`).
+- Ikke med: et spørgsmål om afstanden for gråt spildevand, som prøvekravene nævner, for kilderne giver ikke noget tal.
+- **Todo:** flere spørgsmål (ønsket 2027-01-01). Underviseren tester først med dem, der er.
+
 ## Lektioner
 
 Besluttet og påbegyndt 2026-12-30. **Lektionerne er delt op og navngivet efter indhold, ikke efter lektionsnumrene i undervisningen** (ændret 2026-12-30; før fulgte de numrene i Vallensbæk Sejlklubs navigationsundervisning, VSK). Så kan de bruges i den rækkefølge, der passer til holdet, og holder, selv om slides ændres. Hvor stoffet hører til i VSK, står kun her i dokumentet. Eleven bliver guidet stille og roligt igennem, ét emne ad gangen.
@@ -611,6 +625,9 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 15. **Vejr, trafik og brugerflade** (bygget 2026-12-08): skiftende vejr med lavtryk, fronter, regn og vejrkort; rullende bølger; strøm der følger farvandet med hver sin pil for strøm og vind; trafiksepareringen med knæk og deling; store skibe der manøvrerer langsomt og undviger hinanden, containerskibe; ny brugerflade med ikonbjælke, menu og indstillinger i faner.
 16. **Havne, kanal, bølger og lyd** (bygget 2026-12-10): Ørby Havn og Havnby Havn med kajer, moler, molefyr og fartbegrænsning; Tværkanalen; "Red mig" efter grundstødning; båden følger bølgerne; båker forsvinder i tåge; blødere lyd og skibenes lydsignaler; tankskibe og en stor coaster; krydsning af trafiksepareringen med venteområde; fiskefartøjer (trawler og garnbåd) med lanterner, dagsignal og regel 18.
 17. **Næste** (ikke bygget endnu, rækkefølge kan ændres):
+    - **Flere spørgsmål til quizzen** (ønsket 2027-01-01), efter at underviseren har testet de første. Se "Quiz".
+    - ~~**Quiz fra hovedmenuen**~~ bygget 2027-01-01. Se "Quiz".
+    - ~~**Lektion om brand**~~ bygget 2027-01-01. Se "Lektioner".
     - ~~**Fyr og fyrkarakterer**~~ færdig 2026-12-30 med 6 dele, se "Lektioner".
     - ~~**Skibe: lanterner og dagsignaler**~~ færdig 2026-12-30 med 5 dele, se "Lektioner".
     - ~~**Motortrekantens udseende**~~ rettet 2026-12-30: keglen på sejlbåden for motor hænger i en line mellem fordækket og masten i stedet for på en pind. Det samme gør ankerkuglen på Terna.
@@ -681,7 +698,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?place=broen`: sejl frit fra et sted i `viewpoints`.
 - `?map=coast` eller `?map=training`: sejl frit på et af lektionskortene, fx `?map=coast&place=oestersund`.
 - `?lesson=roed-groen`: åbner en lektion fra `js/lessons.js` på lektionskortet.
-- `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
+- `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen. `?view=quiz`: åbner quizzen, og `?view=quizcheck` siden, hvor spørgsmålene tjekkes.
 - `?debug=1`: diagnose til udvikling (se "Diagnose").
 - `?clouds=cu|cb|st|ci`: viser kun én slags skyer (test).
 - `?sky=sun|cloudy|overcast|storm`: himlen ved fast vejr. `?view=wxpick` åbner vejrvælgeren.

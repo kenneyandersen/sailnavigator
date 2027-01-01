@@ -65,7 +65,9 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/marks.js` | Regler for placering af mærker, bemærkning ved usikker side |
 | `js/chart.js` | Søkortet: farver, dybdekurver, dybdetal, symboler |
 | `js/chart-ui.js` | Fuldt søkort og minikort (zoom, flyt, nord op / kurs op) |
-| `js/mainmenu.js` | Hovedmenuen: lektioner, opgaver og sejl frit |
+| `js/mainmenu.js` | Hovedmenuen: lektioner, quiz, opgaver og sejl frit |
+| `js/quiz-questions.js` | Quizzens spørgsmål og svar. Ret dem her |
+| `js/quiz.js`, `js/quiz-picture.js` | Quizzen og dens billeder. Hentes først, når den åbnes |
 | `js/debug.js` | Diagnose til udvikling, kun med `?debug=1`: `window.sn` og kommentarer på kortet |
 | `js/info.js` | Mærkeinfo |
 | `js/nav.js` | Misvisning, deviationstabel og kursretteskema (ingen grafik) |
