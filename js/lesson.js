@@ -6,6 +6,7 @@ import { createSignalPicture, createHorn } from './signals.js';
 import { createSchemaCard } from './lesson-schema.js';
 import { schemaRows, trueBearing } from './nav.js';
 import { createNumberCard } from './lesson-number.js';
+import { createTools } from './lesson-tools.js';
 import { createHorizon } from './lesson-horizon.js';
 import { createLightPicture, createDrawing } from './light-picture.js';
 
@@ -47,12 +48,16 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   const compassOf = (schema) => deg3(schemaRows(schema).at(-1).value);
   const near = (a, b) => Math.abs(((a - b + 540) % 360 + 360) % 360 - 180);
   const asks = (c) => !!(c.schema?.ask || c.ask);
+  /** What the student may need to reckon with on a card (js/lesson-tools.js); [] when there is nothing to reckon. */
+  const toolsFor = (c) => c.work || (c.schema?.ask ? ['dev', c.schema.current === undefined ? 'signs' : 'sides'] : c.ask ? ['ftd', 'calc'] : []);
   let step = 0; // the step the boat is on its way to, or whose cards are shown
   let card = -1; // the card shown, −1 while sailing
   let chosen = null; // the option last chosen in a question
   let blown = false; // the signal the card asks for has been given on the horn
   let fill = null; // the kursretteskema on the card shown (js/lesson-schema.js)
   let sum = null; // the last kursretteskema the student filled in (its definition), to sail by
+  let mine = []; // what the student has worked out in this part: [card title, number]
+  let helping = false; // the window with help is open
   let rise = null; // the light over the horizon on the card shown (js/lesson-horizon.js)
   let taken = {}; // the last good bearing of each thing in this part: id => { reading, x, z }
   let lastTaken = null; // the last of them: { reading, prv }
@@ -106,6 +111,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
   function render(focus) {
     goalEl.classList.toggle('hidden', card >= 0 || (finished && !following()));
     goalEl.classList.toggle('to-next', finished);
+    for (const b of helpButtons) b.classList.toggle('hidden', !lesson.help || finished || !!study);
     sumEl.classList.add('hidden');
     cardEl.classList.toggle('hidden', card < 0);
     goalEl.classList.toggle('studying', !!study);
@@ -133,8 +139,11 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     const c = cards()[card];
     const words = text(c);
     $('.lesson-title').textContent = words.title;
+    const tools = toolsFor(c);
+    // The deviation table stands among the tools then, all of it.
+    const drawings = (c.drawings || []).filter((d) => !(tools.includes('dev') && d.startsWith('dev-table')));
     const pics = [...(c.view ? [shipView(c.view)] : []), ...(c.marks || []).map((kind) => picture(kind)), ...(c.lights || []).map((light) => createLightPicture(light, { strip: c.strip !== false, buoy: c.buoy, clock: c.inStepWith && (() => lightClock(c.inStepWith)) })),
-      ...(c.drawings || []).map(createDrawing),
+      ...drawings.map(createDrawing),
       ...(c.signals || []).map((s) => createSignalPicture(s, (p) => sound.play(p)))];
     $('.lesson-pics').replaceChildren(...pics.map((pic, i) => {
       const fig = document.createElement('figure');
@@ -157,7 +166,12 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
       fig.append(rise.el);
       $('.lesson-pics').prepend(fig);
     }
-    cardEl.classList.toggle('with-schema', (!!fill && !!c.schema) || !!rise);
+    cardEl.classList.toggle('with-schema', ((!!fill && !!c.schema) || !!rise) && !tools.length);
+    cardEl.classList.toggle('work', !!tools.length);
+    if (toolsOn !== c) { // kept as it is while the same card is shown, with what is typed and marked in it
+      toolsOn = c;
+      $('.lesson-tools').replaceChildren(...(tools.length ? [createTools(tools, { up: c.schema && !!c.schema.up, onUse: c.ask && ((n) => fill.fill(n)) })] : []));
+    }
     $('.lesson-pics').classList.toggle('wide', !!c.view);
     cardEl.classList.toggle('with-view', !!c.view);
     $('.lesson-text').replaceChildren(...words.text.map((line) => {
@@ -193,7 +207,7 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     const buttons = [];
     if (asks(c) && !fill.solved) {
       if (card > 0) buttons.push(button(t('lesson.back'), back));
-      if (fill.canShow) buttons.push(button(t('fill.show'), () => { fill.reveal(); fill.reply = c.ask ? words.right : t('fill.shown'); render(true); }));
+      if (fill.canShow) buttons.push(button(t('fill.show'), () => { fill.reveal(); fill.reply = c.ask ? words.right : t('fill.shown'); remember(); render(true); }));
       buttons.push(button(t('fill.check'), checkFill, true));
     } else if (isLast()) {
       const toMenu = () => { next(); onMenu(); };
@@ -220,8 +234,39 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     }
   }
 
+  const helpEl = document.getElementById('lesson-help');
+  const helpButtons = ['btn-lesson-help', 'btn-chart-help'].map((id) => document.getElementById(id));
+  let toolsOn = null; // the card the tools shown belong to
+  /** The help on the way: what the student has found out, the last card, and the tools. The game stands still meanwhile. */
+  function openHelp() {
+    const last = steps.slice(0, step).flatMap((s) => s.cards || []).at(-1);
+    helpEl.querySelector('.lesson-help-tools').replaceChildren(createTools(['schema', 'mine', 'last', ...lesson.help], {
+      schema: steps[step].schema || sum, mine, last: last && { title: text(last).title, text: text(last).text.map(filled) },
+    }));
+    helping = true;
+    helpEl.classList.remove('hidden');
+    helpEl.querySelector('.dialog').scrollTop = 0;
+    document.getElementById('btn-lesson-help-close').focus({ preventScroll: true });
+  }
+  function closeHelp() {
+    helping = false;
+    helpEl.classList.add('hidden');
+    document.activeElement?.blur();
+  }
+  for (const b of helpButtons) b.addEventListener('click', openHelp);
+  document.getElementById('btn-lesson-help-close').addEventListener('click', closeHelp);
+  helpEl.addEventListener('click', (e) => { if (e.target === helpEl) closeHelp(); });
+
+  /** Keeps the number for the help on the way. */
+  function remember() {
+    const c = cards()[card];
+    if (!c.ask || !fill.solved) return;
+    const { title } = text(c);
+    mine = [...mine.filter(([what]) => what !== title), [title, fill.el.querySelector('input').value + fill.el.lastChild.textContent]];
+  }
   function checkFill() {
     fill.reply = fill.check() || filled(text(cards()[card]).right || t('fill.right'));
+    remember();
     render(fill.solved);
     $('.lesson-reply').scrollIntoView({ block: 'nearest' });
   }
@@ -342,6 +387,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     card = -1;
     finished = false;
     taken = {};
+    mine = [];
+    sum = null;
     onPart(part);
     if (steps[0].at) render();
     else arrive();
@@ -362,13 +409,18 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
 
   // While a card is shown the keys belong to it: no steering, and Enter and Space press the button.
   window.addEventListener('keydown', (e) => {
+    if (helping) {
+      e.stopPropagation(); // the boat is not steered from here
+      if (e.code === 'Escape') closeHelp();
+      return;
+    }
     if (card < 0 || blocked()) return;
     if (e.target.closest?.('.fill')) return; // so do the fields of the kursretteskema (js/lesson-schema.js)
     if (e.target.classList?.contains('horn-btn')) return; // it handles its own keys (js/signals.js)
     e.stopPropagation();
     if (e.repeat && (e.code === 'Enter' || e.code === 'Space')) e.preventDefault(); // a key held down from steering
   }, true);
-  onLangChange(() => { if (card >= 0) newFill(); render(); });
+  onLangChange(() => { toolsOn = null; if (card >= 0) newFill(); render(); });
 
   const arrow = goalEl.querySelector('.lesson-arrow');
   const distEl = goalEl.querySelector('.lesson-dist');
@@ -635,6 +687,8 @@ export function createLesson({ lesson: first, picture, shipView, shipName, onStu
     turnSky,
     get skyFree() { return skyFree; },
     get paused() { return card >= 0; },
+    /** The student is looking something up on the way: the game stands still. */
+    get helping() { return helping; },
     get state() { return { id: lesson.id, step, steps: steps.length, card, finished }; },
     /**
      * What to mark on the chart: the target, and for a chartOnly step also while the last card before it is

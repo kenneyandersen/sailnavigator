@@ -37,6 +37,12 @@ export function createNumberCard({ value, tol = 0.001, unit = '', decimals = 0 }
       el.classList.add('wrong');
       return traps.find(([n]) => near(given, n, tol))?.[1] || t('number.wrong');
     },
+    /** Puts in a result from the calculator. */
+    fill(text) {
+      if (card.solved) return;
+      input.value = text;
+      el.classList.remove('wrong');
+    },
     /** Shows the answer. */
     reveal() {
       input.value = formatNumber(value, decimals);

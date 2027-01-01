@@ -950,3 +950,106 @@ body.only-legs :is(#btn-plot, #btn-tool-obs, #btn-clear-plots, #btn-tool-clear) 
   body:not(.in-lesson) .schema { top: calc(var(--gutter) + env(safe-area-inset-top) + 44px); right: auto; left: calc(var(--gutter) + var(--compass) + 28px + env(safe-area-inset-left)); font-size: calc(11px * var(--ts)); }
   .schema td:first-child { display: none; }
 }
+
+/* ---------- Sums in the lessons: a large card with the tools beside it, and the same tools in a window on the way ---------- */
+.lesson-tools:empty { display: none; }
+.in-lesson .lesson-card.work {
+  position: fixed; inset: 0; margin: auto; transform: none; width: min(1000px, calc(100vw - 2 * var(--gutter))); max-width: none;
+  height: fit-content; max-height: calc(100dvh - 2 * var(--gutter)); box-shadow: 0 0 0 200vmax rgba(6, 12, 20, 0.6);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); column-gap: 24px; row-gap: 0;
+  grid-template-areas: 'title tools' 'text tools' 'pics tools' 'options tools' 'reply tools' 'buttons tools' '. tools'; grid-template-rows: auto auto auto auto auto auto 1fr;
+}
+.work .lesson-body { display: contents; }
+.work .lesson-title { grid-area: title; }
+.work .lesson-text { grid-area: text; }
+.work .lesson-pics, .work .lesson-pics:has(figure:nth-child(3)) { grid-area: pics; display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0; }
+.work .lesson-pics:empty { display: none; }
+.work .lesson-pics canvas, .work .lesson-pics:has(figure + figure) canvas { width: 130px; height: 147px; }
+.work .lesson-options { grid-area: options; }
+.work .lesson-reply { grid-area: reply; }
+.work .lesson-buttons { grid-area: buttons; z-index: 1; }
+.work .lesson-tools { grid-area: tools; }
+.work .fill:not(.number) { font-size: calc(17px * var(--ts)); }
+.work .fill:not(.number) td { height: 42px; }
+@media (min-width: 701px) { .work .lesson-buttons { justify-content: flex-start; margin-bottom: 0; } }
+.fill td.sum { color: #ffe08a; font-weight: 600; font-size: calc(14px * var(--ts)); }
+
+.tools { display: grid; gap: 8px; }
+.tool { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--panel-border); border-radius: 10px; padding: 0 12px; }
+.tool summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 700; font-size: calc(15px * var(--ts)); list-style: none; }
+.tool summary::-webkit-details-marker { display: none; }
+.tool summary::after { content: '▸'; color: var(--muted); }
+.tool[open] summary::after { content: '▾'; }
+.tool summary:focus-visible, .tool button:focus-visible { outline: 2px solid #8fc7e8; outline-offset: 2px; border-radius: 6px; }
+.tool > :last-child:not(summary) { margin-bottom: 12px; }
+.tool p { margin: 0 0 8px; font-size: calc(15px * var(--ts)); line-height: 1.4; }
+.tool .tool-note { margin-top: 8px; color: var(--muted); font-size: calc(13px * var(--ts)); }
+.dev-table { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-variant-numeric: tabular-nums; font-size: calc(13px * var(--ts)); }
+.dev-table table, .sign-table { width: 100%; border-collapse: collapse; }
+.dev-table table { align-self: start; background: #f3eedf; color: #16202b; border-radius: 6px; overflow: hidden; }
+.dev-table th { background: #1f3b57; color: #fff; font-size: calc(11px * var(--ts)); padding: 4px 1px; }
+.dev-table td { text-align: center; padding: 1px 2px; line-height: 1.35; cursor: pointer; white-space: nowrap; }
+.dev-table td:nth-child(2) { font-weight: 700; }
+.dev-table tbody tr:nth-child(even) { background: #e4dcc6; }
+.dev-table tbody tr.marked { background: #ffd24a; }
+.sign-table { font-size: calc(15px * var(--ts)); }
+.sign-table th, .sign-table td { padding: 5px 4px; text-align: center; }
+.sign-table td:first-child { text-align: left; white-space: nowrap; font-size: calc(14px * var(--ts)); }
+.sign-table .plus, .sign-table .minus { font-weight: 700; font-size: calc(20px * var(--ts)); line-height: 1; }
+.sign-table .plus { color: #7ee2a8; }
+.sign-table .minus { color: #ffb4a8; }
+.sign-table tr.now { background: rgba(79, 155, 198, 0.3); }
+.ftd { display: flex; align-items: center; gap: 16px; }
+.ftd-triangle { flex: none; width: 132px; height: 112px; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 3px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.ftd-triangle button { font: inherit; font-size: calc(22px * var(--ts)); font-weight: 700; color: #fff; background: #2b6ea0; border: 0; padding: 0; cursor: pointer; }
+.ftd-triangle .ftd-0 { grid-column: 1 / -1; padding-top: 14px; }
+.ftd-triangle .ftd-1 { padding-left: 14px; }
+.ftd-triangle .ftd-2 { padding-right: 14px; }
+.ftd-triangle button[aria-pressed="true"] { background: #b8860b; }
+.ftd-list { list-style: none; margin: 0; padding: 0; flex: 1; }
+.ftd-list li { padding: 3px 8px; border-radius: 6px; }
+.ftd-list li.on { background: #b8860b; }
+.ftd-list b { display: block; font-size: calc(17px * var(--ts)); white-space: nowrap; }
+.ftd-list span { font-size: calc(12px * var(--ts)); color: #c8d4de; }
+.calc { display: grid; gap: 8px; }
+.calc-row { display: flex; align-items: center; gap: 8px; }
+.calc input { flex: 1; min-width: 0; min-height: 40px; padding: 4px 10px; font: inherit; font-size: max(16px, calc(17px * var(--ts))); color: #fff; background: rgba(255, 255, 255, 0.12); border: 1px solid #6f8598; border-radius: 6px; }
+.calc output { min-width: 5em; font-weight: 700; font-size: calc(17px * var(--ts)); font-variant-numeric: tabular-nums; }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.calc-keys button { min-height: 40px; font: inherit; font-size: calc(17px * var(--ts)); color: #fff; background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+.calc-keys .op { background: rgba(79, 155, 198, 0.35); }
+.calc .btn { min-height: 40px; font-size: calc(15px * var(--ts)); }
+.calc .btn:disabled { opacity: 0.45; cursor: default; }
+.mine-list { list-style: none; margin: 0; padding: 0; font-size: calc(15px * var(--ts)); }
+.mine-list li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.mine-list b { white-space: nowrap; color: #7ee2a8; }
+
+.dialog.lesson-help { --pad: 18px; max-width: 760px; max-height: calc(100dvh - 2 * var(--gutter)); overflow-y: auto; background: rgb(14, 20, 28); padding-bottom: 18px; }
+@media (min-width: 701px) { .lesson-help .tools { columns: 2; column-gap: 10px; display: block; } .lesson-help .tool { break-inside: avoid; margin-bottom: 10px; } }
+.chart-tools .menu-icon { display: inline-flex; }
+.chart-tools .menu-icon .icon { width: 16px; height: 16px; }
+
+@media (max-width: 700px) {
+  .in-lesson .lesson-card.work {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: auto;
+    grid-template-areas: 'title' 'text' 'pics' 'options' 'reply' 'tools' 'buttons'; max-height: calc(100dvh - 12px); width: calc(100vw - 12px);
+  }
+  .work .lesson-tools { margin-top: 12px; }
+  .work .lesson-pics { justify-content: center; }
+}
+@media (max-height: 500px) { .in-lesson .lesson-card.work { max-height: calc(100dvh - 12px); } .work .fill:not(.number) td { height: 34px; } }
+@media (max-width: 380px) { .tool { padding: 0 8px; } .dev-table { font-size: calc(12px * var(--ts)); gap: 5px; } .fill td.sum { font-size: calc(12px * var(--ts)); } }
+@media (max-width: 700px) { .work .lesson-buttons, .lesson-help .lesson-buttons { margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); } }
+/* The schema has to fit across a phone, also with large text. */
+@media (max-width: 700px) {
+  .work .fill:not(.number) { font-size: min(calc(17px * var(--ts)), 4.1vw); }
+  .work .fill:not(.number) td { padding: 1px 2px; }
+  .work .fill:not(.number) tr:not(.course) td:first-child { padding-left: 8px; }
+  .work .fill:not(.number) td:nth-child(2) { font-size: min(calc(11px * var(--ts)), 2.7vw); }
+  .work .fill:not(.number) td.sum { font-size: min(calc(14px * var(--ts)), 3.3vw); }
+  .work .fill:not(.number) input { width: 2.8em; padding: 2px; font-size: 16px; }
+  .work .fill-side { min-width: 34px; margin-left: 4px; padding: 0 3px; }
+}
+/* A long reading (clock and log) goes on a line of its own beside the help button. */
+@media (max-width: 600px) and (min-height: 501px) { .in-lesson .lesson-goal { flex-wrap: wrap; } .in-lesson .lesson-goal-text { flex: 1 1 8.5em; } .lesson-goal .watch-btn { margin-left: auto; } }
+@media (max-width: 600px) and (min-height: 501px) { .lesson-goal .watch-btn:not(.hidden) ~ .watch-btn { margin-left: 0; } }

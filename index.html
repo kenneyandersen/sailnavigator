@@ -163,6 +163,7 @@
       <span class="lesson-goal-text"></span>
       <span class="lesson-way"><span class="lesson-arrow" aria-hidden="true">↑</span><span class="lesson-dist"></span></span>
       <button id="btn-watch" class="icon-btn watch-btn" type="button" aria-pressed="false" data-i18n-title="lesson.watch"><span class="menu-icon" data-icon="seeBottom"></span></button>
+      <button id="btn-lesson-help" class="icon-btn watch-btn hidden" type="button" data-i18n-title="tools.button"><span class="menu-icon" data-icon="calc"></span></button>
       <span class="lesson-study hidden">
         <button id="btn-study-light" class="btn" type="button"></button>
         <button id="btn-study-done" class="btn primary" type="button" data-i18n="lesson.studyDone">Videre</button>
@@ -175,6 +176,7 @@
     </div>
     <section id="lesson-card" class="panel lesson-card hidden" tabindex="-1" role="dialog" aria-labelledby="lesson-title">
       <div class="lesson-pics"></div>
+      <div class="lesson-tools"></div>
       <div class="lesson-body">
         <h2 class="lesson-title" id="lesson-title"></h2>
         <div class="lesson-text"></div>
@@ -183,6 +185,14 @@
         <div class="lesson-buttons"></div>
       </div>
     </section>
+
+    <div id="lesson-help" class="overlay hidden">
+      <div class="dialog panel lesson-help" role="dialog" aria-labelledby="lesson-help-title">
+        <h2 id="lesson-help-title" data-i18n="tools.title">Regnehjælp</h2>
+        <div class="lesson-help-tools"></div>
+        <div class="lesson-buttons"><button class="btn primary" type="button" id="btn-lesson-help-close" data-i18n="tools.back">Luk hjælpen</button></div>
+      </div>
+    </div>
 
     <section id="task" class="panel task hidden">
       <button class="task-toggle" type="button"><span class="task-title"></span></button>
@@ -274,6 +284,7 @@
         <button id="btn-leg" class="btn tool" type="button"><span class="sym sym-dr"></span><span data-i18n="leg.button">Afsæt bestik</span></button>
         <button id="btn-flow" class="btn tool" type="button" aria-pressed="true"><span class="sym sym-flow">➜</span><span data-i18n="currentToggle">Strøm</span></button>
         <button id="btn-flow-wind" class="btn tool" type="button" aria-pressed="true"><span class="sym sym-wind">➜</span><span data-i18n="windToggle">Vind</span></button>
+        <button id="btn-chart-help" class="btn tool hidden" type="button"><span class="menu-icon" data-icon="calc"></span><span data-i18n="tools.button">Regnehjælp</span></button>
         <div class="tools-row">
           <button id="btn-tool-undo" class="btn" type="button" data-i18n="undo">Fortryd</button>
           <button id="btn-clear-plots" class="btn" type="button" data-i18n="clearPlots">Ryd linjer</button>

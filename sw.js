@@ -5,12 +5,12 @@
 // scripts and styles. So every request here asks the server ('no-cache'; unchanged files are not sent again).
 // Bump CACHE when the list of files changes.
 
-const CACHE = 'sailnavigator-v32';
+const CACHE = 'sailnavigator-v33';
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './icons/icon-192.png', './icons/icon-512.png',
-  './js/main.js', './js/config.js', './js/world-data.js', './js/lesson-world.js', './js/lesson-coast.js', './js/lesson-horizon.js', './js/lesson-number.js', './js/lesson-schema.js', './js/lesson-ships.js', './js/lesson-icons.js', './js/binoculars.js', './js/lessons.js', './js/lesson.js', './js/mark-picture.js', './js/light-picture.js', './js/weather.js', './js/weathermap.js', './js/toolbar.js', './js/mainmenu.js', './js/debug.js', './js/current.js', './js/harbour.js', './js/waves.js', './js/clouds.js', './js/tasks.js', './js/i18n.js',
+  './js/main.js', './js/config.js', './js/world-data.js', './js/lesson-world.js', './js/lesson-coast.js', './js/lesson-horizon.js', './js/lesson-number.js', './js/lesson-schema.js', './js/lesson-tools.js', './js/lesson-ships.js', './js/lesson-icons.js', './js/binoculars.js', './js/lessons.js', './js/lesson.js', './js/mark-picture.js', './js/light-picture.js', './js/weather.js', './js/weathermap.js', './js/toolbar.js', './js/mainmenu.js', './js/debug.js', './js/current.js', './js/harbour.js', './js/waves.js', './js/clouds.js', './js/tasks.js', './js/i18n.js',
   './js/noise.js', './js/terrain.js', './js/boat.js', './js/marks.js', './js/meetings.js', './js/signals.js', './js/nav.js', './js/lights.js',
   './js/traffic.js', './js/colregs.js', './js/bridge.js', './js/scene.js', './js/scenery.js', './js/night.js',
   './js/sound.js', './js/hud.js', './js/input.js', './js/chart.js', './js/chart-ui.js', './js/info.js',

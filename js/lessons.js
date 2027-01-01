@@ -13,6 +13,9 @@
 //   start: { x, z, heading }   where the boat starts. The parts of a lesson hang together: when one is
 //                              done, a yellow marker stands here, and the next part begins when the boat
 //                              reaches it. So put it near the end of the part before.
+//   help: ['dev', 'signs']     what the help button by the goal and on the chart shows, besides the schema filled in, the numbers
+//                              worked out and the last card: 'dev' (the deviation table), 'signs' (add or subtract), 'sides' (the
+//                              same with BB and SB), 'ftd' (formulas for fart, tid and distance), 'calc' (calculator)
 //   maxKn: 10                  the boat does no more than this, and there is no turbo
 //   steps: the lesson, one step after the other:
 //     at: { x, z, r }          the step begins when the boat gets here (none: at once)
@@ -111,6 +114,8 @@
 //     drawings: ['lines:transit']   stedlinjer: also 'lines:bearing', 'lines:distance', 'lines:cross,84' (two bearings with
 //                              that angle), 'lines:three'; 'kiming-table'; and 'routes:channel', 'routes:tss', 'routes:cross', 'routes:join'; 'ftd'; 'leg:one', 'leg:two', 'leg:current'
 //     In the texts {pmv} and {prv} are the student's last bearing, and {off} the metres from the boat to the place marked
+//     work: ['dev', 'signs']   a sum: the card is large, with these tools beside it (the same as in help). Cards with ask get
+//                              them by themselves, and then a 'dev-table:' drawing is left out, as the whole table is there
 //     answer: 0                a question: da/en also has options: [...] (answer = the right one,
 //                              counted from 0) and why: [...] (the reply to each option)
 
@@ -3499,6 +3504,7 @@ export const LESSONS = [
     lesson: 'kompas-nord',
     part: 1,
     show: ['compass', 'minimap'],
+    help: ['signs'],
     compass: 'mv', // no deviation yet
     start: { x: 420, z: 1700, heading: 60 },
     da: { title: 'Misvisning', text: 'Kompasset og søkortet har ikke samme nord' },
@@ -3589,6 +3595,7 @@ export const LESSONS = [
             ] },
           },
           {
+            work: ['signs'],
             answer: 2,
             da: { title: 'Fra kompas til søkort', text: ['Kompasset viser 180°. Misvisningen er 4° Ø. Hvad er kursen i søkortet?'],
               options: ['176°', '180°', '184°'],
@@ -3598,6 +3605,7 @@ export const LESSONS = [
               why: ['No. You are going from compass to chart, so E is added. Try again.', 'No. The compass and the chart do not have the same north. Try again.', 'Correct. From compass to chart, E is added: 180° + 4° = 184°.'] },
           },
           {
+            work: ['signs'],
             answer: 0,
             da: { title: 'Og med vestlig misvisning', text: ['Et andet sted i verden er misvisningen 3° V. Du vil sejle 200° i søkortet. Hvad skal kompasset vise?'],
               options: ['203°', '197°', '200°'],
@@ -3610,10 +3618,12 @@ export const LESSONS = [
             da: { title: 'Nu uden hjælp', text: [
               'Du skal sejle 135° i søkortet. Misvisningen er stadig 4° Ø.',
               'Regn ud, hvad kompasset skal vise, før du sejler. Styr så den kurs.',
+              'Er du i tvivl om, hvad der lægges til og trækkes fra, så tryk på knappen med lommeregneren. Den står ved opgaven, mens du sejler.',
             ] },
             en: { title: 'Now without help', text: [
               'You are to sail 135° on the chart. The variation is still 4° E.',
               'Work out what the compass should show before you sail. Then steer that course.',
+              'If you are not sure what to add and what to subtract, press the button with the calculator. It is by the task while you sail.',
             ] },
           },
         ],
@@ -3648,6 +3658,7 @@ export const LESSONS = [
     lesson: 'kompas-nord',
     part: 2,
     show: ['compass', 'minimap'],
+    help: ['dev', 'signs'],
     start: { x: 760, z: 1800, heading: 60 },
     da: { title: 'Deviation', text: 'Båden forstyrrer sit eget kompas' },
     en: { title: 'Deviation', text: 'The boat disturbs its own compass' },
@@ -3727,6 +3738,7 @@ export const LESSONS = [
             ] },
           },
           {
+            work: ['dev', 'signs'],
             drawings: ['dev-table:200'],
             answer: 1,
             da: { title: 'Fra kompas til søkort', text: ['Kompasset viser 230°. Hvad er den misvisende kurs? Fortegnene er de samme som ved misvisning.'],
@@ -3737,6 +3749,7 @@ export const LESSONS = [
               why: ['No. From compass to chart, E is added. Try again.', 'Correct. The deviation is 5° E, and 230° + 5° = 235°. It is also in the table under Kurs mv.', 'No. Find 230° under Kurs dv and correct with the deviation. Try again.'] },
           },
           {
+            work: ['dev', 'signs'],
             drawings: ['dev-table:120'],
             answer: 0,
             da: { title: 'Hele vejen fra søkort til kompas', text: ['Du vil sejle 154° i søkortet. Misvisningen er 4° Ø. Ret først for misvisningen, slå så op under Kurs mv, og ret for deviationen. Hvad skal kompasset vise?'],
@@ -3747,14 +3760,14 @@ export const LESSONS = [
               why: ['Correct. 154° − 4° = 150° magnetic. The nearest line is 152° with 2° E, and 150° − 2° = 148°.', 'No. That is the magnetic course. The deviation is still missing. Try again.', 'No. The deviation is E, so it is subtracted. Try again.'] },
           },
           {
-            drawings: ['dev-table:200'],
-            da: { title: 'Nu uden hjælp', text: [
-              'Du skal sejle 234° i søkortet. Misvisningen er 4° Ø, og her er deviationstabellen.',
-              'Regn ud, hvad kompasset skal vise, før du lukker kortet. Styr så den kurs.',
+            work: ['dev', 'signs'],
+            da: { title: 'Nu regner du selv', text: [
+              'Du skal sejle 234° i søkortet. Misvisningen er 4° Ø. Hvad skal kompasset vise?',
+              'Regn det ud, og styr så den kurs. Tabellen har du også på turen: tryk på knappen med lommeregneren ved opgaven.',
             ] },
-            en: { title: 'Now without help', text: [
-              'You are to sail 234° on the chart. The variation is 4° E, and here is the deviation table.',
-              'Work out what the compass should show before you close this card. Then steer that course.',
+            en: { title: 'Now you work it out', text: [
+              'You are to sail 234° on the chart. The variation is 4° E. What should the compass show?',
+              'Work it out and then steer that course. You have the table on the way too: press the button with the calculator by the task.',
             ] },
           },
         ],
@@ -3789,6 +3802,7 @@ export const LESSONS = [
     lesson: 'kompas-nord',
     part: 3,
     show: ['compass', 'minimap'],
+    help: ['dev', 'signs'],
     start: { x: 1060, z: 1760, heading: 45 },
     da: { title: 'Deviationskontrol', text: 'Find deviationen med to båker overet' },
     en: { title: 'Checking the deviation', text: 'Find the deviation with two beacons in line' },
@@ -3817,6 +3831,7 @@ export const LESSONS = [
         en: { goal: 'Sail to the green column. The beacons stand on the coast to the north' },
         cards: [
           {
+            work: ['signs'],
             marks: ['leadingPair'],
             look: 'kontrol-nord-1-front',
             answer: 0,
@@ -3836,6 +3851,7 @@ export const LESSONS = [
         cards: [
           {
             answer: 1,
+            work: ['signs'],
             da: { title: 'Regn deviationen ud', text: ['Båkerne er overet, og kompasset viser ca. 358°. Den misvisende kurs er 356°. Hvad er deviationen?'],
               options: ['2° Ø', '2° V', '4° Ø'],
               why: ['Nej. Kompasset viser for meget, og så er deviationen vestlig. Prøv igen.', 'Rigtigt. Der skal trækkes 2° fra 358° for at få 356°, så deviationen er 2° V.', 'Nej. Det er misvisningen. Sammenlign 358° med 356°, og prøv igen.'] },
@@ -3865,6 +3881,7 @@ export const LESSONS = [
         en: { goal: 'Sail to the next green column' },
         cards: [
           {
+            work: ['signs'],
             look: 'kontrol-syd-1-front',
             answer: 2,
             da: { title: 'Det næste par', text: ['To båker står på øen mod sydvest. I søkortet er retningen mod dem 220°. Hvad er den misvisende kurs?'],
@@ -3883,6 +3900,7 @@ export const LESSONS = [
         cards: [
           {
             answer: 0,
+            work: ['signs'],
             da: { title: 'Regn deviationen ud', text: ['Kompasset viser ca. 211°, og den misvisende kurs er 216°. Hvad er deviationen?'],
               options: ['5° Ø', '5° V', '9° Ø'],
               why: ['Rigtigt. Kompasset viser 5° for lidt, så deviationen er 5° Ø.', 'Nej. Kompasset viser for lidt, og så er deviationen østlig. Prøv igen.', 'Nej. Det er misvisning og deviation tilsammen. Sammenlign med den misvisende kurs, og prøv igen.'] },
@@ -4730,6 +4748,7 @@ export const LESSONS = [
     lesson: 'kursretteskema',
     part: 1,
     show: ['compass', 'minimap'],
+    help: ['dev', 'signs'],
     start: { x: 0, z: 1900, heading: 0 },
     da: { title: 'Fra søkort til kompas', text: 'Hvad skal du styre for at følge kursen i søkortet?' },
     en: { title: 'From chart to compass', text: 'What must you steer to follow the course on the chart?' },
@@ -4851,6 +4870,7 @@ export const LESSONS = [
     lesson: 'kursretteskema',
     part: 2,
     show: ['compass', 'minimap'],
+    help: ['dev', 'signs'],
     start: { x: -150, z: 2000, heading: 180 },
     da: { title: 'Fra kompas til søkort', text: 'Hvor fører kompaskursen dig hen?' },
     en: { title: 'From compass to chart', text: 'Where does the compass course take you?' },
@@ -4971,6 +4991,7 @@ export const LESSONS = [
     lesson: 'kursretteskema',
     part: 3,
     show: ['compass', 'minimap'],
+    help: ['sides', 'dev'],
     maxKn: 10,
     start: { x: -400, z: 2000, heading: 90 },
     da: { title: 'Strøm og afdrift', text: 'Båden sejler ikke altid derhen, hvor stævnen peger' },
@@ -5098,6 +5119,7 @@ export const LESSONS = [
             ] },
           },
           {
+            work: ['sides'],
             drawings: ['drift:180,,270'],
             answer: 1,
             da: { title: 'Vind fra vest', text: ['Du vil sejle mod syd, og vinden er fra vest. Fra søkort til kompas: skal afdriften lægges til eller trækkes fra?'],
@@ -5139,6 +5161,7 @@ export const LESSONS = [
     lesson: 'kursretteskema',
     part: 4,
     show: ['compass', 'minimap'],
+    help: ['dev', 'sides'],
     maxKn: 10,
     start: { x: 330, z: 1950, heading: 90 },
     da: { title: 'Hele skemaet', text: 'Sejl til to søjler, du ikke kan se, med strøm og vind' },
@@ -5334,6 +5357,7 @@ export const LESSONS = [
     lesson: 'pejling',
     part: 2,
     show: ['compass', 'minimap', 'sight', 'chartTools'],
+    help: ['signs'],
     start: { x: -160, z: -170, heading: 60 },
     da: { title: 'Tag en pejling', text: 'Pejl, ret for misvisning, og tegn linjen i søkortet' },
     en: { title: 'Take a bearing', text: 'Take it, correct for variation and draw the line on the chart' },
@@ -5354,6 +5378,7 @@ export const LESSONS = [
             ] },
           },
           {
+            work: ['signs'],
             answer: 0,
             da: { title: 'Fra Pejl.mv til Pejl.rv', text: [
               'Fra kompas til søkort lægger du øst til og trækker vest fra. Misvisningen er 4° Ø.',
@@ -5450,6 +5475,7 @@ export const LESSONS = [
     lesson: 'pejling',
     part: 3,
     show: ['compass', 'minimap', 'sight', 'chartTools'],
+    help: ['signs'],
     start: { x: 230, z: -300, heading: 20 },
     da: { title: 'Krydspejling', text: 'To pejlinger giver et observeret sted' },
     en: { title: 'Cross bearings', text: 'Two bearings give an observed position' },
@@ -5628,6 +5654,7 @@ export const LESSONS = [
           },
           {
             answer: 0,
+            drawings: ['kiming-table'],
             da: { title: 'Lysvidden', text: ['I søkortet står "Fl.5s 17m 8M". Lysvidden er altså 8 sm. Din øjenhøjde er 2 m. Hvornår ser du fyret første gang en klar nat?'],
               options: ['Ved 8 sm', 'Ved 11,5 sm', 'Ved 19,5 sm'],
               why: ['Rigtigt. Fyret er over kimingen fra 11,5 sm, men lyset rækker kun 8 sm. Så her kan kimingen ikke bruges.', 'Nej. Så langt rækker lyset ikke. Prøv igen.', 'Nej. Lysvidden skal ikke lægges til. Prøv igen.'] },
@@ -5678,6 +5705,7 @@ export const LESSONS = [
     lesson: 'pejling',
     part: 5,
     show: ['compass', 'minimap', 'sight', 'chartTools'],
+    help: ['signs'],
     start: { x: -120, z: -160, heading: 300 },
     da: { title: 'Find dig selv', text: 'Tågen letter. Hvor er du?' },
     en: { title: 'Find yourself', text: 'The fog lifts. Where are you?' },
@@ -6180,6 +6208,7 @@ export const LESSONS = [
     lesson: 'bestik',
     part: 1,
     show: ['compass', 'minimap'],
+    help: ['ftd', 'calc'],
     start: { x: -720, z: -250, heading: 90 },
     maxKn: 12,
     da: { title: 'Fart, tid og distance', text: 'Regn med knob, minutter og sømil.' },
@@ -6219,6 +6248,7 @@ export const LESSONS = [
               traps: [[2.12, 'The minutes must be divided by 60: 12 minutes is not 0.12 hours.']] },
           },
           {
+            work: ['ftd', 'calc'],
             answer: 2,
             da: { title: 'Hvornår er du fremme?', text: ['Klokken er 16.20. Du har 10 sømil igen og sejler 5 knob. Hvornår er du fremme?'],
               options: ['16.50', '17.20', '18.20'],
@@ -6269,6 +6299,7 @@ export const LESSONS = [
     lesson: 'bestik',
     part: 2,
     show: ['compass', 'minimap', 'chartTools', 'legs'],
+    help: ['ftd', 'calc', 'dev', 'signs'],
     start: { x: -300, z: -250, heading: 90 },
     maxKn: 12,
     da: { title: 'Gisset sted', text: 'Find dit sted med kompas, ur og fart.' },
@@ -6375,6 +6406,7 @@ export const LESSONS = [
     lesson: 'bestik',
     part: 3,
     show: ['compass', 'minimap', 'chartTools', 'legs'],
+    help: ['ftd', 'calc', 'dev', 'signs'],
     start: { x: 330, z: -250, heading: 270 },
     maxKn: 12,
     da: { title: 'Bestik med strøm', text: 'Sejlet og beholden fart er ikke det samme.' },
@@ -6480,6 +6512,7 @@ export const LESSONS = [
     lesson: 'bestik',
     part: 4,
     show: ['compass', 'minimap', 'chartTools', 'legs'],
+    help: ['ftd', 'calc', 'dev', 'signs'],
     start: { x: -200, z: -420, heading: 100 },
     maxKn: 12,
     da: { title: 'Bestik i tåge', text: 'To kurser efter ur og kompas.' },

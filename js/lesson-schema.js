@@ -57,6 +57,23 @@ export function createSchemaCard(def) {
     cell.write = write;
     return cell;
   });
+  // Each course says how it is found from the lines above it, with the student's own numbers: "270° − 4° =".
+  const courseAt = (i) => (cells[i].input ? (cells[i].input.value === '' ? null : Number(cells[i].input.value)) : rows[i].value);
+  const showSums = () => cells.forEach((c, i) => {
+    if (!c.asked || c.row.kind !== 'course') return;
+    const [from, step] = [courseAt(i - 2), cells[i - 1]];
+    const n = step.input ? (step.input.value === '' ? null : Number(step.input.value)) : Math.abs(step.row.value);
+    const side = step.input ? step.side : Math.sign(step.row.value);
+    const ready = from !== null && n !== null && (side || n === 0);
+    const plus = (step.row.kind === 'side') === down ? side > 0 : side < 0;
+    const rule = c.tr.children[1];
+    c.note ??= rule.textContent;
+    rule.textContent = ready ? `${pad(from)}° ${plus ? '+' : '−'} ${n}° =` : c.note;
+    rule.classList.toggle('sum', ready);
+  });
+  el.addEventListener('input', showSums);
+  el.addEventListener('click', showSums);
+  showSums();
   // Enter goes to the next field, and presses "Tjek" from the last one.
   const inputs = cells.filter((c) => c.input).map((c) => c.input);
   inputs.forEach((input, i) => input.addEventListener('keydown', (e) => {

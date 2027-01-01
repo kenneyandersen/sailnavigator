@@ -1463,7 +1463,7 @@ function frame() {
 function step(realDt, draw) {
   // Paused behind the main menu: the sea still moves, but boats and clock stand still.
   const inMenu = !!mainMenu?.isOpen;
-  const paused = inMenu || !menuEl.classList.contains('hidden') || !!lesson?.paused; // the menu (☰), or a lesson explains something
+  const paused = inMenu || !menuEl.classList.contains('hidden') || !!lesson?.paused || !!lesson?.helping; // the menu (☰), or a lesson explains something
   const dt = paused ? 0 : realDt;
   const now = gameNow();
   elapsed += realDt;
