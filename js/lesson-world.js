@@ -17,7 +17,24 @@ export const LESSON_WORLD = {
 export const LESSON_FEATURES = {
   start: { x: 0, z: 490, heading: 0 },
   geo: { lat: 56 + 10 / 60, lon: 11 + 30 / 60 },
-  viewpoints: [],
+  // Places to start from when the map is sailed freely (js/maps.js).
+  viewpoints: [
+    { id: 'solrenden', label: 'goto.solrenden', x: 0, z: 490, heading: 0 },
+    { id: 'vestloebet', label: 'goto.vestloebet', x: -330, z: 600, heading: 310 },
+    { id: 'kardinaler', label: 'goto.kardinaler', x: -740, z: -345, heading: 270 },
+    { id: 'baakeloeb', label: 'goto.baakeloeb', x: 220, z: 1110, heading: 63 },
+    { id: 'vinkelfyr', label: 'goto.vinkelfyr', x: 300, z: 1393, heading: 61 },
+    { id: 'skydeomraade', label: 'goto.skydeomraade', x: 480, z: -120, heading: 0 },
+    { id: 'vrag', label: 'goto.vrag', x: -60, z: 1260, heading: 320 },
+    { id: 'kompasbaaker', label: 'goto.kompasbaaker', x: 1120, z: 1640, heading: 0 },
+  ],
+  // Other vessels, for free sailing only (the lessons have their own in js/lesson-ships.js).
+  traffic: [
+    { id: 'klara', name: 'Klara', type: 'coaster', speedKn: 8, points: [[-900, 1750], [300, 1750], [600, 1850], [550, 2050], [300, 2120], [-900, 2120], [-1000, 1950]] },
+    { id: 'viben', name: 'Viben', type: 'motorboat', speedKn: 9, points: [[100, 560], [260, 620], [200, 740], [-150, 740], [-250, 620], [-80, 560]] },
+    { id: 'maagen', name: 'Mågen', type: 'sailboat', speedKn: 4, points: [[-300, 820], [-800, 820], [-850, 950], [-300, 980]] },
+    { id: 'lise', name: 'Lise', type: 'netter', speedKn: 2, points: [[-350, 1330], [-150, 1350], [-180, 1470], [-330, 1450]] },
+  ],
 
   // Part 1 (rød og grøn): a straight channel from the sea in to a small harbour.
   channels: [

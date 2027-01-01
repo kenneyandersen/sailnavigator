@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { WORLD, BOATS } from './config.js';
-import { WORLD_FEATURES } from './world-data.js';
+import { BOATS } from './config.js';
+import { MAPS } from './maps.js';
 import { generateTerrain, findStart } from './terrain.js';
 import { tssAt, tssRemark } from './marks.js';
 import { placeMarks, placeLandmarks, placeBeacons, placeSectorLights, updateAreas, updateWrongSide, nearest, activeLeadingLine, leadingStatus } from './marks.js';
@@ -43,8 +43,11 @@ const lessonCode = params.get('lesson')
   : null;
 let lessonData = lessonCode?.findLesson(params.get('lesson')) || null;
 const onCoast = lessonData && lessonCode.LESSON_TITLES[lessonData.lesson].map === 'coast'; // the second lesson map
-const world = onCoast ? lessonCode.COAST_WORLD : lessonData ? lessonCode.LESSON_WORLD : WORLD;
-const seed = (!lessonData && Number.parseInt(params.get('seed'), 10)) || world.seed;
+// ?map=<id>: free sailing on another map than the main one (js/maps.js).
+const mapId = !lessonData && Object.hasOwn(MAPS, params.get('map') || '') ? params.get('map') : 'main';
+const map = lessonData ? { world: onCoast ? lessonCode.COAST_WORLD : lessonCode.LESSON_WORLD, features: onCoast ? lessonCode.COAST_FEATURES : lessonCode.LESSON_FEATURES } : await MAPS[mapId]();
+const { world } = map;
+const seed = (!lessonData && mapId === 'main' && Number.parseInt(params.get('seed'), 10)) || world.seed;
 // It changes when the student sails on into the next part.
 // What a lesson shows on the screen ('compass', 'minimap' ...); everything outside a lesson.
 const shows = (id) => !lessonData || lessonData.show.includes(id);
@@ -64,7 +67,7 @@ function loadPage(q) {
 // The clock for remarks, signals etc. (ms): real time, plus what the diagnostics have skipped.
 let skippedMs = 0;
 const gameNow = () => performance.now() + skippedMs;
-const features = onCoast ? lessonCode.COAST_FEATURES : lessonData ? lessonCode.LESSON_FEATURES : seed === WORLD.seed ? WORLD_FEATURES : null;
+const features = seed === world.seed ? map.features : null;
 const terrain = generateTerrain({ ...world, seed, features });
 const marks = features ? placeMarks(terrain, features) : [];
 // Mole lights stand where js/harbour.js puts them (on the head of each mole), so they are not moved.
@@ -77,7 +80,7 @@ if (lessonData) traffic.show([lessonData.id]);
 const tss = features?.tss || [];
 const bridges = (features?.bridges || []).map(createBridge);
 // ?task=<id> opens an exercise from js/tasks.js; it sets the start and some settings for this visit.
-const task = features && !lessonData ? findTask(params.get('task')) : null;
+const task = features && !lessonData && mapId === 'main' ? findTask(params.get('task')) : null;
 // ?place=<id> starts free sailing at one of the viewpoints in js/world-data.js.
 const place = features?.viewpoints.find((v) => v.id === params.get('place')) || null;
 // ?start=x,z,heading overrides the start (used for links to exercises and for testing).
@@ -848,6 +851,7 @@ onLangChange(renderTask);
 // "Kopiér link": a link to this position and set-up, to send to students.
 document.getElementById('btn-copy-link').addEventListener('click', async () => {
   let q = new URLSearchParams();
+  if (mapId !== 'main') q.set('map', mapId);
   q.set('start', [Math.round(boat.x), Math.round(boat.z), Math.round(boat.heading)].join(','));
   const v = settings.variation;
   q.set('mv', `${Math.abs(v)}${v < 0 ? 'W' : 'E'}`);
@@ -1160,27 +1164,36 @@ const lesson = lessonData ? lessonCode.createLesson({
 // ---------- Main menu ----------
 // Opens at the start, unless the address asks for something particular (a task, a place, a view ...).
 // The game is paused while it is open.
-let lastPlace = place?.id || 'start';
+let lastPlace = place?.id || features?.viewpoints[0]?.id || 'start';
 let underWay = false; // a game has been started, so the menu offers "Fortsæt"
-// Its small chart shows the main map. In a lesson that map is not loaded, so it is made when needed.
-function mainMapChart() {
-  const main = generateTerrain({ ...WORLD, features: WORLD_FEATURES });
-  return { raster: buildChartRaster(main, 1.75), soundings: [], marks: [], landmarks: [], harbours: main.harbours, bridges: WORLD_FEATURES.bridges.map(createBridge), tss: WORLD_FEATURES.tss, areas: WORLD_FEATURES.areas };
+// Its small chart shows the map picked there. Only the one sailed on is loaded, so the others are made when needed.
+async function menuMap(id) {
+  const m = await MAPS[id]();
+  const { viewpoints: places, bridges: b = [], tss: schemes = [], areas: zones = [] } = m.features;
+  return {
+    places,
+    chart() {
+      if (!lessonData && id === mapId && features) return chartData;
+      const ground = generateTerrain({ ...m.world, features: m.features });
+      return { raster: buildChartRaster(ground, 1.75), soundings: [], marks: [], landmarks: [], harbours: ground.harbours, bridges: b.map(createBridge), tss: schemes, areas: zones };
+    },
+  };
 }
 const mainMenu = features ? createMainMenu({
   root: document.getElementById('mainmenu'),
-  places: WORLD_FEATURES.viewpoints,
+  maps: Object.keys(MAPS),
+  mapId: lessonData ? 'main' : mapId,
+  getMap: menuMap,
   tasks: TASKS,
   loadLessons: () => lessonCode || import('./lessons.js'),
-  getChartData: lessonData ? mainMapChart : () => chartData,
   isSolved: (id) => !!progress[id],
   getBoatKind: () => settings.boat,
   canContinue: () => underWay,
   onTask: (id) => loadPage(new URLSearchParams({ task: id, lang: getLang() })),
   onLesson: (id) => loadPage(new URLSearchParams({ lesson: id, lang: getLang() })),
-  onSail: (vp, boatKind) => {
+  onSail: (vp, boatKind, onMap) => {
     // Same boat and no task or special address: just move the boat. Otherwise load the page again.
-    if (!hasStartParams && boatKind === settings.boat) {
+    if (!hasStartParams && onMap === mapId && boatKind === settings.boat) {
       lastPlace = vp.id;
       teleport(vp);
       mainMenu.close();
@@ -1191,7 +1204,7 @@ const mainMenu = features ? createMainMenu({
       const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
       localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...saved, boat: boatKind }));
     } catch { /* storage unavailable */ }
-    loadPage(new URLSearchParams({ place: vp.id, boat: boatKind === 'sailboat' ? 'sail' : 'motor', lang: getLang() }));
+    loadPage(new URLSearchParams({ ...(onMap !== 'main' && { map: onMap }), place: vp.id, boat: boatKind === 'sailboat' ? 'sail' : 'motor', lang: getLang() }));
   },
   onOpen: () => {
     closeMenu();
@@ -1846,7 +1859,7 @@ else underWay = true;
 if (debugOn) {
   const { createDebug } = await import('./debug.js');
   debug = createDebug({
-    boat, traffic, terrain, marks, features, settings, sound, renderer, task,
+    boat, traffic, terrain, marks, features, mapId, settings, sound, renderer, task,
     input: input.state,
     wind: windNow,
     wx: () => wx,

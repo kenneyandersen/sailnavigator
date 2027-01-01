@@ -24,7 +24,39 @@ export const COAST_WORLD = {
 export const COAST_FEATURES = {
   start: { x: 0, z: -60, heading: 0 },
   geo: { lat: 55 + 20 / 60, lon: 11 + 10 / 60 },
-  viewpoints: [],
+  // Places to start from when the map is sailed freely (js/maps.js).
+  viewpoints: [
+    { id: 'bugten', label: 'goto.bugten', x: 0, z: -60, heading: 0 },
+    { id: 'oestersund', label: 'goto.oestersund', x: 330, z: 900, heading: 0 },
+    { id: 'vestersund', label: 'goto.vestersund', x: -330, z: 1060, heading: 0 },
+    { id: 'kyst-tss', label: 'goto.kystTss', x: 0, z: 1090, heading: 180 },
+    { id: 'nordpynt', label: 'goto.nordpynt', x: 430, z: -650, heading: 0 },
+    { id: 'overet', label: 'goto.overet', x: -150, z: -420, heading: 320 },
+    { id: 'oestmoellen', label: 'goto.oestmoellen', x: 700, z: -230, heading: 90 },
+  ],
+  // Other vessels, for free sailing only (the lessons have their own in js/lesson-ships.js). Same rules as in js/world-data.js.
+  // The water in the scheme is only 7 to 12 m deep, so the large ships are in ballast.
+  traffic: [
+    {
+      id: 'boreas', name: 'Boreas', type: 'cargo', size: { length: 100, beam: 16, draft: 4.5, airDraft: 28 }, speedKn: 9, tss: true,
+      points: [[-700, 1330], [1300, 1330], [1600, 1380], [1880, 1260], [1600, 1140], [1300, 1200], [-1300, 1200], [-1600, 1140], [-1880, 1270], [-1600, 1390], [-1300, 1330]],
+    },
+    {
+      id: 'ternen', name: 'Ternen', type: 'coaster', speedKn: 9, tss: true,
+      points: [[900, 1200], [-1300, 1200], [-1550, 1150], [-1780, 1270], [-1550, 1380], [-1300, 1330], [1300, 1330], [1550, 1380], [1780, 1260], [1550, 1150], [1300, 1200]],
+    },
+    {
+      id: 'saga', name: 'Saga', type: 'coaster', size: { length: 88, beam: 13.5, draft: 4.5, airDraft: 22 }, speedKn: 9, tss: true,
+      points: [[1290, 1330], [1700, 1400], [2050, 1260], [1700, 1120], [1300, 1200], [-1300, 1200], [-1700, 1120], [-2050, 1270], [-1700, 1410], [-1300, 1330]],
+    },
+    // In and out through Østersund on its starboard side, calling the bridge each time.
+    { id: 'klara', name: 'Klara', type: 'coaster', size: { length: 45, beam: 9, draft: 3, airDraft: 12 }, speedKn: 6,
+      points: [[380, -330], [200, -260], [250, 20], [316, 240], [316, 940], [250, 1060], [320, 1085], [342, 950], [342, 250], [360, 60], [460, -160]] },
+    { id: 'viben', name: 'Viben', type: 'motorboat', speedKn: 9, points: [[-310, 1000], [-312, 740], [-367, 560], [-327, 360], [-280, 190], [-200, 40], [-330, 20], [-318, 200], [-363, 360], [-403, 560], [-348, 740], [-350, 1000]] },
+    { id: 'maagen', name: 'Mågen', type: 'sailboat', speedKn: 4, points: [[-500, -350], [-100, -520], [250, -500], [150, -250], [-350, -150]] },
+    { id: 'lise', name: 'Lise', type: 'netter', speedKn: 2, points: [[-700, -200], [-600, -330], [-480, -220], [-590, -90]] },
+    { id: 'karen', name: 'Karen Marie', type: 'trawler', speedKn: 3, points: [[-1100, 1020], [-650, 1020], [-600, 1040], [-650, 1060], [-1100, 1060], [-1150, 1040]] },
+  ],
   chartSpan: { x: 0, z: -400, w: 2300, h: 1250 }, // what the chart opens with when there is work to do on it
   legSpan: { x: 180, z: -330, w: 1150, h: 800 }, // the same for bestik (Afsæt bestik), nearer
   chartCentre: { x: 0, z: -330 }, // the middle of the bay: what the chart shows while the student must find the boat

@@ -135,9 +135,10 @@ export function createDebug(game) {
 
   // ---------- Comments on the chart ----------
   // { id, shape: 'point' | 'circle' | 'line', x, z, r (circle), x2, z2 (line), text, at }
-  // Each belongs to a map: map: 'lesson' on the lesson map, none on the main map.
+  // Each belongs to a map: map: 'lesson' on the lesson maps, 'coast' or 'training' when they are sailed freely, none on the main map.
   let notes = [];
-  const here = (n) => (n.map === 'lesson') === !!game.lesson;
+  const mapNow = game.lesson ? 'lesson' : game.mapId === 'main' ? undefined : game.mapId;
+  const here = (n) => n.map === mapNow;
   try { notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch { /* ignore */ }
   function saveNotes() {
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch { /* storage unavailable */ }
@@ -152,7 +153,7 @@ export function createDebug(game) {
       : n.shape === 'line' ? `linje x=${n.x} z=${n.z} → x=${n.x2} z=${n.z2} (${Math.round(Math.hypot(n.x2 - n.x, n.z2 - n.z))} m)`
         : `x=${n.x} z=${n.z}`;
     const by = n.near.map((f) => `${f.name || ''} (${f.id}) ${f.distance} m`).join(', ');
-    return `${n.id}. ${n.text} [${n.map === 'lesson' ? 'lektionskort, ' : ''}${where}${by ? `; nær: ${by}` : ''}]`;
+    return `${n.id}. ${n.text} [${n.map ? `${n.map === 'lesson' ? 'lektionskort' : `kort: ${n.map}`}, ` : ''}${where}${by ? `; nær: ${by}` : ''}]`;
   }).join('\n');
 
   const chartEl = document.getElementById('chart');
@@ -217,7 +218,7 @@ export function createDebug(game) {
     const text = area.value.trim();
     if (!text) { area.focus(); return; }
     if (editing.id) notes.find((n) => n.id === editing.id).text = text;
-    else notes.push({ id: Math.max(0, ...notes.map((n) => n.id)) + 1, ...editing, ...(game.lesson && { map: 'lesson' }), text, at: new Date().toISOString() });
+    else notes.push({ id: Math.max(0, ...notes.map((n) => n.id)) + 1, ...editing, ...(mapNow && { map: mapNow }), text, at: new Date().toISOString() });
     closeForm();
     saveNotes();
   });

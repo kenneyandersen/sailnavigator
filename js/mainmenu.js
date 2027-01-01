@@ -10,13 +10,14 @@ import { t, getLang, onLangChange } from './i18n.js';
 const MAP_MARGIN = 170; // m around the outermost places on the small chart
 
 /**
- * places: [{ id, label, x, z }] (viewpoints from js/world-data.js), tasks: TASKS from js/tasks.js
+ * maps: the ids of the maps for free sailing (js/maps.js), mapId: the one to begin with. getMap(id) => a promise of
+ * { places: [{ id, label, x, z }] (its viewpoints), chart() => its chart data, asked for when the small chart is drawn }.
+ * tasks: TASKS from js/tasks.js
  * (kind: 'lesson' puts one under Lektioner, the rest are under Opgaver).
  * loadLessons() => js/lessons.js (or a promise of it). It is big, so it is not loaded before the menu is open.
- * getChartData() => chart data of the main map, asked for the first time the small chart is drawn.
  * isSolved(id), getBoatKind() => 'motorboat' | 'sailboat', canContinue() => a game is under way.
  */
-export function createMainMenu({ root, places, tasks, loadLessons, getChartData, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
+export function createMainMenu({ root, maps, mapId, getMap, tasks, loadLessons, isSolved, getBoatKind, canContinue, onTask, onLesson, onSail, onOpen, onClose }) {
   const $ = (sel) => root.querySelector(sel);
   const pages = [...root.querySelectorAll('.mm-page')];
   const canvas = $('#mm-map');
@@ -24,10 +25,11 @@ export function createMainMenu({ root, places, tasks, loadLessons, getChartData,
   let lessons = null; // LESSONS and LESSON_TITLES, once loaded
   let lessonTitles = null;
   let lessonNo = null; // the lesson shown on the page 'lesson'
-  let placeId = places[0]?.id;
+  let places = []; // of the map picked
+  let placeId = null;
+  const loaded = {}; // id => { places, chart(), data }
   let boatKind = 'motorboat';
   let view = null;
-  let chartData = null;
 
   for (const el of root.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
 
@@ -112,6 +114,34 @@ export function createMainMenu({ root, places, tasks, loadLessons, getChartData,
   }
 
   // ---------- Sejl frit ----------
+  const mapButtons = maps.map((id) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn';
+    b.addEventListener('click', () => pickMap(id));
+    return b;
+  });
+  $('#mm-maps').append(...mapButtons);
+  function renderMaps() {
+    mapButtons.forEach((b, i) => {
+      b.textContent = t(`map.${maps[i]}`);
+      b.classList.toggle('active', maps[i] === mapId);
+      b.setAttribute('aria-pressed', String(maps[i] === mapId));
+    });
+    $('#mm-map-help').textContent = t(`map.${mapId}Help`);
+  }
+  async function pickMap(id) {
+    if (id === mapId && places.length) return;
+    mapId = id;
+    renderMaps();
+    try { loaded[id] ??= await getMap(id); } catch (e) { console.warn('The map could not be loaded', e); return; }
+    if (mapId !== id) return; // another one was picked meanwhile
+    ({ places } = loaded[id]);
+    placeId = places[0].id;
+    renderPlaces();
+    $('#mm-places').scrollTop = 0;
+    drawMap();
+  }
   function renderPlaces() {
     $('#mm-places').replaceChildren(...places.map((p) => {
       const b = document.createElement('button');
@@ -140,6 +170,7 @@ export function createMainMenu({ root, places, tasks, loadLessons, getChartData,
     drawMap();
   }
   function renderFree() {
+    if (!places.length) { pickMap(mapId); return; }
     renderSelected();
     drawMap();
   }
@@ -150,7 +181,7 @@ export function createMainMenu({ root, places, tasks, loadLessons, getChartData,
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    chartData ??= getChartData();
+    const chartData = (loaded[mapId].data ??= loaded[mapId].chart());
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -198,7 +229,7 @@ export function createMainMenu({ root, places, tasks, loadLessons, getChartData,
 
   for (const b of root.querySelectorAll('[data-goto]')) b.addEventListener('click', () => show(b.dataset.goto));
   for (const b of root.querySelectorAll('[data-boat]')) b.addEventListener('click', () => { boatKind = b.dataset.boat; renderSelected(); });
-  $('#mm-sail').addEventListener('click', () => onSail(places.find((p) => p.id === placeId), boatKind));
+  $('#mm-sail').addEventListener('click', () => places.length && onSail(places.find((p) => p.id === placeId), boatKind, mapId));
   $('#mm-continue').addEventListener('click', close);
 
   /** at: the page to open; n: the lesson, for the page 'lesson'. */
@@ -232,8 +263,8 @@ export function createMainMenu({ root, places, tasks, loadLessons, getChartData,
     else if (canContinue()) close();
   }, true);
 
-  renderPlaces();
-  onLangChange(() => { renderTasks(); renderPlaces(); });
+  renderMaps();
+  onLangChange(() => { renderTasks(); renderMaps(); renderPlaces(); });
 
   return { open, close, get isOpen() { return !root.classList.contains('hidden'); } };
 }

@@ -339,7 +339,8 @@ Spillet starter i en hovedmenu i stedet for direkte i fri sejlads (ønsket 2026-
 
 - **Lektioner:** lektionerne fra `js/lessons.js`, én linje pr. lektion, som åbner lektionens dele (se "Lektioner"). Den gamle Tutorial: afmærkning ligger nederst som repetition på det store kort (`kind: 'lesson'` i `js/tasks.js`).
 - **Opgaver:** alle andre opgaver fra `js/tasks.js`. Løste er mærket med ✓.
-- **Sejl frit:** vælg motorbåd eller sejlbåd og et startsted, på et lille søkort eller i en liste. Stederne er de samme som i "Gå til" (`viewpoints` i `js/world-data.js`).
+- **Sejl frit:** vælg kort, motorbåd eller sejlbåd og et startsted, på et lille søkort eller i en liste. Stederne er de samme som i "Gå til" (`viewpoints` i kortets fil).
+- **Tre kort at vælge imellem** (ønsket 2026-12-31, bygget 2027-01-01, `js/maps.js`): *Øhavet* (det store kort), *Kysten* (kystkortet fra lektionerne) og *Øvefarvandet* (lektionernes første kort). De to sidste har egne skibe til fri sejlads (`traffic` i kortets fil), som lektionerne ikke bruger. Opgaverne hører stadig til Øhavet.
 - Nederst: Indstillinger, Hjælp og sprog.
 - Menuen åbnes igen med ☰ → Hovedmenu. Spillet står på pause, mens den er åben, og **Fortsæt** (eller Esc) går tilbage.
 - Links med adresseparametre (opgave, position, vejr osv.) springer menuen over, så links til eleverne virker som før.
@@ -604,7 +605,9 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
     - ~~**Pejling, stedbestemmelse og kiming**~~ bygget 2026-12-31 med 5 dele. Se "Lektioner".
     - ~~**Snævre løb, trafikseparering, trafikruter og broer**~~ bygget 2026-12-31 med 4 dele. Se "Lektioner".
     - ~~**Bestiksejlads**~~ bygget 2026-12-31 med 4 dele. Se "Lektioner".
-    - **Vælg kort under "Sejl frit"** (ønsket 2026-12-31, næste): når kystkortet har bro, trafikseparering og skibe, skal man kunne vælge mellem kortene.
+    - ~~**Vælg kort under "Sejl frit"**~~ bygget 2027-01-01. Se "Hovedmenu".
+    - ~~**Regnehjælp i lektionerne**~~ bygget 2027-01-01. Se "Lektioner".
+    - ~~**Overlap på telefon**~~ rettet 2027-01-01: "Kald broen" står nu ved gashåndtaget, og i frit spil på tværs ligger panelerne fri af hinanden. Kursretteskemaet er foldet sammen fra start på telefon.
     - ~~**Load-skærm og hurtigere indlæsning**~~ bygget 2026-12-31, se "Indlæsning" under "Ekstra features".
     - **Reflekser og søgelygte** (idé fra læreren 2026-12-30, ikke bygget): bøjernes lysrefleksbånd skal kun kunne ses, når man lyser på dem. Det kræver en søgelygte på båden, som man kan pege rundt med, og refleksbånd på mærkerne med de rigtige farver og antal. Der skal også ligge nogle bøjer uden lys (`lit: false` findes allerede), som man skal finde med lygten. Kan blive en ekstra del i Fyr og fyrkarakterer.
     - ~~**Introlektion "Kom godt i gang"**: styring, gashåndtag, kompas og kort~~ bygget 2026-12-30, se "Lektioner".
@@ -660,6 +663,7 @@ Plan efter version 8 (aftalt 2026-12-08). Hvert trin committes og pushes for sig
 - `?seed=123`: et andet genereret kort (uden de håndplacerede ting).
 - `?start=x,z,kurs`: startposition i meter og kurs i grader, fx `?start=-60,260,180`. Bruges senere til links med opgaver.
 - `?place=broen`: sejl frit fra et sted i `viewpoints`.
+- `?map=coast` eller `?map=training`: sejl frit på et af lektionskortene, fx `?map=coast&place=oestersund`.
 - `?lesson=roed-groen`: åbner en lektion fra `js/lessons.js` på lektionskortet.
 - `?view=chart`: åbner søkortet med det samme. `?view=main`: åbner hovedmenuen.
 - `?debug=1`: diagnose til udvikling (se "Diagnose").

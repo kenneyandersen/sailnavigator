@@ -665,8 +665,13 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
 /* Sejl frit: chart to the left, boat and places to the right (stacked on a phone). */
 .mm-free { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
 .mm-free .mm-head { grid-column: 1 / -1; }
-#mm-map { width: 100%; height: min(460px, calc(100dvh - 190px)); min-height: 200px; border-radius: 10px; cursor: pointer; background: #fff; grid-row: 2 / 4; }
-.mm-choices { display: flex; flex-direction: column; height: min(400px, calc(100dvh - 250px)); min-height: 140px; }
+#mm-map { width: 100%; height: min(440px, calc(100dvh - 290px)); min-height: 200px; border-radius: 10px; cursor: pointer; background: #fff; grid-row: 3 / 5; }
+.mm-pickmap { grid-column: 1 / -1; margin-bottom: 12px; }
+.mm-maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mm-maps .btn { min-height: 44px; padding: 4px; }
+.mm-maps .btn.active { background: #2a6f97; border-color: #4f9bc6; }
+.mm-panel .mm-pickmap .note { margin: 8px 0 0; }
+.mm-choices { display: flex; flex-direction: column; height: min(380px, calc(100dvh - 350px)); min-height: 140px; }
 .mm-boats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mm-boats .btn { min-height: 44px; }
 .mm-boats .btn.active { background: #2a6f97; border-color: #4f9bc6; }
@@ -684,16 +689,17 @@ body.in-mainmenu #hud > :not(.overlay) { visibility: hidden; }
   #mainmenu { padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); align-items: flex-end; }
   .mm-panel { padding: 18px 16px; }
   .mm-free { grid-template-columns: minmax(0, 1fr); }
-  #mm-map { height: 32dvh; min-height: 160px; grid-row: auto; margin-bottom: 12px; }
-  .mm-choices { height: calc(100dvh - 32dvh - 230px); min-height: 190px; }
+  #mm-map { height: 27dvh; min-height: 150px; grid-row: auto; margin-bottom: 12px; }
+  .mm-choices { height: calc(100dvh - 27dvh - 340px); min-height: 200px; }
 }
 .mm-panel:focus { outline: none; }
 @media (max-height: 500px) {
   #mainmenu { padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .mm-panel { padding: 12px 16px; }
   .mm-head { margin-bottom: 10px; }
-  #mm-map { height: calc(100dvh - 100px); }
-  .mm-choices { height: calc(100dvh - 158px); min-height: 130px; }
+  .mm-pickmap .note { display: none; }
+  #mm-map { height: calc(100dvh - 156px); min-height: 150px; }
+  .mm-choices { height: calc(100dvh - 214px); min-height: 130px; }
   .mm-label { margin: 6px 0 2px; }
   .mm-sail { margin-top: 8px; }
 }

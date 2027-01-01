@@ -45,6 +45,7 @@ Spillet er en installerbar webapp (PWA): det kan lægges på hjemmeskærmen, åb
 | `js/lessons.js` | Lektionerne: trin, tekster og spørgsmål på dansk og engelsk |
 | `js/lesson-world.js` | Lektionskortet: et lille kort med åbent vand (ingen grafik) |
 | `js/lesson-coast.js` | Kystkortet: lektionskort nummer to med bugt, snævre sunde og hav (ingen grafik) |
+| `js/maps.js` | De kort, man kan vælge under "Sejl frit" |
 | `js/lesson-number.js` | Regnestykker på et kort i en lektion |
 | `js/lesson-horizon.js` | Kiming: kortet, hvor man trækker, til fyret dukker op |
 | `js/lesson-ships.js` | Skibene i lektionerne om lanterner og dagsignaler om vigeregler og om lydsignaler (ingen grafik) |
